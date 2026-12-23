@@ -2631,7 +2631,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'751ca44c',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'60334612',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4477,7 +4477,7 @@ function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=t
   TFL.kk='bugs';if(draw.beetlesFn)for(const b of beetles)if(!b.dead)A(b.x,b.y,()=>draw.beetlesFn(1,b),2,3,1);
   if(draw.miteFn)for(const m of mDieVis())if(!(m.kind==='milli'&&!m.skin&&m.tr))A(m.x,m.y,()=>draw.miteFn(m),2,3,1)/* the death blink */;
   if(draw.miteFn)for(const m of mites){if(m.dead||!SEEN(m.x,m.y,m))continue;if(m.kind==='milli'&&!m.skin&&m.tr){tfMilli(m,A);continue}A(m.x,m.y,()=>draw.miteFn(m),2,3,1)}
-  tfStriders(A);tfAir(A);
+  tfStriders(A);tfAir(A);actCard(A)/* the Action icon over his head */;
   if(typeof rollers!=='undefined')for(const e of rollers)if(SEEN(e.x,e.y,e))A(e.x,e.y+.4,()=>drawRoller(e),2,2.9,.6)/* stood on the ball's bottom (.4 below its spot), or its lower half sank into the ground */;
   /* the grass and weeds stand too, each tuft on its own, rooted where it grows, so he sorts against every blade (gDrawGrass(j,i+1,i-1) draws tile i alone; its draws are caught, not drawn) */
   TFL.kk='grass';{const R=TFL.gR,j0=Math.max(0,Math.floor(P.y-R)),j1=Math.min(H-1,Math.ceil(P.y+R)),sv=ctx,rec=[],x0=X(0),y0=Y(0),tx=X(1)-x0,ty=Y(1)-y0;
@@ -4494,7 +4494,7 @@ function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=t
 /* his card stands where his boots touch the ground, his facing turned to the one the camera sees; riding, the beetle under him is on the same card (wider and reaching further down) */
 function tfHim(A){const r=!!mountRider();A(P.x,P.y+.5,()=>mountWith(()=>{const d=P.d8;if(d!=null)P.d8=((d-Math.round(tfYaw()/(Math.PI/4)))%8+8)%8;try{drawPlayerLit()}finally{P.d8=d}}),r?2.7:2.5,4,r?2.3:.5,{me:1,sk:tfSink(),ex:P.x,ey:P.y,ez:P.bh!=null||P.drop&&P.drop.bh!=null?tglPosP()[1]:null/* his height from where he stands, not his drawn foot: half a tile on, that foot can be on the plateau he stands behind (it lifted him onto its top) */})}
 /* level 1's standing things, as cards: bugs, beetles, centipedes, the people, him */
-function tfQueueL1(){const A=tfAdd;TFL.kk='';tfDrops(A);
+function tfQueueL1(){const A=tfAdd;TFL.kk='';tfDrops(A);actCard(A);
   /* the columns: each one a card, drawn as top-down draws it, standing on its foot */if(typeof L1C!=='undefined')for(const S of L1C){const h=S.hv||S.h||5;A(S.x+S.s/2,S.y+S.s,()=>drawSupport(S),S.s/2+1,h+2,.6,{dk:[S.x+S.s/2,S.y+S.s/2,S.s/2+.35]})}
   {const R=TFL.R;for(let j=Math.max(0,Math.floor(P.y-R));j<=Math.min(H-1,P.y+R);j++)for(let i=Math.max(0,Math.floor(P.x-R));i<=Math.min(W-1,P.x+R);i++){const k=i+j*W,v=solid[k]||(halfAt(k)?7:0);if((v===7||v===4)&&!(colAt&&colAt[k]>=0))A(i+.5,j+1,()=>drawColumnAt(i,j),1.5,(wallH[k]||3)+2,.6,{dk:v===4?[i+1,j+1,1.35]:[i+.5,j+.5,.85]})}}
   if(draw.oneMite)for(const m of mites)if(!m.fly&&!m.dead&&SEEN(m.x,m.y,m)){const r=Math.max(.6,(m.r||.3)*2.4);A(m.x,m.y,()=>draw.oneMite(m),r,r*1.6+.4,r*.6)}
@@ -11098,7 +11098,10 @@ function pmGearTake(d){if(Math.hypot(d.x-P.x,d.y-P.y)>.7)return;d.life=0;if(!gea
 function pmGearDraw(d){if(!ICO[d.gear]&&!ICO[GEAR_IT[d.gear].mod])return;litPick(d.x,d.y,()=>{const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(d.x)),y=Math.round(Y(d.y)+Math.sin(t*4+d.x)*2);invIcon(ctx,ICO[d.gear]?d.gear:GEAR_IT[d.gear].mod,x-6*u,y-8*u,u)},0)}
 // characters: the editor's people stand where they were put (npcs[]), turned to you as you come; their lines in turn while you're near
 function pmNpcsPlace(){const P=pmPlay();if(!P)return;for(const q of P.npcs||[])npcs.push({kind:'worb',x:q.x,y:q.y,pm:q,li:0,sayT:0,say:''})}
-function pmNpcTick(dt){for(const o of npcs){if(!o.pm)continue;o.sayT-=dt;const L=o.pm.lines||[],d=Math.hypot(P.x-o.x,P.y-o.y);if(d<PMP.talkR&&L.length){if(o.sayT<=0){o.say=L[o.li%L.length];o.li++;o.sayT=PMP.talkT;sfx('voice')}}else if(d>PMP.talkR+2)o.li=0}}
+function pmNpcTick(dt){for(const o of npcs){if(!o.pm)continue;o.sayT-=dt;if(Math.hypot(P.x-o.x,P.y-o.y)>PMP.talkR+2){o.li=0;o.sayT=0}}}
+/* Gage: a character speaks only when he presses Action beside it (act.js shows a talk icon over its head); each press, its next line */
+function pmNpcNear(){let b=null,bd=PMP.talkR;for(const o of npcs){if(!o.pm||!(o.pm.lines||[]).length)continue;const d=Math.hypot(P.x-o.x,P.y-o.y);if(d<bd){bd=d;b=o}}return b}
+function pmNpcTalk(o){const L=o.pm.lines;o.say=L[o.li%L.length];o.li++;o.sayT=PMP.talkT;sfx('voice')}
 function pmNpcSays(){for(const o of npcs)if(o.pm&&o.say&&o.sayT>0){ctx.save();ctx.globalAlpha=Math.min(1,o.sayT*2);npcSay((o.pm.name?o.pm.name+': ':'')+o.say,X(o.x),Y(o.y)-.9*TS);ctx.restore()}}
 // events
 function pmIn(q,x,y){return x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h}
@@ -12300,9 +12303,9 @@ function tpOn(f,lx,ly){return!!((f&1&&lx>ly)||(f&2&&lx+ly<15)||(f&4&&lx+ly>15)||
 // a wet black lip, still dark water holding the night sky (a touch paler toward you, black under the far bank where the bank and trees reflect),
 // a faint pale line where the far edge meets the water, the trunks standing beyond it reflected upside down as black shapes, and a few pale glints
 // of the moon. The reflections and glints waver with the wind, harder in a gust (windAt). Static parts are baked once; only the waver is per frame.
-function gPoolsInit(){const G=gard;G.pl=[];if(!flOv)return;{const k=bogBakeGet('pl');if(k){G.pl=k;return}}const wi=2+FLOORK.indexOf('water'),seen=new Uint8Array(W*H);
+function gPoolsInit(){const G=gard;G.pl=[];if(!flOv)return;{const k=bogBakeGet('pl');if(k){G.pl=k;return}}const wi=2+FLOORK.indexOf('water'),seen=new Uint8Array(W*H),sid=q=>G.crag||!G.strmId?0:G.strmId[q]|0/* a stream and the pond it runs into bake apart, each its own way (else the first tile found decided both); the crags keep theirs as one body */;
   for(let k=0;k<W*H;k++){if(seen[k]||flOv[k]!==wi)continue;const st=[k],T=[];seen[k]=1;
-    while(st.length){const q=st.pop();T.push(q);const x=q%W,y=(q/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const n=xx+yy*W;if(!seen[n]&&flOv[n]===wi){seen[n]=1;st.push(n)}}}
+    while(st.length){const q=st.pop();T.push(q);const x=q%W,y=(q/W)|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const n=xx+yy*W;if(!seen[n]&&flOv[n]===wi&&sid(n)===sid(q)){seen[n]=1;st.push(n)}}}
     let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const q of T){const x=q%W,y=(q/W)|0;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
     G.pl.push(gPoolBake(T,x0-1,y0-1,x1+2,y1+2))}
   for(const Pl of G.pl)if(Pl.Q&&(Pl.Q.sw&&(G.crag||!G.forest)||Pl.Q.fount))Pl.full=1/* the swamp is scummed over from shore to shore (owner, Dec 9); the forest's ponds never are, only a fringe (scum shore to shore is the abbey's) */}
@@ -14227,16 +14230,31 @@ function actTarget(){if(state!=='play'||DTR.on||P.fly||P.grabbed||P.drop||P.lad)
   {const v=dtrLeaveNear();if(v)return v}
   {const m=mountAct(false);if(m)return m}/* the beetle: climb on */
   {const d=cndNear();if(d)return{k:'cndup',go:cndTake,x:d.x,y:d.y+.55-(14+cndH(d.n))/16}}/* the magic candle that's down: take it back up; the arrow centred just over its flame */
-  if(pipeCan())return{k:'pipe',go:pipeTry,x:P.x,y:P.y-1.75,ic:'pipe'}/* in a shelter and tired: sit and smoke (player/pipe.js) */;
+  {const o=typeof pmNpcNear==='function'&&pmNpcNear();if(o)return{k:'talk',go:()=>pmNpcTalk(o),x:o.x,y:o.y,ic:'talk'}}/* a character placed in the editor: Action talks, a talk icon over its head */
+  if(pipeCan())return{k:'pipe',go:pipeTry,x:P.x,y:P.y,ic:'pipe',still:1}/* in a shelter and tired: sit and smoke (player/pipe.js) */;
   return null}
 function actDo(){const a=actTarget();if(!a)return false;a.go();actTick.a=undefined;return true}
 /* each frame, on the layer over the world: the button's label, and the arrow over the target */
 function actTick(){const a=actTarget(),k=a?a.k:'';if(actTick.a!==k){actTick.a=k;const b=document.getElementById('actBtn'),l=document.getElementById('actLbl');if(b)b.classList.toggle('off',!a);if(l)l.textContent=a?{cart:'cart',lay:'lay plank',lift:'lift plank',door:'open',locked:'locked',bell:'ring',climb:'climb',down:'climb down',drop:'drop down',burnt:'burnt',cndup:'take candle',ride:'ride',dismount:'get off',chest:'open',pipe:'smoke pipe',stand:'get up',leave:'leave',talk:'talk',help:'help'}[k]:'·'}
   if(!a||a.x==null)return;const u=Math.max(1,Math.round(TS/16)),bob=(Math.floor(t*3)&1)*u,cx=Math.round(X(a.x)/u)*u,cy=Math.round((Y(a.y)-TS*.55)/u)*u-bob;
-  if(a.ic){/* something he does where he is: its own small icon over his head, while he stands still */if(!(Math.hypot(P.vx,P.vy)>.4))invIcon(ctx,a.ic,cx-5*u,cy-10*u,u);return}
+  if(a.ic){/* something he does where he is: its own small icon over his head, while he stands still (tilted, it stands on its own card: actCard) */if(actCard.t!==t)actIc(a);return}
   /* a down-pointing arrow, 7 art px across: pale gold on a black outline */
   const R=[[-3,3],[-2,2],[-1,1],[0,0]];ctx.save();ctx.fillStyle='#000';for(let i=0;i<R.length;i++){const[x0,x1]=R[i];ctx.fillRect(cx+(x0-1)*u,cy+(i-1)*u,(x1-x0+3)*u,3*u)}
   ctx.fillStyle='#c8a850';for(let i=0;i<R.length;i++){const[x0,x1]=R[i];ctx.fillRect(cx+x0*u,cy+i*u,(x1-x0+1)*u,u)}ctx.restore()}
+
+/* the icon over his head, drawn where the action's point is; tilted, it goes on a card standing at his feet, over everything (tilt-free.js tfAir),
+   or it lands on the ground behind him, under his feet in the tilted view */
+function actIc(a,tl){if(a.still&&Math.hypot(P.vx,P.vy)>.4)return;const u=Math.max(1,Math.round(TS/16)),bob=(Math.floor(t*3)&1)*u,cx=Math.round(X(a.x)/u)*u,cy=Math.round((Y(a.y)-TS*(tl?1.8:2.3))/u)*u-bob/* a.x,a.y: the feet of whoever it stands over; the icon just over the hood */,c=actIcArt(a.ic);if(!c)return;
+  const go=()=>{for(const[x,y,col]of c){ctx.fillStyle=col;ctx.fillRect(cx+(x-6)*u,cy+(y-11)*u,u,u)}};nesKeep(go)}/* square by square: a card's picture is taken from what is filled */
+/* the Action icons (Gage: 'outlined in black and bright'): the icon's own picture, every colour lifted to a bright step of itself, a solid 1 px
+   black outline all round it, so it reads over anything, lit or dark; made once per icon */
+const ACT_IC={};
+const ACT_ICO={talk:{p:{b:'#9c8c60',k:'#000'},g:['...........','..bbbbbbb..','.bbbbbbbbb.','.bbkbkbkbb.','.bbbbbbbbb.','..bbbbbbb..','...bb......','..b........','...........']}}/* a speech bubble with three dots */;
+function actIcArt(id){if(ACT_IC[id])return ACT_IC[id];const I=ICO[id]||ACT_ICO[id];if(!I)return null;const h=I.g.length,w=I.g[0].length,out=[],on=(x,y)=>y>=0&&y<h&&x>=0&&x<w&&I.p[I.g[y][x]]&&I.g[y][x]!=='k';
+  const lift=col=>{const v=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)),m=Math.max(...v,1),k=Math.min(2.4,235/m);return'#'+v.map(q=>Math.min(255,Math.round(q*k)).toString(16).padStart(2,'0')).join('')};
+  for(let y=-1;y<=h;y++)for(let x=-1;x<=w;x++){const i=I.g[y]&&I.g[y][x];if(i&&I.p[i]&&i!=='k')out.push([x+1,y+1,lift(I.p[i])]);else if([[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].some(([a,b])=>on(x+a,y+b)))out.push([x+1,y+1,'#000'])}
+  return ACT_IC[id]=out}
+function actCard(A){const a=actTarget();if(!a||!a.ic||a.x==null)return;actCard.t=t;A(a.x,a.y-.05,()=>actIc(a,1),.7,3.2,.3,{top:1})/* just behind his feet: a card in front of him would be thinned by the see-through circle */}
 // ---- deer: a few does grazing in the long grass. Harmless: they lift their heads when you come near and bound off if you come closer.
 // Frames baked once (34x30 art px, facing east; west is the mirror), lit like a prop (cold cast: fur, not stone)
 let GDA=null;

@@ -36,7 +36,10 @@ function pmGearTake(d){if(Math.hypot(d.x-P.x,d.y-P.y)>.7)return;d.life=0;if(!gea
 function pmGearDraw(d){if(!ICO[d.gear]&&!ICO[GEAR_IT[d.gear].mod])return;litPick(d.x,d.y,()=>{const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(d.x)),y=Math.round(Y(d.y)+Math.sin(t*4+d.x)*2);invIcon(ctx,ICO[d.gear]?d.gear:GEAR_IT[d.gear].mod,x-6*u,y-8*u,u)},0)}
 // characters: the editor's people stand where they were put (npcs[]), turned to you as you come; their lines in turn while you're near
 function pmNpcsPlace(){const P=pmPlay();if(!P)return;for(const q of P.npcs||[])npcs.push({kind:'worb',x:q.x,y:q.y,pm:q,li:0,sayT:0,say:''})}
-function pmNpcTick(dt){for(const o of npcs){if(!o.pm)continue;o.sayT-=dt;const L=o.pm.lines||[],d=Math.hypot(P.x-o.x,P.y-o.y);if(d<PMP.talkR&&L.length){if(o.sayT<=0){o.say=L[o.li%L.length];o.li++;o.sayT=PMP.talkT;sfx('voice')}}else if(d>PMP.talkR+2)o.li=0}}
+function pmNpcTick(dt){for(const o of npcs){if(!o.pm)continue;o.sayT-=dt;if(Math.hypot(P.x-o.x,P.y-o.y)>PMP.talkR+2){o.li=0;o.sayT=0}}}
+/* Gage: a character speaks only when he presses Action beside it (act.js shows a talk icon over its head); each press, its next line */
+function pmNpcNear(){let b=null,bd=PMP.talkR;for(const o of npcs){if(!o.pm||!(o.pm.lines||[]).length)continue;const d=Math.hypot(P.x-o.x,P.y-o.y);if(d<bd){bd=d;b=o}}return b}
+function pmNpcTalk(o){const L=o.pm.lines;o.say=L[o.li%L.length];o.li++;o.sayT=PMP.talkT;sfx('voice')}
 function pmNpcSays(){for(const o of npcs)if(o.pm&&o.say&&o.sayT>0){ctx.save();ctx.globalAlpha=Math.min(1,o.sayT*2);npcSay((o.pm.name?o.pm.name+': ':'')+o.say,X(o.x),Y(o.y)-.9*TS);ctx.restore()}}
 // events
 function pmIn(q,x,y){return x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h}
