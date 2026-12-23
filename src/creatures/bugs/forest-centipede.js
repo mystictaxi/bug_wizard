@@ -5,7 +5,7 @@
 piece('forest_centipede',{kind:'bug',ord:5,place:{forest:()=>gmilliPlace()},label:"Forest centipede",studio:['gmilli'],drawnBy:'drawMite'});
 const GMIL={...CR.forest_centipede};
 /* turn a fresh millipede into a giant one */
-function gmilliMake(m){m.giant=1;m.sc=GMIL.SC;m.r=.34;m.hp=m.max=GMIL.HP;m.sp=GMIL.SP;m.segN=7+Math.floor(Math.random()*2);m.sw=0;m.orbit=0;m.gst=null;m.gcd=0;m.calm=0;terrSet(m,GMIL.TERR);return m}
+function gmilliMake(m){m.giant=1;m.sc=GMIL.SC;m.r=GMIL.HEAD;m.hp=m.max=GMIL.HP;m.sp=GMIL.SP;m.segN=7+Math.floor(Math.random()*2);m.sw=0;m.orbit=0;m.gst=null;m.gcd=0;m.calm=0;terrSet(m,GMIL.TERR);return m}
 /* the forest: a few out on open dry ground, well apart and away from where you come in */
 function gmilliPlace(){const G=gard;if(!G||!G.forest||G.crag||G.road)return;const[rx,ry,rw,rh]=G.rect,cand=[],dry=(x,y)=>{for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++){const k=i+j*W;if(solid[k]||wetTile(i,j)||(lvl&&lvl[k])||(LDG&&LDG.F[k]))return false}return true};
   for(let y=ry+4;y<ry+rh-4;y++)for(let x=rx+4;x<rx+rw-4;x++)if(Math.hypot(x+.5-L1.start[0],y+.5-L1.start[1])>=GMIL.START&&dry(x,y))cand.push([x+.5,y+.5]);
@@ -14,8 +14,13 @@ function gmilliPlace(){const G=gard;if(!G||!G.forest||G.crag||G.road)return;cons
 /* how it steers: its heading swings at most GMIL.TURN radians a second, so it walks in wide curves and its body never folds back over itself */
 function gmilliTurn(m,vx,vy,dt){const want=Math.atan2(vy,vx);if(m.gwa==null)m.gwa=want;let dh=want-m.gwa;while(dh>Math.PI)dh-=6.283;while(dh<-Math.PI)dh+=6.283;const mx=GMIL.TURN*dt;m.gwa+=Math.max(-mx,Math.min(mx,dh));if(m.scout&&Math.abs(dh)>2.4&&m.wa!=null)m.wa=m.gwa+Math.sign(dh)*1.2/* a wanderer told to turn right round picks a nearer way instead of spinning on the spot */;return[Math.cos(m.gwa),Math.sin(m.gwa)]}
 /* its body is solid: the segments (laid along its trail as they are drawn) push you off; not the head, so its bite still reaches */
-function gmilliBody(m){const tr=m.tr;if(!tr||tr.length<2||P.hp<=0||Math.hypot(P.x-m.x,P.y-m.y)>5)return;const sp=.15*(m.sc||1),n=m.segN||7,R=GMIL.BODY;let acc=0,prev=[m.x,m.y],k=0;
-  for(let q=tr.length-1;q>=0&&k<n-1;q--){const p2=tr[q],d=Math.hypot(p2[0]-prev[0],p2[1]-prev[1]);acc+=d;prev=p2;if(acc<sp)continue;acc=0;k++;const ex=P.x-p2[0],ey=P.y-p2[1],e=Math.hypot(ex,ey);if(e>=R)continue;const ux=e>1e-4?ex/e:0,uy=e>1e-4?ey/e:1,nx=p2[0]+ux*R,ny=p2[1]+uy*R;
+/* where its segments lie: along its trail, as they are drawn (the J view rings them too) */
+function gmilliSegs(m){const tr=m.tr,out=[];if(!tr||tr.length<2)return out;const sp=.15*(m.sc||1),n=m.segN||7;let acc=0,prev=[m.x,m.y];
+  for(let q=tr.length-1;q>=0&&out.length<n-1;q--){const p2=tr[q],d=Math.hypot(p2[0]-prev[0],p2[1]-prev[1]);acc+=d;prev=p2;if(acc<sp)continue;acc=0;out.push(p2)}return out}
+function gmilliBody(m){if(P.hp<=0||Math.hypot(P.x-m.x,P.y-m.y)>6)return;const hd=m.h||0,J=GMIL.JAW;
+  /* every part is solid to him, each as big as it is drawn: the head, the pincers out in front of it, each body plate with its legs */
+  const pts=[[m.x,m.y,GMIL.HEAD],[m.x+Math.cos(hd)*J[0],m.y+Math.sin(hd)*J[0],J[1]]];for(const q of gmilliSegs(m))pts.push([q[0],q[1],GMIL.BODY]);
+  for(const p2 of pts){const R=p2[2]+PBODY,ex=P.x-p2[0],ey=P.y-p2[1],e=Math.hypot(ex,ey);if(e>=R)continue;const ux=e>1e-4?ex/e:0,uy=e>1e-4?ey/e:1,nx=p2[0]+ux*R,ny=p2[1]+uy*R;
     if(!isSolid(Math.floor(nx),Math.floor(ny))){P.x=nx;P.y=ny}}}
 /* how loud it is from d tiles off: heard a little past a screen away */
 const gmilliVol=d=>voiceVol(d,GMIL.HEAR);
@@ -34,7 +39,7 @@ function gmilliStep(m,dt){gmilliBody(m);if(m._sqh!=null&&m.hp<m._sqh){if(t-(m._s
   /* the lunge: a short dash along the line it reared on, the bite landing if you're still in front of it */
   const ox=m.x,oy=m.y;m.x+=m.ux*GMIL.LUNGE*dt;m.y+=m.uy*GMIL.LUNGE*dt;pushSolidM(m,m.r);if(gard&&gard.wet)pushWater(m,m.r);if(LDG&&m.pbx!=null){ldgMite(m,dt);if(m.clb){m.gst=null;m.gcd=GMIL.CD;return true}/* no lunging off a ledge: it crawls */}m.pbx=m.x;m.pby=m.y;m.vx=(m.x-ox)/dt;m.vy=(m.y-oy)/dt;m.spd=Math.hypot(m.vx,m.vy);
   if(m.tr){m.tr.push([m.x,m.y]);if(m.tr.length>70)m.tr.shift()}
-  const hx=m.x+m.ux*m.r,hy=m.y+m.uy*m.r;if(!m.hit&&Math.hypot(P.x-hx,P.y-hy)<.65){m.hit=1;hurtPlayer(GMIL.BITE,m);P.vx+=m.ux*3;P.vy+=m.uy*3;m.gk=GMIL.STRIKE/* the bite ends the lunge */}
+  const hx=m.x+m.ux*GMIL.JAW[0],hy=m.y+m.uy*GMIL.JAW[0];if(!m.hit&&Math.hypot(P.x-hx,P.y-hy)<GMIL.JAW[1]+PTOUCH)/* the pincers' tips reach him where their body holds him off */{m.hit=1;hurtPlayer(GMIL.BITE,m);P.vx+=m.ux*3;P.vy+=m.uy*3;m.gk=GMIL.STRIKE/* the bite ends the lunge */}
   if(m.gk>=GMIL.STRIKE){m.gst=null;m.gcd=GMIL.CD;m.fleeT=GMIL.BACK;m.fleeX=P.x;m.fleeY=P.y/* backs off a moment after a lunge: the opening to burn it */}return true}
 /* its look: drawn on the art grid (1 px = 1 art px) and scaled up whole, so it stays chunky at twice the size. Black body with a black
    outline, a pale ridge on each plate, stubby legs; a big head (chibi) with hooked jaws and two green eye pixels, kept apart.
