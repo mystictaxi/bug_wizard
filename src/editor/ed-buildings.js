@@ -57,7 +57,7 @@ ED_DRAW.push((g,X,Y,z,d,RV)=>{if(edHid('bd'))return;const A=ED.lay.bd;if(!A||!A.
   for(const B of L)for(const P of B.parts||[])if(P.y!=null){g.fillStyle='#e0b070';g.strokeStyle='#000';g.fillRect(X(P.x)+z*.2,Y(P.y)+z*.2,z*.6,z*.6);g.strokeRect(X(P.x)+z*.2,Y(P.y)+z*.2,z*.6,z*.6)}});
 // take a building away whole (its footprint and its record; the later ones' numbers close up)
 function edBldDel(i){const L=edBlds();if(!L[i])return;edPush();L.splice(i,1);const A=ED.lay.bd;for(let k=0;k<A.length;k++){if(A[k]===i+1)A[k]=0;else if(A[k]>i+1)A[k]--}ED.bSel=Math.max(0,Math.min(ED.bSel,L.length-1));edChanged();edSideDraw()}
-// Erase on a building takes it away; Select on one picks it and opens its panel (a piece standing there comes first)
+// Erase on a building deletes it; Select on one picks it and opens its panel (a piece standing there comes first)
 ED_TOOLDOWN.erase0=(e,fx,fy,x,y)=>{if(e.shiftKey||edHit(fx,fy)||edHid('bd')||edLock('bd'))return false;const v=ED.lay.bd[x+y*ED.doc.W];if(!v)return false;const n=(edBlds()[v-1]||{}).name;edBldDel(v-1);edMsg('Removed '+(n||'the building')+' (Ctrl+Z brings it back)')};
 ED_TOOLDOWN.select=(e,fx,fy,x,y)=>{if(edHit(fx,fy)||edHid('bd'))return false;const v=ED.lay.bd[x+y*ED.doc.W];if(!v)return false;ED.sel=null;ED.bSel=v-1;if(!edLock('bd'))ED.drag={bmove:v,lx:x,ly:y}/* drag it to move it */;if(ED.side!=='blds')edSide('blds');else edSideDraw();edDraw()};
 ED_TIP.build=()=>{const B=edBlds()[ED.bSel];return'Paint the footprint of '+(B?B.name:'a new building')+' · Ctrl+drag rubs it out · New building in the panel starts another'};

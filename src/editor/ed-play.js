@@ -2,7 +2,7 @@
 // thing to take (rings, stones, gear, oil, bombs, tonics, a chest holding one of them); Event (L) a named arrival spot, a door or an edge exit
 // that leads to another map, a trigger box with an action from a fixed list, or a shelter box where he can rest; Character (Z) someone standing with lines to say; Danger (5)
 // paints poison mist (the veil ring takes him through). Click a mark with its tool to pick it and change it in the panel; drag it to move it;
-// Ctrl+click takes it away. All of it lives in paint.play (and the danger layer dz). Read by src/outdoors/painted-play.js.
+// Ctrl+click deletes it. All of it lives in paint.play (and the danger layer dz). Read by src/outdoors/painted-play.js.
 ED_LAY.push('dz');ED_VIS.push(['dz','Danger zones']);if(!ED_SNAPK.includes('play'))ED_SNAPK.push('play');
 ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['nest','Nest','D'],['pick','Pickup','P'],['event','Event','L'],['npc','Character','Z'],['danger','Danger','5']);ED_SIDEB.push(['play','Play']);
 ED_GROUPS.splice(ED_GROUPS.findIndex(g=>g[0]==='Marks')+1,0,['Play','#e0705a',['nest','pick','event','npc','danger']]);
@@ -34,7 +34,7 @@ const edProtoDef=k=>{if(k[0]!=='@')return{};const d=(typeof PRL!=='undefined'&&P
 const edPlSelQ=()=>{const S=ED.plSel;if(!S)return null;const L=edPlL(S.t);return L&&L[S.i]?L[S.i]:null};
 ED_PANELS.play={title:'Play: nests, pickups, events, characters, danger',html(){const P=edPlayD(),S=edPlSelQ(),t=ED.plSel&&ED.plSel.t,sel=(f,v,opts)=>`<select data-f="${f}">${opts.map(([k,n])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${edEsc(n)}</option>`).join('')}</select>`,num=(f,v,a,b)=>`<input type="number" data-f="${f}" value="${v}" min="${a}" max="${b}" style="width:4em">`,txt=(f,v)=>`<input data-f="${f}" value="${edEsc(v||'')}">`,resp=(p,q)=>`<div class="row">comes back ${sel(p+'re',q.re?1:0,[[0,'never'],[1,'forever']])}${q.re?` ${num(p+'rt',q.rt??20,1,600)} s after one dies`:''}</div>`,
     kinds=pmNestKinds().map(k=>[k[0],k[1]]),evs=P.ev.filter(v=>v.k==='door').map(v=>[v.name,v.name]),Q=S||null;
-    let h=`<p class="note">Nest (D), Pickup (P), Event (L), Character (Z): click to put one down, click one to pick it and change it here, drag to move it, Ctrl+click takes it away. Danger (5) paints poison mist; Ctrl+drag rubs it out.</p>
+    let h=`<p class="note">Nest (D), Pickup (P), Event (L), Character (Z): click to put one down, click one to pick it and change it here, drag to move it, Ctrl+click deletes it. Danger (5) paints poison mist; Ctrl+drag rubs it out.</p>
   ${Q?'':`${ED.tool==='nest'?`<p class="note"><b>New nest</b></p><div class="row">${sel('nk',ED.plNest.k,kinds)} ${num('nn',ED.plNest.n,1,20)} in it</div><div class="row">territory ${num('nr',ED.plNest.r,2,20)} tiles ${sel('ntm',ED.plNest.tm,ED_TM)}</div>${resp('n',ED.plNest)}`:''}
   ${ED.tool==='pick'?`<p class="note"><b>New pickup</b></p><div class="row">${sel('pk',ED.plPick,edPickK())}${ED.plPick==='chest'?' holding '+sel('pin',ED.plChest,edPickK().filter(k=>k[0]!=='chest')):''}</div>`:''}
   ${ED.tool==='event'?`<p class="note"><b>New event</b>: pick one, then click (or drag a box)</p><div class="row">${ED_EVK.map(([k,n])=>`<button data-x="ek" data-v="${k}"${ED.plEv===k?' style="border-color:#c9a14a"':''}>${edEsc(n)}</button>`).join('')}</div>`:''}`}
@@ -52,7 +52,7 @@ ED_PANELS.play={title:'Play: nests, pickups, events, characters, danger',html(){
           if(Q.act==='pan')h+=`<p class="note">Looks at the middle of the box unless you set a spot:</p><div class="row">x ${num('q.px',Q.px??'',0,999)} y ${num('q.py',Q.py??'',0,999)}</div>`;
           if(Q.act==='wave')h+=`<div class="row">${num('q.n',Q.n||6,1,30)} of ${sel('q.kind',Q.kind||'milli',kinds)}</div><p class="note">They come in from the box's edges, hostile.</p>`;
           if(Q.act==='lock'||Q.act==='unlock')h+=`<div class="row">door ${sel('q.door',Q.door||'',[['','(pick one)'],...evs])}</div>`}}
-      h+=`<div class="row"><button data-x="pldone">Done</button> <button data-x="pldel">Take it away</button></div><hr>`+map}
+      h+=`<div class="row"><button data-x="pldone">Done</button> <button data-x="pldel">Delete ${t==='nest'?'nest':t==='pick'?'pickup':t==='npc'?'character':'event'}</button></div><hr>`+map}
     return h},
   after(){if(typeof protoAll==='function'&&!edPlayD.pr){edPlayD.pr=1;protoAll().then(()=>{if(ED.side==='play')edSideDraw()})}if(!ED.mapList&&typeof edsAll==='function')edsAll().then(L=>{ED.mapList=L;if(ED.side==='play')edSideDraw()})},
   on(x,b){if(x==='pldone'){ED.plSel=null;edDraw();edSideDraw();return}if(x==='ek'){ED.plEv=b.dataset.v;edTool('event');edSideDraw();return}if(x==='pldel'){const S=ED.plSel;if(!S)return;edPush();edPlL(S.t).splice(S.i,1);ED.plSel=null;edChanged(1);edSideDraw()}},
@@ -72,5 +72,5 @@ ED_DRAW.push((g,X,Y,z,d,RV)=>{const A=ED.lay.dz;if(A&&!edHid('dz')&&A.some(v=>v)
   for(const q of P.ev){if(q.w){g.strokeStyle=q===S?'#ffcf5a':q.k==='exit'?'#6fd0ff':q.k==='shelter'?'#a895de':'#ff9a50';g.lineWidth=2;g.setLineDash([5,3]);g.strokeRect(X(q.x),Y(q.y),q.w*z,q.h*z);g.setLineDash([]);g.fillStyle=g.strokeStyle;g.font=`700 ${Math.max(9,Math.round(z*.7))}px Inter,sans-serif`;g.textAlign='left';g.textBaseline='top';g.fillText(q.k==='exit'?'EXIT → '+(q.to||'?'):q.k==='shelter'?'SHELTER':(q.act||'').toUpperCase(),X(q.x)+3,Y(q.y)+2)}
     else dot(q,q.k==='entry'?'#9fe6e0':q.lock?'#a05050':'#e0956a',q.k==='entry'?'↓':'D')}
   const D=ED.drag;if(D&&D.plbox){g.strokeStyle='#fff';g.setLineDash([4,3]);g.strokeRect(X(Math.min(D.x0,D.x1)),Y(Math.min(D.y0,D.y1)),(Math.abs(D.x1-D.x0)+1)*z,(Math.abs(D.y1-D.y0)+1)*z);g.setLineDash([])}g.globalAlpha=1});
-Object.assign(ED_TIP,{nest:'Click to put down a nest (kind, how many, territory and temper in Play) · click one to change it · Ctrl+click takes it away',pick:'Click to put down the pickup picked in Play · a chest holds the thing you pick for it',
+Object.assign(ED_TIP,{nest:'Click to put down a nest (kind, how many, territory and temper in Play) · click one to change it · Ctrl+click deletes it',pick:'Click to put down the pickup picked in Play · a chest holds the thing you pick for it',
   event:'Arrival spot or door: click · edge exit, trigger box or shelter: drag a box · click one to set where it leads or what it does',npc:'Click to put down a character, then write their lines in Play',danger:'Paint poison mist: it hurts him unless he wears the veil ring · Ctrl+drag rubs it out'});

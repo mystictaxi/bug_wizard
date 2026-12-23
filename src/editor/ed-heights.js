@@ -1,4 +1,4 @@
-// MAP EDITOR HEIGHTS: the Height brush (H, levels 0..10; Ctrl paints back to 0; the strip a plateau hides, its level in rows north of it, plays as base ground: pmBehind) and the Ramp tool (R, a way up a one-level step; Ctrl takes it away).
+// MAP EDITOR HEIGHTS: the Height brush (H, levels 0..10; Ctrl paints back to 0; the strip a plateau hides, its level in rows north of it, plays as base ground: pmBehind) and the Ramp tool (R, a way up a one-level step; Ctrl deletes it).
 // Layer h: level + 10 where a ramp is painted (the game reads it in src/outdoors/painted-heights.js). His own cliff face picture: paint.assets.cliff.
 ED.hLv=1;
 ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['height','Height','H'],['ramp','Ramp','R'],['hill','Hills','I']);ED_SIDEB.push(['hts','Heights']);
@@ -31,7 +31,7 @@ ED_DRAW.push((g,X,Y,z,d,RV)=>{if(edHid('h'))return;const A0=ED.lay.h,Wd=d.W,any=
   if(ED.hover&&(ED.tool==='height'||ED.tool==='ramp')&&z>=6){const[hx,hy]=ED.hover.map(Math.floor);if(hx>=0&&hy>=0&&hx<Wd&&hy<d.H){g.fillStyle='#fff';g.font=`700 ${Math.round(z*.6)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(String(lv(hx+hy*Wd)),X(hx+.5),Y(hy+.5))}}});
 ED_TIP.height=(x,y)=>{const d=ED.doc,on=x>=0&&y>=0&&x<d.W&&y<d.H,v=on?pmHL(ED.lay.h[x+y*d.W]):null,hid=on&&v&&pmBehind(ED.lay.h,d.W,d.H)[x+y*d.W];return'Paint ground at level '+ED.hLv+' (, . change it) · a storey is 3 levels'+(hid?' · here: hidden behind a taller plateau, so it plays level with the ground beyond it (red hatch)':v!=null?' · here: level '+v:'')+' · Ctrl+drag paints back to 0'};
 ED_TIP.ramp=(x,y)=>{const d=ED.doc,A=ED.lay.h;if(x<0||y<0||x>=d.W||y+1>=d.H)return'Paint over a one-level step to make a way up';const lv=k=>pmHL(A[k]),a=lv(x+y*d.W),b=lv(x+(y+1)*d.W),c=y>0?lv(x+(y-1)*d.W):a,dr=Math.max(a-b,c-a);
-  return dr>1?'This step is '+dr+' levels: a ramp only climbs one level (chain them, one per level)':'Paint over a one-level step to make a way up · Ctrl+drag takes it away'};
+  return dr>1?'This step is '+dr+' levels: a ramp only climbs one level (chain them, one per level)':'Paint over a one-level step to make a way up · Ctrl+drag deletes it'};
 // hills in the map view: rises warm, dips cool, stronger with the amount (hidden in the real view: the game's own shading shows them there)
 ED_DRAW.push((g,X,Y,z,d,RV)=>{if(RV||edHid('hl'))return;const A=ED.lay.hl;if(!A||!A.some(v=>v))return;
   for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++){const v=A[x+y*d.W];if(!v)continue;const dn=v>20,a=(dn?v-20:v)*.045;g.fillStyle=dn?`rgba(80,120,255,${a.toFixed(3)})`:`rgba(255,200,90,${a.toFixed(3)})`;g.fillRect(X(x),Y(y),z,z)}});

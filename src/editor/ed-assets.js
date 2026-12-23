@@ -40,4 +40,4 @@ function edTexPrev(){const d=ED.doc,T=edAssets().tex;if(!T.length)return null;co
 ED_DRAW.unshift((g,X,Y,z,d,RV)=>{if(RV||edHid('g'))return;const c=ED.drag&&ED.drag.paint&&ED.tool==='tex'?(ED.txPrev&&ED.txPrev.c):edTexPrev();if(c){g.imageSmoothingEnabled=false;g.globalAlpha=ED.tool==='tex'?.8:.4/* a wash under the map's marks; stronger while painting it */;g.drawImage(c,X(0),Y(0),d.W*z,d.H*z);g.globalAlpha=1}
   if(ED.drag&&ED.tool==='tex'){/* while painting: the tiles just painted, tinted, until the sheet is made again */g.fillStyle='rgba(201,161,74,.35)';const A=ED.lay.g;for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++)if(A[x+y*d.W]&&!(ED.txPrev&&ED.txPrev.g&&ED.txPrev.g[x+y*d.W]===A[x+y*d.W]))g.fillRect(X(x),Y(y),z,z)}});
 ED_DRAW[0].under=1;
-ED_TIP.tex='Paint the texture picked in Textures · higher rank creeps over lower · Ctrl+drag takes it away';
+ED_TIP.tex='Paint the texture picked in Textures · higher rank creeps over lower · Ctrl+drag deletes it';
