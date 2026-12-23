@@ -29,8 +29,9 @@ function limbGrow(l,h){const k=clamp(h/LIMB_TALL,1,3);return l.k!=='legs'||k===1
 /* a long leg: thigh and shin of one length, the knee wherever they meet. Standing, a slight bend; stepping, one foot reaches forward just clear of the
    ground, its knee low and barely bent, the other pushes off
    behind: knee under the body, shin slanting back, heel up and toes down. A pair of hind legs bends the other way */
+const LIMB_FORE=.6;/* the front foot goes this much of what the back one does: it sets down just ahead of the body, it doesn't kick out */
 const limbReach=(l,four)=>Math.round(l.len*(four?.35:.5));
-function limbStride(l,s,at,w,hind,four){const[x,y,z]=at,F=limbReach(l,four),toe=w<0?four?1:Math.max(2,Math.round(l.len*.25)):0/* how far its heel is off the ground, the toes still on it */,up=toe||(w>0?Math.max(1,Math.round(l.len*.1)):0),foot=[x+w*F,y,l.thick/2+up],dx=foot[0]-x,dy=foot[1]-y,dz=foot[2]-z,D=Math.hypot(dx,dy,dz)||1,
+function limbStride(l,s,at,w,hind,four){const[x,y,z]=at,F=limbReach(l,four),toe=w<0?four?1:Math.max(2,Math.round(l.len*.25)):0/* how far its heel is off the ground, the toes still on it */,up=toe||(w>0?Math.max(1,Math.round(l.len*.1)):0),foot=[x+(w>0?F*LIMB_FORE:-F*Math.abs(w)),y,l.thick/2+up],dx=foot[0]-x,dy=foot[1]-y,dz=foot[2]-z,D=Math.hypot(dx,dy,dz)||1,
     half=Math.hypot(z-l.thick/2,1)*.53,b=Math.sqrt(Math.max(0,half*half-D*D/4)),dir=hind?-1:1,/* the knee bends forward, never out to the side: no bow legs */kx=-dz/D*dir,kz=dx/D*dir;
   const q=toe?.65:.92,J=[at,[x+dx/2+kx*b*q,y+dy/2,z+dz/2+kz*b*q],foot];J.toe=toe;return J}
 /* a grab goes down to him: a body whose arms are fixed on higher than they can reach him from bows over them as it lunges and holds, and sinks on its
@@ -77,7 +78,7 @@ function limbGrid(sp,v,step,arm){const key=v+'|'+step+'|'+arm;let G=sp.LG.get(ke
   G={M,S,W:Wd,H:Hd,ramp:{...B.ramp,z:LIMB_CLAW}};sp.LG.set(key,G);return G}
 /* what the limbs need of a body's five facings once they are drawn: its commonest colour, the facing its limbs are placed on, how far they reach out */
 function limbSetup(sp,d){sp.limbs=limbRead(d.limbs).map(l=>limbGrow(l,d.tall));sp.LG=new Map();sp.front=d.view==='side'?2:0;const c={};for(const m of sp.G[sp.front].M)if(m&&m!=='K')c[m]=(c[m]||0)+1;sp.main=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||'K';
-  {const g=sp.limbs.filter(l=>l.k==='legs'),four=g.length>1,F=g[0]&&g[0].len>=LIMB_LONG?limbReach(g[0],four):0;sp.beat=F?clamp(5/F,.55,1):1;/* a longer stride, fewer steps */sp.foot=sp.limbs.length?Math.max(6,...g.filter(l=>l.len>=LIMB_LONG).map(l=>Math.ceil(l.thick/2+limbReach(l,four)*LIMB_DEPTH)+2)):0}sp.up=Math.max(0,...sp.limbs.filter(l=>l.k==='legs').map(l=>l.len));sp.out=Math.max(0,...sp.limbs.map(l=>l.len+l.thick/2+3));sp.arm=Math.max(0,...sp.limbs.filter(l=>l.k==='arms').map(l=>l.len));limbBow(sp,d)}
+  {const g=sp.limbs.filter(l=>l.k==='legs'),four=g.length>1,F=g[0]&&g[0].len>=LIMB_LONG?limbReach(g[0],four):0;sp.beat=F?clamp(5/(F*(1+LIMB_FORE)/2),.55,1):1;/* a longer stride, fewer steps */sp.foot=sp.limbs.length?Math.max(6,...g.filter(l=>l.len>=LIMB_LONG).map(l=>Math.ceil(l.thick/2+limbReach(l,four)*LIMB_DEPTH)+2)):0}sp.up=Math.max(0,...sp.limbs.filter(l=>l.k==='legs').map(l=>l.len));sp.out=Math.max(0,...sp.limbs.map(l=>l.len+l.thick/2+3));sp.arm=Math.max(0,...sp.limbs.filter(l=>l.k==='arms').map(l=>l.len));limbBow(sp,d)}
 // ---- the first creature made of them: a lump of clay and root that toddles up and takes hold of you
 const HOMUN={id:'homunculus',name:'Homunculus',view:'front',img:{S:/*@PNG art/homunculus.png@*/},flip:{},cut:0,tall:17,beh:'walk',hp:90,dmg:1,sp:3,n:3,limbs:[limbNew('legs'),limbNew('arms')]};
 piece('homunculus',{kind:'creature',label:'Homunculus (clay and root, limbs on circle joints)',studio:['homunculus'],drawnBy:'drawProto via protoQueue (creatures/proto.js), limbs by creatures/limbs.js',

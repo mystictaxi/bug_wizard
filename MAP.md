@@ -392,7 +392,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/salamander.js` | 108 | salas, SL, SL_RAMP, SL_WALK, salParts, SL_COLS, salCol, salSpot, salGrid, salArt, salWet, drawSala, salaLive, salaAt, hurtSala, salPool, salFree, salaPlace, salaUpdate, salaStudio, salaQueue |
 | `creatures/beetle-mount.js` | 111 | mounts, MT, MT_RAMP, MT_WALK, mtParts, MT_COLS, mtGrid, mtArt, mountAt, mountSpot, drawMount, mountQueue, mountUnder, mountBack, mountWith, mountReins, mountRider, mountOver, mountNoGo, mountTileAt, mountKeepDry, MT_HOP, mountHop, mountPlace, mountAct, mountOn, mountOff, mountFoes, mountTick, mountCrush |
 | `creatures/eye-roller.js` | 118 | rollers, RL, RL_RAMP, RL_SPK, RL_TILT, rolParts, RL_W, RL_COLS, rolGrid, rolArt, drawRoller, rollerQueue, rolFree, rollerLive, rolWatched, hurtRoller, rollerPlace, rolMove, rolRing, rolBored, rolGo, rolStudio, rollerUpdate |
-| `creatures/limbs.js` | 86 | LIMB, LIMB_MAX, limbNew, limbLegs, limbName, limbHas, limbRead, LIMB_ARM, LIMB_STEP, limbPose, LIMB_TALL, limbGrow, limbReach, limbStride, GRAB_AT, limbBow, limbDown, bowAt, bowGrid, limbJoints, limbGrid, limbSetup, HOMUN |
+| `creatures/limbs.js` | 87 | LIMB, LIMB_MAX, limbNew, limbLegs, limbName, limbHas, limbRead, LIMB_ARM, LIMB_STEP, limbPose, LIMB_TALL, limbGrow, LIMB_FORE, limbReach, limbStride, GRAB_AT, limbBow, limbDown, bowAt, bowGrid, limbJoints, limbGrid, limbSetup, HOMUN |
 | `creatures/balls.js` | 29 | BALL, ballsNew, ballsRead, ballFace, ballStack, ballsTall, ballGrids |
 | `creatures/spit.js` | 35 | SPIT_G, SPIT_FX, SPIT_T, spitNew, spitRead, spitThrow, spitTick, spitHit, spitArt, drawPrShot |
 | `creatures/pack.js` | 27 | PACK, PKS, packLeave, packTick, packMove |
