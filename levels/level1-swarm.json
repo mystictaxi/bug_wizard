@@ -1,14 +1,14 @@
 {
   "_notes": [
     "the swarm test room",
-    "the swarm room: 66 x 56 (was 52 x 46), room to move"
+    "the swarm room: 30 x 24, the size of the castle's nest rooms (was 66 x 56)"
   ],
-  "W": 78,
-  "H": 72,
-  "start": [39.5, 60.5],
-  "supply": [10.5, 60.5],
+  "W": 42,
+  "H": 38,
+  "start": [21.5, 28.5],
+  "supply": [8.5, 28.5],
   "regions": [
-    {"id": "arena", "name": "Swarm room", "kind": "room", "grade": "arena", "role": "quiet", "wing": "center", "rot": 1, "rects": [[6, 8, 66, 56]]}
+    {"id": "arena", "name": "Swarm room", "kind": "room", "grade": "arena", "role": "quiet", "wing": "center", "rot": 1, "rects": [[6, 8, 30, 24]]}
   ],
   "ground": [],
   "doors": [],
