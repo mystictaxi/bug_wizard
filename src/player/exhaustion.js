@@ -44,7 +44,7 @@ function tireScatter(){if(!tireOn()||TWM)return;const fm=manaFloor();let fl=0;fo
 const TIRE_COL='#9a4ad8',TIRE_FULL='#a895de',TIRE_EMP='#2a2232';
 function tireBarCol(){return P.tired>=100&&Math.floor(t*3)%2?TIRE_FULL:TIRE_COL}
 function tireName(){return P.tired>=100?'exhaustion: worn out':'exhaustion'}
-function tirePanel(c,x,y,w){/* always shown, every map */const px=2,h=8;invReg('tired',tireName(),x,y,w,h,null);
+function tirePanel(c,x,y,w,hh){/* always shown, every map */const px=2,h=hh||8;invReg('tired',tireName(),x,y,w,h,null);
   c.fillStyle='#000';c.fillRect(x-2,y-2,w+4,h+4);c.fillStyle=TIRE_EMP;c.fillRect(x,y,w,h);const fw=Math.round(w*clamp((P.tired||0)/100,0,1)/px)*px;c.fillStyle=tireBarCol();c.fillRect(x,y,fw,h);c.fillStyle='rgba(255,255,255,.28)';c.fillRect(x,y,fw,px);return y+h+12}/* the tonics are drawn lower in the panel, only the ones carried (nes-hud.js) */
 const tonicName=()=>P.tired>0?'tonic: drink it\ntakes a little exhaustion off':'tonic';
 function tireKitsRow(c,x,y,px){const n=P.kits||0,s=11*px+6;for(let i=0;i<n;i++){const bx=x+i*(s+8);invIcon(c,'kit',bx+3,y+3,px);
