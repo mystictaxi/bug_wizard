@@ -2,7 +2,7 @@
 // until the view leaves it or a tile under it changes (solid hashed each frame); stairs lit by LX/LY also rebuild when that light moves
 const FLC={c:null,lx:0};
 function floorStatic(i0,i1,j0,j1){const vis=(x,y,m=1)=>x>i0-m&&x<i1+m&&y>j0-m&&y<j1+m;FLC.lx=0;
-  drawFloorTex(i0,i1,j0,j1);drawBalcFloor(i0,i1,j0,j1,0);drawSWinPools(i0,i1,j0,j1);if(PO().floor){ctx.fillStyle='rgba(40,36,58,.45)';ctx.fillRect(X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS)}
+  drawFloorTex(i0,i1,j0,j1);pmFloorDraw(i0,i1,j0,j1);drawBalcFloor(i0,i1,j0,j1,0);drawSWinPools(i0,i1,j0,j1);if(PO().floor){ctx.fillStyle='rgba(40,36,58,.45)';ctx.fillRect(X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS)}
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v===1||v===12)continue;const x=X(i),y=Y(j);
     if(v===9){ctx.fillStyle='#010103';ctx.fillRect(x,y,TS,TS);continue}
     if(L1M&&grandMask&&!v&&!lvl[k])l1Contact(x,y,k);

@@ -326,7 +326,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/bones.js` | 67 | BSPR, SKM, skmCode, boneSpr, drawBones, boneSprite |
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
 | `outdoors/painted.js` | 139 | PM_CH, PM, pmDecode, pmEncode, PM_RL, pmRle, pmUnrle, pmSamples, pmField, pmF, pmN, pmLayout, PM_WE, wallPush, pmGrass, pmTreeN, pmTreeOk, PM_WATER, pmPonds, pmWallBare, pmShoreClear, pmDeepField, deepAt, deepPush, pmDeep, pmWaterEdge, pmPondRim, pmStreams, pmStreamCut, PMW, pmWall, pmCanopy, pmPush, PM_TK, PM_ROCKS, pmTreeLook, pmTreeOf, pmTrunk, pmEdits |
-| `outdoors/painted-ground.js` | 44 | PMG, PMG_B, PMG_IMG, pmImg, PMG_BI, pmTexSrc, pmTexBake, pmGroundCells, pmGroundDraw |
+| `outdoors/painted-ground.js` | 49 | PMG, PMG_B, PMG_IMG, pmImg, PMG_BI, pmTexSrc, pmTexBake, pmGroundCells, pmGroundDraw, pmSheetDraw, pmFloorDraw |
 | `outdoors/painted-pieces.js` | 55 | PC_PLANT, pcFind, PC_C, pcCanvas, pcCells, pcPlace, pcDrawAt, pcDraw, pcBox, pcWide, pcFillSwap, PC_LIGHT, pcLights, pcLightDraw, PC_PL, pmPlants |
 | `outdoors/painted-heights.js` | 241 | PMH, PMH_MAX, pmLv, pmBehind, pmBehindLv, pmBehindFix, pmFlatBehind, pmHasH, pmLedges, pmSlopes, pmSlJ, pmSlopeZ, PM_BLD, pmBoulder, pmSlopeArt, pmEdgeDraw, PM_RIMC, pmHash, pmArc, PM_RIMR, pmRimLay, PM_SW, pmNoise, pmSweep, PM_RIMRAMP, pmRimDraw, pmCliffSkin, pmBreath, PMHL, pmHillsLay, pmHillAt, pmHillDraw, pmSideFit, PMBK, pmBK, pmBackOk, pmBackTrack, pmBackDrop, pmGroundLv, pmBackDepth |
 | `outdoors/painted-lines.js` | 51 | PML, pmEs, pmVisF, pmLinesLay, pmTiles, pmLinesAfter, pmLinesFloor, pmPlankArt, pmFenceArt, pmFenceDraw |
@@ -378,7 +378,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/undead/ghoul.js` | 163 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, GH_GAP, ghoulPlace, ghoulRing, GH_LURE, ghoulLights, ghoulLureFind, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulUpdate, ghoulStudio |
 | `creatures/undead/ghoul-pack.js` | 34 | GPACK, ghoulPackChaser, ghoulPackTick, ghoulWalkClr, ghoulPackSteer |
 | `creatures/shade-test.js` | 6 | SHB, shadeBlack |
-| `creatures/pixel-model.js` | 40 | pmGrid, pmBlot, pmBlackBody, pmLit, pmYaw, pmFacing, PM_ANG, pmLight |
+| `creatures/pixel-model.js` | 45 | pmGrid, pmBlot, pmBlackBody, PM_RAMPS, pmShade, pmRamp, pmLit, pmYaw, pmFacing, PM_ANG, pmLight |
 | `creatures/sprite-sheet.js` | 16 | sprKey, sprSheet |
 | `player/wizard.js` | 89 | WZ_RAMP, WZ_W, WZ_COLS, WZ, WZ_BCOLS, wizGrid, wizBall, wizLit, wizNear, wizPackRim, wizArt, wizRed, WIZP, BOTH, wizWind, wizTalk, WZ_RS, wizBladeTone, wizRestSword, WZ_GLOVE, WZ_WH, wizPlayerCol, wizSword, wizPlayer, wizRoom |
 | `player/shield.js` | 43 | SHD, guardUp, guardWeight, guardStops, guardTick, SHD_ART, SHD_REST, shieldAt, shieldCell, shieldLayer |
@@ -392,7 +392,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/salamander.js` | 108 | salas, SL, SL_RAMP, SL_WALK, salParts, SL_COLS, salCol, salSpot, salGrid, salArt, salWet, drawSala, salaLive, salaAt, hurtSala, salPool, salFree, salaPlace, salaUpdate, salaStudio, salaQueue |
 | `creatures/beetle-mount.js` | 111 | mounts, MT, MT_RAMP, MT_WALK, mtParts, MT_COLS, mtGrid, mtArt, mountAt, mountSpot, drawMount, mountQueue, mountUnder, mountBack, mountWith, mountReins, mountRider, mountOver, mountNoGo, mountTileAt, mountKeepDry, MT_HOP, mountHop, mountPlace, mountAct, mountOn, mountOff, mountFoes, mountTick, mountCrush |
 | `creatures/eye-roller.js` | 118 | rollers, RL, RL_RAMP, RL_SPK, RL_TILT, rolParts, RL_W, RL_COLS, rolGrid, rolArt, drawRoller, rollerQueue, rolFree, rollerLive, rolWatched, hurtRoller, rollerPlace, rolMove, rolRing, rolBored, rolGo, rolStudio, rollerUpdate |
-| `creatures/limbs.js` | 56 | LIMB, LIMB_MAX, limbNew, limbHas, limbRead, LIMB_ARM, LIMB_STEP, limbPose, limbJoints, limbGrid, limbSetup, HOMUN |
+| `creatures/limbs.js` | 61 | LIMB, LIMB_MAX, limbNew, limbLegs, limbName, limbHas, limbRead, LIMB_ARM, LIMB_STEP, limbPose, limbJoints, limbGrid, limbSetup, HOMUN |
 | `creatures/pack.js` | 27 | PACK, PKS, packLeave, packTick, packMove |
 | `creatures/proto.js` | 148 | protos, PR_ROWS, PRB, protoNew, PRL, protoAll, protoKeep, protoSave, protoDel, PR_MAX, protoPix, protoFit, protoFile, protoCut, PR_PAL, protoNear, PR_MATS, protoCells, protoBack, protoTurn, protoLine, PR_G, protoSprite, protoArt, drawProto, drawPrShot, protoQueue, protoSpawn, hurtProto, protoStep, protoReach, protoHit, protoPacks, protoUpdate |
 | `creatures/monster-edits.js` | 52 | MON, MONK, monOwn, monId, monDress, monAll, monPre, monPost, monDmg, MON_BLACK, monSwap, monRamp, monSw, monCols, MON_HP, monCol, monRead, monReadVar, HOMUN0, monHomun, monTake, monDbP, monDb, monPlain, monSave, monLoad |
@@ -437,6 +437,6 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `editor/ed-swarm.js` | 28 | ED_SWZ, edSwarms, edSwGround, edSwAt, edSwSnap |
 | `editor/ed-check.js` | 13 | edCheckRun, edLook |
 | `ui/lights-switch.js` | 6 | looksOn, looksBtn |
-| `modes/arena.js` | 164 | L1AR, ARENA, ARN, ARN_KINDS, ARN_HOW, arenaSpot, arenaPut, arenaDef, arenaName, arenaAdd, arenaLive, arenaClear, arenaRound, arenaStart, arenaTick, arenaDeath, arenaHeld, ARN_CSS, arenaUI, arenaOpen, arenaDraw, arenaFight, arenaMine, arenaSlot0, ARN_SL, arenaMake, arenaPrev, arenaLimbs, arenaPins, arenaPin, arenaKeep, arenaMsg, arenaPick, arenaPic, arenaSel, arenaClick, arenaRead, arenaInput, arenaDrop, arenaEdit, ARN_ML, arenaMon, arenaSaves, arenaColsOf, arenaCols, arenaMonPrev, arenaMonInput, arenaNew, arenaSaved, arenaMonClick |
+| `modes/arena.js` | 177 | L1AR, ARENA, ARN, ARN_KINDS, ARN_HOW, arenaSpot, arenaPut, arenaDef, arenaName, arenaAdd, arenaLive, arenaClear, arenaRound, arenaStart, arenaTick, arenaDeath, arenaHeld, ARN_CSS, arenaUI, arenaOpen, arenaDraw, arenaFight, arenaMine, arenaSlot0, ARN_SL, arenaMake, arenaPrev, arenaLimbs, arenaPins, arenaPin, arenaKeep, arenaMsg, arenaPick, arenaPic, arenaSel, arenaClick, arenaRead, arenaInput, arenaTexKey, arenaTexs, arenaFloor, arenaFloors, arenaDrop, arenaEdit, ARN_ML, arenaMon, arenaSaves, arenaColsOf, arenaCols, arenaMonPrev, arenaMonInput, arenaNew, arenaSaved, arenaMonClick |
 | `debug/frame-guard.js` | 7 | errShow |
 | `core/boot.js` | 5 | — |

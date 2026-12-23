@@ -2,17 +2,21 @@
 // short pieces between them: shoulder, elbow, hand. A pose is only where the circles sit, worked out in the creature's own space (x forward, y to its
 // right, z up, art px) and turned with it, so one limb serves every facing and a limb never changes length. The poses are stepped: the drawing snaps
 // from one to the next on whole pixels, every limb on the same beat, nothing in between. Walk: still, step, still, other step; attack: wind-up, strike.
-//   a limb (def.limbs, each a mirrored pair): {k 'legs'|'arms', x 0-1 across the picture (its left half; anywhere on a side view), y 0-1 down it, len, thick (art px)}
+//   a limb (def.limbs, each a mirrored pair): {k 'legs'|'arms', x 0-1 across the picture (its left half; anywhere on a side view), y 0-1 down it, f -1 to 1 how far
+//     forward of its middle (on a side view x is that, and w 0-1 how far out to its side), len, thick (art px)}
 // What a limb brings: legs lift the body off the ground and carry it; arms make its lunge a grab (creatures/grab.js).
 const LIMB={
   legs:{nm:'Legs',d:'it walks on them',len:[3,14],n0:{x:.24,y:.88,len:5,thick:4}},
   arms:{nm:'Grabbing arms',d:'its lunge takes hold of you',len:[6,18],n0:{x:.04,y:.4,len:9,thick:4}}};
 const LIMB_MAX=4,LIMB_THICK=[2,8],LIMB_DEPTH=.35/* how far down the screen a pixel toward you is */,LIMB_CLAW=['#0a0a14','#7c533e','#b89a52','#b89a52'];
 const limbNew=k=>({k,...LIMB[k].n0});
+/* the pairs of legs set out along the body, the first at the front: one pair in the middle, two make it a quadruped, more are spread evenly between */
+function limbLegs(d){const L=d.limbs.filter(l=>l.k==='legs'),n=L.length,a=L[0];L.forEach((l,j)=>{const f=n>1?.62-1.24*j/(n-1):0;if(d.view==='side')l.x=n>1?.5+f/2:.5;else{l.f=f;l.x=Math.min(l.x,.3)}l.y=a.y;l.len=a.len;l.thick=n>1?Math.min(a.thick,4):a.thick})}
+const limbName=(L,i)=>{const l=L[i],legs=L.filter(q=>q.k==='legs'),j=legs.indexOf(l);return l.k!=='legs'||legs.length<2?LIMB[l.k].nm:legs.length===2?(j?'Hind legs':'Front legs'):'Legs '+(j+1)};
 const limbHas=(d,k)=>!!d.limbs&&d.limbs.some(l=>l.k===k);
 /* limbs read from a file or a map: only what a limb has, each in its range */
 function limbRead(L){if(!Array.isArray(L))return[];const n=(v,a,b,f)=>isFinite(+v)?clamp(+v,a,b):f;
-  return L.filter(l=>l&&Object.hasOwn(LIMB,l.k)).slice(0,LIMB_MAX).map(l=>{const D=LIMB[l.k],o=D.n0;return{k:l.k,x:n(l.x,0,1,o.x),y:n(l.y,0,1,o.y),len:n(l.len,...D.len,o.len),thick:n(l.thick,...LIMB_THICK,o.thick)}})}
+  return L.filter(l=>l&&Object.hasOwn(LIMB,l.k)).slice(0,LIMB_MAX).map(l=>{const D=LIMB[l.k],o=D.n0;return{k:l.k,x:n(l.x,0,1,o.x),y:n(l.y,0,1,o.y),f:n(l.f,-1,1,0),...(l.w!=null&&isFinite(+l.w)?{w:clamp(+l.w,0,1)}:{}),len:n(l.len,...D.len,o.len),thick:n(l.thick,...LIMB_THICK,o.thick)}})}
 /* the arms' poses: which way the upper arm and the forearm point [forward, outward, up]; st 1, -1: the walk's two steps */
 const LIMB_ARM={still:[[0,.6,-.8],[.4,.05,-.9]],fore:[[.55,.4,-.7],[.85,0,-.4]],back:[[-.5,.45,-.7],[0,.1,-1]],wind:[[-.3,.75,.6],[.15,.3,.95]],strike:[[.9,.4,.1],[1,-.2,-.1]],hold:[[.75,.65,0],[.7,-.75,-.1]]};
 const LIMB_STEP=[0,1,0,-1];/* the walk's four beats */
@@ -20,9 +24,10 @@ const LIMB_STEP=[0,1,0,-1];/* the walk's four beats */
 function limbPose(e){return[e.mv||e.st==='rush'?LIMB_STEP[Math.floor(e.fr||0)&3]:0,e.st==='wind'?'wind':e.st==='rush'||e.st==='air'?'strike':e.st==='hold'?'hold':'']}
 /* a limb's circles [x,y,z] for one side (s 1 its right, -1 its left), from where it is fixed on */
 function limbJoints(l,s,at,step,arm,i){const[x,y,z]=at;
-  if(l.k==='legs'){const w=step*s*(i%2?-1:1)/* a second pair steps the other way round */,f=w*Math.min(4,l.len*.6+1),foot=[x+f,y+s,l.thick/2+(w>0?1:0)];return[at,[(x+foot[0])/2+1,y+s*1.5,(z+foot[2])/2],foot]}
+  if(l.k==='legs'){const w=step*s*(i%2?-1:1)/* the next pair back steps the other way round: a quadruped trots */,f=w*Math.min(4,l.len*.6+1),up=w>0?clamp(Math.round(l.len*.7),3,6):0/* the foot that steps is lifted clear of the ground, so the stride shows from the front too; the other stays planted */,foot=[x+f,y+s,l.thick/2+up];return[at,[(x+foot[0])/2+(i?-1:1)*(up?2:1)/* hind knees bend back */,y+s*(up?2.5:1.5),(z+foot[2])/2+(up?1:0)],foot]}
   const A=LIMB_ARM[arm||(step?step*s<0?'fore':'back':'still')],J=[at];for(const[a,b,c]of A){const p=J[J.length-1],q=l.len/2/Math.hypot(a,b,c);J.push([p[0]+a*q,p[1]+s*b*q,p[2]+c*q])}
   const h=J[2];if(h[2]<2)h[2]=2;/* a hand never goes into the ground */return J}
+/* how far out to its side a limb sits on a body drawn from the side */const limbOut=(l,F)=>l.w==null?Math.min(F.W*.25,5):l.w*F.W/2;
 /* the creature whole: its body's drawing for this facing (v 0-4: S to N) with its limbs behind and in front of it. The grid is wider and taller than the
    body by the limbs' reach, sp.foot rows of it below the ground line */
 function limbGrid(sp,v,step,arm){const key=v+'|'+step+'|'+arm;let G=sp.LG.get(key);if(G)return G;const B=sp.G[v],L=sp.limbs,ang=sp.side[v]?0:PM_ANG[v],ca=Math.cos(ang),sa=Math.sin(ang),
@@ -30,7 +35,7 @@ function limbGrid(sp,v,step,arm){const key=v+'|'+step+'|'+arm;let G=sp.LG.get(ke
     Wd=B.W+mg*2,gr=mg+B.H-1+up/* the ground's row */,Hd=gr+1+foot,n=Wd*Hd,cx=mg+(B.W-1)/2,dip=step&&legs.length?1:0/* it sinks a pixel into each step */,M=new Array(n).fill(''),S=new Uint8Array(n);
   /* a limb on its own, before it is laid down: its cells, tones (the underside in shadow) and where it joins the body */
   const F=sp.G[sp.front],mat=sp.main,layers=[];
-  L.forEach((l,i)=>{for(const s of[-1,1]){const off=(.5-l.x)*(F.W-2),z=(1-l.y)*(F.H-2)+up-dip,at=sp.front===2?[-off,s*Math.min(F.W*.25,5),z]:[0,s*off,z],J=limbJoints(l,s,at,step,arm,i),
+  L.forEach((l,i)=>{for(const s of[-1,1]){const off=(.5-l.x)*(F.W-2),z=(1-l.y)*(F.H-2)+up-dip,at=sp.front===2?[-off,s*limbOut(l,F),z]:[(l.f||0)*(F.W-2)/2,s*off,z],J=limbJoints(l,s,at,step,arm,l.k==='legs'?legs.indexOf(l):i),
       P=J.map(([a,b,c])=>[Math.round(cx+a*ca-b*sa),Math.round(gr-c+(a*sa+b*ca)*LIMB_DEPTH)]),near=J.reduce((q,[a,b])=>q+a*sa+b*ca,0)/3,C=new Map(),r=l.thick/2,
       disc=(x,y,q,m)=>{for(let b=-Math.ceil(q);b<=Math.ceil(q);b++)for(let a=-Math.ceil(q);a<=Math.ceil(q);a++)if(a*a+b*b<=q*q+.3){const X0=Math.round(x)+a,Y0=Math.round(y)+b;if(X0<1||Y0<1||X0>=Wd-1||Y0>=Hd-1)continue;const k=X0+Y0*Wd,t0=b>q*.35?1:2,o=C.get(k);if(!o||o[1]<t0||m!==mat)C.set(k,[m,t0])}};
       for(let j=0;j<2;j++){const[x0,y0]=P[j],[x1,y1]=P[j+1],m=Math.max(1,Math.abs(x1-x0),Math.abs(y1-y0));for(let q=0;q<=m;q++)disc(x0+(x1-x0)*q/m,y0+(y1-y0)*q/m,Math.max(.5,r-1),mat)}
