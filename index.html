@@ -2631,7 +2631,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'44abcb93',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'65cf9c12',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -11430,7 +11430,7 @@ function gBonesTick(dt){const G=typeof gard!=='undefined'&&gard;if(!G||!G.bones|
    75 tiles or so of water, one big for every 3 small), and never none: even a small pool has one. Each body of water is found by its tiles (G.wet). */
 function stridPonds(G,SW,PER){const rn=gRng(40961),seen=new Uint8Array(N);
   for(let k0=0;k0<N;k0++){if(!G.wet[k0]||seen[k0])continue;const T=[k0],st=[k0];seen[k0]=1;while(st.length){const q=st.pop(),x=q%W,y=q/W|0;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const n=xx+yy*W;if(G.wet[n]&&!seen[n]){seen[n]=1;st.push(n);T.push(n)}}}
-    if(SW&&T.some(k=>gPondD(SW,k%W+.5,(k/W|0)+.5)<.8))continue;/* the swamp's own, placed above */if(G.strmId&&T.some(k=>G.strmId[k]))continue;/* no striders on a stream */
+    if(SW&&T.some(k=>gPondD(SW,k%W+.5,(k/W|0)+.5)<.8))continue;/* the swamp's own, placed above */if(G.strmId&&T.some(k=>G.strmId[k]))continue;/* no striders on a stream */if(G.pz&&T.some(k=>G.pz[k]===4||G.pz[k]===5))continue;/* none on a painted lake or the sea (Gage, Dec 22) */
     const open=T.filter(k=>!solid[k]&&G.wet[k-1]&&G.wet[k+1]&&G.wet[k-W]&&G.wet[k+W]),spots=open.length?open:T.filter(k=>!solid[k]);if(!spots.length)continue;
     const nS=Math.max(1,Math.round(T.length/Math.PI/PER)),nB=Math.floor(nS/3);
     for(let q=0,tr=0;q<nS+nB&&tr<300;tr++){const k=spots[Math.floor(rn()*spots.length)],x=k%W+.25+rn()*.5,y=(k/W|0)+.25+rn()*.5,big=q<nB?1:0;
