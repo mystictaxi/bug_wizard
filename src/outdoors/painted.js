@@ -59,6 +59,9 @@ function pmPonds(G,mark){const Z=G.pz,M=new Uint8Array(N);for(let k=0;k<N;k++)M[
     G.pools.push({x:(x0+x1+1)/2,y:(y0+y1+1)/2,r:Math.max(x1-x0+1,y1-y0+1)/2,sx:1,tiled:1,pt:1,b:[x0,y0,x1,y1],kind})}
   pmDeep(G)}
 /* round a lake and the sea the shore is bare (Gage): no grass, weeds or plants within PMWD.clear tiles of the water (ragged), nor in its shallows; run after the plant brushes */
+/* nothing grows inside the wall: painted grass or plants there made the wall read as open ground (Gage) */
+function pmWallBare(G){const B=new Uint8Array(N);let any=0;for(let k=0;k<N;k++)if(solid[k]===11&&G.creep&&G.creep[k]){B[k]=1;any=1;G.grass[k]=0;if(G.weed)G.weed[k]=0}
+  if(any&&G.cust)G.cust=G.cust.filter(p=>!(p.q&&p.q.kind==='plant'&&B[Math.floor(p.x)+Math.floor(p.y)*W]))}
 function pmShoreClear(G){if(!G.pools)return;const wi=2+FLOORK.indexOf('water'),R=PMWD.clear,Z=G.pz,C=new Uint8Array(N);let any=0;
   for(const Q of G.pools){if(!Q.pt||Q.kind==='pond')continue;const[x0,y0,x1,y1]=Q.b;for(let y=Math.max(0,y0-R-1);y<=Math.min(H-1,y1+R+1);y++)for(let x=Math.max(0,x0-R-1);x<=Math.min(W-1,x1+R+1);x++){const k=x+y*W;if(C[k])continue;
     let d=9,ds=9;for(let b=-R-1;b<=R+1;b++)for(let a=-R-1;a<=R+1;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const q=xx+yy*W;if(flOv[q]===wi)if(Z[q]===4)d=Math.min(d,Math.hypot(a,b));else if(Z[q]===5)ds=Math.min(ds,Math.hypot(a,b))}
@@ -103,9 +106,9 @@ function pmStreamCut(P,keep){const out=[];if(!LDG||!LDG.runs){out.push(P.map(q=>
     /* the faces this segment crosses: its lip column */for(let s=0;s<=n;s++){const x=a+(c-a)*s/n,y=b+(d-b)*s/n,k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=N||F[k]!==1||LDG.RP[k])continue;const R=LDG.runs.find(R=>Math.floor(x)>=R.x0&&Math.floor(x)<=R.x1&&R.L[Math.floor(x)-R.x0]===Math.floor(y)-1);if(R&&!cur.falls.some(f=>f.run===R))cur.falls.push({run:R,x:Math.floor(x),l:Math.floor(y)-1,h:R.h,seg:cur.length-1})}
     cur.push([c,d])}
   if(cur.length>=2)out.push(cur);return out.filter(p=>{let L=0;for(let i=0;i+1<p.length;i++)L+=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);return L>=2})}
-// the wood's wall past the painted edge: trunks a tile or two out along the north, two deep along the sides, none on the south (its treetops only)
+// the wood's wall past the painted edge: trunks a tile or two out along the north, two deep along the sides and the south
 const PMW={gap:3.2/* tiles between wall trees in one band */,gapX:2.2/* ... and from a tree in another band */};
-function pmWall(G,rn,TS0){const F=G.edgeF,TK=[1,2,5,9,13],C=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const f=F[x+y*W];if(f>-.5||f<-5.2)continue;const[nx,ny]=pmN(x+.5,y+.5,F);if(ny<-.6)continue;
+function pmWall(G,rn,TS0){const F=G.edgeF,TK=[1,2,5,9,13],C=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const f=F[x+y*W];if(f>-.5||f<-5.2)continue;const[nx,ny]=pmN(x+.5,y+.5,F);/* the south side too, two deep like the sides: in the tilted view it stands in front of you, and a wall with no trunks read as open ground (Gage) */
     const band=ny>.6?(f>=-2&&f<=-.6?0:-1):f>=-3.2&&f<=-1.8?1:f>=-5.2&&f<=-3.8?2:-1;if(band>=0)C.push([x,y,band,nx,ny,f])}
   for(let i=C.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[C[i],C[j]]=[C[j],C[i]]}const put=[];
   for(const[x,y,band,nx,ny,f]of C){if(put.some(q=>Math.hypot(q[0]-x,q[1]-y)<(q[2]===band||q[3]*nx+q[4]*ny<.5?PMW.gap:PMW.gapX)))continue;/* never crowded: apart along a band, and apart from the bands behind and in front too (Gage); where the wall narrows, trees from its other sides keep a band's spacing too (Gage: crammed together) */put.push([x,y,band,nx,ny]);const s=gLookApart(TS0,TK,Math.floor(rn()*TK.length),G.edgeT,x,y,3.5);

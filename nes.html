@@ -2634,7 +2634,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'f5606893',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'e99e96bc',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -3800,6 +3800,7 @@ for(const ev of['pointerdown','pointermove','pointerup','click','contextmenu'])a
   e.stopImmediatePropagation();if(ev!=='pointermove')e.preventDefault()},true);
 // WALL DEBUG (J, in play; or #walldbg in the address): the collision drawn over the finished frame, to check it against what is drawn.
 //   red squares: painted-wall tiles that are solid   orange squares: other solid tiles (trunks, rocks, buildings, fences, deep water)
+//   where he stands (tile x, y) shows in the right panel's corner while it is on (hudCorner), for screenshots (Gage)
 //   yellow dots: the wall's smooth edge he is held at (wallPush)   cyan dots: the deep water's edge (deepPush)   faint grid: every tile
 // Drawn after the palette pass, through tiltPt, so it sits right on the ground in the tilted view (and flat when tilt is off).
 let WALLDBG=/(^|[#&])walldbg\b/.test(location.hash);
@@ -3815,7 +3816,7 @@ function wallDbgDraw(){const G=typeof gard!=='undefined'&&gard;if(!WALLDBG||!G||
     for(let q=0;q<8;q++)for(let p=0;p<8;p++){const wx=i+(p+.5)*st,wy=j+(q+.5)*st;
       if(ed){const a=pmF(wx,wy)-PM_WE;if(a*(pmF(wx+st,wy)-PM_WE)<=0||a*(pmF(wx,wy+st)-PM_WE)<=0){const s=sp(wx,wy);ctx.fillStyle='#f8d040';ctx.fillRect(Math.round(s[0]-dt/2),Math.round(s[1]-dt/2),dt,dt)}}
       if(dp){const a=deepAt(wx,wy)-PMWD.wade;if(a*(deepAt(wx+st,wy)-PMWD.wade)<=0||a*(deepAt(wx,wy+st)-PMWD.wade)<=0){const s=sp(wx,wy);ctx.fillStyle='#40e0f0';ctx.fillRect(Math.round(s[0]-dt/2),Math.round(s[1]-dt/2),dt,dt)}}}}
-  ctx.font=Math.max(6,Math.round(12*dpr))+'px ui-monospace,Menlo,Consolas,monospace';ctx.fillStyle='#f8d040';ctx.fillText('WALL DEBUG (J)  red: wall tiles solid  orange: other solid  yellow: wall edge he stops at  cyan: deep water edge',8*dpr,(VH-12)*dpr);
+  /* where he stands, for screenshots (Gage): tile x, y top left, the key along the bottom */
   ctx.restore()}
 addEventListener('keydown',e=>{if(state!=='play'||STUDIO||(e.target&&e.target.closest&&e.target.closest('input,select,textarea')))return;if(e.key.toLowerCase()==='j'&&!e.ctrlKey&&!e.metaKey){WALLDBG=!WALLDBG;e.stopImmediatePropagation();e.preventDefault()}},true);
 function smash(x,y){const k=x+y*W,v=solid[k];if(v!==2&&v!==3)return;solid[k]=0;if(furn){if(v===3)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)paint(sticky,x+a+.5,y+b+.5,.5,0);furn[k]=0;fburn[k]=0}fieldDirty=true;const cx=x+.5,cy=y+.5;for(let q=0;q<14;q++){const a=Math.random()*6.283,sp=rnd(2,6);debris.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.2,vz:rnd(3,8),life:rnd(.8,1.4),s:rnd(.08,.18),c:Math.random()<.5?'#7a5a34':'#4a331b',spin:rnd(0,6)})}sfx('crack');shake=Math.max(shake,.15);burst(cx,cy,8,'#a07a48',4)}
@@ -7092,6 +7093,7 @@ function hudCorner(side,hy){const U=side?2:1.5,c=ctx,lk=RETRO.nes?(RETRO.m?'nes+
   const put=(s,col,x,y,act)=>{const w=tBigW(s,U);tBig(c,s,x-w,y,U,col,'#000');if(act)hudCorner.b.push({x:x-w-4,y:y-4,w:w+8,h:7*U+8,act})};
   const look=['look: '+lk,RETRO.m?'#ffc070':'#8a7d70',lookCycle],snd=[muted?'sound off':'sound on',muted?'#8a7d70':'#9fe6e0',()=>setMute(!muted)],spd=['speed ×'+SPD,SPD>1?'#ffc070':'#8a7d70',setSpd],mn=['menu','#c9b8a0',pauseGame];
   if(PFM.fps){/* the frame counter: the screen's bottom right corner, over MENU on the side panels */const f=PFM.fps+' fps';if(side)put(f,'#8a7d70',R,VH-10-7*U-(INV.on?6:1)*10*U);else put(f,'#8a7d70',R,VH-10-7*U)}
+  if(typeof WALLDBG!=='undefined'&&WALLDBG&&state==='play'){/* the wall debug view (J): the tile he stands on, so a screenshot says where it is */const y=(side?VH-10-7*U-(INV.on?6:1)*10*U:VH-10-7*U)-(PFM.fps?2:1)*10*U;put('tile '+Math.floor(P.x)+', '+Math.floor(P.y),'#f8d040',R,y)}
   if(side){/* playing: just MENU; paused, the menu (with the settings) takes the corner */if(INV.on)invMenuRow(c,R,VH-10-7*U-5*10*U,'right');else put(mn[0],mn[1],R,VH-10-7*U,state==='play'?mn[2]:null);return}
   /* the phone: short words, two to a row */const pl=state==='play';look[0]=lk;snd[0]=muted?'mute':'sound';spd[0]='×'+SPD;
   const y1=VIEW.on?VIEW.y+VIEW.h+HUD_GAP+4:hy+10,y2=y1+10*U;/* a phone: under the view on the right, the minimap being over it */put(snd[0],snd[1],R,y1,pl?snd[2]:null);put(look[0],look[1],R-tBigW(snd[0],U)-6*U,y1,pl?look[2]:null);if(!INV.on)put(mn[0],mn[1],R,y2,pl?mn[2]:null);put(spd[0],spd[1],R-tBigW('menu',U)-6*U,y2,pl?spd[2]:null)}
@@ -10461,6 +10463,9 @@ function pmPonds(G,mark){const Z=G.pz,M=new Uint8Array(N);for(let k=0;k<N;k++)M[
     G.pools.push({x:(x0+x1+1)/2,y:(y0+y1+1)/2,r:Math.max(x1-x0+1,y1-y0+1)/2,sx:1,tiled:1,pt:1,b:[x0,y0,x1,y1],kind})}
   pmDeep(G)}
 /* round a lake and the sea the shore is bare (Gage): no grass, weeds or plants within PMWD.clear tiles of the water (ragged), nor in its shallows; run after the plant brushes */
+/* nothing grows inside the wall: painted grass or plants there made the wall read as open ground (Gage) */
+function pmWallBare(G){const B=new Uint8Array(N);let any=0;for(let k=0;k<N;k++)if(solid[k]===11&&G.creep&&G.creep[k]){B[k]=1;any=1;G.grass[k]=0;if(G.weed)G.weed[k]=0}
+  if(any&&G.cust)G.cust=G.cust.filter(p=>!(p.q&&p.q.kind==='plant'&&B[Math.floor(p.x)+Math.floor(p.y)*W]))}
 function pmShoreClear(G){if(!G.pools)return;const wi=2+FLOORK.indexOf('water'),R=PMWD.clear,Z=G.pz,C=new Uint8Array(N);let any=0;
   for(const Q of G.pools){if(!Q.pt||Q.kind==='pond')continue;const[x0,y0,x1,y1]=Q.b;for(let y=Math.max(0,y0-R-1);y<=Math.min(H-1,y1+R+1);y++)for(let x=Math.max(0,x0-R-1);x<=Math.min(W-1,x1+R+1);x++){const k=x+y*W;if(C[k])continue;
     let d=9,ds=9;for(let b=-R-1;b<=R+1;b++)for(let a=-R-1;a<=R+1;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const q=xx+yy*W;if(flOv[q]===wi)if(Z[q]===4)d=Math.min(d,Math.hypot(a,b));else if(Z[q]===5)ds=Math.min(ds,Math.hypot(a,b))}
@@ -10505,9 +10510,9 @@ function pmStreamCut(P,keep){const out=[];if(!LDG||!LDG.runs){out.push(P.map(q=>
     /* the faces this segment crosses: its lip column */for(let s=0;s<=n;s++){const x=a+(c-a)*s/n,y=b+(d-b)*s/n,k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=N||F[k]!==1||LDG.RP[k])continue;const R=LDG.runs.find(R=>Math.floor(x)>=R.x0&&Math.floor(x)<=R.x1&&R.L[Math.floor(x)-R.x0]===Math.floor(y)-1);if(R&&!cur.falls.some(f=>f.run===R))cur.falls.push({run:R,x:Math.floor(x),l:Math.floor(y)-1,h:R.h,seg:cur.length-1})}
     cur.push([c,d])}
   if(cur.length>=2)out.push(cur);return out.filter(p=>{let L=0;for(let i=0;i+1<p.length;i++)L+=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);return L>=2})}
-// the wood's wall past the painted edge: trunks a tile or two out along the north, two deep along the sides, none on the south (its treetops only)
+// the wood's wall past the painted edge: trunks a tile or two out along the north, two deep along the sides and the south
 const PMW={gap:3.2/* tiles between wall trees in one band */,gapX:2.2/* ... and from a tree in another band */};
-function pmWall(G,rn,TS0){const F=G.edgeF,TK=[1,2,5,9,13],C=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const f=F[x+y*W];if(f>-.5||f<-5.2)continue;const[nx,ny]=pmN(x+.5,y+.5,F);if(ny<-.6)continue;
+function pmWall(G,rn,TS0){const F=G.edgeF,TK=[1,2,5,9,13],C=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const f=F[x+y*W];if(f>-.5||f<-5.2)continue;const[nx,ny]=pmN(x+.5,y+.5,F);/* the south side too, two deep like the sides: in the tilted view it stands in front of you, and a wall with no trunks read as open ground (Gage) */
     const band=ny>.6?(f>=-2&&f<=-.6?0:-1):f>=-3.2&&f<=-1.8?1:f>=-5.2&&f<=-3.8?2:-1;if(band>=0)C.push([x,y,band,nx,ny,f])}
   for(let i=C.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[C[i],C[j]]=[C[j],C[i]]}const put=[];
   for(const[x,y,band,nx,ny,f]of C){if(put.some(q=>Math.hypot(q[0]-x,q[1]-y)<(q[2]===band||q[3]*nx+q[4]*ny<.5?PMW.gap:PMW.gapX)))continue;/* never crowded: apart along a band, and apart from the bands behind and in front too (Gage); where the wall narrows, trees from its other sides keep a band's spacing too (Gage: crammed together) */put.push([x,y,band,nx,ny]);const s=gLookApart(TS0,TK,Math.floor(rn()*TK.length),G.edgeT,x,y,3.5);
@@ -11406,7 +11411,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     const RK=G.rocks.slice().sort(()=>rn()-.5);let nr=0;for(const R of RK){if(nr>=Math.round(2*G.fs))break;const x=R.x+Math.floor(R.w/2),y=R.y+R.d;if(x<rx+1||!fine(x,y,0)||near(x+.5,y))continue;G.skel.push({x:x+.5,y:y+.3,p:'slump',ch:1,fx:rn()<.5?1:-1});clr(x,y);nr++}
     const PS=['sprawl','prone','curl'];for(let q=0,tr=0;q<Math.max(3,Math.round(rw*rh/900))&&tr<2000;tr++){const x=rx+3+Math.floor(rn()*(rw-6)),y=ry+3+Math.floor(rn()*(rh-6));if(!fine(x,y,-1)||near(x+.5,y+.5))continue;G.skel.push({x:x+.5,y:y+.5,p:PS[q%3],ch:1,fx:rn()<.5?1:-1});clr(x,y);q++}}
   gLooseBones(G);/* no lying skeletons: each one is a skull and a couple of loose bones you can kick about (the abbey's own, crypt-flotsam.js) */
-  if(G.pz){pmPlants(G);pmShoreClear(G);pmDeepField(G);pmEdits(G);pcFillSwap(G);pmLinesAfter(G);pmBreath(G)}/* a painted map's hand edits: trees and rocks taken out, moved or added (src/outdoors/painted.js) */
+  if(G.pz){pmPlants(G);pmWallBare(G);pmShoreClear(G);pmDeepField(G);pmEdits(G);pcFillSwap(G);pmLinesAfter(G);pmBreath(G)}/* a painted map's hand edits: trees and rocks taken out, moved or added (src/outdoors/painted.js) */
   // moon shadows: the high north wall throws a long band, the west wall a narrow one; trees, statues and columns throw theirs toward you
   const stamp=(x0,y0,ax,ay,a)=>{for(let y=Math.floor(y0-ay);y<=y0+ay;y++)for(let x=Math.floor(x0-ax);x<=x0+ax;x++){if(x<0||y<0||x>=W||y>=H)continue;const d=Math.hypot((x+.5-x0)/ax,(y+.5-y0)/ay);if(d<1){const k=x+y*W;G.sh[k]=Math.max(G.sh[k],a*Math.min(1,(1-d)*1.6))}}};
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const dN=y-ry+.5,dW=x-rx+.5;G.sh[x+y*W]=Math.max(dN<4?Math.pow(1-dN/4,.7):0,dW<1.8?1-dW/1.8:0)*.9}
