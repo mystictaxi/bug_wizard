@@ -434,6 +434,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `editor/ed-interior.js` | 218 | edInn, ED_IN_T, edTools, ED_IN_COL, edGap, edFloorGo, edFloorAdd, edFloorDel, edInRoomY, edInRows, edFloorTabs, edInMode, edRm, edInFl, edDig, edInD, ED_IN_L, edInQ, edTBox, edInAt, edInDel, edInPick, edInTidy, edNWall, edRoomDel, edRoomNew, edBoxOf, edInStart, edHallSegs, edDoorOk, edDoorAt, edStairAt, edTFit, edTOk, edFurnNew, edCOk, edInMove, edRoomMove, edInCopy, edFurnish, edUnfill, edOpt, edInHead, edOwnF, edTor, edRoomForm, edRoomPanel, edSetRoom, edInStep, edInOn, edFurnForm, edSelP, edInResize, ED_IN_SIZES, edInDraw, edThumbs, edThumbMake, edForces, edInFill |
 | `editor/ed-swarm.js` | 28 | ED_SWZ, edSwarms, edSwGround, edSwAt, edSwSnap |
 | `editor/ed-check.js` | 13 | edCheckRun, edLook |
+| `ui/lights-switch.js` | 6 | looksOn, looksBtn |
 | `modes/arena.js` | 118 | L1AR, ARENA, ARN, ARN_KINDS, ARN_HOW, arenaSpot, arenaPut, arenaAdd, arenaLive, arenaClear, arenaRound, arenaStart, arenaTick, arenaDeath, arenaHeld, ARN_CSS, arenaUI, arenaOpen, arenaDraw, arenaFight, arenaMine, arenaSlot0, ARN_SL, arenaMake, arenaPrev, arenaLimbs, arenaPins, arenaPin, arenaKeep, arenaMsg, arenaPick, arenaPic, arenaSel, arenaClick, arenaRead, arenaInput |
 | `debug/frame-guard.js` | 7 | errShow |
 | `core/boot.js` | 5 | — |

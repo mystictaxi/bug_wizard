@@ -281,6 +281,7 @@ editor/ed-play.js
 editor/ed-interior.js
 editor/ed-swarm.js
 editor/ed-check.js
+ui/lights-switch.js
 modes/arena.js
 debug/frame-guard.js
 core/boot.js

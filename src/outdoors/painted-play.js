@@ -84,7 +84,7 @@ function pmGoMap(name,at){if(pmGoMap.busy)return;pmGoMap.busy=1;const keep={hp:P
     playPainted(d);P.hp=keep.hp;P.mana=keep.mana;charges=keep.charges;P.kits=keep.kits;P.tired=keep.tired;Object.assign(GEAR,keep.G);updBtns&&updBtns()})}
 // at the map's build (reset) and again after a death (death-reset): his facing, the nests, the things, the people, the mist
 function pmPlayReset(){if(!pmDoc()||STUDIO)return;PMCAM=null;const P_=pmPlay();if(P_&&P_.face!=null)P.d8=P_.face;for(const q of(P_&&P_.ev)||[])q._s=null;swarmNestsPlace();pmNestsPlace();pmPicksPlace();pmNpcsPlace();pmDangerGas()}
-function pmPlayTick(dt){if(!pmDoc())return;pmChestTick(dt);pmNpcTick(dt);pmNestTick(dt);pmEvTick(dt)}
+function pmPlayTick(dt){if(!pmDoc())return;looksBtn();pmChestTick(dt);pmNpcTick(dt);pmNestTick(dt);pmEvTick(dt)}
 
 /* a portrait in its frame: until portraits are drawn, the character's head and shoulders, lit, from its own figure */
 function pmPortrait(o,x,y,S){const c=ctx;c.save();c.beginPath();c.rect(x,y,S,S);c.clip();c.imageSmoothingEnabled=false;

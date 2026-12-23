@@ -124,7 +124,7 @@ function inspFrame(){const on=(INSPECT||LABELS)&&state==='play'&&!SCHEM&&!STUDIO
       else h+=`<div class=il style="left:${(a+c)/2}px;top:${b}px">${it.id}</div>`}
     h+=`<div class=hint style="left:8px;top:${VH-30}px">INSPECT · hover to name · click to pin · U unlit ${UNLIT?'ON':'off'} · I or Esc to resume</div>`}
   if(h!==INSP.h){INSP.h=h;r.innerHTML=h}}
-function setUnlit(on){if(!!UNLIT===!!on)return;UNLIT=on?1:0;FSPR.clear();FLC.c=null;if(shadeWall.fc)shadeWall.fc.clear()}// lit sprites and floor are cached: drop them
+function setUnlit(on){if(!!UNLIT===!!on)return;UNLIT=on?1:0;FSPR.clear();FLC.c=null;if(shadeWall.fc)shadeWall.fc.clear();looksBtn()}// lit sprites and floor are cached: drop them
 function setInspect(on){INSPECT=on?1:0;INSPIN=null;INSPM=null;if(!on){mouse=null;setUnlit(0)}}
 addEventListener('keydown',e=>{if(state!=='play'||STUDIO||(e.target&&e.target.closest&&e.target.closest('input,select,textarea')))return;const k=e.key.toLowerCase();
   if(k==='i'){setInspect(!INSPECT);e.stopImmediatePropagation();e.preventDefault()}
