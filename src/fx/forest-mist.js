@@ -96,10 +96,10 @@ function fmTiltDraw(gl,Mx,bx,by,UX,UY,UZ){const G=TGL,F=fmProg(gl);if(F.bad)retu
   if(!runs.length)return;gl.useProgram(F.p);gl.bindBuffer(gl.ARRAY_BUFFER,F.b);if(F.geo!==geo){gl.bufferData(gl.ARRAY_BUFFER,geo.V,gl.STATIC_DRAW);F.geo=geo}
   const st=40;for(const[a,n,o]of[[F.P,3,0],[F.G,2,12],[F.S,1,20],[F.B,4,24]])if(a>=0){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,n,gl.FLOAT,false,st,o)}
   gl.uniformMatrix4fv(F.M,false,Mx);gl.uniform2f(F.Bi,bx,by);gl.uniform3f(F.H,UX,UY,UZ);gl.uniform1f(F.W,Math.floor(WIND.ph*.5*3)/3/* the drift moves in steps, like the banks in the flat view, never smooth */);gl.uniform1f(F.Gr,FMIST.grain);gl.uniform4f(F.L,L[0],L[1],TR,tz?1:0);
-  gl.uniform4f(F.T,TLD.on?TLD.fx:0,TLD.on?TLD.fy:-1,TLD.on?TLD.of:0,TLD.on?TLD.sl:1);{const f=gl.getUniform(G.pr,G.U.F),g=gl.getUniform(G.pr,G.U.G);gl.uniform4f(F.F,f[0],f[1],f[2],f[3]);gl.uniform3f(F.Fg,g[0],g[1],g[2])}/* the ground's own far fade */
+  gl.uniform4f(F.T,TLD.on?TLD.fx:0,TLD.on?TLD.fy:-1,TLD.on?TLD.of:0,TLD.on?TLD.sl:1);{const f=G.uF,g=G.uG;gl.uniform4f(F.F,f[0],f[1],f[2],f[3]);gl.uniform3f(F.Fg,g[0],g[1],g[2])}/* the ground's own far fade */
   gl.depthMask(false);gl.uniform1f(F.A,0);for(const[s0,n]of runs)gl.drawArrays(gl.TRIANGLES,s0,n);
-  const bs=[gl.BLEND_SRC_RGB,gl.BLEND_DST_RGB,gl.BLEND_SRC_ALPHA,gl.BLEND_DST_ALPHA].map(q=>gl.getParameter(q))/* put back as it was after */;gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.colorMask(false,false,true,false);gl.uniform1f(F.A,1);for(const[s0,n]of runs)gl.drawArrays(gl.TRIANGLES,s0,n);
-  gl.colorMask(true,true,true,true);gl.blendFuncSeparate(bs[0],bs[1],bs[2],bs[3]);gl.disable(gl.BLEND);gl.depthMask(true);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.colorMask(false,false,true,false);gl.uniform1f(F.A,1);for(const[s0,n]of runs)gl.drawArrays(gl.TRIANGLES,s0,n);
+  gl.colorMask(true,true,true,true);gl.blendFunc(gl.ONE,gl.ZERO)/* back to the default: every pass that blends sets its own blend first (reading the old one back made the processor wait for the graphics card every frame) */;gl.disable(gl.BLEND);gl.depthMask(true);
   /* hand the tilt's own drawing back as it was */for(const a of[F.B,F.S,F.G,F.P])if(a>=0&&a!==G.L.P&&a!==G.L.T&&a!==G.L.D)gl.disableVertexAttribArray(a);
   gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.enableVertexAttribArray(G.L.P);gl.vertexAttribPointer(G.L.P,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(G.L.T);gl.vertexAttribPointer(G.L.T,2,gl.FLOAT,false,24,12);if(G.L.D>=0){gl.enableVertexAttribArray(G.L.D);gl.vertexAttribPointer(G.L.D,1,gl.FLOAT,false,24,20)}}
 /* where a bank's mist may lie: only the ground it stands on, at its own height; never a rock face, a wall or the wood's edge (tilted, those
