@@ -15,10 +15,10 @@ const PMP={talkR:2.4,talkT:3.4,pan:[.7,1.6]/* s: the view's swing out, its hold 
 function pmNestKinds(){const L=ARN_KINDS[0][1].map(k=>[k[0],k[1]]);for(const d of(typeof PRL!=='undefined'&&PRL)||[])L.push(['@'+d.id,d.name||'my creature']);return L}
 /* everything that fights, to tell the new ones from the old */const pmFoesNow=()=>[...mites,...ghouls,...bogFoes()];
 function pmMake(q,k,x,y){const was=new Set(pmFoesNow());if(k[0]==='@'&&q.def)protoSpawn(q.def,x,y);else arenaPut(k,[x,y]);return pmFoesNow().filter(e=>!was.has(e))}
-const pmPlay=()=>gard&&gard.pm&&gard.pm.play||null;
+/* the map's own data: a painted wood's, or an interior's */const pmDoc=()=>gard&&gard.pm||INM&&L1.paint||null,pmPlay=()=>{const D=pmDoc();return D&&D.play||null};
 const pmWild=()=>{const P=pmPlay();return!P||(P.wild??(P.nests&&P.nests.length?0:1))};
 // free ground near a spot, for a creature or a thing (not in a wall, a rock or a pond)
-function pmFreeNear(x,y,r){for(let i=0;i<24;i++){const a=Math.random()*6.283,d=i?Math.random()*r:0,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d,k=Math.floor(px)+Math.floor(py)*W;if(px>1&&py>1&&px<W-1&&py<H-1&&!solid[k]&&!wetTile(px,py)&&(!gard.edgeF||pmF(px,py)>.8))return[px,py]}return[x,y]}
+function pmFreeNear(x,y,r){for(let i=0;i<24;i++){const a=Math.random()*6.283,d=i?Math.random()*r:0,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d,k=Math.floor(px)+Math.floor(py)*W;if(px>1&&py>1&&px<W-1&&py<H-1&&!solid[k]&&!wetTile(px,py)&&(INM?!inStep[k]:!gard.edgeF||pmF(px,py)>.8))return[px,py]}return[x,y]}
 function pmTemper(e,tm,r,x,y){e.terr={x,y,r};const bug=mites.includes(e);if(bug)e.scout=true;
   if(tm==='calm'){if(bug)e.calm=e.hp||1/* any hurt wakes it (creatures-update.js) */;e.harmless=2/* no calm of its own: harmless till hurt (hurtBogFoe) */}
   if(tm==='harmless'){e.harmless=1;if(bug)e.calm=-1/* never woken */}}
@@ -72,7 +72,7 @@ function pmAct(q){const L=pmPlay().ev;if(q.act==='text'&&q.txt)showBanner(q.txt,
 // the view's pan: out to the spot, a hold, back (update.js after the camera follows him)
 function pmCamTick(dt,hudT){const C=PMCAM;if(!C)return;C.t+=dt;const[a,b]=PMP.pan,q=C.t,ss=v=>{v=clamp(v,0,1);return v*v*(3-2*v)},w=q<a?ss(q/a):q<a+b?1:1-ss((q-a-b)/a);camX+=(C.x-camX)*w;camY+=(C.y-hudT-camY)*w;if(q>2*a+b)PMCAM=null}
 // danger: still puffs over the painted mist; one cloud per patch so its puffs merge
-function pmDangerGas(){const A=gard&&gard.pL&&gard.pL.dz;if(!A)return;skGas=skGas.filter(g=>!g.zone);const seen=new Uint8Array(N);let c=0;const g=PMP.gasGap;
+function pmDangerGas(){const A=INM?pmUnrle(L1.paint.L&&L1.paint.L.dz||'',N):gard&&gard.pL&&gard.pL.dz;if(!A)return;skGas=skGas.filter(g=>!g.zone);const seen=new Uint8Array(N);let c=0;const g=PMP.gasGap;
   for(let k0=0;k0<N;k0++){if(!A[k0]||seen[k0])continue;const cl={};c++;const st=[k0];seen[k0]=1;while(st.length){const k=st.pop();for(const d of[1,-1,W,-W]){const q=k+d;if(q>=0&&q<N&&A[q]&&!seen[q]){seen[q]=1;st.push(q)}}
       const x=k%W,y=(k/W)|0;if(((x*7+y*13)%3)&&!(x%2===0&&y%2===0))continue;const px=x+.5+rnd(-.25,.25),py=y+.5+rnd(-.25,.25),ck=((x/PMP.chunk)|0)+','+((y/PMP.chunk)|0),c=cl[ck]||(cl[ck]={});skGas.push({x:px,y:py,x0:px,y0:py,x1:px,y1:py,r:rnd(.9,1.2)*g/1.3,t:SK_BURP.fly,T:Infinity,hd:0,ph:rnd(0,9),c,zone:1})}}}
 const pmVeil=()=>GEAR.worn.includes('veil');
@@ -82,8 +82,8 @@ function pmGoMap(name,at){if(pmGoMap.busy)return;pmGoMap.busy=1;const keep={hp:P
   pmFindMap(name).then(d=>{pmGoMap.busy=0;if(!d){showBanner('NO MAP CALLED',name,'#c9a0a0');return}const E=d.paint&&d.paint.play&&(d.paint.play.ev||[]).find(v=>v.k==='entry'&&v.name===at);if(E){d.start=[E.x,E.y];d.paint.play.face=E.face??2}
     playPainted(d);P.hp=keep.hp;P.mana=keep.mana;charges=keep.charges;P.kits=keep.kits;P.tired=keep.tired;Object.assign(GEAR,keep.G);updBtns&&updBtns()})}
 // at the map's build (reset) and again after a death (death-reset): his facing, the nests, the things, the people, the mist
-function pmPlayReset(){if(!gard||!gard.pm||STUDIO)return;PMCAM=null;const P_=pmPlay();if(P_&&P_.face!=null)P.d8=P_.face;for(const q of(P_&&P_.ev)||[])q._s=null;pmNestsPlace();pmPicksPlace();pmNpcsPlace();pmDangerGas()}
-function pmPlayTick(dt){if(!gard||!gard.pm)return;pmChestTick(dt);pmNpcTick(dt);pmNestTick(dt);pmEvTick(dt)}
+function pmPlayReset(){if(!pmDoc()||STUDIO)return;PMCAM=null;const P_=pmPlay();if(P_&&P_.face!=null)P.d8=P_.face;for(const q of(P_&&P_.ev)||[])q._s=null;pmNestsPlace();pmPicksPlace();pmNpcsPlace();pmDangerGas()}
+function pmPlayTick(dt){if(!pmDoc())return;pmChestTick(dt);pmNpcTick(dt);pmNestTick(dt);pmEvTick(dt)}
 
 /* a portrait in its frame: until portraits are drawn, the character's head and shoulders, lit, from its own figure */
 function pmPortrait(o,x,y,S){const c=ctx;c.save();c.beginPath();c.rect(x,y,S,S);c.clip();c.imageSmoothingEnabled=false;

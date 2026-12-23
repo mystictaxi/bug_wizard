@@ -21,7 +21,7 @@ function buildTerr(){TERR=null;if(!L1M||BOSSM||CYM)return;const zs=nests.filter(
 /* no bug is ever born in a pond (owner, Dec 9) */
 /* a tile of laid stone (a stone floor, a raised level): footsteps ring like stone there, not grass */
 function stoneStep(k){if(lvl[k]||stair[k])return true;const f=flOv&&flOv[k]>=2?FLOORK[flOv[k]-2]:null;return!!f&&!WILDG.has(f)}
-function wetTile(tx,ty){const k=Math.floor(tx)+Math.floor(ty)*W;return!!(typeof gard!=='undefined'&&gard&&gard.wet&&gard.wet[k])||!!(flOv&&flOv[k]===2+FLOORK.indexOf('water'))||!!(!CRM&&CRY&&CRY.d&&CRY.d[k])/* the abbey's flood outside */}
+function wetTile(tx,ty){const k=Math.floor(tx)+Math.floor(ty)*W;return!!(typeof gard!=='undefined'&&gard&&gard.wet&&gard.wet[k])||!!(flOv&&flOv[k]===2+FLOORK.indexOf('water'))||!!(!CRM&&!INM&&CRY&&CRY.d&&CRY.d[k])/* the abbey's flood outside */}
 const terrN=(x,y)=>{if(!TERR)return null;const i=TERR[Math.floor(x)+Math.floor(y)*W];return i>=0?nests[i]:null};
 const terrLive=(x,y)=>{if(!TERR)return true;const n=terrN(x,y);return!!n&&n.state!=='dead'};
 // a zone dies: its strays and spiders go with it, and its ground on the minimap loses the red

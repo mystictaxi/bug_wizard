@@ -17,7 +17,7 @@ function apRails(){const a=abFront();if(!a)return AP_RAILS;if(apRails.c&&apRails
   const m=2*a.cx-1;apRails.L=L1;return apRails.c=[L,L.map(([x,y])=>[m-x,y])]}
 /* the swarm test room: one bare hall, a nest in the middle, nothing else */
 const L1SW=levelIn(/*@JSON levels/level1-swarm.json@*/);
-const L1UP=levelIn(/*@JSON levels/upgrades.json@*/);const L1TW=levelIn(/*@JSON levels/tower.json@*/);let TWM=false;/* inside the bog's old tower *//* the upgrade test room (src/modes/upgrade-room.js) */
+const L1UP=levelIn(/*@JSON levels/upgrades.json@*/);const L1TW=levelIn(/*@JSON levels/tower.json@*/);let TWM=false,QTM=false;/* inside the bog's old tower *//* the upgrade test room (src/modes/upgrade-room.js) */
 let L1=L1MAIN,SWR=false,UPGM=false,APM=false,apBar=null;
 const apIn=(x,y)=>!APM||!L1.bar||(x>L1.bar.x0+.5&&x<L1.bar.x1-.5&&y<L1.bar.y1-.5);// inside the approach's fence
 // floor per room; rooms not listed (entrance hall, kitchen) keep the standard flagstones

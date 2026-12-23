@@ -15,9 +15,9 @@ function tireAdd(n){if(n>0&&tireOn()&&state==='play'&&!P.smoke&&!(deathT>0))P.ti
 /* his pace, as a share of a rested man's (updFloor) */
 function tirePace(){return tireOn()&&!mountRider()?1-TIRE.slow*(P.tired||0)/100:1}
 // where he is: which map's ground, and what he's wading
-function tireArea(){return CRM?'abbey':CGM||TWM?'bog':'forest'}
+function tireArea(){return CRM||INM?'abbey':CGM||TWM?'bog':'forest'}
 function tireWade(){if(P.fly||P.drop||P.z>.3)return null;const k=Math.floor(P.x)+Math.floor(P.y)*W;
-  if(CRY&&CRY.d&&CRY.d[k])return'abbey';if(CRM)return null;/* the abbey's water, inside or spilled out round its front */
+  if(CRY&&CRY.d&&CRY.d[k])return'abbey';if(CRM||INM)return null;/* the abbey's water, inside or spilled out round its front */
   const G=typeof gard!=='undefined'&&gard;if(G&&G.strmId&&G.strmId[k]&&G.wet&&G.wet[k])return strmOnStone(P.x,P.y)?null:'stream';/* dry on a stepping stone *//* a poison stream (streams.js) */if(!G||!G.crag||!G.wet||!G.wet[k])return null;if(G.bw&&bogOnBoard(P.x,P.y))return null;
   return G.moat&&gPondD(G.moat,P.x,P.y)<1?'moat':'bog'}
 /* what the poison round him takes out of him, per second */

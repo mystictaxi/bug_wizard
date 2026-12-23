@@ -100,7 +100,7 @@ function bodyQueue(vis){if(!bodies.length||bodyInit.f!==furn)return;for(const b 
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[a,c]of[[-1,-2],[1,-2],[1,1],[-1,1]]){const[x,y]=boxWorld(B,a*(B.hw+1),c<0?-(B.hh+2):B.hh+1);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
     draw.dq.push([r,()=>{drawBody(b);bodyFront(b,r)},b.cx,qy,[Math.max(b.cx-x0,x1-b.cx),qy-y0,Math.max(.5,y1-qy)]])}}
 /* a loose piece in the tilted view: the same box as on the grid, turned with it (tilt-box.js); a piece with no box (a round block, a sack) stands as a card, never laid over */
-function bodyStand(b){const paint=()=>{const wet=!STUDIO&&CRM&&CRY&&CRY.d&&CRY.d[Math.floor(b.cx)+Math.floor(b.cy)*W],sm=ctx.imageSmoothingEnabled;if(b.key!==TS+'|'+dpr)bodyRender(b);ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(X(b.cx),Y(b.cy));
+function bodyStand(b){const paint=()=>{const wet=!STUDIO&&(CRM||INM)&&CRY&&CRY.d&&CRY.d[Math.floor(b.cx)+Math.floor(b.cy)*W],sm=ctx.imageSmoothingEnabled;if(b.key!==TS+'|'+dpr)bodyRender(b);ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(X(b.cx),Y(b.cy));
       if(wet){/* cut at the waterline, as on the grid (wetDraw) */ctx.beginPath();ctx.rect(-1e5,-1e5,2e5,1e5+b.h/2*TS-WET_CUT*Math.max(1,Math.round(TS/16)));ctx.clip()}
       if(b.burn){const left=b.stamps.filter(k=>solid[k]&&bodyAt[k]===b.id).length/Math.max(1,b.stamps.length);ctx.globalAlpha*=Math.min(1,left*1.4)}bodyBlit(b);ctx.restore();ctx.imageSmoothingEnabled=sm},
     burn=b.burn?()=>{let m=0;for(const k of b.stamps)if(fburn[k]>0)m=Math.max(m,1-fburn[k]/6);if(m>0){ctx.fillStyle=`rgba(0,0,0,${Math.min(.6,m*.7).toFixed(2)})`;ctx.fillRect(X(b.cx)-(b.w/2+1)*TS,Y(b.cy)-(b.h/2+2)*TS,(b.w+2)*TS,(b.h+3)*TS)}}:null,dir=b.tiles[0].v.fdir;
@@ -115,7 +115,7 @@ function drawBody(b){if(b.key!==TS+'|'+dpr)bodyRender(b);drawBody0(b);
   if(NESA&&FMK&&!b.burn){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{drawBody0(b)}finally{ctx.restore();ctx=sv}FMK.any=1}}
 /* its sprite and its rim light, about its middle at (0,0) */
 function bodyBlit(b){const x=-(b.w/2+1)*TS,y=-(b.h/2+2)*TS,w=(b.w+2)*TS,h=(b.h+3)*TS,mk=FMK&&ctx===FMK.g;ctx.drawImage(b.spr,x,y,w,h);if(b.mi&&mk)ctx.drawImage(b.mi,x,y,w,h);if(b.rim&&!mk){const S=shadeAt(b.cx,b.cy),ga=ctx.globalAlpha;ctx.globalAlpha=ga*(.07+.8*Math.max(0,S-.25));ctx.drawImage(b.rim,x,y,w,h);ctx.globalAlpha=ga}}
-function drawBody0(b){const sv=ctx.imageSmoothingEnabled,ck=Math.floor(b.cx)+Math.floor(b.cy)*W,wet=!STUDIO&&CRM&&CRY&&CRY.d&&CRY.d[ck];ctx.save();
+function drawBody0(b){const sv=ctx.imageSmoothingEnabled,ck=Math.floor(b.cx)+Math.floor(b.cy)*W,wet=!STUDIO&&(CRM||INM)&&CRY&&CRY.d&&CRY.d[ck];ctx.save();
   if(wet){/* standing in the flood: cut at the waterline like grid furniture (wetDraw): everything north of its footprint's south outline, lifted WET_CUT px */const u=Math.max(1,Math.round(TS/16)),B=bodyBox(b),C=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,c])=>{const[x,y]=boxWorld(B,a*B.hw,c*B.hh);return[X(x),Y(y)-WET_CUT*u]});
     ctx.beginPath();for(let q=0;q<4;q++){let p1=C[q],p2=C[(q+1)%4];if(p1[0]>p2[0])[p1,p2]=[p2,p1];if(p2[0]-p1[0]<.5)continue;ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p1[0],-1e5);ctx.lineTo(p2[0],-1e5);ctx.lineTo(p2[0],p2[1]);ctx.closePath()}ctx.clip()}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(X(b.cx),Y(b.cy));ctx.rotate(b.a);
