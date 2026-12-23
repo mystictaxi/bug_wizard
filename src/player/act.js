@@ -18,7 +18,7 @@ function actTarget(){if(state!=='play'||DTR.on||P.fly||P.grabbed||P.drop||P.lad)
   {const o=typeof pmNpcNear==='function'&&pmNpcNear();if(o)return{k:'talk',go:()=>pmNpcTalk(o),x:o.x,y:o.y,ic:'talk'}}/* a character placed in the editor: Action talks, a talk icon over its head */
   if(pipeCan())return{k:'pipe',go:pipeTry,x:P.x,y:P.y,ic:'pipe',still:1}/* in a shelter and tired: sit and smoke (player/pipe.js) */;
   return null}
-function actDo(){const a=actTarget();if(!a)return false;a.go();actTick.a=undefined;return true}
+function actDo(){if(state==='play'&&PMT.o){pmNpcTalk(PMT.o);return true}const a=actTarget();if(!a)return false;a.go();actTick.a=undefined;return true}
 /* each frame, on the layer over the world: the button's label, and the arrow over the target */
 function actTick(){const a=actTarget(),k=a?a.k:'';if(actTick.a!==k){actTick.a=k;const b=document.getElementById('actBtn'),l=document.getElementById('actLbl');if(b)b.classList.toggle('off',!a);if(l)l.textContent=a?{cart:'cart',lay:'lay plank',lift:'lift plank',door:'open',locked:'locked',bell:'ring',climb:'climb',down:'climb down',drop:'drop down',burnt:'burnt',cndup:'take candle',ride:'ride',dismount:'get off',chest:'open',pipe:'smoke pipe',stand:'get up',leave:'leave',talk:'talk',help:'help'}[k]:'·'}
   if(!a||a.x==null)return;const u=Math.max(1,Math.round(TS/16)),bob=(Math.floor(t*3)&1)*u,cx=Math.round(X(a.x)/u)*u,cy=Math.round((Y(a.y)-TS*.55)/u)*u-bob;

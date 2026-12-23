@@ -42,9 +42,9 @@ function pmGearDraw(d){if(!ICO[d.gear]&&!ICO[GEAR_IT[d.gear].mod])return;litPick
 // characters: the editor's people stand where they were put (npcs[]), turned to you as you come; their lines in turn while you're near
 function pmNpcsPlace(){const P=pmPlay();if(!P)return;for(const q of P.npcs||[])npcs.push({kind:'worb',x:q.x,y:q.y,pm:q,li:0,sayT:0,say:''})}
 /* Gage: a character speaks only when he presses Action beside it (act.js shows a talk icon over its head), in a box under him, classic RPG style:
-   the line types out, Action shows it whole, then the next line, and after the last the box closes; walking off closes it too */
+   the line types out, Action shows it whole, then the next line, and after the last the box closes; while it is open the world holds still and he stays put */
 const PMT={o:null,li:0,r:0,cps:40/* letters a second */};
-function pmNpcTick(dt){const o=PMT.o;if(!o)return;PMT.r+=dt*PMT.cps;if(!npcs.includes(o)||Math.hypot(P.x-o.x,P.y-o.y)>PMP.talkR+1.5)PMT.o=null}
+function pmNpcTick(dt){const o=PMT.o;if(!o)return;PMT.r+=dt*PMT.cps;if(!npcs.includes(o))PMT.o=null}
 function pmNpcNear(){let b=null,bd=PMP.talkR;for(const o of npcs){if(!o.pm||!(o.pm.lines||[]).length)continue;const d=Math.hypot(P.x-o.x,P.y-o.y);if(d<bd){bd=d;b=o}}return b}
 function pmNpcTalk(o){const L=o.pm.lines;if(PMT.o!==o){PMT.o=o;PMT.li=0;PMT.r=0;sfx('voice');return}
   if(PMT.r<String(L[PMT.li]).length){PMT.r=1e9;return}if(++PMT.li>=L.length){PMT.o=null;return}PMT.r=0;sfx('voice')}
