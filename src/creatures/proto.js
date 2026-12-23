@@ -14,7 +14,7 @@
 // They are kept in this browser's map editor database ('meta', key 'protos'); a def is plain JSON, pictures and all, so a map can carry one.
 piece('prototype',{kind:'creature',bug:'proto',ord:9,qord:9,label:'Prototype creature (made from a picture)',nostudio:'made from a picture in the monster arena, where it stands beside the player',drawnBy:'drawProto via protoQueue (creatures/proto.js)',
   queue:vis=>protoQueue(vis),
-  foe:{list:()=>protos,live:e=>e.st!=='die',at:e=>{const p=[e.x,e.y-Math.min(.8,protoTall(e.def)/64)-(e.z||0)/16];return e.def.snake?snakeNear(e,...p):p},hurt:(e,d,bomb)=>hurtProto(e,d,bomb),r:e=>e.r,splash:[.4,-.2,.8,.5],update:dt=>protoUpdate(dt)}});
+  foe:{list:()=>protos,live:e=>e.st!=='die',at:e=>{const p=[e.x,e.y-Math.min(.8,protoTall(e.def)/64)-(e.z||0)/16];return e.def.snake?snakeNear(e,...p):p},weak:e=>e.def.snake?snakeFace(e):null,hurt:(e,d,bomb)=>hurtProto(e,d,bomb),r:e=>e.r,splash:[.4,-.2,.8,.5],update:dt=>protoUpdate(dt)}});
 let protos=[],prShots=[];
 const PR_ROWS=['S','SE','E','NE','N'],PR_VIEW={S:'front',SE:'front, turned',E:'side',NE:'back, turned',N:'back'};
 /* the ways it can move, after the creatures that have them. z: how high it flies, art px */
@@ -155,7 +155,7 @@ function protoUpdate(dt){
     if(e.st==='rec'||e.st==='stun'){if(e.k>(e.st==='stun'?1.2:.55)){to('go');e.at=null}}
     else if(e.st==='whip'||e.st==='slam')atkTick(e,dt,to);
     else if(e.st==='lurk'){if(d<3.4&&see&&awake){sfx('skit');lunge(Math.max(8,V*2.5),toP);e.h=toP;to('rush');e.T=.4}}
-    else if(e.st==='wind'){/* the tell: it stops dead, shivering, facing you */e.h=toP;if(e.k>=e.T){if(e.at)atkGo(e,toP,d,V,to,lunge);else if(B==='shoot'){spitThrow(e,toP);sfx('whoosh');e.cd=rnd(1.4,2.2);to('rec')}
+    else if(e.st==='wind'){/* the tell: it stops dead, shivering, facing you */const cg=snakeGathers(e);if(cg)snakeGather(e,dt,toP);else e.h=toP;if(e.k>=e.T){if(e.at)atkGo(e,cg?e.h:toP,d,V,to,lunge);else if(B==='shoot'){spitThrow(e,toP);sfx('whoosh');e.cd=rnd(1.4,2.2);to('rec')}
         else if(B==='hop'){const l=Math.min(d,1.5+V);e.hx=[e.x,e.y,e.x+Math.cos(toP)*l,e.y+Math.sin(toP)*l];to('air');sfx('skit')}
         else{lunge(B==='charge'?Math.max(6,V*3):B==='fly'?Math.max(9,V*3.2):Math.max(5,V*2.6),toP);e.T=B==='charge'?1.5:B==='fly'?.5:.26;to('rush');sfx(B==='charge'?'rumble':'whoosh')}}}
     else if(e.st==='rush'){/* the lunge, the charge, the dive: straight, along the line it took */const w=protoStep(e,e.ux,e.uy,dt),h=protoHit(e);

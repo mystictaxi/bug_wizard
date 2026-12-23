@@ -27,7 +27,8 @@ function snakeSwing(e,g){const N=e.sn,n=N.length,m=snakeFrom(e),p=N[m],K=n-1-m,s
   const w=e.st==='wind';if(w)e.wa=Math.atan2(P.y-p[1],P.x-p[0]);const f=e.k/ATKS.whip,u=w?Math.min(1,e.k/(ATK.tail.T*.8)):1;
   for(let i=m+1;i<n;i++){const q=(i-m)/K,o=w?-1:-1+2*clamp(f*(1+SNW.lag)-SNW.lag*q,0,1),a0=e.sA[i-m-1],a=a0+angW(e.wa+s*SNW.arc*o-a0)*u*Math.min(1,q*2.2);N[i][0]=N[i-1][0]+Math.cos(a)*g;N[i][1]=N[i-1][1]+Math.sin(a)*g}}
 // ---- it constricts (a grab, creatures/grab.js): the head goes round and up him and the body after it, in rings, until he shakes free or is squeezed to death
-const SNC={T:.8/* s to wind on */,high:24/* art px up him */,shake:9/* swings of the stick to be free */};
+const SNC={T:.8/* s to wind on */,high:24/* art px up him */,shake:9/* swings of the stick to be free */,
+  tell:1/* s: how long it gathers itself first */,aim:.2/* the last of it, s: its line is set, so a step aside gets clear */,back:1/* tiles its head draws back */,fold:.45/* of its length that folds up */,bends:1.5,wide:1.1/* tiles to a side, at most */,face:2/* times the damage a blow to its head does */};
 /* the ring it makes, art px from his middle: wide enough that its sides lie clear of him; a short one winds a little closer */
 const snakeRing=S=>clamp(S.len/6.4,9+S.w*.5,13+S.w*.5),snakeWraps=e=>{if(!e.def.snake)return false;const S=snakeOf(e.def);return S.len>(9+S.w*.5)*6.5};
 function snakeCoil(e,dt){const S=snakeOf(e.def),r0=snakeRing(S),r=r0-(t-(e.bk||-9)<.25?Math.max(1,S.w*.1):0),turn=6.283*r0,up=S.w*.8;
@@ -35,12 +36,22 @@ function snakeCoil(e,dt){const S=snakeOf(e.def),r0=snakeRing(S),r=r0-(t-(e.bk||-
   const L=e.cT*r0;e.cL=Math.min(L,e.cL+dt*L/SNC.T);e.cP=s=>{const a=e.cA+e.sd*s/r0;return[P.x+Math.cos(a)*r/16,P.y+Math.sin(a)*r/16,Math.max(0,s/turn*up)]};const q=e.cP(e.cL);e.x=q[0];e.y=q[1];e.z=q[2];e.h=e.cL<L?e.cA+e.sd*(e.cL/r0+1.571):Math.atan2(P.y-e.y,P.x-e.x)}
 /* where a part of it is drawn in the order of things while it is round him: all that is on the near side of him in front of him, all on the far side behind, the higher ring over the lower */
 const snakeRow=(e,x,y,z,head)=>{const r=depthRow(x,y);if(e.st!=='hold'||!e.cP||Math.hypot(x-P.x,y-P.y)>3)return r;const p=depthRow(P.x,P.y);return(head||r>=p-.12?Math.max(r,p+.3):Math.min(r,p-.3))+Math.max(0,z)*.004};
+/* the tell before it: its head draws back and sways, the front of it folds up into an S behind, tighter and tighter, and its jaws open; then it springs */
+const snakeGathers=e=>e.st==='wind'&&e.at==='grab'&&snakeWraps(e);
+function snakeGather(e,dt,toP){if(e.k<e.T-SNC.aim)e.h=toP;if(e.k>e.T*.45)e.sT=t+.05;const G=e.sG||(e.sG={x:e.x,y:e.y}),u=Math.min(1,Math.ceil(e.k/e.T*5)/4)/* in steps */,sw=[0,.22,0,-.22][Math.floor(e.k*8)&3]*(e.k<e.T-SNC.aim?1:0),c=Math.cos(e.h),s=Math.sin(e.h);
+  const vx=(G.x-c*SNC.back*u-s*sw-e.x)*14,vy=(G.y-s*SNC.back*u+c*sw-e.y)*14;protoStep(e,vx,vy,Math.min(dt,1/14));e.mv=0}
+function snakeFold(e,S,g){const N=e.sn,n=N.length,m=clamp(Math.round(Math.min(S.len*SNC.fold,80)/S.gap),3,n-2),G=e.sG;if(!G)return;if(!G.n)G.n=N.slice(0,m+1).map(p=>[p[0],p[1]]);
+  const H=N[0],B=N[m],dx=B[0]-H[0],dy=B[1]-H[1],D=Math.hypot(dx,dy)||.01,A=Math.min(SNC.wide,D/(Math.PI*SNC.bends)*Math.sqrt(Math.max(0,m*g/D-1)))*(e.sd||1),u=Math.min(1,e.k/(e.T*.6));
+  for(let i=1;i<m;i++){const f=i/m,w=A*Math.sin(f*6.283*SNC.bends),x=H[0]+dx*f-dy/D*w,y=H[1]+dy*f+dx/D*w;N[i][0]=G.n[i][0]+(x-G.n[i][0])*u;N[i][1]=G.n[i][1]+(y-G.n[i][1])*u}}
+/* its head, the weak spot: [x, y, r, how many times the damage] */
+const snakeFace=e=>[e.x,e.y-Math.min(.8,protoTall(e.def)/64)-(e.z||0)/16,e.r,SNC.face];
 // ---- where it lies: e.sn points, SNK gap apart, each drawn along by the one before
 function snakeTick(e,dt){const S=snakeOf(e.def),n=Math.max(3,Math.ceil(S.len/S.gap)+1),g=S.gap/16;let N=e.sn;
   if(!N||N.length!==n||Math.hypot(N[0][0]-e.x,N[0][1]-e.y)>3){N=e.sn=[];const c=Math.cos(e.h),s=Math.sin(e.h);for(let i=0;i<n;i++)N.push([e.x-c*g*i,e.y-s*g*i,e.z||0]);e.snT=1}
   N[0][0]=e.x;N[0][1]=e.y;N[0][2]=e.z||0;
-  const sw=(e.st==='whip'||e.st==='wind'&&e.at==='tail')&&snakeLong(e);if(!sw)e.sA=null;
+  const sw=(e.st==='whip'||e.st==='wind'&&e.at==='tail')&&snakeLong(e);if(!sw)e.sA=null;const gt=snakeGathers(e);if(!gt)e.sG=null;
   if(sw)snakeSwing(e,g);
+  else if(gt)snakeFold(e,S,g);
   else if(e.st==='whip'){/* a short one: swung round after the head, the end of it lagging */for(let i=1;i<n;i++){const r=g*i,a=e.h+Math.PI-(e.wd||1)*Math.min(1.1,r*.3);N[i][0]=e.x+Math.cos(a)*r;N[i][1]=e.y+Math.sin(a)*r;N[i][2]=e.z||0}}
   else{let i=1;if(e.st==='hold'&&e.cP)for(;i<n&&e.cL-i*S.gap>0;i++)N[i]=e.cP(e.cL-i*S.gap);else e.cA=e.cP=null;for(;i<n;i++){const a=N[i-1],b=N[i],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||.001;if(d>g){const x=a[0]+dx/d*g,y=a[1]+dy/d*g;if(!isSolid(Math.floor(x),Math.floor(y))||isSolid(Math.floor(b[0]),Math.floor(b[1]))||d>g*2.5){b[0]=x;b[1]=y}}b[2]+=(a[2]-b[2])*Math.min(1,dt*9)}}
   if((e.snT=(e.snT||0)+dt)<1/SNK.fps)return;e.snT=0;snakeRise(e);if(e.mv||e.air)e.snW=(e.snW||0)+.75;

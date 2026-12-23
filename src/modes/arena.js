@@ -71,19 +71,22 @@ function arenaGone(id){if(ARN.sel&&ARN.sel.id===id){clearTimeout(ARN.kT);ARN.sel
 function arenaThumbs(el){for(const c of el.querySelectorAll('canvas[data-th]')){const d=(PRL||[]).find(q=>q.id===c.dataset.th),sp=d&&protoSprite(d);if(!sp)continue;const a=protoArt(sp,0,1,{base:0,rx:0,ry:0,warm:0,sw:monSwap(d.col)},[0,'',0]),k=Math.min(1,38/Math.max(a.width,a.height)),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(a,Math.round(20-a.width*k/2),Math.round(39-a.height*k),Math.round(a.width*k),Math.round(a.height*k))}}
 const arenaSlot0=()=>ARN.sel.view==='side'?'E':'S';
 /* the sliders: key, name, low, high, step, what it reads */
-const ARN_SL=[['big','Whole size',.5,5,.25,v=>{const d=ARN.sel,k=d?protoScale(d):v;return+k.toFixed(2)+'×'+(k<v?' (most)':'')}],['tall','Body height',10,110,1,v=>(v/31).toFixed(1)+'× Worb'],['hp','Life',1,300,1,v=>Math.ceil(v/swordDmg())+(v>swordDmg()?' sword hits':' sword hit')],['dmg','Damage',.5,8,.5,v=>v+' of '+P.max],['sp','Speed',.5,9,.1,v=>v+(v<3?' slow':v<5?' steady':' fast')],['cut','Background',0,1,.05,v=>v?'cut '+Math.round(v*100)+'%':'keep all']];
+const ARN_SL=[['big','Whole size',.25,5,.05,v=>{const d=ARN.sel,k=d?protoScale(d):v;return+k.toFixed(2)+'×'+(k<v?' (most)':'')}],['tall','Body height',10,110,1,v=>(v/31).toFixed(1)+'× Worb'],['hp','Life',1,300,1,v=>Math.ceil(v/swordDmg())+(v>swordDmg()?' sword hits':' sword hit')],['dmg','Damage',.5,8,.5,v=>v+' of '+P.max],['sp','Speed',.5,9,.1,v=>v+(v<3?' slow':v<5?' steady':' fast')],['cut','Background',0,1,.05,v=>v?'cut '+Math.round(v*100)+'%':'keep all']];
+/* one of them, for d */
+const arenaSl=d=>([k,n,a,b,s,f])=>`<label class="sl"><span>${n}</span><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}" value="${d[k]==null?1:d[k]}"><i data-o="${k}">${f(d[k]==null?1:d[k])}</i></label>`;
 function arenaMake(){const d=ARN.sel,s0=arenaSlot0(),G=d.game;return`<div class="row"><button data-a="back">‹ All</button><input type="text" data-f="name" value="${edEsc(d.name)}" maxlength="40" class="grow" style="min-width:0"></div>
   <canvas id="arnC" width="300" height="130"></canvas>
   ${d.balls||G||d.sheet?'':`<label class="row">The picture shows its <select data-f="view"><option value="front"${d.view==='front'?' selected':''}>front</option><option value="side"${d.view==='side'?' selected':''}>side, facing right</option></select></label>
   <div class="row"><button data-a="pic" data-v="${s0}" class="go">${d.img[s0]?'Change picture…':'Upload a picture…'}</button>${d.img[s0]?`<button data-a="flip" data-v="${s0}">Flip it</button>`:''}</div>
   <p class="note">One picture is enough. ${d.view==='side'?'Facing left? Press Flip it.':'It gets turned for the other directions.'} Best: the whole creature on a plain or see-through background.</p>
   <details${ARN.more?' open':''} data-d="more"><summary>More angles (optional)</summary><p class="note">Click a box to give that angle its own picture, facing right. Click a filled one to remove it.</p><div class="pics">${PR_ROWS.map(k=>`<button data-a="slot" data-v="${k}">${d.img[k]?`<img src="${d.img[k]}" alt="">`:'<span>+</span>'}${PR_VIEW[k]}</button>`).join('')}</div></details>`}
+  ${d.sheet?'':[ARN_SL[0]].map(arenaSl(d)).join('')+'<p class="note">Shrinks or grows all of it at once.</p>'}
   ${d.sheet?'':arenaBalls(d)}
   ${arenaCols(d.col,arenaColsOf(d))}
   ${d.sheet?'':arenaLimbs(d,s0)}
   ${arenaSnake(d)}
   ${arenaSheet(d)}
-  ${ARN_SL.filter(q=>d.sheet?!/^(big|tall|cut)$/.test(q[0]):d.balls?q[0]!=='cut'&&q[0]!=='tall':!G||q[0]!=='cut').map(([k,n,a,b,s,f])=>`<label class="sl"><span>${n}</span><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}" value="${d[k]==null?1:d[k]}"><i data-o="${k}">${f(d[k]==null?1:d[k])}</i></label>`).join('')}
+  ${ARN_SL.filter(q=>q[0]!=='big'&&(d.sheet?!/^(tall|cut)$/.test(q[0]):d.balls?q[0]!=='cut'&&q[0]!=='tall':!G||q[0]!=='cut')).map(arenaSl(d)).join('')}
   <label class="row">Gets about <select data-f="way">${Object.keys(PR_WAY).map(k=>`<option value="${k}"${protoWay(d)===k?' selected':''}>${PR_WAY[k][0].toLowerCase()}</option>`).join('')}</select></label><p class="note">${PR_WAY[protoWay(d)][1]}. Wings are up to you either way.</p>
   <label class="row">Moves like a <select data-f="beh">${Object.keys(PRB).map(k=>`<option value="${k}"${d.beh===k?' selected':''}>${PRB[k].nm}</option>`).join('')}</select></label><p class="note" id="arnD">${PRB[d.beh].d}</p>
   ${arenaAtk(d)}
