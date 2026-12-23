@@ -224,6 +224,7 @@ creatures/npcs/survivor.js
 creatures/grab.js
 creatures/undead/ghoul.js
 creatures/undead/ghoul-pack.js
+creatures/shade-test.js
 creatures/pixel-model.js
 creatures/sprite-sheet.js
 player/wizard.js

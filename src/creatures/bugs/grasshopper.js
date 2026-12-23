@@ -91,10 +91,10 @@ function ghopSprite(f8,fr,sm){const key=f8*8+fr+(sm?64:0);let c=GHSPR.get(key);i
 /* green, legs and feelers too, red eyes (Gage, Dec 17; was orange, before that black), in light steps like the striders: [shadow, lit, legs] per step,
    full light first; black in the dark, outline kept. Drawn by itself (not through the black-bug pass) and marked in the palette's keep mask */
 const GH_KEEP=1,GH_TONE=[['#3c6a26','#6a9c3a','#5a8c32','#8cc04c'],['#2a4a1a','#46702a','#3c6424','#64923a'],['#1a2c10','#2a4418','#24401a','#3e6026'],null];/* [shadow, lit, legs, feelers] */
-function ghopTone(spr,lv){spr._t=spr._t||[];let c=spr._t[lv];if(c)return c;c=document.createElement('canvas');c.width=spr.width;c.height=spr.height;const g=c.getContext('2d');g.drawImage(spr,0,0);
-  const id=g.getImageData(0,0,c.width,c.height),D=id.data,T=GH_TONE[lv],hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],sh=T?hex(T[0]):[4,5,10],li=T?hex(T[1]):[4,5,10],lg=T?hex(T[2]):[4,5,10],an=T?hex(T[3]):[4,5,10],ey=[255,8,48];
+function ghopTone(spr,lv){spr._t=spr._t||[];const tk=lv+(SHB.on?4:0);let c=spr._t[tk];if(c)return c;c=document.createElement('canvas');c.width=spr.width;c.height=spr.height;const g=c.getContext('2d');g.drawImage(spr,0,0);
+  const id=g.getImageData(0,0,c.width,c.height),D=id.data,T=GH_TONE[lv],hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],sh=T?SHB.on?[0,0,0]:hex(T[0]):[4,5,10],li=T?hex(T[1]):[4,5,10],lg=T?hex(T[2]):[4,5,10],an=T?hex(T[3]):[4,5,10],ey=[255,8,48];
   for(let q=0;q<D.length;q+=4){if(!D[q+3])continue;const r=D[q],gg=D[q+1],b=D[q+2];let o=null;if(gg>200&&r<100)o=ey;else if(r===0x12&&gg===0x17)o=sh;else if(r===0x28&&gg===0x33)o=li;else if(r===0x30&&gg===0x40)o=lg;else if(r===0x3a&&gg===0x50)o=an;if(o){D[q]=o[0];D[q+1]=o[1];D[q+2]=o[2]}}
-  g.putImageData(id,0,0);spr._t[lv]=c;return c}
+  g.putImageData(id,0,0);spr._t[tk]=c;return c}
 /* drawn on the art grid where it stands, lifted by its hop */
 function ghopDraw(m){const f8=((Math.round(m.h/(Math.PI/4))%8)+8)%8,fr=m.gst==='crouch'?3:m.gst==='air'?4:m.spd>.05?[0,1,0,2][((Math.floor(m.step)%4)+4)%4]:0,u=TS/16;let spr=ghopSprite(f8,fr,m.small);
   if(NESA){const L=UNLIT?1:lightLv(m.x,m.y),fl=m._nf!=null&&t-m._nf<.07;if(m._hp!=null&&m.hp<m._hp)m._nf=t;m._hp=m.hp;spr=ghopTone(spr,fl?0:L>.5?0:L>.22?1:L>.08?2:3)}

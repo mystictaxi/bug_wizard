@@ -26,7 +26,7 @@ function pmLit(G,ramp,base,rx,ry,warm,cx,keep,dith,mir){const rimOn=pmBlackBody(
   for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const m=G.M[x+y*G.W];if(!m)continue;let col;
     if(keep&&keep[m])col=keep[m];
     else if(m==='K'){col='#000000';if(rimOn&&base>-9&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=warm?'#d06a50':'#806bb8'}
-    else{const R=ramp[m];if(!R)continue;if(dith&&dith[m]&&(x+y)%2){if(dith[m]===2)continue/* see-through: the ground shows between */;col='#000000'}else{let s=G.S[x+y*G.W]+base;if(rx&&(x-cx)*rx<-4-(band?band*(PM_BAY[(x&3)+(y&3)*4]+.5)/16:0))s-=1;col=s<0?R[0]:R[Math.min(3,s)]}}
+    else{const R=ramp[m];if(!R)continue;if(dith&&dith[m]&&(x+y)%2){if(dith[m]===2)continue/* see-through: the ground shows between */;col='#000000'}else{let s=G.S[x+y*G.W]+base;const away=rx&&(x-cx)*rx<-4-(band?band*(PM_BAY[(x&3)+(y&3)*4]+.5)/16:0);if(away)s-=1;col=SHB.on&&(away||G.S[x+y*G.W]<2)?'#000000'/* shade-test.js */:s<0?R[0]:R[Math.min(3,s)]}}
     g.fillStyle=col;g.fillRect(mir?G.W-1-x:x,y,1,1)}
   return c}
 /* the facing: 0 S, 1 SE, 2 E, 3 NE, 4 N, and -1 SW, -2 W, -3 NW (drawn as SE, E, NE turned round) */
