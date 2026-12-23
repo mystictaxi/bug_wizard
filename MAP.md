@@ -399,7 +399,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/balls.js` | 41 | BALL, ballsNew, BALL_S, ballHalf, ballsHuman, ballsRead, ballFace, ballW, chestLine, ballsBig, ballStack, ballsTall, ballGrids |
 | `creatures/spit.js` | 53 | SPIT_G, SPIT_FX, SPIT_T, spitNew, spitRead, spitMouth, spitFrom, spitThrow, spitZ, spitTick, spitHit, spitArt, drawPrShot |
 | `creatures/snake.js` | 88 | SNK, snakeNew, snakeRead, snakeOf, snakeRear, snakeRise, snakeHooded, snakeRad, SNW, snakeLong, snakeEnd, snakeSwing, SNC, snakeRing, snakeCoil, snakeRow, snakeTick, snakeRise0, snakeUp, snakeLift, snakeStand, snakeTop, snakeNeck, snakeGrid, snakeRamp, snakePress, snakeQueue, snakeHeadArt, snakeNear, snakePreview |
-| `creatures/snake-head.js` | 34 | SNH, snhW, snakeHead, snakeLay, snakeCells, snakeHood, snakeWhole |
+| `creatures/snake-head.js` | 40 | SNH, snhW, snakeHead, SNT, snakeTongue, snakeTongueCells, snakeLay, snakeCells, snakeHood, snakeWhole |
 | `creatures/attacks.js` | 42 | ATK, ATKS, atkRead, atkHas, atkTail, atkIn, atkRange, atkKids, atkPick, atkSeek, atkGo, atkKid, atkTick |
 | `creatures/monster-sheet.js` | 43 | MSH, mshCol, mshCols, mshNames, mshKey, mshGrid, mshCanvas, mshShrink, mshFits, mshHex, mshNear, mshRead, mshTake, mshPix, MSH_G, mshGrids, mshBody |
 | `creatures/pack.js` | 27 | PACK, PKS, packLeave, packTick, packMove |
