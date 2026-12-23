@@ -94,7 +94,7 @@ function cryptLeash(g,dt){if(g.lone||!L1.church||!L1.church.woke)return false;
   if(g.st==='walk'){/* how far it has strayed out of the ground it will follow you over (church, night passage, dormitory; the maze once the wall is up) */
     const ox=g.lx==null?g.x:g.lx,oy=g.ly==null?g.y:g.ly;g.lx=g.x;g.ly=g.y;if(cryptHordeGround(g.x,g.y))g.out=0;else g.out=(g.out||0)+Math.hypot(g.x-ox,g.y-oy);
     /* too far behind you, it loses interest (never while you're in the church: there the whole horde is after you) */const d=Math.hypot(P.x-g.x,P.y-g.y);g.lost=d>BELL.LOSE&&!cryptInChurch(P.x,P.y)?(g.lost||0)+dt:0;
-    if((g.out>=BELL.LEASH||g.lost>3+((g.gr*5)|0)%3*.5)&&cryptAltarField()){g.st='back';g.k=-rnd(.5,.9)/* stops, as if listening */;g.bk=0;g.lost=0;g.lx=g.ly=null;if(ghoulHolds(g))ghoulLetGo(g);return true}
+    if((g.out>=BELL.LEASH||g.lost>3+((g.gr*5)|0)%3*.5)&&cryptAltarField()){g.st='back';g.k=-rnd(.5,.9)/* stops, as if listening */;g.bk=0;g.lost=0;g.lx=g.ly=null;if(grabHolds(g))grabLetGo(g);return true}
     if(!sightClr(g.x,g.y,P.x,P.y)){/* out of sight of you it finds its way round after you (through the night passage, the dormitory, the maze) */
       const F=L1.pF||(L1.pF={f:new Int16Array(N),t:-9});if(t-F.t>.5){F.t=t;buildFieldH(F.f,Math.floor(P.x),Math.floor(P.y))}return cryptWade(g,F.f,dt,GH_SLOW*BELL.FAST)>0}
     return false}
