@@ -35,4 +35,4 @@ const PM_ANG=[Math.PI/2,Math.PI/4,0,-Math.PI/4,-Math.PI/2];
 /* the light on a creature, as the ghouls take it: your torch reaches it a good way out when nothing stands between */
 function pmLight(e){let L=worbLight(e.x,e.y,e);const dT=Math.hypot(LX-e.x,LY-e.y),tc=sightClr(P.x,P.y,e.x,e.y)?Math.max(0,1-dT/9.5)*.5:0,I=Math.max(e.wl?e.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
   if(b!==L.base){const tw=tc>=(e.wl?e.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-e.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-e.y)):L.ry,warm:tw?1:L.warm}}
-  if(e.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:1};return L}
+  if(e.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:1};const sw=monSw(e)/* wears other colours (monster-edits.js) */;return sw?{...L,sw}:L}
