@@ -1,6 +1,7 @@
 /* parts of draw(): walls, doorways, closets and light over the scene, called in draw()'s order */
 /* solid tiles in view: walls, furniture covers, front tiles (loose pieces draw in the depth pass) */
 function drawSolids(i0,i1,j0,j1){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(!v||(bodyAt&&bodyAt[k]>=0&&!furn[k])/* a loose piece: drawn whole in the depth pass */||v===5||v===1||v===4||v===6||v===7||v===9||v===12||v===BOG_BRUSH_S/* thorn bushes draw themselves */||v===CRUM.S/* crumbling heaps too */||v===TWR_S/* the bog's old tower */)continue;if(v===11&&!furn[k]){if(blockOf&&blockOf[k]>=0&&blockers[blockOf[k]].st==='front')drawFrontTile(X(i),Y(j),i,j,k);continue}const x=X(i),y=Y(j);
+    if(furn&&furn[k]&&boxTile(k))continue;/* the tilted view: a solid box, laid in 3D (tilt-box.js) */
     if(coverOf&&coverOf[k]>=0&&!covers[coverOf[k]].native){const cv=covers[coverOf[k]];if(cv.f===FT.HALTAR){/* tall: drawn in the depth pass (cryptAltarQueue), not under the walls */continue}if(cv.f===FT.BHEAP){/* a heap of skulls in a corner: tall, so drawn in the depth pass over the wall's foot */if(cv.df!==draw.fid){cv.df=draw.fid;(draw.bh||(draw.bh=[])).push(cv)}continue}if(cv.df!==draw.fid){cv.df=draw.fid;drawCover(cv);if(cv.f!==FT.RUG)(draw.cl||(draw.cl=[])).push(cv)}continue}
     if(v===6){const hh=hearths.find(q=>q.tx===i&&q.ty===j);ctx.fillStyle='#62544a';ctx.fillRect(x,y,TS,TS);if(hh){const ax=hh.ax,ay=hh.ay,w=TS*2,hx=x,hy=y,ox=hh.side===2?TS*.35:hh.side===3?0:0,oy=hh.side===0?TS*.35:0;
         ctx.fillStyle='#7d6f64';if(ax){ctx.fillRect(hx,hy,w,TS)}else{ctx.fillRect(hx,hy,TS,w)}
@@ -109,3 +110,5 @@ function furnStands(k){const f=furn[k];return!!(f&&TILT.act&&TILT.free&&!gard&&f
 /* standing up it's drawn after the dark layer that covered it on the floor: it takes the same dark itself, by the light where it stands (the torch's
    reach, a column's shadow, other flames: lightLv) */
 function furnDark(i,j,x,y){const a=1-lightLv(i+.5,j+.7);if(a<.02)return;ctx.save();ctx.globalCompositeOperation='source-atop';ctx.fillStyle=`rgba(1,3,12,${a.toFixed(3)})`;ctx.fillRect(x-TS,y-TS*2,TS*3,TS*3.2);ctx.restore()}
+/* the rim light on a furniture piece as one shape (its tiles together, so no seams light up): its footprint from tile (x,y), w by h */
+function furnRim(f,x,y,w,h,paint){const cx=x+w/2,st=f===FT.STATUE;rimLight(cx,y+h-.1,.5,X(x)-TS*.5,Y(y)-TS*(st?3.4:1.6),(w+1)*TS,(h+(st?3.6:1.8))*TS,paint,{seen:sightClr(P.x,P.y,cx,y+h+.15)||sightClr(P.x,P.y,cx,y-.15),cold:f!==FT.STABLE&&f!==FT.ALTAR&&f!==FT.FOUNT&&f!==FT.OVEN&&f!==FT.RUBBLE&&f!==FT.SARC&&f!==FT.STATUE&&f!==FT.CHEST&&f!==FT.CHESTO?.35:0,rk:f===FT.CHAIR?.4:1})}

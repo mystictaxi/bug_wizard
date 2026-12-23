@@ -1,7 +1,7 @@
 // Writing desk (the monastery's scriptorium): furniture type FT.DESK. Two tiles across, one deep, a monk's sloped desk facing north: the lid
 // rises toward the far edge, a black outline round it, walnut wood; on the left tile a page half copied, on the right an open book or the
 // inkpot and quill (marked apart, as things on a table are, so they keep their own colours). Chunky, sized to him: the front lip at his waist
-piece('writing_desk',{kind:'furn',ft:'DESK',label:"Writing desk (scriptorium)",studio:['writing_desk'],
+piece('writing_desk',{kind:'furn',ft:'DESK',label:"Writing desk (scriptorium)",studio:['writing_desk'],box:[{h:11,n:5,up:4}],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs){
 if(f===FT.DESK){const K='#000000',WD=['#5c4838','#4a3628','#3a2a20','#2a1e18'],a0=w?0:1,a1=e?16:15;
     R2(a0,-6,a1-a0,19,K);/* outline: the sloped lid from its high back edge down to the front, the front panel under it */
