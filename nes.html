@@ -2649,7 +2649,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'c0c87b16',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'6cf13d81',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -17184,7 +17184,7 @@ function drawPrShot(s){if(NESA&&!drawPrShot.k){drawPrShot.k=1;try{nesKeep(()=>dr
 //                band       1: dark rings along it}
 // Tilted, it is cut into short lengths, each a card at its own spot on the ground, so he sorts in front of or behind each part of it.
 const SNK={len:[16,260],w:[4,30],wave:[0,12],rear:[0,40],fps:12,cut:2/* points a card */};
-const snakeNew=()=>({len:150,w:12,wave:4,rear:0,band:1});
+const snakeNew=()=>({len:170,w:12,wave:4,rear:0,band:1});
 function snakeRead(o){if(!o||typeof o!=='object')return null;const q=snakeNew();for(const k of['len','w','wave','rear'])if(o[k]!=null&&isFinite(+o[k]))q[k]=clamp(Math.round(+o[k]),...SNK[k]);q.band=o.band?1:0;if(o.rise)q.rise=1;if(o.hood)q.hood=1;return q}
 /* its sizes at the size the creature is */
 function snakeOf(d){const S=d.snake,k=protoScale(d);return{len:S.len*k,w:Math.max(3,S.w*k),wave:S.wave*k,rear:S.rear*k,band:S.band,hood:S.hood,gap:Math.max(6,S.w*k*.45),k}}
@@ -17206,9 +17206,13 @@ function snakeSwing(e,g){const N=e.sn,n=N.length,m=snakeFrom(e),p=N[m],K=n-1-m,s
   for(let i=m+1;i<n;i++){const q=(i-m)/K,o=w?-1:-1+2*clamp(f*(1+SNW.lag)-SNW.lag*q,0,1),a0=e.sA[i-m-1],a=a0+angW(e.wa+s*SNW.arc*o-a0)*u*Math.min(1,q*2.2);N[i][0]=N[i-1][0]+Math.cos(a)*g;N[i][1]=N[i-1][1]+Math.sin(a)*g}}
 // ---- it constricts (a grab, creatures/grab.js): the head goes round and up him and the body after it, in rings, until he shakes free or is squeezed to death
 const SNC={T:.8/* s to wind on */,high:24/* art px up him */,shake:9/* swings of the stick to be free */};
-const snakeRing=(S,sq=0)=>6+S.w*.5-sq,snakeWraps=e=>{if(!e.def.snake)return false;const S=snakeOf(e.def);return S.len>snakeRing(S)*7.5};
-function snakeCoil(e,dt){const S=snakeOf(e.def),r=snakeRing(S,t-(e.bk||-9)<.25?Math.max(1,S.w*.12):0),turn=6.283*r,up=S.w*.8,L=turn*Math.min(S.len*.95/turn,Math.max(1.25,SNC.high/up));if(e.cA==null){e.cA=Math.atan2(e.y-P.y,e.x-P.x);e.cL=0}
-  e.cL=Math.min(L,e.cL+dt*L/SNC.T);e.cP=s=>{const a=e.cA+(e.sd||1)*s/r;return[P.x+Math.cos(a)*r/16,P.y+Math.sin(a)*r/16,Math.max(0,s/turn*up)]};const q=e.cP(e.cL);e.x=q[0];e.y=q[1];e.z=q[2];e.h=e.cL<L?e.cA+(e.sd||1)*(e.cL/r+1.571):Math.atan2(P.y-e.y,P.x-e.x)}
+/* the ring it makes, art px from his middle: wide enough that its sides lie clear of him; a short one winds a little closer */
+const snakeRing=S=>clamp(S.len/6.4,9+S.w*.5,13+S.w*.5),snakeWraps=e=>{if(!e.def.snake)return false;const S=snakeOf(e.def);return S.len>(9+S.w*.5)*6.5};
+function snakeCoil(e,dt){const S=snakeOf(e.def),r0=snakeRing(S),r=r0-(t-(e.bk||-9)<.25?Math.max(1,S.w*.1):0),turn=6.283*r0,up=S.w*.8;
+  if(e.cA==null){/* round whichever way, and as far, as leaves its head beside him, seen from the side */e.cA=Math.atan2(e.y-P.y,e.x-P.x);e.cL=0;e.cT=0;const max=Math.min(S.len/turn,Math.max(1.5,SNC.high/up))*6.283;for(const s of[-1,1]){const a=((-s*(e.cA-pmYaw()))%Math.PI+Math.PI)%Math.PI,q=a+Math.floor((max-a)/Math.PI)*Math.PI;if(q>e.cT){e.cT=q;e.sd=s}}}
+  const L=e.cT*r0;e.cL=Math.min(L,e.cL+dt*L/SNC.T);e.cP=s=>{const a=e.cA+e.sd*s/r0;return[P.x+Math.cos(a)*r/16,P.y+Math.sin(a)*r/16,Math.max(0,s/turn*up)]};const q=e.cP(e.cL);e.x=q[0];e.y=q[1];e.z=q[2];e.h=e.cL<L?e.cA+e.sd*(e.cL/r0+1.571):Math.atan2(P.y-e.y,P.x-e.x)}
+/* where a part of it is drawn in the order of things while it is round him: all that is on the near side of him in front of him, all on the far side behind, the higher ring over the lower */
+const snakeRow=(e,x,y,z,head)=>{const r=depthRow(x,y);if(e.st!=='hold'||!e.cP||Math.hypot(x-P.x,y-P.y)>3)return r;const p=depthRow(P.x,P.y);return(head||r>=p-.12?Math.max(r,p+.3):Math.min(r,p-.3))+Math.max(0,z)*.004};
 // ---- where it lies: e.sn points, SNK gap apart, each drawn along by the one before
 function snakeTick(e,dt){const S=snakeOf(e.def),n=Math.max(3,Math.ceil(S.len/S.gap)+1),g=S.gap/16;let N=e.sn;
   if(!N||N.length!==n||Math.hypot(N[0][0]-e.x,N[0][1]-e.y)>3){N=e.sn=[];const c=Math.cos(e.h),s=Math.sin(e.h);for(let i=0;i<n;i++)N.push([e.x-c*g*i,e.y-s*g*i,e.z||0]);e.snT=1}
@@ -17220,10 +17224,15 @@ function snakeTick(e,dt){const S=snakeOf(e.def),n=Math.max(3,Math.ceil(S.len/S.g
   if((e.snT=(e.snT||0)+dt)<1/SNK.fps)return;e.snT=0;snakeRise(e);if(e.mv||e.air)e.snW=(e.snW||0)+.75;
   /* as it is drawn until the next step: swung to and fro across its line, more toward the middle, none at the neck */
   e.sp=N.map(([x,y,z],i)=>{const a=N[Math.max(0,i-1)],b=N[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,w=e.st==='whip'&&!sw||e.st==='hold'?0:Math.sin(i*S.gap/S.k*.075-(e.snW||0))*S.wave/16*Math.min(1,i*S.gap/S.k/26);return[x-dy/l*w,y+dx/l*w,z]});e.snV=(e.snV||0)+1}
-/* how high its middle runs at point i: down from the head in a curve, then along the ground */
-const snakeLift=(S,i,rear,nk=0/* and up to where it joins the head */)=>{const s=i*S.gap,L=rear*1.1+S.w,Q=S.w*1.8,c=q=>Math.pow(Math.cos(q*Math.PI/2),2);return(rear&&s<L?rear*c(s/L):0)+(nk&&s<Q?nk*c(s/Q):0)};
-/* where its points lie with the head reared: the neck stands up under it, not slanting back */
-function snakeStand(S,P,rear){const L=rear*1.1+S.w,n=P.length;if(!rear)return P;return P.map((p,i)=>{const s=i*S.gap;if(s>=L||!i)return p;const q=Math.min(n-1.001,Math.pow(s/L,2.2)*L/S.gap),j=Math.floor(q),f=q-j;return p.map((_,k)=>P[j][k]+(P[j+1][k]-P[j][k])*f)})}
+/* a reared neck: straight up from the ground under the head, then round a bend and back along the ground. At s along it: [how far back that is, how high] */
+const snakeRise0=(S,rear)=>rear*1.6+S.w;/* how much of its length is given to it */
+function snakeUp(S,s,rear){const L=snakeRise0(S,rear);if(!rear||s>=L)return[s,0];const c=s/L*(rear+L),b=Math.min(rear*.6,S.w);if(c<rear-b)return[0,rear-c];if(c>rear+b)return[c-rear,0];const q=(c-rear+b)/(2*b);return[b*q*q,b*(1-q)*(1-q)]}
+/* how high its middle runs at point i */
+const snakeLift=(S,i,rear,nk=0/* and up to where it joins the head */)=>{const s=i*S.gap,Q=S.w*1.8;return snakeUp(S,s,rear)[1]+(nk&&s<Q?nk*Math.pow(Math.cos(s/Q*Math.PI/2),2):0)};
+/* where its points lie on the ground with the head reared */
+function snakeStand(S,P,rear){const n=P.length,L=snakeRise0(S,rear);if(!rear)return P;return P.map((p,i)=>{const s=i*S.gap;if(s>=L)return p;const q=Math.min(n-1.001,snakeUp(S,s,rear)[0]/S.gap),j=Math.floor(q),f=q-j;return p.map((_,k)=>P[j][k]+(P[j+1][k]-P[j][k])*f)})}
+/* how many of its points are drawn with the head: all of a reared neck, down to the ground */
+const snakeTop=(S,rear,n)=>Math.min(n-2,Math.max(SNK.cut,rear?Math.ceil((rear+Math.min(rear*.6,S.w))/(rear+snakeRise0(S,rear))*snakeRise0(S,rear)/S.gap):0));
 const snakeNeck=(sp,S)=>Math.max(0,(sp.hz||sp.G[0].H*.5)-S.w*.42-snakeRad(S,0)*.8+S.w*.2);
 // ---- drawn: points [x, y] (art px, any origin), their radii, from i0 to i1 -> a grid and where the origin sits in it
 function snakeGrid(S,P,i0,i1){const n=P.length,a0=Math.max(0,i0-2),a1=Math.min(n-1,i1+2),C=[],CR=(a,b,c,d,q)=>.5*(2*b+(c-a)*q+(2*a-5*b+4*c-d)*q*q+(3*b-a-3*c+d)*q*q*q);
@@ -17239,15 +17248,15 @@ function snakeRamp(sp,d){const G=sp.sheet?sp.sheet[0]:sp.G[sp.front];if(sp.snR&&
 /* the ground's rows pressed together where it lies, as the tilted view shows it: 1 from straight above */
 function snakePress(x,y){const p=TILT.p;if(!tiltCards()||!p||!p.M)return 1;const dx=p.M.a*X(x)+p.M.e-p.px,dy=p.M.d*Y(y)+p.M.f-p.py,z=p.D-(-dx*p.sn+dy*p.cs)*p.s;return Math.round(clamp(p.c*p.D/Math.max(1,z),.25,1)*20)/20}
 function snakeQueue(e,sp){if(!e.sp)return;const S=snakeOf(e.def),rear=snakeRear(e),P=snakeStand(S,e.sp,rear),n=P.length,nk=snakeNeck(sp,S),yaw=tiltCards()?tfYaw():0,ca=Math.cos(yaw),sa=Math.sin(yaw),Q=e.sc&&e.sc.v===e.snV?e.sc:e.sc={v:e.snV,m:new Map()};
-  for(let i=SNK.cut/* the first of it is drawn with the head (drawSnakeHead) */;i<n-1;i+=SNK.cut){const j=Math.min(n-1,i+SNK.cut),m=P[Math.min(n-1,i+1)],K=snakePress(m[0],m[1]),L=e.sl||(e.sl=[]),l=L[i]||(L[i]={def:e.def}),hi=Math.max(0,m[2])+snakeLift(S,i,rear,nk)+S.w;
-    draw.dq.push([depthRow(m[0],m[1]),()=>{if(NESA&&!snakeQueue.k){snakeQueue.k=1;try{nesKeep(()=>go())}finally{snakeQueue.k=0}}else go()},m[0],m[1],[S.gap*SNK.cut/16+S.w/32+.4,hi/16+S.gap*SNK.cut/16+.6,S.w/32+S.gap*SNK.cut/16+.4]]);
+  for(let i=snakeTop(S,rear,n)/* the first of it is drawn with the head (drawSnakeHead) */;i<n-1;i+=SNK.cut){const j=Math.min(n-1,i+SNK.cut),m=P[Math.min(n-1,i+1)],K=snakePress(m[0],m[1]),L=e.sl||(e.sl=[]),l=L[i]||(L[i]={def:e.def}),hi=Math.max(0,m[2])+snakeLift(S,i,rear,nk)+S.w;
+    draw.dq.push([snakeRow(e,m[0],m[1],m[2]),()=>{if(NESA&&!snakeQueue.k){snakeQueue.k=1;try{nesKeep(()=>go())}finally{snakeQueue.k=0}}else go()},m[0],m[1],[S.gap*SNK.cut/16+S.w/32+.4,hi/16+S.gap*SNK.cut/16+.6,S.w/32+S.gap*SNK.cut/16+.4]]);
     const go=()=>{if(e.st==='die'&&Math.floor(e.k*16)%2)return;const u=Math.max(1,Math.round(TS/16)),key=i+'|'+K+'|'+rear+'|'+Math.round(yaw*20);let G=Q.m.get(key);
       if(!G){G=snakeGrid(S,P.map(([x,y,z],q)=>{const dx=(x-m[0])*16,dy=(y-m[1])*16;return[dx*ca+dy*sa,(dy*ca-dx*sa)*K-Math.max(0,z)-snakeLift(S,q,rear,nk)-snakeRad(S,q/(n-1))*.8]}),i,j);G.c=new Map();Q.m.set(key,G)}
       l.x=m[0];l.y=m[1];l.flash=e.flash;const A=pmLight(l),k=A.base+'|'+A.rx+'|'+A.ry+'|'+A.warm+(A.sw?A.sw.k:'')+SHB.on;let c=G.c.get(k);if(!c){c=pmLit(G,monRamp(snakeRamp(sp,e.def),A.sw),A.base,A.rx,A.ry,A.warm,{c:0,off:1e4});G.c.set(k,c)}
       const gx=X(0),gy=Y(0);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,gx+Math.round((X(m[0])-gx)/u)*u-G.x*u,gy+Math.round((Y(m[1])+u*4-gy)/u)*u-G.y*u,c.width*u,c.height*u);ctx.restore()}}}
 /* its head, with the neck behind it, as one: in the place of the head's own drawing (drawProto). [picture, across and down to the ground under the head] */
 function snakeHeadArt(e,sp,f,sx,A,pose,z){const S=snakeOf(e.def),rear=snakeRear(e),P=snakeStand(S,e.sp,rear),nk=snakeNeck(sp,S),v=Math.abs(f),mir=f<0||(v===0||v===4)&&sp.side[v]&&sx<0,yaw=tiltCards()?tfYaw():0,ca=Math.cos(yaw),sa=Math.sin(yaw),K=snakePress(e.x,e.y),key=e.snV+'|'+f+mir+pose+'|'+z+'|'+K+'|'+Math.round(yaw*20);let q=e.nk;
-  if(!q||q.key!==key||q.sp!==sp){const j=Math.min(P.length-1,SNK.cut),G=snakeWhole(sp,e.def,S,protoGrid(sp,v,pose),v,mir,sp.foot,z,P.map(([x,y,h],i)=>{const dx=(x-P[0][0])*16,dy=(y-P[0][1])*16;return[dx*ca+dy*sa,(dy*ca-dx*sa)*K-Math.max(0,h)-snakeLift(S,i,rear,nk)-snakeRad(S,i/(P.length-1))*.8]}),j,snakeHooded(S,rear));q=e.nk={key,sp,G,c:new Map()}}
+  if(!q||q.key!==key||q.sp!==sp){const j=snakeTop(S,rear,P.length),G=snakeWhole(sp,e.def,S,protoGrid(sp,v,pose),v,mir,sp.foot,z,P.map(([x,y,h],i)=>{const dx=(x-P[0][0])*16,dy=(y-P[0][1])*16;return[dx*ca+dy*sa,(dy*ca-dx*sa)*K-Math.max(0,h)-snakeLift(S,i,rear,nk)-snakeRad(S,i/(P.length-1))*.8]}),j,snakeHooded(S,rear));q=e.nk={key,sp,G,c:new Map()}}
   const k=A.base+'|'+A.rx+'|'+A.ry+'|'+A.warm+(A.sw?A.sw.k:'')+SHB.on;let c=q.c.get(k);if(!c){c=pmLit(q.G,monRamp(q.G.ramp,A.sw),A.base,A.rx,A.ry,A.warm,{c:0,off:1e4});q.c.set(k,c)}return[c,q.G.x,q.G.y]}
 /* the point of it nearest him, its head included: where a blow lands */
 function snakeNear(e,x,y){let b=[x,y],bd=Math.hypot(P.x-x,P.y-y);for(const q of e.sp||[]){const d=Math.hypot(P.x-q[0],P.y-q[1]);if(d<bd-.15){bd=d;b=[q[0],q[1]]}}return b}
@@ -17281,9 +17290,9 @@ function snakeLay(C,L){for(const[x,y,m,s,ln]of L){const k=(x+4096)*8192+y+4096,o
 /* a grid's cells about its foot, (0, 0) the ground under its middle; ln: part of the line round the outside */
 function snakeCells(G,ox,oy,mir,ren){const{M,S,W:w,H:h}=G,L=[],bl=(x,y)=>x<0||y<0||x>=w||y>=h||!M[x+y*w];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const m=M[x+y*w];if(!m)continue;const ln=m==='K'&&(bl(x-1,y)||bl(x+1,y)||bl(x,y-1)||bl(x,y+1));L.push([(mir?w-1-x:x)-ox,y-oy,m==='b'&&ren||m,S[x+y*w],ln])}return L}
 /* a cobra's hood, spread below the head at height z while it is reared: its pale barred front, or the mark on its back */
-function snakeHood(S,v,mir,z,P){/* down the line of the neck */const nx=y=>{for(let i=1;i<P.length;i++)if(P[i][1]>=y)return P[i-1][0]+(P[i][0]-P[i-1][0])*clamp((y-P[i-1][1])/(P[i][1]-P[i-1][1]||1),0,1);return 0};const ca=Math.cos(PM_ANG[v]),sa=Math.sin(PM_ANG[v]),Hh=S.w*2.1,Hw=S.w*1.3,R=Math.hypot(Hw*sa,S.w*.6*ca),n=Math.round(Hh),L=[],on=(x,i)=>i>=0&&i<n&&Math.abs(x+.5)<=R*Math.max(.3,Math.pow(Math.sin(Math.min(1,.1+Math.pow((i+.5)/n,.75))*Math.PI),.6)),mid=ca*R*.35;
+function snakeHood(S,v,mir,z,P){/* down the line of the neck */const nx=y=>{for(let i=1;i<P.length&&P[i][1]>P[i-1][1];i++)if(P[i][1]>=y)return P[i-1][0]+(P[i][0]-P[i-1][0])*clamp((y-P[i-1][1])/(P[i][1]-P[i-1][1]||1),0,1);return 0};const ca=Math.cos(PM_ANG[v]),sa=Math.sin(PM_ANG[v]),Hh=S.w*2.1,Hw=S.w*1.3,R=Math.hypot(Hw*sa,S.w*.6*ca),n=sa>.3?Math.round(z)-1/* its pale front runs on down to the ground */:Math.round(Math.min(Hh,z-S.w*.7)),nw=S.w*.36,L=[],on=(x,i)=>i>=0&&i<n&&Math.abs(x+.5)<=Math.max(nw,i<Hh?R*Math.pow(Math.sin(Math.min(1,.1+Math.pow((i+.5)/Hh,.75))*Math.PI),.6):0),mid=ca*R*.35;
   for(let i=-1;i<=n;i++)for(let x=-Math.ceil(R)-1;x<=Math.ceil(R)+1;x++){const Y0=-Math.round(z)+i,X0=(mir?-1-x:x)+Math.round(nx(Y0));if(!on(x,i)){if(on(x-1,i)||on(x+1,i)||on(x,i-1)||on(x,i+1))L.push([X0,Y0,'K',0,true]);continue}
-    const q=(x+.5-mid)/R,f=i/n;let m='sk',s=Math.abs((x+.5)/R)>.8||f>.8?1:2;if(sa>.3&&Math.abs(q)<.42){m='y';s=i%Math.max(3,Math.round(S.w/4))===0?1:2}else if(sa<-.3){const d=Math.hypot(Math.abs((x+.5)/R)-.36,(f-.34)*Hh/R);if(d<.24&&d>.09||Math.abs((x+.5)/R)<.2&&Math.abs(f-.46)<.05)m='y'}L.push([X0,Y0,m,s,false])}return L}
+    const q=(x+.5-mid*(i<Hh?1:.4))/R,f=i/Hh;let m='sk',s=Math.abs((x+.5)/R)>.8||f>.8&&f<1?1:2;if(sa>.3&&Math.abs(q)<(f<.7?.42:.26)){m='y';s=i%Math.max(3,Math.round(S.w/4))===0?1:2}else if(sa<-.3){const d=Math.hypot(Math.abs((x+.5)/R)-.36,(f-.34)*Hh/R);if(d<.24&&d>.09||Math.abs((x+.5)/R)<.2&&Math.abs(f-.46)<.05)m='y'}L.push([X0,Y0,m,s,false])}return L}
 /* head: its grid (v 0-4, mir), rows of it under the ground foot, held up by z; P the points of the body about the ground under the head, those from 0 to i1 drawn */
 function snakeWhole(sp,d,S,G,v,mir,foot,z,P,i1,hood){const C=new Map(),N=snakeGrid(S,P,0,i1),nk=snakeCells(N,N.x,N.y,false,'sk'),hd=snakeCells(G,mir?G.W-1-(G.W>>1):G.W>>1,G.H-1-foot+z,mir),hz=z+(sp.hz||G.H*.5),ho=hood?snakeHood(S,v,mir,hz,P):[];
   for(const L of v<3?[nk,ho,hd]:[hd,nk,ho])snakeLay(C,L);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[x,y]of C.values()){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
@@ -17522,7 +17531,7 @@ function drawProto(e){const sp=protoSprite(e.def);if(!sp)return;const rad=(Math.
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),f=pmFacing(e.h),sx=Math.cos(e.h-pmYaw())<-.05?-1:Math.cos(e.h-pmYaw())>.05?1:e.sx||1,sn=e.def.snake&&e.sp,c=sn?null:protoArt(sp,f,sx,pmLight(e),limbPose(e)),foot=sp.foot/* rows of it below the ground line */,sh=e.st==='wind'&&!sp.arm?(Math.floor(e.k*24)%2?1:-1):0,bob=e.mv&&!sp.up&&!sp.sheet&&!(e.z>0)&&!e.def.snake?Math.floor((e.fr||0))%2:0,z=Math.round(e.z||0)+bob+snakeRear(e);
   const px=gx0+Math.round((X(e.x)-gx0)/u)*u+sh*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u;ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */if(sn){const[c,ox,oy]=snakeHeadArt(e,sp,f,sx,pmLight(e),limbPose(e),z);ctx.drawImage(c,px-ox*u,fy-oy*u,c.width*u,c.height*u)}else ctx.drawImage(c,px-(c.width>>1)*u,fy-(c.height-1-foot+z)*u,c.width*u,c.height*u);ctx.restore();
   if(e.hp<e.max&&e.st!=='die')(draw.fbars||(draw.fbars=[])).push([px,fy-(sp.G[0].H+sp.up+3+z)*u,Math.max(0,e.hp/e.max)])}
-function protoQueue(vis){for(const e of protos)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e)){const sp=protoSprite(e.def);if(!sp)continue;if(e.def.snake)snakeQueue(e,sp);const w=Math.max(...sp.G.map(g=>g.W))+sp.out*2+(sp.bow&&/^(rush|air|hold)$/.test(e.st)?sp.G[2].H*2*Math.sin(sp.bow.a):0);draw.dq.push([depthRow(e.x,e.y)+(e.z>0?.5:0),()=>drawProto(e),e.x,e.y,[w/32+.3,(sp.G[0].H+sp.up+(sp.arm||limbHas(e.def,'wings')?sp.out:0)+(e.z||0)+snakeRear(e))/16+.8,.8]])}
+function protoQueue(vis){for(const e of protos)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e)){const sp=protoSprite(e.def);if(!sp)continue;if(e.def.snake)snakeQueue(e,sp);const w=Math.max(...sp.G.map(g=>g.W))+sp.out*2+(sp.bow&&/^(rush|air|hold)$/.test(e.st)?sp.G[2].H*2*Math.sin(sp.bow.a):0);draw.dq.push([e.def.snake&&e.cP?snakeRow(e,e.x,e.y,e.z+4,1):depthRow(e.x,e.y)+(e.z>0?.5:0),()=>drawProto(e),e.x,e.y,[w/32+.3,(sp.G[0].H+sp.up+(sp.arm||limbHas(e.def,'wings')?sp.out:0)+(e.z||0)+snakeRear(e))/16+.8,.8]])}
   for(const s of prShots)if(vis(s.x,s.y))draw.dq.push([depthRow(s.x,s.y),()=>drawPrShot(s),s.x,s.y,[.5,Math.max(1.2,spitZ(s)/16+.7),.4]])}
 // ---- in the map
 function protoSpawn(d,x,y){const sp=protoSprite(d),e={kind:'proto',def:d,x,y,h:Math.atan2(P.y-y,P.x-x),st:'go',k:0,hp:d.hp,max:d.hp,flash:0,cd:rnd(.6,1.4),r:sp?sp.r:.5,z:0,air:protoWay(d)==='fly'?1:0,fr:0,sx:1,tm:0,sd:Math.random()<.5?1:-1,ph:rnd(0,6.28)};if(d.beh==='lurk')e.st='lurk';else if(e.air)e.z=PR_AIR.z;protos.push(e);return e}
