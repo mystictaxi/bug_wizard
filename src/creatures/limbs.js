@@ -23,8 +23,8 @@ const LIMB_STEP=[0,1,0,-1];/* the walk's four beats */
 /* the pose a creature is in: [the legs' step -1, 0, 1, the arms' pose ('' as the legs step)] */
 function limbPose(e){return[e.mv||e.st==='rush'?LIMB_STEP[Math.floor(e.fr||0)&3]:0,e.st==='wind'?'wind':e.st==='rush'||e.st==='air'?'strike':e.st==='hold'?'hold':'']}
 /* a limb's circles [x,y,z] for one side (s 1 its right, -1 its left), from where it is fixed on */
-function limbJoints(l,s,at,step,arm,i){const[x,y,z]=at;
-  if(l.k==='legs'){const w=step*s*(i%2?-1:1)/* the next pair back steps the other way round: a quadruped trots */,f=w*Math.min(4,l.len*.6+1),up=w>0?clamp(Math.round(l.len*.7),3,6):0/* the foot that steps is lifted clear of the ground, so the stride shows from the front too; the other stays planted */,foot=[x+f,y+s,l.thick/2+up];return[at,[(x+foot[0])/2+(i?-1:1)*(up?2:1)/* hind knees bend back */,y+s*(up?2.5:1.5),(z+foot[2])/2+(up?1:0)],foot]}
+function limbJoints(l,s,at,step,arm,i,four){const[x,y,z]=at;
+  if(l.k==='legs'){const w=step*s*(i%2?-1:1)/* the next pair back steps the other way round: a quadruped trots */,f=w*Math.min(4,l.len*.6+1),up=w>0?four?clamp(Math.round(l.len*.25),1,2):clamp(Math.round(l.len*.7),3,6):0/* the foot that steps is lifted clear of the ground, so the stride shows from the front too; the other stays planted. On four legs it only just leaves it: they trot low, not prance */,foot=[x+f,y+s,l.thick/2+up];return[at,[(x+foot[0])/2+(i?-1:1)*(up>2?2:1)/* hind knees bend back */,y+s*(up>2?2.5:1.5),(z+foot[2])/2+(up>2?1:0)],foot]}
   const A=LIMB_ARM[arm||(step?step*s<0?'fore':'back':'still')],J=[at];for(const[a,b,c]of A){const p=J[J.length-1],q=l.len/2/Math.hypot(a,b,c);J.push([p[0]+a*q,p[1]+s*b*q,p[2]+c*q])}
   const h=J[2];if(h[2]<2)h[2]=2;/* a hand never goes into the ground */return J}
 /* how far out to its side a limb sits on a body drawn from the side */const limbOut=(l,F)=>l.w==null?Math.min(F.W*.25,5):l.w*F.W/2;
@@ -35,7 +35,7 @@ function limbGrid(sp,v,step,arm){const key=v+'|'+step+'|'+arm;let G=sp.LG.get(ke
     Wd=B.W+mg*2,gr=mg+B.H-1+up/* the ground's row */,Hd=gr+1+foot,n=Wd*Hd,cx=mg+(B.W-1)/2,dip=step&&legs.length?1:0/* it sinks a pixel into each step */,M=new Array(n).fill(''),S=new Uint8Array(n);
   /* a limb on its own, before it is laid down: its cells, tones (the underside in shadow) and where it joins the body */
   const F=sp.G[sp.front],mat=sp.main,layers=[];
-  L.forEach((l,i)=>{for(const s of[-1,1]){const off=(.5-l.x)*(F.W-2),z=(1-l.y)*(F.H-2)+up-dip,at=sp.front===2?[-off,s*limbOut(l,F),z]:[(l.f||0)*(F.W-2)/2,s*off,z],J=limbJoints(l,s,at,step,arm,l.k==='legs'?legs.indexOf(l):i),
+  L.forEach((l,i)=>{for(const s of[-1,1]){const off=(.5-l.x)*(F.W-2),z=(1-l.y)*(F.H-2)+up-dip,at=sp.front===2?[-off,s*limbOut(l,F),z]:[(l.f||0)*(F.W-2)/2,s*off,z],J=limbJoints(l,s,at,step,arm,l.k==='legs'?legs.indexOf(l):i,legs.length>1),
       P=J.map(([a,b,c])=>[Math.round(cx+a*ca-b*sa),Math.round(gr-c+(a*sa+b*ca)*LIMB_DEPTH)]),near=J.reduce((q,[a,b])=>q+a*sa+b*ca,0)/3,C=new Map(),r=l.thick/2,
       disc=(x,y,q,m)=>{for(let b=-Math.ceil(q);b<=Math.ceil(q);b++)for(let a=-Math.ceil(q);a<=Math.ceil(q);a++)if(a*a+b*b<=q*q+.3){const X0=Math.round(x)+a,Y0=Math.round(y)+b;if(X0<1||Y0<1||X0>=Wd-1||Y0>=Hd-1)continue;const k=X0+Y0*Wd,t0=b>q*.35?1:2,o=C.get(k);if(!o||o[1]<t0||m!==mat)C.set(k,[m,t0])}};
       for(let j=0;j<2;j++){const[x0,y0]=P[j],[x1,y1]=P[j+1],m=Math.max(1,Math.abs(x1-x0),Math.abs(y1-y0));for(let q=0;q<=m;q++)disc(x0+(x1-x0)*q/m,y0+(y1-y0)*q/m,Math.max(.5,r-1),mat)}

@@ -3,7 +3,7 @@
 // It is a kind of upgrade room (UPGM, with arena on it), so it takes that room's gear, lights and quiet map. The game holds still while the panel is up.
 const L1AR=levelIn(/*@JSON levels/arena.json@*/);
 function ARENA(){return!!(UPGM&&UPGM.arena)}
-const ARN={on:false,tab:'fight',n:1,again:true,safe:false,dark:false,wave:[],wT:0,t0:0,lost:0,hp:0,sel:null/* the one being made */,mon:null/* the game's creature being changed */,old:{}/* changed ones not saved, still in the round */,col:null,tex:[]/* the ground textures it can have as its floor */,msg:''};
+const ARN={on:false,tab:'fight',n:1,again:true,safe:false,dark:false,wave:[],wT:0,t0:null/* when the fight began (0 is a time too: the first is set up before the clock runs); null: none on */,lost:0,hp:0,sel:null/* the one being made */,mon:null/* the game's creature being changed */,old:{}/* changed ones not saved, still in the round */,col:null,tex:[]/* the ground textures it can have as its floor */,msg:''};
 /* what can be put in: [id, name, how]. how: a small bug's kind (s:), a big one's (b:), or a creature with its own list */
 const ARN_KINDS=[
   ['In the game',[['slick','Mite','s'],['milli','Millipede','s'],['gmilli','Forest centipede','s'],['helm','Helm bug','s'],['pill','Pill bug','s'],['slug','Slime slug','s'],['moth','Ember moth','s'],['ghop','Grasshopper','s'],['ghoul','Ghoul'],['dfly','Dragonfly'],['sala','Giant salamander'],['roll','Eyeball rollers (a pair)'],['homun','Homunculus']]],
@@ -25,19 +25,20 @@ function arenaPut(id,at){const[x,y]=at||arenaSpot();
 /* one of his own (@id) or a variant (~id), saved or still being changed */
 function arenaDef(id){const k=id.slice(1);return id[0]==='@'?(ARN.sel&&ARN.sel.id===k?ARN.sel:(PRL||[]).find(q=>q.id===k)||ARN.old[k]):(ARN.mon&&ARN.mon.id===k?ARN.mon:MON.vars.find(q=>q.id===k)||ARN.old[k])}
 const arenaName=id=>id[0]==='@'||id[0]==='~'?(arenaDef(id)||{name:'?'}).name:ARN_HOW[id][1];
+/* one of his own is remembered as it goes in (ARN.old), so it comes back even if the panel has since moved on to another copy of it */
 /* put n of one in, together if they are a pack, and remember them for the next round */
-function arenaAdd(id,n){const pack=n>3?arenaSpot():null;for(let i=0;i<n;i++)arenaPut(id,pack&&arenaSpot(pack[0],pack[1]));const w=ARN.wave.find(q=>q[0]===id);if(w)w[1]+=n;else ARN.wave.push([id,n]);if(!ARN.t0){ARN.t0=t;ARN.lost=0}ARN.wT=0}
+function arenaAdd(id,n){if(id[0]==='@'||id[0]==='~'){const q=arenaDef(id);if(q)ARN.old[id.slice(1)]=q}const pack=n>3?arenaSpot():null;for(let i=0;i<n;i++)arenaPut(id,pack&&arenaSpot(pack[0],pack[1]));const w=ARN.wave.find(q=>q[0]===id);if(w)w[1]+=n;else ARN.wave.push([id,n]);if(ARN.t0==null){ARN.t0=t;ARN.lost=0}ARN.wT=0}
 function arenaLive(){return mites.filter(m=>!m.dead).length+beetles.filter(b=>!b.dead).length+foes.filter(f=>!f.dead).length+cents.filter(c=>!c.dead).length+ghouls.filter(g=>g.st!=='die').length+bogFoes().filter(e=>bogFoeLive(e)).length}
-function arenaClear(){mites=[];beetles=[];foes=[];cents=[];ghouls=[];for(const p of crOrd())if(p.foe)p.foe.list().length=0;webs=[];globs=[];prShots=[];wallBugs=[];P.gheld=null;P.gx=[];P.webbed=0;ARN.t0=0;ARN.wT=0}
+function arenaClear(){mites=[];beetles=[];foes=[];cents=[];ghouls=[];for(const p of crOrd())if(p.foe)p.foe.list().length=0;webs=[];globs=[];prShots=[];wallBugs=[];P.gheld=null;P.gx=[];P.webbed=0;ARN.t0=null;ARN.wT=0}
 /* a new round of the same */
 function arenaRound(){const W0=ARN.wave;ARN.wave=[];arenaClear();for(const[id,n]of W0)arenaAdd(id,n)}
 function arenaStart(){arenaClear();arenaTexs();ARN.wave=[];ARN.hp=P.hp;protoSprite(HOMUN);protoAll().then(()=>{for(const d of PRL)protoSprite(d);if(ARN.on)arenaDraw()});arenaUI();arenaOpen(true)}
 /* each frame: the fight's clock and what it cost you; the round again once it is won */
 function arenaTick(dt){if(P.hp<ARN.hp)ARN.lost+=ARN.hp-P.hp;ARN.hp=P.hp;if(!ARN.wave.length||arenaLive())return;
-  if(ARN.t0){showBanner('CLEARED',(t-ARN.t0).toFixed(1)+' s · '+(Math.round(ARN.lost*10)/10)+' life lost','#a0d078');ARN.t0=0;ARN.wT=2.4;P.hp=ARN.hp=P.max;return}
+  if(ARN.t0!=null){showBanner('CLEARED',(t-ARN.t0).toFixed(1)+' s · '+(Math.round(ARN.lost*10)/10)+' life lost','#a0d078');ARN.t0=null;ARN.wT=2.4;P.hp=ARN.hp=P.max;return}
   if(ARN.again&&ARN.wT>0&&(ARN.wT-=dt)<=0)arenaRound()}
 /* down: no game over here, he is back on his feet in the middle and the round starts again */
-function arenaDeath(){if(!ARENA())return false;if(ARN.safe){P.hp=ARN.hp=P.max;return true}const s=ARN.t0?(t-ARN.t0).toFixed(1)+' s':'';arenaClear();P.hp=ARN.hp=P.max;P.x=L1.start[0];P.y=L1.start[1];P.vx=P.vy=0;P.inv=1.5;camX=P.x;camY=P.y;sfx('lose');showBanner('DOWN',s,'#e0603a');if(ARN.again)ARN.wT=2.4;return true}
+function arenaDeath(){if(!ARENA())return false;if(ARN.safe){P.hp=ARN.hp=P.max;return true}const s=ARN.t0!=null?(t-ARN.t0).toFixed(1)+' s':'';arenaClear();P.hp=ARN.hp=P.max;P.x=L1.start[0];P.y=L1.start[1];P.vx=P.vy=0;P.inv=1.5;camX=P.x;camY=P.y;sfx('lose');showBanner('DOWN',s,'#e0603a');if(ARN.again)ARN.wT=2.4;return true}
 /* the game waits while the panel is up */
 function arenaHeld(){return ARN.on&&ARENA()&&state==='play'}
 // ---- the panel
@@ -68,34 +69,61 @@ const arenaSlot0=()=>ARN.sel.view==='side'?'E':'S';
 const ARN_SL=[['tall','Size',10,110,1,v=>(v/31).toFixed(1)+'× Worb'],['hp','Life',1,300,1,v=>Math.ceil(v/swordDmg())+(v>swordDmg()?' sword hits':' sword hit')],['dmg','Damage',.5,8,.5,v=>v+' of '+P.max],['sp','Speed',.5,9,.1,v=>v+(v<3?' slow':v<5?' steady':' fast')],['cut','Background',0,1,.05,v=>v?'cut '+Math.round(v*100)+'%':'keep all']];
 function arenaMake(){const d=ARN.sel,s0=arenaSlot0(),G=d.game;return`<div class="row"><button data-a="back">‹ All</button><input type="text" data-f="name" value="${edEsc(d.name)}" maxlength="40" class="grow" style="min-width:0"></div>
   <canvas id="arnC" width="300" height="130"></canvas>
-  ${G?'':`<label class="row">The picture shows its <select data-f="view"><option value="front"${d.view==='front'?' selected':''}>front</option><option value="side"${d.view==='side'?' selected':''}>side, facing right</option></select></label>
+  ${d.balls||G?'':`<label class="row">The picture shows its <select data-f="view"><option value="front"${d.view==='front'?' selected':''}>front</option><option value="side"${d.view==='side'?' selected':''}>side, facing right</option></select></label>
   <div class="row"><button data-a="pic" data-v="${s0}" class="go">${d.img[s0]?'Change picture…':'Upload a picture…'}</button>${d.img[s0]?`<button data-a="flip" data-v="${s0}">Flip it</button>`:''}</div>
   <p class="note">One picture is enough. ${d.view==='side'?'Facing left? Press Flip it.':'It gets turned for the other directions.'} Best: the whole creature on a plain or see-through background.</p>
   <details${ARN.more?' open':''} data-d="more"><summary>More angles (optional)</summary><p class="note">Click a box to give that angle its own picture, facing right. Click a filled one to remove it.</p><div class="pics">${PR_ROWS.map(k=>`<button data-a="slot" data-v="${k}">${d.img[k]?`<img src="${d.img[k]}" alt="">`:'<span>+</span>'}${PR_VIEW[k]}</button>`).join('')}</div></details>`}
+  ${arenaBalls(d)}
   ${arenaCols(d.col,arenaColsOf(d))}
   ${arenaLimbs(d,s0)}
-  ${ARN_SL.filter(q=>!G||q[0]!=='cut').map(([k,n,a,b,s,f])=>`<label class="sl"><span>${n}</span><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}" value="${d[k]}"><i data-o="${k}">${f(d[k])}</i></label>`).join('')}
+  ${ARN_SL.filter(q=>d.balls?q[0]!=='cut'&&q[0]!=='tall':!G||q[0]!=='cut').map(([k,n,a,b,s,f])=>`<label class="sl"><span>${n}</span><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}" value="${d[k]}"><i data-o="${k}">${f(d[k])}</i></label>`).join('')}
   <label class="row">Moves like a <select data-f="beh">${Object.keys(PRB).map(k=>`<option value="${k}"${d.beh===k?' selected':''}>${PRB[k].nm}</option>`).join('')}</select></label><p class="note" id="arnD">${PRB[d.beh].d}</p>
   <label class="row">In a group <select data-f="pack"><option value="round"${d.pack!=='rush'?' selected':''}>they surround you</option><option value="rush"${d.pack==='rush'?' selected':''}>they all rush you</option></select></label>
-  ${G?arenaSaves(0):`<div class="row"><button data-a="try" class="go"${Object.keys(d.img).length?'':' disabled'}>Fight it</button><button data-a="dup">Copy</button><button data-a="file">Save to a file</button><button data-a="del">Delete</button></div>`}`}
+  ${G?arenaSaves(0):`<div class="row"><button data-a="try" class="go"${Object.keys(d.img).length||d.balls?'':' disabled'}>Fight it</button><button data-a="dup">Copy</button><button data-a="file">Save to a file</button><button data-a="del">Delete</button></div>`}`}
 /* the picture as it will look: standing beside Worb at the same scale, turning through the eight facings */
 function arenaPrev(){const c=document.getElementById('arnC'),d=ARN.sel;if(!c||!d)return;const g=c.getContext('2d'),sp=protoSprite(d),L={base:0,rx:0,ry:0,warm:0,sw:monSwap(d.col)};g.fillStyle='#0b0d1c';g.fillRect(0,0,c.width,c.height);const u=Math.max(1,Math.min(3,Math.floor(118/Math.max(34,d.tall+2+(sp?sp.up:0)))));gearWorb(g,48,122,u);
   if(!sp){g.fillStyle='#8b90a4';g.font='13px Inter,sans-serif';g.fillText(Object.keys(d.img).length?'working…':'no picture yet',130,70);return}
   const T=performance.now(),f=[0,1,2,3,4,-3,-2,-1][Math.floor(T/900)%8],q=T%900,turn=Math.floor(T/7200)%2/* one turn walking, the next attacking */,
     pose=turn?[0,q<250?'':q<550?'wind':'strike']:[LIMB_STEP[Math.floor(T/150)&3],''],a=protoArt(sp,f,f<0?-1:1,L,pose),foot=sp.foot;arenaPins(sp);g.imageSmoothingEnabled=false;g.drawImage(a,Math.round(195-a.width*u/2),122-(a.height-foot)*u,a.width*u,a.height*u)}
+/* its body as a stack of balls (creatures/balls.js), or the way to make it one */
+const ARN_BL=[['d','Size',BALL.D,2,v=>v+' px'],['f','Forward',BALL.F,1,v=>v?(v>0?v+' px forward':-v+' px back'):'in line']],ARN_BB=[['gap','Spacing',BALL.GAP,.05,v=>Math.round(v*100)+'%']];
+function arenaBalls(d){const B=d.balls;if(!B)return'<div class="row"><button data-a="balls">Build the body from balls (test)</button></div>';const n=B.b.length,i=ARN.ball=Math.min(ARN.ball||0,n-1),q=B.b[i],sl=(k,t,[a,b],s,v,f)=>`<label class="sl"><span>${t}</span><input type="range" data-b="${k}" min="${a}" max="${b}" step="${s}" value="${v}"><i data-o="b${k}">${f(v)}</i></label>`;
+  return`<b class="h">Body of balls</b><p class="note">Stacked from the top down. Pick one to change it. Together it is <span data-o="btall">${(ballsTall(B)/31).toFixed(1)}</span>× Worb's height without its legs.</p>
+  <div class="row">${B.b.map((_,j)=>`<button data-a="ball" data-v="${j}" class="${j===i?'on':''}">${n===1?'Ball':j===0?'Top':j===n-1?'Bottom':'Ball '+(j+1)}</button>`).join('')}</div>
+  ${ARN_BL.map(([k,t,R,s,f])=>sl(k,t,R,s,q[k],f)).join('')}
+  <div class="row"><button data-a="ball+"${n>=BALL.MAX?' disabled':''}>+ Ball below</button><button data-a="ball^"${i?'':' disabled'}>Move up</button><button data-a="ballv"${i<n-1?'':' disabled'}>Move down</button><button data-a="ball-"${n>1?'':' disabled'}>Take it off</button></div>
+  ${sl('gap','Spacing',BALL.GAP,.05,B.gap,ARN_BB[0][4])}${sl('w','Face size',BALL.W,1,B.face.w,v=>v+' px')}
+  <label class="row"><input type="checkbox" data-b="top"${B.top?' checked':''}> Sprout on its head</label>
+  ${Object.keys(d.img).length?'<div class="row"><button data-a="balls-">Back to its drawing</button></div>':''}`}
+/* a change to the balls themselves: the face stays on the ball it was on */
+function arenaBallClick(A,v,d){const B=d.balls,i=ARN.ball||0;
+  if(A==='balls'){const sp=protoSprite(d),m=sp&&sp.G[sp.front].ramp[sp.main],a=arenaSlot0();if(d.view==='side'){d.view='front';if(d.img[a]&&!d.img.S){d.img.S=d.img[a];d.flip.S=d.flip[a];delete d.img[a];delete d.flip[a]}}d.balls=ballsNew(m&&m[2],d.tall);ARN.ball=0;ARN.face=1}
+  else if(A==='balls-'){d.tall=B.t;delete d.balls;ARN.face=0}
+  else if(A==='ball')ARN.ball=+v;
+  else if(A==='ball+'){B.b.splice(i+1,0,{...B.b[i]});if(B.face.i>i)B.face.i++;ARN.ball=i+1}
+  else if(A==='ball-'){B.b.splice(i,1);if(B.face.i>i||B.face.i>=B.b.length)B.face.i--;ARN.ball=Math.min(i,B.b.length-1)}
+  else if(A==='ball^'||A==='ballv'){const j=A==='ball^'?i-1:i+1,q=B.b[i];if(!B.b[j])return true;B.b[i]=B.b[j];B.b[j]=q;if(B.face.i===i)B.face.i=j;else if(B.face.i===j)B.face.i=i;ARN.ball=j}
+  else if(A==='face')ARN.face=1;else return false;
+  arenaKeep();arenaDraw();return true}
+function arenaBallInput(T,d){const B=d.balls,k=T.dataset.b;if(!B)return;if(k==='top')B.top=T.checked?1:0;else{const v=+T.value,L=ARN_BL.find(q=>q[0]===k);if(L)B.b[ARN.ball][k]=v;else if(k==='w')B.face.w=v;else B[k]=v;const o=document.querySelector('#arn [data-o="b'+k+'"]');if(o)o.textContent=L?L[4](v):k==='w'?v+' px':ARN_BB[0][4](v)}
+  const o=document.querySelector('#arn [data-o="btall"]');if(o)o.textContent=(ballsTall(B)/31).toFixed(1);arenaKeep()}
 /* its limbs: put a pair on, pick it, then click the picture where it goes (the other one is mirrored) */
-function arenaLimbs(d,s0){if(!d.img[s0])return'';const L=d.limbs,two=d.view!=='side'||!!(d.img.S||d.img.N)/* a creature seen only from the side has no front to place them on */,l=L[ARN.limb],sl=(k,n,[a,b])=>`<label class="sl"><span>${n}</span><input type="range" data-l="${k}" min="${a}" max="${b}" step="1" value="${l[k]}"><i data-o="l${k}">${l[k]} px</i></label>`;
-  return`<b class="h">Limbs</b><p class="note">Draw the body without legs or arms, then put them on here. A second pair of legs makes it four-legged.</p><div class="row">${Object.keys(LIMB).map(k=>`<button data-a="limb+" data-v="${k}"${L.length>=LIMB_MAX?' disabled':''}>+ ${LIMB[k].nm}</button>`).join('')}</div>
-  ${L.length?`<div class="row">${L.map((q,i)=>`<button data-a="limb" data-v="${i}" class="${i===ARN.limb?'on':''}">${limbName(L,i)}</button>`).join('')}</div>`:''}
-  ${l?`<div class="lv"><span>${d.view==='side'?'Side':'Front'}</span>${two?`<span>${d.view==='side'?'Front':'Side, facing right'}</span>`:''}<canvas id="arnL" width="${two?150:300}" height="170"></canvas>${two?'<canvas id="arnM" width="150" height="170"></canvas>':''}</div><p class="note">Click or drag on ${two?'either picture':'the picture'} to set where this pair joins on. ${limbName(L,ARN.limb)}: ${LIMB[l.k].d}.</p>${sl('len','Length',LIMB[l.k].len)}${sl('thick','Thickness',LIMB_THICK)}<button data-a="limb-">Take this pair off</button>`:''}`}
+function arenaLimbs(d,s0){if(!d.img[s0]&&!d.balls)return'';if(!d.balls)ARN.face=0;const L=d.limbs,fc=ARN.face,two=!!d.balls||d.view!=='side'||!!(d.img.S||d.img.N)/* a creature seen only from the side has no front to place them on */,l=fc?null:L[ARN.limb],sl=(k,n,[a,b])=>`<label class="sl"><span>${n}</span><input type="range" data-l="${k}" min="${a}" max="${b}" step="1" value="${l[k]}"><i data-o="l${k}">${l[k]} px</i></label>`;
+  return`<b class="h">Limbs</b><p class="note">${d.balls?'Put legs and arms on it here.':'Draw the body without legs or arms, then put them on here.'} A second pair of legs makes it four-legged.</p><div class="row">${Object.keys(LIMB).map(k=>`<button data-a="limb+" data-v="${k}"${L.length>=LIMB_MAX?' disabled':''}>+ ${LIMB[k].nm}</button>`).join('')}</div>
+  ${L.length||d.balls?`<div class="row">${d.balls?`<button data-a="face" class="${fc?'on':''}">Face</button>`:''}${L.map((q,i)=>`<button data-a="limb" data-v="${i}" class="${!fc&&i===ARN.limb?'on':''}">${limbName(L,i)}</button>`).join('')}</div>`:''}
+  ${l||d.balls?`<div class="lv"><span>${d.view==='side'?'Side':'Front'}</span>${two?`<span>${d.view==='side'?'Front':'Side, facing right'}</span>`:''}<canvas id="arnL" width="${two?150:300}" height="170"></canvas>${two?'<canvas id="arnM" width="150" height="170"></canvas>':''}</div>`:''}${fc?'<p class="note">Click or drag on either picture to put the face there, on any ball.</p>':''}${l?`<p class="note">Click or drag on ${two?'either picture':'the picture'} to set where this pair joins on. ${limbName(L,ARN.limb)}: ${LIMB[l.k].d}.</p>${sl('len','Length',LIMB[l.k].len)}${sl('thick','Thickness',LIMB_THICK)}<button data-a="limb-">Take this pair off</button>`:''}`}
 /* the pictures to place them on, the creature standing still, from the front and from the side: where each pair joins ringed, the picked one bright.
    ARN.pin[canvas]: where the body's middle column and its bottom row are, and the size of a pixel */
-function arenaPins(sp){const d=ARN.sel;if(!document.getElementById('arnL')||!sp.limbs.length)return;const F=sp.G[sp.front],side=sp.front===2;ARN.pin={F};
+function arenaPins(sp){const d=ARN.sel;if(!document.getElementById('arnL')||!sp.limbs.length&&!sp.at)return;const F=sp.G[sp.front],side=sp.front===2;ARN.pin={F};
   for(const[id,v]of[['arnL',sp.front],['arnM',side?0:2]]){const c=document.getElementById(id);if(!c)continue;const g=c.getContext('2d'),B=sp.G[v],a=protoArt(sp,v,1,{base:0,rx:0,ry:0,warm:0,sw:monSwap(d.col)}),mg=(a.width-B.W)/2,u=Math.max(1,Math.min(6,Math.floor(Math.min(c.width/(a.width-mg),(c.height-4)/(a.height-mg+4))))),x0=Math.round(c.width/2-B.W*u/2),y0=Math.max(4,Math.round((c.height-(a.height-mg)*u)/2)),Q=ARN.pin[id]={cx:x0+B.W*u/2,by:y0+(B.H-.5)*u,u};
     g.fillStyle='#0b0d1c';g.fillRect(0,0,c.width,c.height);g.imageSmoothingEnabled=false;g.drawImage(a,x0-mg*u,y0-mg*u,a.width*u,a.height*u);
     d.limbs.forEach((l,i)=>{const off=(.5-l.x)*(F.W-2),X=v===sp.front?side?[-off]:[-off,off]:side?[-limbOut(l,F),limbOut(l,F)]:[(l.f||0)*(F.W-2)/2];
-      for(const x of X){g.beginPath();g.arc(Q.cx+x*u,Q.by-(1-l.y)*(F.H-2)*u,Math.max(4,u*1.5),0,6.3);g.lineWidth=2;g.strokeStyle=i===ARN.limb?'#f2d68a':'#5a6078';g.stroke()}})}}
-function arenaPin(e){const c=e.target,d=ARN.sel,l=d&&d.limbs[ARN.limb],P0=ARN.pin,Q=P0&&c&&P0[c.id];if(!l||!Q||e.type==='pointermove'&&!(e.buttons&1))return;const b=c.getBoundingClientRect(),F=P0.F,x=((e.clientX-b.left)*c.width/b.width-Q.cx)/Q.u,z=(Q.by-(e.clientY-b.top)*c.height/b.height)/Q.u,side=d.view==='side';
+      for(const x of X){g.beginPath();g.arc(Q.cx+x*u,Q.by-(1-l.y)*(F.H-2)*u,Math.max(4,u*1.5),0,6.3);g.lineWidth=2;g.strokeStyle=!ARN.face&&i===ARN.limb?'#f2d68a':'#5a6078';g.stroke()}});
+    if(sp.at&&ARN.face){/* the ball picked in the list, faintly, and where the face is */const A=sp.at[v],f=d.balls.face,ring=(q,x,z,r,c2)=>{g.beginPath();g.arc(Q.cx+(q[0]+x)*u,Q.by-(q[1]+z)*u,r,0,6.3);g.lineWidth=2;g.strokeStyle=c2;g.stroke()},b=A[ARN.ball],q=A[f.i];if(b)ring(b,0,0,(b[2]+1)*u,'#5a6078');ring(q,q[2]*(v===2?.75:f.x),f.y*q[2],Math.max(5,u*2),'#f2d68a')}}}
+/* the face, put on the ball that was clicked, where it was clicked (on the side picture only its ball and height) */
+function arenaFace(c,d,x,z){const A=(protoSprite(d).at||[])[c.id==='arnL'?0:2];if(!A)return;let i=0,bd=1e9;A.forEach(([bx,bz,r],j)=>{const q=Math.hypot(x-bx,z-bz)/r;if(q<bd){bd=q;i=j}});const[bx,bz,r]=A[i],f=d.balls.face;f.i=i;if(c.id==='arnL')f.x=clamp((x-bx)/r,-.6,.6);f.y=clamp((z-bz)/r,-.7,.7)}
+function arenaPin(e){const c=e.target,d=ARN.sel,fc=ARN.face&&d&&d.balls,l=fc||d&&d.limbs[ARN.limb],P0=ARN.pin,Q=P0&&c&&P0[c.id];if(!l||!Q||e.type==='pointermove'&&!(e.buttons&1))return;const b=c.getBoundingClientRect(),F=P0.F,x=((e.clientX-b.left)*c.width/b.width-Q.cx)/Q.u,z=(Q.by-(e.clientY-b.top)*c.height/b.height)/Q.u,side=d.view==='side'&&!d.balls;
+  if(fc){arenaFace(c,d,x,z);arenaKeep();arenaPrev();return}
   if(c.id==='arnL'){const q=clamp(.5+x/(F.W-2),0,1);l.x=side?q:Math.min(q,1-q)}else if(side)l.w=clamp(Math.abs(x)/(F.W/2),0,1);else l.f=clamp(x/((F.W-2)/2),-1,1);
   l.y=clamp(1-z/(F.H-2),0,1);arenaKeep();arenaPrev()}
 /* a change to the one being made: kept a moment later, and worn at once by any already in the arena */
@@ -103,24 +131,25 @@ function arenaKeep(){const d=ARN.sel;clearTimeout(ARN.kT);if(!d.game)ARN.kT=setT
 function arenaMsg(s){ARN.msg=s;if(ARN.on)arenaDraw();clearTimeout(ARN.mT);if(s)ARN.mT=setTimeout(()=>arenaMsg(''),5000)}
 function arenaPick(accept){return new Promise(res=>{const f=document.createElement('input');f.type='file';f.accept=accept;f.onchange=()=>res(f.files[0]||null);f.click()})}
 function arenaPic(slot,f){const d=ARN.sel;return protoFile(f).then(u=>{if(!u){arenaMsg("That file isn't a picture the browser can read");return}d.img[slot]=u;delete d.flip[slot];if(d.name==='New monster')d.name=f.name.replace(/\.\w+$/,'').replace(/[-_]+/g,' ').slice(0,40)||d.name;ARN.slot=null;arenaKeep();if(ARN.on)arenaDraw()})}
-function arenaSel(d){ARN.sel=d;ARN.mon=null;ARN.col=null;ARN.slot=null;ARN.limb=0;d.limbs=d.limbs||[];ARN.tab='make';ARN.more=false;arenaDraw()}
+function arenaSel(d){ARN.sel=d;ARN.mon=null;ARN.col=null;ARN.slot=null;ARN.limb=0;ARN.ball=0;ARN.face=d.balls?1:0;d.limbs=d.limbs||[];ARN.tab='make';ARN.more=false;arenaDraw()}
 function arenaClick(e){const b=e.target.closest('[data-a]'),v=b&&b.dataset.v,d=ARN.sel;if(e.target.closest('summary')){ARN.more=!ARN.more;return}if(!b)return;const A=b.dataset.a;
   if(A==='close')arenaOpen(false);else if(A==='tab'){if(v==='fight')arenaDrop();ARN.tab=v;arenaDraw()}else if(A==='n'){ARN.n=+v;arenaDraw()}else if(A==='floor'){arenaFloor(ARN.tex[+v]||null);arenaDraw()}
   else if(A==='add'){arenaAdd(v,ARN.n);arenaDraw()}else if(A==='clear'){arenaClear();ARN.wave=[];arenaDraw()}else if(A==='round'){arenaRound();P.hp=ARN.hp=P.max;arenaOpen(false)}
   else if(A==='new'){const q=protoNew();PRL=PRL||[];PRL.push(q);arenaSel(q)}else if(A==='homun'){const q=JSON.parse(JSON.stringify(HOMUN));q.id=protoNew().id;q.name='My homunculus';PRL=PRL||[];PRL.push(q);arenaSel(q);arenaKeep()}else if(A==='edit')arenaSel(PRL.find(q=>q.id===v));else if(A==='back'){const g=ARN.mon||d&&d.game;arenaDrop();ARN.sel=null;if(g)ARN.tab='fight';arenaDraw()}
-  else if(arenaMonClick(A,v,b)){}
+  else if(arenaMonClick(A,v,b)){}else if(d&&/^(ball|face)/.test(A)&&arenaBallClick(A,v,d)){}
   else if(A==='pic')arenaPick('image/*').then(f=>f&&arenaPic(v,f));
   else if(A==='slot'){if(d.img[v]){delete d.img[v];delete d.flip[v];arenaKeep();arenaDraw()}else arenaPick('image/*').then(f=>f&&arenaPic(v,f))}
   else if(A==='flip'){d.flip[v]=d.flip[v]?0:1;arenaKeep()}
-  else if(A==='limb+'){if(d.limbs.length<LIMB_MAX){d.limbs.push(limbNew(v));if(v==='legs'&&d.limbs.filter(l=>l.k==='legs').length>1)limbLegs(d);ARN.limb=d.limbs.length-1;arenaKeep();arenaDraw()}}else if(A==='limb'){ARN.limb=+v;arenaDraw()}else if(A==='limb-'){const k=d.limbs.splice(ARN.limb,1)[0].k;if(k==='legs'&&limbHas(d,k))limbLegs(d);ARN.limb=0;arenaKeep();arenaDraw()}
+  else if(A==='limb+'){if(d.limbs.length<LIMB_MAX){d.limbs.push(limbNew(v));if(v==='legs'&&d.limbs.filter(l=>l.k==='legs').length>1)limbLegs(d);ARN.limb=d.limbs.length-1;ARN.face=0;arenaKeep();arenaDraw()}}else if(A==='limb'){ARN.limb=+v;ARN.face=0;arenaDraw()}else if(A==='limb-'){const k=d.limbs.splice(ARN.limb,1)[0].k;if(k==='legs'&&limbHas(d,k))limbLegs(d);ARN.limb=0;arenaKeep();arenaDraw()}
   else if(A==='try'){arenaClear();ARN.wave=[];P.hp=ARN.hp=P.max;arenaAdd('@'+d.id,ARN.n);arenaOpen(false)}
   else if(A==='dup'){const q=JSON.parse(JSON.stringify(d));q.id=protoNew().id;q.name=(d.name+' copy').slice(0,40);PRL.push(q);arenaSel(q);arenaKeep()}
   else if(A==='del'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Really delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete'},3000);return}clearTimeout(ARN.kT);protos=protos.filter(q=>q.def.id!==d.id);ARN.wave=ARN.wave.filter(w=>w[0]!=='@'+d.id);ARN.sel=null;protoDel(d.id).then(arenaDraw)}
   else if(A==='file')edSaveFile((d.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')||'monster')+'.monster.json',JSON.stringify(d));
   else if(A==='load')arenaPick('.json,application/json').then(f=>f&&f.text()).then(s=>{if(!s)return;let q=null;try{q=arenaRead(JSON.parse(s))}catch(err){}if(!q){arenaMsg("That isn't a saved monster");return}PRL=PRL||[];PRL.push(q);arenaSel(q);arenaKeep()})}
 /* a monster's file read back in: only what a monster has, each in its range */
-function arenaRead(o){if(!o||typeof o!=='object'||!o.img)return null;const q=protoNew();q.name=String(o.name||q.name).slice(0,40);q.view=o.view==='side'?'side':'front';if(PRB[o.beh])q.beh=o.beh;for(const[k,,a,b]of ARN_SL)if(isFinite(+o[k]))q[k]=clamp(+o[k],a,b);for(const k of PR_ROWS){const u=o.img[k];if(typeof u==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u)){q.img[k]=u;if(o.flip&&o.flip[k])q.flip[k]=1}}q.limbs=limbRead(o.limbs);q.pack=o.pack==='rush'?'rush':'round';q.col=monCol(o.col);return Object.keys(q.img).length?q:null}
+function arenaRead(o){if(!o||typeof o!=='object')return null;o={...o,img:o.img||{}};const q=protoNew();q.name=String(o.name||q.name).slice(0,40);q.view=o.view==='side'?'side':'front';if(PRB[o.beh])q.beh=o.beh;for(const[k,,a,b]of ARN_SL)if(isFinite(+o[k]))q[k]=clamp(+o[k],a,b);for(const k of PR_ROWS){const u=o.img[k];if(typeof u==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u)){q.img[k]=u;if(o.flip&&o.flip[k])q.flip[k]=1}}q.limbs=limbRead(o.limbs);{const B=ballsRead(o.balls);if(B)q.balls=B}q.pack=o.pack==='rush'?'rush':'round';q.col=monCol(o.col);return Object.keys(q.img).length||q.balls?q:null}
 function arenaInput(e){const T=e.target,d=ARN.sel;if(T.dataset.c==='shade'){shadeBlack(T.checked);return}if(T.dataset.c){ARN[T.dataset.c]=T.checked;return}if(ARN.mon){arenaMonInput(T);return}if(!d)return;
+  if(T.dataset.b){arenaBallInput(T,d);return}
   if(T.dataset.l){const l=d.limbs[ARN.limb];if(l){l[T.dataset.l]=+T.value;const o=document.querySelector('#arn [data-o="l'+T.dataset.l+'"]');if(o)o.textContent=T.value+' px';arenaKeep()}return}
   if(T.dataset.s){const S=ARN_SL.find(q=>q[0]===T.dataset.s);d[S[0]]=+T.value;const o=document.querySelector('#arn [data-o="'+S[0]+'"]');if(o)o.textContent=S[5](d[S[0]]);arenaKeep()}
   else if(T.dataset.f==='name'){d.name=T.value;arenaKeep()}else if(T.dataset.f==='beh'){d.beh=T.value;const n=document.getElementById('arnD');if(n)n.textContent=PRB[d.beh].d;arenaKeep()}
@@ -164,13 +193,13 @@ function arenaMonClick(A,v,b){const m=ARN.mon,q=m||ARN.sel;
   if(A==='mcol'){ARN.col=ARN.col===v?null:v;arenaDraw();return true}
   if(A==='mcol2'||A==='mcol0'){const c=q.col||(q.col={});if(A==='mcol0'||v===ARN.col)delete c[ARN.col];else c[ARN.col]=v;if(!m)arenaKeep();arenaDraw();return true}
   if(A==='mtry'){arenaClear();ARN.wave=[];P.hp=ARN.hp=P.max;arenaAdd((m?'~':'@')+q.id,ARN.n);arenaOpen(false);return true}
-  if(A==='mown'){if(m){ARN.mon={...m,...monOwn(m.base)};delete MON.edits[m.base]}else{for(const k of HOMUN_ED)q[k]=JSON.parse(JSON.stringify(HOMUN0[k]??{}));delete MON.edits.homun;monHomun(null);arenaKeep()}arenaSaved(monSave(),'Back to the original, on every map');return true}
+  if(A==='mown'){if(m){ARN.mon={...m,...monOwn(m.base)};delete MON.edits[m.base]}else{for(const k of HOMUN_ED)q[k]=JSON.parse(JSON.stringify(HOMUN0[k]??null));delete MON.edits.homun;monHomun(null);arenaKeep()}arenaSaved(monSave(),'Back to the original, on every map');return true}
   if(A==='msave'){if(!m){const e={};for(const k of HOMUN_ED)e[k]=q[k];MON.edits.homun=JSON.parse(JSON.stringify(e));monHomun(MON.edits.homun)}
     else if(m.of){const i=MON.vars.findIndex(x=>x.id===m.of);if(i>=0)MON.vars[i]=monReadVar({...m,id:m.of})}else MON.edits[m.base]=monRead(m,m.base);
     arenaSaved(monSave(),m&&m.of?'Saved':'Saved: this is what it is now, on every map');return true}
   if(A==='mvar'){const n=arenaNew(q.name);if(m){const id='v'+Date.now().toString(36);MON.vars.push(monReadVar({...m,id,name:n}));arenaSaved(monSave(),'Saved as '+n);arenaEdit('~'+id)}
     else{const d=JSON.parse(JSON.stringify(q));delete d.game;d.id=protoNew().id;d.name=n;PRL=PRL||[];PRL.push(d);arenaSel(d);arenaSaved(protoSave(d),'Saved as '+n)}return true}
   if(A==='mdel'&&m){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Really delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete'},3000);return true}
-    MON.vars=MON.vars.filter(x=>x.id!==m.of);ARN.wave=ARN.wave.filter(w=>w[0]!=='~'+m.of);ARN.mon=null;ARN.tab='fight';arenaSaved(monSave(),'Deleted');return true}
+    MON.vars=MON.vars.filter(x=>x.id!==m.of);ARN.wave=ARN.wave.filter(w=>w[0]!=='~'+m.of&&w[0]!=='~'+m.id);ARN.mon=null;ARN.tab='fight';arenaSaved(monSave(),'Deleted');return true}
   return false}
 monLoad();

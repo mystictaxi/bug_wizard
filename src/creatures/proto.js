@@ -5,6 +5,7 @@
 // It moves by one of the ways in PRB, with its own life, damage and speed.
 //   a definition (def): {id, name, view 'front'|'side', img:{S,SE,E,NE,N: data URLs}, flip:{S:1..}, cut (background, 0-1), tall (art px),
 //                        beh (PRB), hp, dmg, sp (tiles a second), n (how many come at once), limbs: legs and arms put onto it (creatures/limbs.js),
+//                        balls: a body of stacked balls in place of the picture (creatures/balls.js),
 //                        pack 'round' (a group surrounds him and takes turns: creatures/pack.js) | 'rush' (each comes straight at him),
 //                        col: its colours worn as others (creatures/monster-edits.js)}
 //   protoAll() the saved ones · protoSave(def), protoDel(id) · protoSpawn(def,x,y) puts one in the map · protoSprite(def) its five facings
@@ -85,11 +86,13 @@ function protoLine(G){const W0=G.W+2,H0=G.H+2,M=new Array(W0*H0).fill(''),S=new 
   return{M:bl>ed*.6?M:R,S,W:W0,H:H0,ramp:G.ramp}}
 /* the five facings (S, SE, E, NE, N) as grids, or null while a picture loads. side: one side view stands in for a facing it has no picture of */
 const PR_G=new Map();
-function protoSprite(d){const im=d.img||{},key=d.id+'|'+d.view+'|'+d.cut+'|'+d.tall+'|'+PR_ROWS.map(k=>im[k]?im[k].length+im[k].slice(-32)+(d.flip&&d.flip[k]?'f':''):'').join('|')+(d.limbs&&d.limbs.length?JSON.stringify(d.limbs):'');let G=PR_G.get(d.id);if(G&&G.key===key)return G;
+function protoSprite(d){if(d.balls)d.tall=ballsTall(d.balls);const im=d.img||{},key=d.id+'|'+d.view+'|'+d.cut+'|'+d.tall+'|'+PR_ROWS.map(k=>im[k]?im[k].length+im[k].slice(-32)+(d.flip&&d.flip[k]?'f':''):'').join('|')+(d.limbs&&d.limbs.length?JSON.stringify(d.limbs):'')+(d.balls?JSON.stringify(d.balls):'');let G=PR_G.get(d.id);if(G&&G.key===key)return G;
+  if(d.balls){/* its body is a stack of balls (creatures/balls.js), whatever picture it has */const L=ballGrids(d.balls);G={key,G:L.map(protoLine),side:L.map(()=>false),c:new Map(),at:L.map(g=>g.at.map(([x,y,r])=>[x-g.W/2,g.H-y+.5,r]))/* each ball in each facing: across from the middle, up from its foot, its radius */};return protoDone(G,d)}
   const own={};let any=0;for(const k of PR_ROWS){if(!im[k])continue;const I=protoPix(im[k]);if(!I)return G||null;const c=protoCells(I,protoCut(I,d.cut),d.tall,d.flip&&d.flip[k]);if(c){own[k]=c;any=1}}if(!any)return null;
   const F=own.S||(!own.E&&(own.SE||own.N||own.NE)),B=own.N||(F&&protoBack(F)),out=PR_ROWS.map((k,i)=>own[k]||(own.E&&(i===1||i===3)?own.E:F?i===4&&own.N||protoTurn(F,B,[0,.6,1.1,2.2,Math.PI][i]):null));
   G={key,G:out.map(g=>g&&protoLine(g)),side:out.map((g,i)=>!own[PR_ROWS[i]]&&!!own.E&&(g===own.E||!g)),c:new Map()};const E=own.E&&protoLine(own.E);for(let i=0;i<5;i++)if(!G.G[i])G.G[i]=E;
-  const g0=G.G[2]||G.G[0];G.r=Math.max(.25,Math.min(1.6,Math.min(g0.W,g0.H*.85)/32));limbSetup(G,d);PR_G.set(d.id,G);return G}
+  return protoDone(G,d)}
+function protoDone(G,d){const g0=G.G[2]||G.G[0];G.r=Math.max(.25,Math.min(1.6,Math.min(g0.W,g0.H*.85)/32));limbSetup(G,d);PR_G.set(d.id,G);return G}
 /* one facing lit: v 0-4, mir for the west three. A side view standing in for front or back keeps the way it last went (sx) */
 /* pose: limbPose, for one with limbs */
 function protoArt(sp,f,sx,L,pose=[0,'']){const v=Math.abs(f),mir=f<0||(v===0||v===4)&&sp.side[v]&&sx<0,k=v+'|'+mir+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(L.sw?'|'+L.sw.k:'')+(sp.limbs.length?'|'+pose:'');let c=sp.c.get(k);if(c)return c;if(sp.c.size>200)sp.c.clear();const G=sp.limbs.length?limbGrid(sp,v,...pose):sp.G[v];
