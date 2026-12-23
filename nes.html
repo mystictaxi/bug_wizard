@@ -2631,7 +2631,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'29c87d88',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'02d3dc8f',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -6565,7 +6565,7 @@ function updFloor(dt,ix,iy,il){const pi=fidx(P.x,P.y),sl=pi<0?0:Math.min(1,slick
    if(P.webbed>0||P.glue||P.snare){}else if(P.grabbed||P.gheld){P.vx=P.vy=0}else if(P.fly){bfFlyTick(dt)}else if(P.lad){}else if(P.stagger>0){P.stagger-=dt;P.vx*=1-dt*8;P.vy*=1-dt*8}
    else{P.vx+=(ix*maxSp-P.vx)*Math.min(1,grip*dt);P.vy+=(iy*maxSp-P.vy)*Math.min(1,grip*dt)}const cpx=P.x,cpy=P.y;P.x+=P.vx*dt;P.y+=P.vy*dt;mountKeepDry(cpx,cpy);
    {const s0=P._hs||0,s1=hlSlack(P.x,P.y),ox=P.x-P.vx*dt,oy=P.y-P.vy*dt-s0;P.y-=s1;/* the highlands: half a tile of slack behind a higher cap's rim */const a=Math.floor(ox)+Math.floor(oy)*W;heightBlock(P,ox,oy);const b=Math.floor(P.x)+Math.floor(P.y)*W;ldgPlayer(a,b,dt);if(s0||s1){const back=P.y===oy&&P.x===ox?s0:s1;P.y+=back;P._hs=P.drop?0:back;if(P.drop){P.drop.y0+=back;P.drop.y1+=back}}hlSideFit();pmSideFit();hlTrailSlide(dt);strmHold(P);strmHop();crgToxic(dt,a);bogMud(dt);bogRain(dt);bogBrushStep(dt);bogHut();if(a!==b&&lvl&&lvl[b]<lvl[a]&&!stair[b]&&!stair[a]){P.hop=.3;sfx('whoosh')}if(lvl&&lvl[b]===1&&!stair[b]){P.vy=Math.max(P.vy,6);P.hop=Math.max(P.hop||0,.2)}if(P.hop>0){P.hop-=dt;if(P.hop<=0){sfx('thud');shake=Math.max(shake,.12);burst(P.x,P.y+.3,6,'#5a6aa0',2)}}}
-   const ox=P.x,oy=P.y;P.knockCd=Math.max(0,(P.knockCd||0)-dt);if(!P.grabbed&&!P.fly){chairTick(dt);pushCent(P,.3,true);pushSolid(P,.3);if(APM)pushRoundCols(P,.3);pushWebWall(P,.3);bfHolePush(P,.3)}const nx=P.x-ox,ny=P.y-oy,nl=Math.hypot(nx,ny);if(nl>1e-5){const ux=nx/nl,uy=ny/nl,dot=P.vx*ux+P.vy*uy;if(dot<0){P.vx-=dot*ux*1.3;P.vy-=dot*uy*1.3}}if(P.lad)ladPin(dt);if(L1M)l1Tick(dt,nl);if(CARTM)cartFollow(cpx,cpy,dt,ix,iy);
+   const ox=P.x,oy=P.y;P.knockCd=Math.max(0,(P.knockCd||0)-dt);if(!P.grabbed&&!P.fly){chairTick(dt);pushCent(P,.3,true);pushSolid(P,.3);deepPush(P);if(APM)pushRoundCols(P,.3);pushWebWall(P,.3);bfHolePush(P,.3)}const nx=P.x-ox,ny=P.y-oy,nl=Math.hypot(nx,ny);if(nl>1e-5){const ux=nx/nl,uy=ny/nl,dot=P.vx*ux+P.vy*uy;if(dot<0){P.vx-=dot*ux*1.3;P.vy-=dot*uy*1.3}}if(P.lad)ladPin(dt);if(L1M)l1Tick(dt,nl);if(CARTM)cartFollow(cpx,cpy,dt,ix,iy);
    P.skate=(sl>.12||P.slide>0)&&Math.hypot(P.vx,P.vy)>3;if(P.skate){parts.push({x:P.x-P.vx*.05+rnd(-.1,.1),y:P.y+.22,vx:-P.vx*.1,vy:-P.vy*.1,life:.5,c:'#c8fff0',s:.07});if(Math.random()<.3)parts.push({x:P.x,y:P.y+.2,vx:rnd(-1,1),vy:rnd(-1,1),life:.3,c:'#7fe0c8',s:.1})}
    const qi=fidx(P.x,P.y);if(qi>=0){if(acid[qi]>.1)hazard(acid[qi]*1.6,dt,'acid');if(fire[qi]>0){P.heat=Math.min(4.6,(P.heat||0)+dt);if(P.heat>=4)hazard(3,dt,'fire')}else P.heat=Math.max(0,(P.heat||0)-dt*4/3);if(gas[qi]>0)hazard(2,dt,'gas');if(spore[qi]>.3){if(Math.random()<dt*.6)txt(P.x,P.y-1,'*cough*','#c8d8c0',13)}}}
 /* his walk cycle runs here (by the clock, not the frame): a footstep sounds, and a slimy print is left, each time a foot comes down in the animation (walkPh crosses a half); */
@@ -10438,6 +10438,16 @@ function pmShoreClear(G){if(!G.pools)return;const wi=2+FLOORK.indexOf('water'),R
     /* eased into the ground, never cut at a tile's edge (Gage: no stair steps): bare near the water, then a band where the grass thins out tile by tile at random, short before it is full */
     const e=(d-(R-1.5+(gVN(x*.45,y*.45,913)-.5)*1.6))/3,h=ghs(x,y,917);if(e>=1)continue;if(e<=0||h>e){C[k]=1;any=1;G.grass[k]=0;if(G.weed)G.weed[k]=0}else if(h>e*.5){if(G.grass[k]>1)G.grass[k]=1;if(G.weed&&ghs(x,y,919)>e)G.weed[k]=0}}}
   if(any&&G.cust)G.cust=G.cust.filter(p=>!(p.q&&p.q.kind==='plant'&&C[Math.floor(p.x)+Math.floor(p.y)*W]))}
+/* the deep water's edge you walk into is a smooth curve, never the tiles' stair steps (Gage): a distance field over the lake's, the sea's and the deep edge's water
+   (G.deepF, tiles from dry ground, read blended between tile centres); the player is held where it reaches PMWD.wade (deepPush); only tiles well past it stay solid,
+   for whatever else walks. Run late (after the edge's deep water is laid) */
+function pmDeepField(G){if(!G.pz||!G.wet)return;const wi=2+FLOORK.indexOf('water'),Z=G.pz,big=k=>flOv[k]===wi&&(Z[k]===4||Z[k]===5||!Z[k]&&pmEs(G,k)===2);let any=0;for(let k=0;k<N;k++)if(big(k)){any=1;break}if(!any)return;
+  const D=new Float32Array(N);for(let k=0;k<N;k++)D[k]=flOv[k]===wi?1e9:0;const c=1.4142;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;let v=D[k];if(!v)continue;if(x>0)v=Math.min(v,D[k-1]+1);if(y>0){v=Math.min(v,D[k-W]+1);if(x>0)v=Math.min(v,D[k-W-1]+c);if(x<W-1)v=Math.min(v,D[k-W+1]+c)}D[k]=v}
+  for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const k=x+y*W;let v=D[k];if(!v)continue;if(x<W-1)v=Math.min(v,D[k+1]+1);if(y<H-1){v=Math.min(v,D[k+W]+1);if(x<W-1)v=Math.min(v,D[k+W+1]+c);if(x>0)v=Math.min(v,D[k+W-1]+c)}D[k]=v}
+  const F=new Float32Array(N);for(let k=0;k<N;k++){if(!big(k))continue;const es=!Z[k];F[k]=es?Math.max(D[k],PMWD.wade+2):D[k];if(solid[k]===11||!solid[k])solid[k]=F[k]>PMWD.wade+1.2?11:0}G.deepF=F}
+function deepAt(x,y){const G=gard;return G&&G.deepF?pmF(x,y,G.deepF):0}
+function deepPush(o){const G=gard;if(!G||!G.deepF)return;for(let it=0;it<2;it++){const f=deepAt(o.x,o.y)-PMWD.wade;if(f<=0)return;const e=.08,gx=(deepAt(o.x+e,o.y)-deepAt(o.x-e,o.y))/(2*e),gy=(deepAt(o.x,o.y+e)-deepAt(o.x,o.y-e))/(2*e),g2=gx*gx+gy*gy;if(g2<1e-4)return;o.x-=gx*f/g2;o.y-=gy*f/g2}}
 /* a lake's or the sea's middle: past PMWD.wade tiles from any shore it is too deep to wade (held like a low wall, as the deep-water edge is) */
 function pmDeep(G){const wi=2+FLOORK.indexOf('water'),D=new Float32Array(N).fill(1e9),q=[];for(let k=0;k<N;k++)if(flOv[k]!==wi){D[k]=0;q.push(k)}
   for(let i=0;i<q.length;i++){const k=q[i],x=k%W;for(const n of[k-1,k+1,k-W,k+W]){if(n<0||n>=N||(n===k-1&&x===0)||(n===k+1&&x===W-1))continue;if(D[n]>D[k]+1){D[n]=D[k]+1;q.push(n)}}}
@@ -11174,7 +11184,7 @@ function pmPortrait(o,x,y,S){const c=ctx;c.save();c.beginPath();c.rect(x,y,S,S);
 /* at the edge of the water you can wade (a lake's, the sea's, a deep channel's: wet and held like a low wall), a little note at the foot of the play view
    says so, until you walk away from it (Gage) */
 const DEEPN={r:.7/* tiles from the deep water it shows */,txt:'Water is too deep'};
-function deepNear(){const G=gard;if(!G||!G.wet||state!=='play'||STUDIO)return false;const x0=Math.floor(P.x),y0=Math.floor(P.y);
+function deepNear(){const G=gard;if(!G||!G.wet||state!=='play'||STUDIO)return false;if(G.deepF&&deepAt(P.x,P.y)>PMWD.wade-.35)return true;const x0=Math.floor(P.x),y0=Math.floor(P.y);
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=x0+a,y=y0+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;if(solid[k]!==11||!G.wet[k])continue;
     const dx=Math.max(x-P.x,0,P.x-(x+1)),dy=Math.max(y-P.y,0,P.y-(y+1));if(Math.hypot(dx,dy)<DEEPN.r)return true}return false}
 function deepNote(){if(PMT.o||!deepNear())return;const U=PHN()?2:3,zs=(!STUDIO&&ZOOM.s)||1,vx0=VIEW.on?VW/2+(VIEW.x-VW/2)/zs:0,vw=VIEW.on?VIEW.w/zs:VW,vy0=VIEW.on?VIEW.y:0,vh=VIEW.on?VIEW.h:VH,
@@ -11375,7 +11385,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     const RK=G.rocks.slice().sort(()=>rn()-.5);let nr=0;for(const R of RK){if(nr>=Math.round(2*G.fs))break;const x=R.x+Math.floor(R.w/2),y=R.y+R.d;if(x<rx+1||!fine(x,y,0)||near(x+.5,y))continue;G.skel.push({x:x+.5,y:y+.3,p:'slump',ch:1,fx:rn()<.5?1:-1});clr(x,y);nr++}
     const PS=['sprawl','prone','curl'];for(let q=0,tr=0;q<Math.max(3,Math.round(rw*rh/900))&&tr<2000;tr++){const x=rx+3+Math.floor(rn()*(rw-6)),y=ry+3+Math.floor(rn()*(rh-6));if(!fine(x,y,-1)||near(x+.5,y+.5))continue;G.skel.push({x:x+.5,y:y+.5,p:PS[q%3],ch:1,fx:rn()<.5?1:-1});clr(x,y);q++}}
   gLooseBones(G);/* no lying skeletons: each one is a skull and a couple of loose bones you can kick about (the abbey's own, crypt-flotsam.js) */
-  if(G.pz){pmPlants(G);pmShoreClear(G);pmEdits(G);pcFillSwap(G);pmLinesAfter(G);pmBreath(G)}/* a painted map's hand edits: trees and rocks taken out, moved or added (src/outdoors/painted.js) */
+  if(G.pz){pmPlants(G);pmShoreClear(G);pmDeepField(G);pmEdits(G);pcFillSwap(G);pmLinesAfter(G);pmBreath(G)}/* a painted map's hand edits: trees and rocks taken out, moved or added (src/outdoors/painted.js) */
   // moon shadows: the high north wall throws a long band, the west wall a narrow one; trees, statues and columns throw theirs toward you
   const stamp=(x0,y0,ax,ay,a)=>{for(let y=Math.floor(y0-ay);y<=y0+ay;y++)for(let x=Math.floor(x0-ax);x<=x0+ax;x++){if(x<0||y<0||x>=W||y>=H)continue;const d=Math.hypot((x+.5-x0)/ax,(y+.5-y0)/ay);if(d<1){const k=x+y*W;G.sh[k]=Math.max(G.sh[k],a*Math.min(1,(1-d)*1.6))}}};
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const dN=y-ry+.5,dW=x-rx+.5;G.sh[x+y*W]=Math.max(dN<4?Math.pow(1-dN/4,.7):0,dW<1.8?1-dW/1.8:0)*.9}
@@ -12478,10 +12488,10 @@ function gPoolRim(Pl){const F=Pl.F,W0=Pl.W0,H0=Pl.H0,at=(x,y)=>x<0||y<0||x>=W0||
 
 /* LAKES AND THE SEA (painted, Gage Dec 22): all three waters black like the night sky, each its own life.
    Lake: its algae fringe like a pond's, slow ripples rolling in that follow the shape of the shore, small waves lapping at it, stones sunk along it.
-   Sea: no scum; lines of foam and swells rolling in, every one following the shore's shape (Gage: no straight lines), waves rolling foaming up the beach and drawing back, the water bluer from the moon,
+   Sea: no scum; lines of foam and swells rolling in, every one following the shore's shape (Gage: no straight lines), waves rolling foaming up the beach and drawing back, black out deep and lighter in the shallows,
    and now and then something moving under the surface (a hump and its wake) */
 const PWV={lap:12/* px from the shore the lake's lapping reaches */,lakeR:150,seaR:84/* px out from the shore the rolling lines reach */,lakeGap:44,seaGap:14,lakeV:2.4,seaV:5/* the lake's: big swells rolling in gently, slower and further apart than the sea's (Gage) *//* px a second toward the shore */,
-  wash:15/* px a wave runs up the beach */,washT:7/* s for one to roll in and draw back */,washUp:.38/* share of that spent running in */,mon:[10,22]/* s between sightings under the sea */,monT:5};
+  seaS:[7,20]/* px from the shore its two lighter bands reach */,seaC:['#2c3678','#1e2860'],wash:15/* px a wave runs up the beach */,washT:7/* s for one to roll in and draw back */,washUp:.38/* share of that spent running in */,mon:[10,22]/* s between sightings under the sea */,monT:5};
 /* chamfer distance (px) from the zeros of D, rows squashed as the shore field is */
 function gPoolCham(D,W0,H0){const cY=1/.6,cD=Math.hypot(1,cY)*.7+.3;
   for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;let v=D[q];if(!v)continue;if(x>0)v=Math.min(v,D[q-1]+1);else v=1;if(y>0){v=Math.min(v,D[q-W0]+cY);if(x>0)v=Math.min(v,D[q-W0-1]+cD);if(x<W0-1)v=Math.min(v,D[q-W0+1]+cD)}else v=Math.min(v,1);D[q]=v}
@@ -12495,8 +12505,9 @@ function gPoolDT(Pl){if(Pl.DT)return Pl.DT;const W0=Pl.W0,H0=Pl.H0,F=Pl.F,sea=Pl
 function gPoolWaves(Pl,g,vx0,vy0,vx1,vy1,w){const D=gPoolDT(Pl),W0=Pl.W0,H0=Pl.H0,sea=Pl.kind==='sea',B=Pl.band,RS=Pl.bandR,ph=Pl.ph;
   // the shore: a wave running in and drawing back; out past it, lines rolling in toward the shore, each one the shore's own shape, broken and fading further out
   const sp=sea?1.3:.7,gap=sea?PWV.seaGap:PWV.lakeGap,v=sea?PWV.seaV:PWV.lakeV,lim=sea?PWV.seaR:PWV.lakeR;
-  if(sea){g.fillStyle=gSeaPat(g);g.fillRect(vx0,vy0,vx1-vx0,vy1-vy0)}/* the sea catches more of the moon than a pond or a lake: bluer, a little brighter (Gage) */
+
   for(let y=Math.max(0,vy0);y<Math.min(H0,vy1);y++)for(let i=RS[y];i<RS[y+1];i++){const x=B[i*5];if(x<vx0||x>=vx1)continue;const d=B[i*5+2];
+    if(sea){const o=B[i*5+4];if(d<PWV.seaS[0]+o*.6){g.fillStyle=PWV.seaC[0];g.fillRect(x,y,1,1)}else if(d<PWV.seaS[1]+o){g.fillStyle=PWV.seaC[1];g.fillRect(x,y,1,1)}}/* the sea is black out deep, lighter toward the shore where it is shallow and clearer (Gage): solid bands that follow the shore, no dither */
     if(d<12){const h=ghs(x,y,77),f=2.5+3*(.5+.5*Math.sin(t*sp+x*.045+y*.02+ph));
       if(sea){if(h>.55&&((x*3+y+Math.floor(t*3))%5)===0){g.fillStyle=d<5?'#5a64b0':'#424c98';g.fillRect(x,y,1,1)}continue}/* the sea's shallows: foam churned in the wash (its edge runs up the beach: gPoolTide) */
       if(d<=f+.6&&d>f-.6&&h>.12){g.fillStyle='#424c98';g.fillRect(x,y,1,1);continue}/* the wave's edge */
@@ -12511,16 +12522,14 @@ function gPoolWaves(Pl,g,vx0,vy0,vx1,vy1,w){const D=gPoolDT(Pl),W0=Pl.W0,H0=Pl.H
   if(t>=Mo.t0&&t<Mo.t1){const e=(t-Mo.t0)/PWV.monT,fd=Math.min(1,e*4,(1-e)*4),ux=Math.cos(Mo.a),uy=Math.sin(Mo.a)*.5,hx=Mo.x+ux*(t-Mo.t0)*9,hy=Mo.y+uy*(t-Mo.t0)*9,at=(x,y)=>{x=Math.round(x);y=Math.round(y);return x>=0&&y>=0&&x<W0&&y<H0&&D[x+y*W0]>4};
     if(at(hx,hy)){for(let a=Math.PI;a<=2*Math.PI;a+=.18){const x=hx+Math.cos(a)*7,y=hy+Math.sin(a)*2.6;if(at(x,y)&&ghs(Math.round(a*10),3,5)<fd){g.fillStyle='#2c3678';g.fillRect(Math.round(x),Math.round(y),1,1)}}/* the hump's back breaking the surface */
       for(let i=2;i<16;i++){if(ghs(i,Math.floor(t*6),9)>fd*(1-i/18))continue;for(const sd of[-1,1]){const x=hx-ux*i*2+(-uy)*sd*i*.9,y=hy-uy*i*2+ux*sd*i*.45;if(at(x,y)){g.fillStyle=i<6?'#424c98':'#1e2860';g.fillRect(Math.round(x),Math.round(y),1,1)}}}/* its wake */}}}
-/* the sea's moonlit blue: a checker of the darkest navy over its black, one pattern for the water and the wash */
-function gSeaPat(g){if(gSeaPat.p)return gSeaPat.p;const c=document.createElement('canvas');c.width=c.height=2;const q=c.getContext('2d');q.fillStyle='#1e2860';q.fillRect(0,0,1,1);q.fillRect(1,1,1,1);return gSeaPat.p=g.createPattern(c,'repeat')}
 /* the sea rolls in and out on the shore (Gage): every PWV.washT seconds a wave runs foaming up the beach and draws back, leaving the sand wet and dark and its foam in bits;
    along the shore each wave arrives a little sooner or later, so it sweeps along the beach. Drawn over the land round the sea */
 function gPoolTide(Pl,vx0,vy0,vx1,vy1,vw,vh,X0,Y0,u){gPoolDT(Pl);const B=Pl.tb,RS=Pl.tbR;if(!B||!B.length)return;const R=PWV.wash,up=PWV.washUp;
-  const TC=gPoolTide.c||(gPoolTide.c=document.createElement('canvas'));if(TC.width<vw||TC.height<vh){TC.width=Math.max(TC.width,vw);TC.height=Math.max(TC.height,vh)}const g=TC.getContext('2d');g.setTransform(1,0,0,1,-vx0,-vy0);g.clearRect(vx0,vy0,vw,vh);const pat=gSeaPat(g);let n=0;
+  const TC=gPoolTide.c||(gPoolTide.c=document.createElement('canvas'));if(TC.width<vw||TC.height<vh){TC.width=Math.max(TC.width,vw);TC.height=Math.max(TC.height,vh)}const g=TC.getContext('2d');g.setTransform(1,0,0,1,-vx0,-vy0);g.clearRect(vx0,vy0,vw,vh);let n=0;
   for(let y=Math.max(0,vy0);y<Math.min(Pl.H0,vy1);y++)for(let i=RS[y];i<RS[y+1];i++){const x=B[i*3];if(x<vx0||x>=vx1)continue;const d=B[i*3+2];
     const c0=t/PWV.washT+Math.sin(x*.021+Pl.ph)*.35+Math.sin(y*.033+x*.007)*.2,c=c0-Math.floor(c0),big=.75+.25*Math.sin(Math.floor(c0)*2.4+Pl.ph)/* some waves run further than others */,
       e=R*big*(c<up?Math.sin(c/up*1.571):Math.cos((c-up)/(1-up)*1.571)**1.5)+Math.sin(x*.11+y*.07)*.8,h=ghs(x,y,78);
-    if(d<e-2.2){g.fillStyle='#000';g.fillRect(x,y,1,1);g.fillStyle=pat;g.fillRect(x,y,1,1);if(h>.6&&d>e-6){g.fillStyle=c<up?'#424c98':'#2c3678';g.fillRect(x,y,1,1)}n++}/* the sheet of water, foamy toward its edge */
+    if(d<e-2.2){g.fillStyle=PWV.seaC[0];g.fillRect(x,y,1,1);if(h>.6&&d>e-6){g.fillStyle=c<up?'#424c98':'#2c3678';g.fillRect(x,y,1,1)}n++}/* the sheet of water, foamy toward its edge */
     else if(d<e+.6){if(h>.1){g.fillStyle=c<up?'#6a74c0':'#5a64b0';g.fillRect(x,y,1,1);n++}}/* the foam at its edge */
     else if(c>=up){const m=R*big;if(d<m){const k=(c-up)/(1-up);if(((x+y)&1)===0&&h>.2+k*.5){g.fillStyle='#000';g.fillRect(x,y,1,1);n++}else if(h>.93-k*.0&&k<.7){g.fillStyle='#2c3678';g.fillRect(x,y,1,1);n++}}}/* drawing back: wet sand and bits of foam left behind */}
   if(n)ctx.drawImage(TC,0,0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u)}

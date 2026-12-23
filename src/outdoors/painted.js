@@ -59,6 +59,16 @@ function pmShoreClear(G){if(!G.pools)return;const wi=2+FLOORK.indexOf('water'),R
     /* eased into the ground, never cut at a tile's edge (Gage: no stair steps): bare near the water, then a band where the grass thins out tile by tile at random, short before it is full */
     const e=(d-(R-1.5+(gVN(x*.45,y*.45,913)-.5)*1.6))/3,h=ghs(x,y,917);if(e>=1)continue;if(e<=0||h>e){C[k]=1;any=1;G.grass[k]=0;if(G.weed)G.weed[k]=0}else if(h>e*.5){if(G.grass[k]>1)G.grass[k]=1;if(G.weed&&ghs(x,y,919)>e)G.weed[k]=0}}}
   if(any&&G.cust)G.cust=G.cust.filter(p=>!(p.q&&p.q.kind==='plant'&&C[Math.floor(p.x)+Math.floor(p.y)*W]))}
+/* the deep water's edge you walk into is a smooth curve, never the tiles' stair steps (Gage): a distance field over the lake's, the sea's and the deep edge's water
+   (G.deepF, tiles from dry ground, read blended between tile centres); the player is held where it reaches PMWD.wade (deepPush); only tiles well past it stay solid,
+   for whatever else walks. Run late (after the edge's deep water is laid) */
+function pmDeepField(G){if(!G.pz||!G.wet)return;const wi=2+FLOORK.indexOf('water'),Z=G.pz,big=k=>flOv[k]===wi&&(Z[k]===4||Z[k]===5||!Z[k]&&pmEs(G,k)===2);let any=0;for(let k=0;k<N;k++)if(big(k)){any=1;break}if(!any)return;
+  const D=new Float32Array(N);for(let k=0;k<N;k++)D[k]=flOv[k]===wi?1e9:0;const c=1.4142;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;let v=D[k];if(!v)continue;if(x>0)v=Math.min(v,D[k-1]+1);if(y>0){v=Math.min(v,D[k-W]+1);if(x>0)v=Math.min(v,D[k-W-1]+c);if(x<W-1)v=Math.min(v,D[k-W+1]+c)}D[k]=v}
+  for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const k=x+y*W;let v=D[k];if(!v)continue;if(x<W-1)v=Math.min(v,D[k+1]+1);if(y<H-1){v=Math.min(v,D[k+W]+1);if(x<W-1)v=Math.min(v,D[k+W+1]+c);if(x>0)v=Math.min(v,D[k+W-1]+c)}D[k]=v}
+  const F=new Float32Array(N);for(let k=0;k<N;k++){if(!big(k))continue;const es=!Z[k];F[k]=es?Math.max(D[k],PMWD.wade+2):D[k];if(solid[k]===11||!solid[k])solid[k]=F[k]>PMWD.wade+1.2?11:0}G.deepF=F}
+function deepAt(x,y){const G=gard;return G&&G.deepF?pmF(x,y,G.deepF):0}
+function deepPush(o){const G=gard;if(!G||!G.deepF)return;for(let it=0;it<2;it++){const f=deepAt(o.x,o.y)-PMWD.wade;if(f<=0)return;const e=.08,gx=(deepAt(o.x+e,o.y)-deepAt(o.x-e,o.y))/(2*e),gy=(deepAt(o.x,o.y+e)-deepAt(o.x,o.y-e))/(2*e),g2=gx*gx+gy*gy;if(g2<1e-4)return;o.x-=gx*f/g2;o.y-=gy*f/g2}}
 /* a lake's or the sea's middle: past PMWD.wade tiles from any shore it is too deep to wade (held like a low wall, as the deep-water edge is) */
 function pmDeep(G){const wi=2+FLOORK.indexOf('water'),D=new Float32Array(N).fill(1e9),q=[];for(let k=0;k<N;k++)if(flOv[k]!==wi){D[k]=0;q.push(k)}
   for(let i=0;i<q.length;i++){const k=q[i],x=k%W;for(const n of[k-1,k+1,k-W,k+W]){if(n<0||n>=N||(n===k-1&&x===0)||(n===k+1&&x===W-1))continue;if(D[n]>D[k]+1){D[n]=D[k]+1;q.push(n)}}}

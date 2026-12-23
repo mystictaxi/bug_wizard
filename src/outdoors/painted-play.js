@@ -92,7 +92,7 @@ function pmPortrait(o,x,y,S){const c=ctx;c.save();c.beginPath();c.rect(x,y,S,S);
 /* at the edge of the water you can wade (a lake's, the sea's, a deep channel's: wet and held like a low wall), a little note at the foot of the play view
    says so, until you walk away from it (Gage) */
 const DEEPN={r:.7/* tiles from the deep water it shows */,txt:'Water is too deep'};
-function deepNear(){const G=gard;if(!G||!G.wet||state!=='play'||STUDIO)return false;const x0=Math.floor(P.x),y0=Math.floor(P.y);
+function deepNear(){const G=gard;if(!G||!G.wet||state!=='play'||STUDIO)return false;if(G.deepF&&deepAt(P.x,P.y)>PMWD.wade-.35)return true;const x0=Math.floor(P.x),y0=Math.floor(P.y);
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=x0+a,y=y0+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;if(solid[k]!==11||!G.wet[k])continue;
     const dx=Math.max(x-P.x,0,P.x-(x+1)),dy=Math.max(y-P.y,0,P.y-(y+1));if(Math.hypot(dx,dy)<DEEPN.r)return true}return false}
 function deepNote(){if(PMT.o||!deepNear())return;const U=PHN()?2:3,zs=(!STUDIO&&ZOOM.s)||1,vx0=VIEW.on?VW/2+(VIEW.x-VW/2)/zs:0,vw=VIEW.on?VIEW.w/zs:VW,vy0=VIEW.on?VIEW.y:0,vh=VIEW.on?VIEW.h:VH,
