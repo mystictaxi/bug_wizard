@@ -242,6 +242,7 @@ creatures/eye-roller.js
 creatures/limbs.js
 creatures/balls.js
 creatures/spit.js
+creatures/monster-sheet.js
 creatures/pack.js
 creatures/proto.js
 creatures/monster-edits.js

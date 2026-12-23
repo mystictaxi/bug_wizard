@@ -13,7 +13,7 @@
 // They are kept in this browser's map editor database ('meta', key 'protos'); a def is plain JSON, pictures and all, so a map can carry one.
 piece('prototype',{kind:'creature',bug:'proto',ord:9,qord:9,label:'Prototype creature (made from a picture)',nostudio:'made from a picture in the monster arena, where it stands beside the player',drawnBy:'drawProto via protoQueue (creatures/proto.js)',
   queue:vis=>protoQueue(vis),
-  foe:{list:()=>protos,live:e=>e.st!=='die',at:e=>[e.x,e.y-Math.min(.8,e.def.tall/64)-(e.z||0)/16],hurt:(e,d,bomb)=>hurtProto(e,d,bomb),r:e=>e.r,splash:[.4,-.2,.8,.5],update:dt=>protoUpdate(dt)}});
+  foe:{list:()=>protos,live:e=>e.st!=='die',at:e=>[e.x,e.y-Math.min(.8,protoTall(e.def)/64)-(e.z||0)/16],hurt:(e,d,bomb)=>hurtProto(e,d,bomb),r:e=>e.r,splash:[.4,-.2,.8,.5],update:dt=>protoUpdate(dt)}});
 let protos=[],prShots=[];
 const PR_ROWS=['S','SE','E','NE','N'],PR_VIEW={S:'front',SE:'front, turned',E:'side',NE:'back, turned',N:'back'};
 /* the ways it can move, after the creatures that have them. z: how high it flies, art px */
@@ -26,7 +26,7 @@ const PRB={
   shoot:{nm:'Spitter',d:'keeps its distance and spits: pick what, below'},
   hop:{nm:'Hopper',d:'crouches, then leaps on you'},
   still:{nm:'Stands still',d:'a target: turns to face you, never attacks'}};
-const protoNew=()=>({id:'p'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:'New monster',view:'front',img:{},flip:{},limbs:[],pack:'round',cut:.35,tall:30,beh:'walk',hp:30,dmg:1,sp:2.2,n:1});
+const protoNew=()=>({id:'p'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:'New monster',view:'front',img:{},flip:{},limbs:[],pack:'round',cut:.35,tall:30,big:1,beh:'walk',hp:30,dmg:1,sp:2.2,n:1});
 // ---- the saved ones
 let PRL=null;
 function protoAll(){return PRL?Promise.resolve(PRL):edsGet('meta','protos').then(L=>PRL=L||[]).catch(()=>PRL=[])}
@@ -85,22 +85,28 @@ function protoTurn(G,B,a){const M=new Array(G.W*G.H).fill(''),S=new Uint8Array(G
 function protoLine(G){const W0=G.W+2,H0=G.H+2,M=new Array(W0*H0).fill(''),S=new Uint8Array(W0*H0);let ed=0,bl=0;for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const m=G.M[x+y*G.W];if(!m)continue;const o=x+1+(y+1)*W0;M[o]=m;S[o]=G.S[x+y*G.W]}
   const R=M.slice();for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const o=x+y*W0,nb=[x>0?o-1:-1,x<W0-1?o+1:-1,y>0?o-W0:-1,y<H0-1?o+W0:-1];if(M[o]){if(nb.some(j=>j<0||!M[j])){ed++;if(M[o]==='K')bl++}}else if(nb.some(j=>j>=0&&M[j]))R[o]='K'}
   return{M:bl>ed*.6?M:R,S,W:W0,H:H0,ramp:G.ramp}}
+/* a small picture drawn much bigger: its pixels doubled with their corners rounded, as often as it takes, so its edges aren't stairs */
+const PR_BIG=new WeakMap();
+function protoBigger(I,tall){for(let n=0;n<4&&I.h*1.5<tall;n++){let q=PR_BIG.get(I);if(!q){const{w,h}=I,P=new Uint32Array(I.D.buffer,I.D.byteOffset,w*h),O=new Uint32Array(w*h*4),at=(x,y)=>x<0||y<0||x>=w||y>=h?0:P[x+y*w];
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=P[x+y*w],a=at(x,y-1),b=at(x+1,y),c=at(x-1,y),d=at(x,y+1),o=x*2+y*4*w;O[o]=c===a&&c!==d&&a!==b?a:p;O[o+1]=a===b&&a!==c&&b!==d?b:p;O[o+w*2]=d===c&&d!==b&&c!==a?c:p;O[o+w*2+1]=b===d&&b!==a&&d!==c?d:p}q={w:w*2,h:h*2,D:new Uint8ClampedArray(O.buffer)};PR_BIG.set(I,q)}I=q}return I}
+/* the whole creature's size, body, face and limbs together: d.big times what it is made at, no taller than PR_HIGH art px */
+const PR_HIGH=170,protoScale=d=>Math.min(d.big||1,Math.max(1,PR_HIGH/d.tall)),protoTall=d=>d.tall*protoScale(d);
 /* the five facings (S, SE, E, NE, N) as grids, or null while a picture loads. side: one side view stands in for a facing it has no picture of */
 const PR_G=new Map();
-function protoSprite(d){if(d.balls)d.tall=ballsTall(d.balls);const im=d.img||{},key=d.id+'|'+d.view+'|'+d.cut+'|'+d.tall+'|'+PR_ROWS.map(k=>im[k]?im[k].length+im[k].slice(-32)+(d.flip&&d.flip[k]?'f':''):'').join('|')+(d.limbs&&d.limbs.length?JSON.stringify(d.limbs):'')+(d.balls?JSON.stringify(d.balls):'');let G=PR_G.get(d.id);if(G&&G.key===key)return G;
-  if(d.balls){/* its body is a stack of balls (creatures/balls.js), whatever picture it has */const L=ballGrids(d.balls);G={key,G:L.map(protoLine),side:L.map(()=>false),c:new Map(),at:L.map(g=>g.at.map(([x,y,r])=>[x-g.W/2,g.H-y+.5,r]))/* each ball in each facing: across from the middle, up from its foot, its radius */};return protoDone(G,d)}
-  const own={};let any=0;for(const k of PR_ROWS){if(!im[k])continue;const I=protoPix(im[k]);if(!I)return G||null;const c=protoCells(I,protoCut(I,d.cut),d.tall,d.flip&&d.flip[k]);if(c){own[k]=c;any=1}}if(!any)return null;
+function protoSprite(d0){if(d0.balls)d0.tall=ballsTall(d0.balls);const k0=protoScale(d0),d=k0===1?d0:{...d0,k:k0,tall:d0.tall*k0,...(d0.balls?{balls:ballsBig(d0.balls,k0)}:{})},im=d.img||{},key=d.id+'|'+d.view+'|'+d.cut+'|'+d.tall+'|'+PR_ROWS.map(k=>im[k]?im[k].length+im[k].slice(-32)+(d.flip&&d.flip[k]?'f':''):'').join('|')+(d.limbs&&d.limbs.length?JSON.stringify(d.limbs):'')+(d.balls?JSON.stringify(d.balls):'')+(d.sheet?d.sheet.u.length+d.sheet.u.slice(-99,-20):'');let G=PR_G.get(d.id);if(G&&G.key===key)return G;const sh=d.sheet?mshGrids(d.sheet):[];if(!sh)return G||null;/* a painted sheet, still loading */
+  if(d.balls){/* its body is a stack of balls (creatures/balls.js), whatever picture it has */const L=ballGrids(d.balls);G={key,G:L.map(protoLine),side:L.map(()=>false),c:new Map(),at:L.map(g=>g.at.map(([x,y,r])=>[x-g.W/2,g.H-y+.5,r]))/* each ball in each facing: across from the middle, up from its foot, its radius */};return protoDone(G,d,sh)}
+  const own={};let any=0;for(const k of PR_ROWS){if(!im[k])continue;const I=protoPix(im[k]);if(!I)return G||null;const J=protoBigger(I,d.tall),c=protoCells(J,protoCut(J,d.cut),d.tall,d.flip&&d.flip[k]);if(c){own[k]=c;any=1}}if(!any){if(!sh.length)return null;G={key,G:PR_ROWS.map((_,v)=>mshBody(sh[v*MSH.cols.length])),side:PR_ROWS.map(()=>false),c:new Map()};return protoDone(G,d,sh)}
   const F=own.S||(!own.E&&(own.SE||own.N||own.NE)),B=own.N||(F&&protoBack(F)),out=PR_ROWS.map((k,i)=>own[k]||(own.E&&(i===1||i===3)?own.E:F?i===4&&own.N||protoTurn(F,B,[0,.6,1.1,2.2,Math.PI][i]):null));
   G={key,G:out.map(g=>g&&protoLine(g)),side:out.map((g,i)=>!own[PR_ROWS[i]]&&!!own.E&&(g===own.E||!g)),c:new Map()};const E=own.E&&protoLine(own.E);for(let i=0;i<5;i++)if(!G.G[i])G.G[i]=E;
-  return protoDone(G,d)}
-function protoDone(G,d){const g0=G.G[2]||G.G[0];G.r=Math.max(.25,Math.min(1.6,Math.min(g0.W,g0.H*.85)/32));limbSetup(G,d);PR_G.set(d.id,G);return G}
+  return protoDone(G,d,sh)}
+function protoDone(G,d,sh){const g0=G.G[2]||G.G[0];G.r=Math.max(.25,Math.min(d.k>1?2.4:1.6,Math.min(g0.W,g0.H*.85)/32));limbSetup(G,d);if(sh.length){G.sheet=sh;G.foot=sh[0].H/8}PR_G.set(d.id,G);return G}
 /* one facing lit: v 0-4, mir for the west three. A side view standing in for front or back keeps the way it last went (sx) */
 /* pose: limbPose, for one with limbs */
-function protoArt(sp,f,sx,L,pose=[0,'']){const v=Math.abs(f),mir=f<0||(v===0||v===4)&&sp.side[v]&&sx<0,k=v+'|'+mir+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(L.sw?'|'+L.sw.k:'')+(sp.limbs.length?'|'+pose:'');let c=sp.c.get(k);if(c)return c;if(sp.c.size>200)sp.c.clear();const G=sp.limbs.length?limbGrid(sp,v,...pose):sp.G[v];
+function protoArt(sp,f,sx,L,pose=[0,'']){const v=Math.abs(f),mir=f<0||(v===0||v===4)&&sp.side[v]&&sx<0,k=v+'|'+mir+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(L.sw?'|'+L.sw.k:'')+(sp.limbs.length||sp.sheet?'|'+pose:'');let c=sp.c.get(k);if(c)return c;if(sp.c.size>200)sp.c.clear();const G=sp.limbs.length||sp.sheet?limbGrid(sp,v,...pose):sp.G[v];
   c=pmLit(G,monRamp(G.ramp,L.sw),L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:G.W/2,band:4},null,null,mir);sp.c.set(k,c);return c}
-function drawProto(e){const sp=protoSprite(e.def);if(!sp)return;const rad=(Math.max(sp.G[2].W,sp.G[0].W)+sp.out)/32*TS+TS*.2;if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawProto(e),rad,Math.max(1.6,(e.def.tall+sp.up+(e.z||0))/16*TS/rad+.2));if(NESA&&!drawProto.k){drawProto.k=1;try{nesKeep(()=>drawProto(e))}finally{drawProto.k=0}return}
+function drawProto(e){const sp=protoSprite(e.def);if(!sp)return;const rad=(Math.max(sp.G[2].W,sp.G[0].W)+sp.out)/32*TS+TS*.2;if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawProto(e),rad,Math.max(1.6,(protoTall(e.def)+sp.up+(e.z||0))/16*TS/rad+.2));if(NESA&&!drawProto.k){drawProto.k=1;try{nesKeep(()=>drawProto(e))}finally{drawProto.k=0}return}
   if(e.st==='die'&&Math.floor(e.k*16)%2)return;/* dying: it blinks out */
-  const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),f=pmFacing(e.h),c=protoArt(sp,f,Math.cos(e.h-pmYaw())<-.05?-1:Math.cos(e.h-pmYaw())>.05?1:e.sx||1,pmLight(e),limbPose(e)),foot=sp.foot/* rows of it below the ground line */,sh=e.st==='wind'&&!sp.arm?(Math.floor(e.k*24)%2?1:-1):0,bob=e.mv&&!sp.up&&!(e.z>0)?Math.floor((e.fr||0))%2:0,z=Math.round(e.z||0)+bob;
+  const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),f=pmFacing(e.h),c=protoArt(sp,f,Math.cos(e.h-pmYaw())<-.05?-1:Math.cos(e.h-pmYaw())>.05?1:e.sx||1,pmLight(e),limbPose(e)),foot=sp.foot/* rows of it below the ground line */,sh=e.st==='wind'&&!sp.arm?(Math.floor(e.k*24)%2?1:-1):0,bob=e.mv&&!sp.up&&!sp.sheet&&!(e.z>0)?Math.floor((e.fr||0))%2:0,z=Math.round(e.z||0)+bob;
   const px=gx0+Math.round((X(e.x)-gx0)/u)*u+sh*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u;ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */ctx.drawImage(c,px-(c.width>>1)*u,fy-(c.height-1-foot+z)*u,c.width*u,c.height*u);ctx.restore();
   if(e.hp<e.max&&e.st!=='die')(draw.fbars||(draw.fbars=[])).push([px,fy-(sp.G[0].H+sp.up+3+z)*u,Math.max(0,e.hp/e.max)])}
 function protoQueue(vis){for(const e of protos)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e)){const sp=protoSprite(e.def);if(!sp)continue;const w=Math.max(...sp.G.map(g=>g.W))+sp.out*2+(sp.bow&&/^(rush|air|hold)$/.test(e.st)?sp.G[2].H*2*Math.sin(sp.bow.a):0);draw.dq.push([depthRow(e.x,e.y)+(e.z>0?.5:0),()=>drawProto(e),e.x,e.y,[w/32+.3,(sp.G[0].H+sp.up+(sp.arm?sp.out:0)+(e.z||0))/16+.8,.8]])}

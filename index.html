@@ -2647,7 +2647,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'3345d2f4',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'697544be',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -3722,7 +3722,7 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'bogTowers',id:'bog_tower',box:T=>{const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),x0=X(T.x),y0=Y(T.y)-(A.ty+A.lift)*u;return[x0,y0,x0+A.W0*u,y0+A.H0*u,T.y+T.d,T.x+T.w/2,T.y+T.d/2]}},
   {src:'mounts',id:'beetle-mount',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4;return[X(e.x)-20*u,fy-22*u,X(e.x)+20*u,fy+8*u,e.y,e.x,e.y]}},
   {src:'rollers',id:'eyeball_roller',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4;return[X(e.x)-13*u,fy-26*u,X(e.x)+13*u,fy+4*u,e.y,e.x,e.y]}},
-  {src:'protos',id:'prototype',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4,w=e.r*16*u;return[X(e.x)-w,fy-(e.def.tall+(e.z||0))*u,X(e.x)+w,fy,e.y,e.x,e.y]}},
+  {src:'protos',id:'prototype',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4,w=e.r*16*u;return[X(e.x)-w,fy-(protoTall(e.def)+(e.z||0))*u,X(e.x)+w,fy,e.y,e.x,e.y]}},
   {src:'salas',id:'salamander',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*4;return[X(e.x)-26*u,fy-22*u,X(e.x)+26*u,fy+8*u,e.y,e.x,e.y]}},
   {src:'skulls',id:'skull_chain',cre:1,box:e=>{const u=Math.max(1,Math.round(TS/16)),fy=Y(e.y)+u*6;return[X(e.x)-30*u,fy-90*u,X(e.x)+30*u,fy,e.y,e.x,e.y]}},
   {src:'skBugs',id:'water_strider',cre:1,box:S=>{const r=.5;return[X(S.x-r),Y(S.y-r),X(S.x+r),Y(S.y+r*.7),S.y,S.x,S.y]}},
@@ -4352,7 +4352,7 @@ const TILT={u:0,k:0,to:/(^|[#&])tilt\b/.test(location.hash)?1:/(^|[#&])top\b/.te
 if(TILT.to)TILT.u=1;
 function tiltPre(){const T=TILT,now=performance.now(),dt=Math.min(.05,T.last?(now-T.last)/1000:0);T.last=now;
   T.u=Math.max(0,Math.min(1,T.u+(T.to?1:-1)*dt/T.dur));const u=T.u;T.k=u*u*u*(u*(u*6-15)+10);T.dy=0;T.dx=0;T.act=0;TLD.on=0;T.free=typeof gard!=='undefined'&&!!gard||!!(L1M&&tglOk())/* level 1 too, in real 3D (tilt-gl.js) */;T.fl1=0;tfTick(dt);
-  {/* the torch reaches further as the view tips (it lights more of what you see) */if(NTR!==T.ntrS)T.ntrB=NTR;NTR=T.ntrB*(1+(T.light-1)*T.k)*(gearOn('torch')?1:GEAR_DARK)/* the torch off: the dark closes in */;T.ntrS=NTR}
+  {/* the torch reaches further as the view tips (it lights more of what you see) */if(NTR!==T.ntrS)T.ntrB=NTR;NTR=T.ntrB*(1+(T.light-1)*T.k)*(roomDark()?GEAR_DARK:1)/* the torch off: the dark closes in */;T.ntrS=NTR}
   {/* the night's closing-in edges (#fx) lift as the view tips, so the sky reads */const fx=T.fx||(T.fx=document.getElementById('fx'));if(fx){const o=T.k>0&&TSKY.on?(1-.85*T.k).toFixed(3):'';/* only with the sky on: lifted, the whole view looked washed out */if(fx.style.opacity!==o)fx.style.opacity=o}}
   if(T.k<=0||state!=='play'&&state!=='paused'||STUDIO||SCHEM||!(TS>0))return;T.act=1;if(!draw.eyeIn){const t0=pfmT();tiltPad(1);pfm('taller frame',t0)}T.fl1=T.free&&!gard?1:0/* level 1 free look: its creatures stand on cards, not drawn on the floor */;
   /* lean the view north, snapped to whole device pixels */if(!T.free){T.dy=Math.round(T.k*T.lead*TS*dpr)/(TS*dpr);camY-=T.dy}
@@ -7205,6 +7205,8 @@ function hudCorner(side,hy){const U=side?2:1.5,c=ctx,lk=RETRO.nes?(RETRO.m?'nes+
 // the view (gearPage). One rule for every box: confirm lifts what's in it, confirm on another box puts it there (or swaps the two), confirm
 // again on the same box takes it off, or puts it on in its own slot (what was there goes to the bag); with the mouse or a finger, dragging does it too. Boxes: g0-g2 worn (GEAR_SLOT), s0-s5 the torch's sockets, b0- the bag.
 const GEAR={worn:[],stones:[],bag:[],sock:2,lift:null,say:''},GEAR_SOCK=6,GEAR_BAG=18,GEAR_DARK=.3/* the torch's reach without the torch: just enough to see your own feet */;
+/* the torch put away somewhere with no light of its own: the dark closes in. The monster arena is lit, unless he ticked Dark there */
+function roomDark(){return!gearOn('torch')&&!(ARENA()&&!ARN.dark)}
 /* the slots as he faces us, his right hand first: name, short name for a phone, what it takes */
 const GEAR_SLOT=[['right hand','right','holds the sword or a shield'],['left hand','left','holds the torch or a shield'],['ring','ring','wears one ring']];
 /* k: what sort of box it goes in; at: which gear slot; mod: the fire shape a stone or ring gives (MODS), also its colour and its mark */
@@ -16923,7 +16925,7 @@ function limbPose(e){return[e.mv||e.st==='rush'?LIMB_STEP[Math.floor(e.fr||0)&3]
 /* legs keep up with the body: on one taller than LIMB_TALL art px they are drawn longer in proportion, and a little stouter, so a tall creature isn't
    left shuffling on a short one's feet. From LIMB_LONG up a pair walks with a knee (limbStride) */
 const LIMB_TALL=22,LIMB_LONG=7;
-function limbGrow(l,h){const k=clamp(h/LIMB_TALL,1,3);return l.k!=='legs'||k===1?l:{...l,len:Math.min(20,Math.round(l.len*k)),thick:Math.min(LIMB_THICK[1],Math.round(l.thick*Math.sqrt(k)))}}
+function limbGrow(l,h,big){const k=clamp(h/LIMB_TALL,1,3),q=l.k!=='legs'||k===1?l:{...l,len:Math.min(20,Math.round(l.len*k)),thick:Math.min(LIMB_THICK[1],Math.round(l.thick*Math.sqrt(k)))};return big===1?q:{...q,len:Math.max(2,Math.round(q.len*big)),thick:Math.max(2,Math.round(q.thick*big)),big}/* the whole creature drawn bigger */}
 /* a long leg: thigh and shin of one length, the knee wherever they meet. Standing, a slight bend; stepping, one foot reaches forward just clear of the
    ground, its knee low and barely bent, the other pushes off
    behind: knee under the body, shin slanting back, heel up and toes down. A pair of hind legs bends the other way */
@@ -16951,21 +16953,22 @@ function limbJoints(l,s,at,step,arm,i,four){const[x,y,z]=at;
   if(l.k==='legs'){const w=step*s*(i%2?-1:1)/* the next pair back steps the other way round: a quadruped trots */;if(l.len>=LIMB_LONG)return limbStride(l,s,at,w,i>0,four);const f=w*Math.min(4,l.len*.6+1),up=w>0?four?clamp(Math.round(l.len*.25),1,2):clamp(Math.round(l.len*.7),3,6):0/* the foot that steps is lifted clear of the ground, so the stride shows from the front too; the other stays planted. On four legs it only just leaves it: they trot low, not prance */,foot=[x+f,y,l.thick/2+up];return[at,[(x+foot[0])/2+(i?-1:1)*(up>2?2:1)/* hind knees bend back */,y+(up>2?s:0),(z+foot[2])/2+(up>2?1:0)],foot]}
   const A=LIMB_ARM[arm||(step?step*s<0?'fore':'back':'still')],J=[at],dn=arm==='strike'||arm==='hold'?limbDown(l,z):0/* pointed down at him, from the shoulder */,cd=Math.cos(dn),sd=Math.sin(dn);for(const[a0,b,c0]of A){const a=a0*cd+c0*sd,c=c0*cd-a0*sd;const p=J[J.length-1],q=l.len/2/Math.hypot(a,b,c);J.push([p[0]+a*q,p[1]+s*b*q,p[2]+c*q])}
   const h=J[2];if(h[2]<2)h[2]=2;/* a hand never goes into the ground */return J}
-/* how far out to its side a limb sits on a body drawn from the side */const limbOut=(l,F)=>l.w==null?Math.min(F.W*.25,5):l.w*F.W/2;
+/* how far out to its side a limb sits on a body drawn from the side */const limbOut=(l,F)=>l.w==null?Math.min(F.W*.25,5*(l.big||1)):l.w*F.W/2;
 /* the creature whole: its body's drawing for this facing (v 0-4: S to N) with its limbs behind and in front of it. The grid is wider and taller than the
    body by the limbs' reach, sp.foot rows of it below the ground line */
-function limbGrid(sp,v,step,arm){const key=v+'|'+step+'|'+arm;let G=sp.LG.get(key);if(G)return G;const bow=sp.bow&&(arm==='strike'||arm==='hold')?sp.bow:null,B=sp.G[v],Bd=bow?bowGrid(sp,v):B,L=sp.limbs,ang=sp.side[v]?0:PM_ANG[v],ca=Math.cos(ang),sa=Math.sin(ang),
+function limbGrid(sp,v,step,arm){if(sp.sheet)return sp.sheet[v*MSH.cols.length+mshCol(step,arm)];const key=v+'|'+step+'|'+arm;let G=sp.LG.get(key);if(G)return G;const bow=sp.bow&&(arm==='strike'||arm==='hold')?sp.bow:null,B=sp.G[v],Bd=bow?bowGrid(sp,v):B,L=sp.limbs,ang=sp.side[v]?0:PM_ANG[v],ca=Math.cos(ang),sa=Math.sin(ang),
     legs=L.filter(l=>l.k==='legs'),up=legs.length?Math.max(...legs.map(l=>l.len)):0,mg=Math.ceil(Math.max(0,...L.map(l=>l.len+l.thick/2+3)))+(bow?Math.ceil(B.H*Math.sin(bow.a)):0),foot=sp.foot,
-    Wd=B.W+mg*2,gr=mg+B.H-1+up/* the ground's row */,Hd=gr+1+foot,n=Wd*Hd,cx=mg+(B.W-1)/2,dip=bow&&bow.c?bow.c:step&&legs.length?up>=11?2:1:0/* it sinks into each step, a pixel, two on long legs */,M=new Array(n).fill(''),S=new Uint8Array(n);
+    Wd=B.W+mg*2,gr=mg+B.H-1+up/* the ground's row */,Hd=gr+1+foot,n=Wd*Hd,cx=mg+(B.W-1)/2,dip=bow&&bow.c?bow.c:step&&up>=11?1:0/* on long legs it sinks a pixel into each step; no more than that, or it bounces */,M=new Array(n).fill(''),S=new Uint8Array(n);
   /* a limb on its own, before it is laid down: its cells, tones (the underside in shadow) and where it joins the body */
   const F=sp.G[sp.front],mat=sp.main,layers=[];
-  L.forEach((l,i)=>{for(const s of[-1,1]){const off=(.5-l.x)*(F.W-2),h=(1-l.y)*(F.H-2),[bx,bz]=bow&&l.k==='arms'?bowAt(sp,h,bow.a):[0,h],z=bz+up-dip,at=sp.front===2?[bx-off,s*limbOut(l,F),z]:[bx+(l.f||0)*(F.W-2)/2,s*off,z],J=limbJoints(l,s,at,step,arm,l.k==='legs'?legs.indexOf(l):i,legs.length>1),
+  const flat=!step&&Math.abs(sa)<.2;/* standing side on, a pair of legs is one behind the other: the far one would only show as a dark sliver beside the near one, so it isn't drawn */
+  L.forEach((l,i)=>{for(const s of[-1,1]){if(flat&&l.k==='legs'&&s<0)continue;const off=(.5-l.x)*(F.W-2),h=(1-l.y)*(F.H-2),[bx,bz]=bow&&l.k==='arms'?bowAt(sp,h,bow.a):[0,h],z=bz+up-dip,at=sp.front===2?[bx-off,s*limbOut(l,F),z]:[bx+(l.f||0)*(F.W-2)/2,s*off,z],J=limbJoints(l,s,at,step,arm,l.k==='legs'?legs.indexOf(l):i,legs.length>1),
       P=J.map(([a,b,c])=>[Math.round(cx+a*ca-b*sa),Math.round(gr-c+(a*sa+b*ca)*LIMB_DEPTH)]),near=J.reduce((q,[a,b])=>q+a*sa+b*ca,0)/3,C=new Map(),r=l.thick/2,
-      disc=(x,y,q,m)=>{for(let b=-Math.ceil(q);b<=Math.ceil(q);b++)for(let a=-Math.ceil(q);a<=Math.ceil(q);a++)if(a*a+b*b<=q*q+.3){const X0=Math.round(x)+a,Y0=Math.round(y)+b;if(X0<1||Y0<1||X0>=Wd-1||Y0>=Hd-1)continue;const k=X0+Y0*Wd,t0=b>q*.35?1:2,o=C.get(k);if(!o||o[1]<t0||m!==mat)C.set(k,[m,t0])}};
+      disc=(x,y,q,m)=>{for(let b=-Math.ceil(q);b<=Math.ceil(q);b++)for(let a=-Math.ceil(q);a<=Math.ceil(q);a++)if(a*a+b*b<=q*q+.3){const X0=Math.round(x)+a,Y0=Math.round(y)+b;if(X0<1||Y0<1||X0>=Wd-1||Y0>=Hd-1)continue;const k=X0+Y0*Wd,t0=b>q*.35&&l.k!=='legs'/* no shade round its feet */?1:2,o=C.get(k);if(!o||o[1]<t0||m!==mat)C.set(k,[m,t0])}};
       for(let j=0;j<2;j++){const[x0,y0]=P[j],[x1,y1]=P[j+1],m=Math.max(1,Math.abs(x1-x0),Math.abs(y1-y0));for(let q=0;q<=m;q++)disc(x0+(x1-x0)*q/m,y0+(y1-y0)*q/m,Math.max(.5,r-1),mat)}
       P.forEach(([x,y],j)=>disc(x,y,j===1?r-.3:r,mat));const[hx,hy]=P[2];
       if(l.k==='legs'){/* the foot: a little longer the way it faces */const t1=Math.round(ca*(J.toe?2.5:1.5)),t2=J.toe||0;if(t1||t2)disc(hx+t1,hy+t2,Math.max(1,r-(t2?1:.5)),mat)}
-      else{/* three short claws, out along the forearm */let dx=hx-P[1][0],dy=hy-P[1][1];const m=Math.hypot(dx,dy);if(m<1.5){dx=0;dy=1}else{dx/=m;dy/=m}for(const q of[-1,0,1])for(let a=1;a<3;a++){const X0=Math.round(hx+dx*(r+a-.3)-dy*q*r*.9),Y0=Math.round(hy+dy*(r+a-.3)+dx*q*r*.9);if(X0>0&&Y0>0&&X0<Wd-1&&Y0<Hd-1)C.set(X0+Y0*Wd,['z',a>1?1:2])}}
+      else{/* three short claws, out along the forearm */let dx=hx-P[1][0],dy=hy-P[1][1];const m=Math.hypot(dx,dy);if(m<1.5){dx=0;dy=1}else{dx/=m;dy/=m}for(const q of[-1,0,1])for(let a=1;a<1+Math.max(1,Math.round(2*(l.big||1)));a++){const X0=Math.round(hx+dx*(r+a-.3)-dy*q*r*.9),Y0=Math.round(hy+dy*(r+a-.3)+dx*q*r*.9);for(let w=0,n=Math.max(1,Math.round((l.big||1)*.6));w<n*n;w++){const X=X0+w%n,Y=Y0+((w/n)|0);if(X>0&&Y>0&&X<Wd-1&&Y<Hd-1)C.set(X+Y*Wd,['z',a>n?1:2])}}}
       layers.push({C,near,r,at:P[0]})}});
   layers.sort((a,b)=>a.near-b.near);
   /* laid down with one black line round the whole limb, none between its circles; over the body the line stops at the shoulder, so it grows out of it */
@@ -16975,10 +16978,10 @@ function limbGrid(sp,v,step,arm){const key=v+'|'+step+'|'+arm;let G=sp.LG.get(ke
   for(const q of layers)if(q.near>.6)lay(q);
   G={M,S,W:Wd,H:Hd,ramp:{...B.ramp,z:LIMB_CLAW}};sp.LG.set(key,G);return G}
 /* what the limbs need of a body's five facings once they are drawn: its commonest colour, the facing its limbs are placed on, how far they reach out */
-function limbSetup(sp,d){sp.limbs=limbRead(d.limbs).map(l=>limbGrow(l,d.tall));sp.LG=new Map();sp.front=d.view==='side'?2:0;const c={};for(const m of sp.G[sp.front].M)if(m&&m!=='K')c[m]=(c[m]||0)+1;sp.main=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||'K';
+function limbSetup(sp,d){sp.limbs=limbRead(d.limbs).map(l=>limbGrow(l,d.tall/(d.k||1),d.k||1));sp.LG=new Map();sp.front=d.view==='side'?2:0;const c={};for(const m of sp.G[sp.front].M)if(m&&m!=='K')c[m]=(c[m]||0)+1;sp.main=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||'K';
   {const g=sp.limbs.filter(l=>l.k==='legs'),four=g.length>1,F=g[0]&&g[0].len>=LIMB_LONG?limbReach(g[0],four):0;sp.beat=F?clamp(5/(F*(1+LIMB_FORE)/2),.55,1):1;/* a longer stride, fewer steps */sp.foot=sp.limbs.length?Math.max(6,...g.filter(l=>l.len>=LIMB_LONG).map(l=>Math.ceil(l.thick/2+limbReach(l,four)*LIMB_DEPTH)+2)):0}sp.up=Math.max(0,...sp.limbs.filter(l=>l.k==='legs').map(l=>l.len));sp.out=Math.max(0,...sp.limbs.map(l=>l.len+l.thick/2+3));sp.arm=Math.max(0,...sp.limbs.filter(l=>l.k==='arms').map(l=>l.len));limbBow(sp,d)}
 // ---- the first creature made of them: a lump of clay and root that toddles up and takes hold of you
-const HOMUN={id:'homunculus',name:'Homunculus',view:'front',img:{S:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAPCAYAAADtc08vAAAAzUlEQVR4nGNgwAGMs83/EyOGU4Fxtvl/dD42PYzYDDk79SRjTbAdiobtEj8ZGBgYGM5OPYmiB4WDrgkXaFl7CK6PiVTN6GqZSNWMbggTsmDL2kMMLWsP4dSETR4lsJzufoLQFy4w1ATbYWjeZ2DAwMDAwLBPmQ8ujuICcgBGdJEKMMKAEMAIAwYGRIgSYwBUPcwwRiYGBkQqg0nUBNuhBCIyHz1w4SnKONv8v+cLdqJcALMdxQAGBgYGezX7/7a6+MP08GVGhoO3DsL1AQDzU1UcCTUz0QAAAABJRU5ErkJggg=="},flip:{},cut:0,tall:17,beh:'walk',hp:90,dmg:1,sp:3,n:3,limbs:[limbNew('legs'),limbNew('arms')]};
+const HOMUN={id:'homunculus',name:'Homunculus',view:'front',img:{S:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAPCAYAAADtc08vAAAAzUlEQVR4nGNgwAGMs83/EyOGU4Fxtvl/dD42PYzYDDk79SRjTbAdiobtEj8ZGBgYGM5OPYmiB4WDrgkXaFl7CK6PiVTN6GqZSNWMbggTsmDL2kMMLWsP4dSETR4lsJzufoLQFy4w1ATbYWjeZ2DAwMDAwLBPmQ8ujuICcgBGdJEKMMKAEMAIAwYGRIgSYwBUPcwwRiYGBkQqg0nUBNuhBCIyHz1w4SnKONv8v+cLdqJcALMdxQAGBgYGezX7/7a6+MP08GVGhoO3DsL1AQDzU1UcCTUz0QAAAABJRU5ErkJggg=="},flip:{},cut:0,tall:17,big:1,beh:'walk',hp:90,dmg:1,sp:3,n:3,limbs:[limbNew('legs'),limbNew('arms')]};
 piece('homunculus',{kind:'creature',label:'Homunculus (clay and root, limbs on circle joints)',studio:['homunculus'],drawnBy:'drawProto via protoQueue (creatures/proto.js), limbs by creatures/limbs.js',
   dd:2.6,anims:[['idle','Idle'],['walk','Walk'],['grab','Grab (wind-up, strike, hold)']],
   make:(x,y)=>protoSpawn(HOMUN,x,y),
@@ -16997,17 +17000,19 @@ const ballsNew=(c,t)=>({t:t||30,b:[{d:14,f:0},{d:16,f:0}],face:{i:0,x:0,y:-.05,w
 function ballsRead(o){if(!o||typeof o!=='object'||!Array.isArray(o.b)||!o.b.length)return null;const n=(v,[a,b],f)=>v!=null&&isFinite(+v)?clamp(+v,a,b):f,F=o.face||{},b=o.b.slice(0,BALL.MAX).map(q=>({d:2*Math.round(n(q&&q.d,BALL.D,14)/2),f:Math.round(n(q&&q.f,BALL.F,0))}));
   return{b,face:{i:Math.round(n(F.i,[0,b.length-1],0)),x:n(F.x,[-1,1],0),y:n(F.y,[-1,1],0),w:Math.round(n(F.w,BALL.W,10))},gap:n(o.gap,BALL.GAP,.7),c:PR_PAL.some(p=>p[0]===o.c)?o.c:'#7c533e',top:o.top?1:0,t:n(o.t,[10,110],30)}}
 /* the face, flat: [across, down, material]. Two eyes, a pixel of black by each, and a mouth with its ends turned up */
-function ballFace(w){const e=w>=16?3:w>=7?2:1,h=w/2,L=[];for(const s of[-1,1])for(let y=0;y<e;y++){for(let x=0;x<e;x++)L.push([s*(h-e/2)+x-(e-1)/2,y-e,'d']);if(w>=5)L.push([s*(h-e-.5),y-e,'K'])}
-  const m=Math.max(1,Math.round(w*.22)),r=Math.max(1,h-1.5);for(let x=-r;x<=r;x+=.5)L.push([x,m+1,'K']);if(w>=7)for(const s of[-1,1])L.push([s*(r+1),m,'K']);return L}
+function ballFace(w){const e=w>28?Math.round(w/8):w>=16?3:w>=7?2:1,h=w/2,L=[],k=Math.max(1,Math.round(w/20))/* how thick its lines are */;for(const s of[-1,1])for(let y=0;y<e;y++){for(let x=0;x<e;x++)L.push([s*(h-e/2)+x-(e-1)/2,y-e,'d']);if(w>=5)for(let x=0;x<k;x++)L.push([s*(h-e-.5-x),y-e,'K'])}
+  const m=Math.max(1,Math.round(w*.22)),r=Math.max(1,h-1.5);for(let x=-r;x<=r;x+=.5)for(let y=0;y<k;y++)L.push([x,m+1+y,'K']);if(w>=7)for(const s of[-1,1])for(let y=0;y<k;y++)L.push([s*(r+1),m-y,'K']);return L}
+/* the whole stack drawn k times the size */
+const ballsBig=(B,k)=>({...B,b:B.b.map(q=>({d:2*Math.max(1,Math.round(q.d*k/2)),f:Math.round(q.f*k)})),face:{...B.face,w:Math.max(3,Math.round(B.face.w*k))},k});
 /* how high each ball's middle is, and how high the whole stack stands */
 function ballStack(B){const b=B.b,n=b.length,z=new Array(n);z[n-1]=b[n-1].d/2;for(let i=n-2;i>=0;i--)z[i]=z[i+1]+(b[i].d+b[i+1].d)/2*B.gap;for(let i=0;i<n;i++)z[i]=Math.round(z[i]);return z}
 const ballsTall=B=>{const z=ballStack(B);return Math.max(...B.b.map((q,i)=>z[i]+q.d/2))+(B.top?3:0)+2};
 /* bow: how far it is bent over forward (radians), each ball round the one it stands on, still a ball */
-function ballGrids(B,bow=0){const n=B.b.length,z=ballStack(B),z0=z[n-1],b=!bow?B.b:B.b.map((q,i)=>({d:q.d,f:Math.round(q.f*Math.cos(bow)+(z[i]-z0)*Math.sin(bow))})),low0=Math.min(0,...b.map((q,i)=>z[i]-q.d/2));if(bow)for(let i=0;i<n;i++)z[i]=Math.round(z0+(z[i]-z0)*Math.cos(bow));const lift=B.top?3:0,top=Math.max(...b.map((q,i)=>z[i]+q.d/2)),lean=Math.ceil(Math.max(...b.map(q=>Math.abs(q.f-b[n-1].f)))*LIMB_DEPTH),H=top+lift+lean,Wd=2*Math.max(...b.map(q=>q.d/2+Math.abs(q.f))),low=Math.min(0,...b.map((q,i)=>z[i]-q.d/2)),Hd=H-low,ramp={b:['#0a0a14',pmDim(B.c),B.c,B.c],a:['#0a0a14','#1c4124','#336b37','#336b37'],d:['#0a0a14','#761626','#be3030','#be3030']};
+function ballGrids(B,bow=0){const n=B.b.length,z=ballStack(B),z0=z[n-1],b=!bow?B.b:B.b.map((q,i)=>({d:q.d,f:Math.round(q.f*Math.cos(bow)+(z[i]-z0)*Math.sin(bow))})),low0=Math.min(0,...b.map((q,i)=>z[i]-q.d/2));if(bow)for(let i=0;i<n;i++)z[i]=Math.round(z0+(z[i]-z0)*Math.cos(bow));const tk=B.k||1,lift=B.top?Math.round(3*tk):0,top=Math.max(...b.map((q,i)=>z[i]+q.d/2)),lean=Math.ceil(Math.max(...b.map(q=>Math.abs(q.f-b[n-1].f)))*LIMB_DEPTH),H=top+lift+lean,Wd=2*Math.max(...b.map(q=>q.d/2+Math.abs(q.f))),low=Math.min(0,...b.map((q,i)=>z[i]-q.d/2)),Hd=H-low,ramp={b:['#0a0a14',pmDim(B.c),B.c,B.c],a:['#0a0a14','#1c4124','#336b37','#336b37'],d:['#0a0a14','#761626','#be3030','#be3030']};
   return BALL_TURN.map((turn,v)=>{const M=new Array(Wd*Hd).fill(''),S=new Uint8Array(Wd*Hd),ca=Math.cos(PM_ANG[v]),sa=Math.sin(PM_ANG[v]),at=b.map((q,i)=>[Wd/2+Math.round(q.f*ca),H-z[i]+Math.round((q.f-b[n-1].f)*sa*LIMB_DEPTH),q.d/2]),put=(x,y,m,s)=>{if(x>=0&&y>=0&&x<Wd&&y<Hd){M[x+y*Wd]=m;S[x+y*Wd]=s}};
     /* from the bottom up, each ball over the one it stands on; the underside of each in shadow, and the ball below it just under where they meet */
     const back=bow&&sa<-.3/* bent away from us: the lower balls are the nearer */;for(let j=0;j<n;j++){const i=back?j:n-1-j,[cx,cy,r]=at[i],up=back?null:at[i-1];for(let y=Math.floor(cy-r);y<cy+r;y++)for(let x=cx-r;x<cx+r;x++){const dx=x+.5-cx,dy=y+.5-cy;if(dx*dx+dy*dy>r*r+.3)continue;put(x,y,'b',dy+Math.abs(dx)*.25>r*.74||up&&y+.5>up[1]&&Math.hypot(x+.5-up[0],y+.5-up[1])<up[2]+1.1?1:2)}}
-    if(B.top){const[cx,cy,r]=at[0],y=Math.ceil(cy-r);for(const[x,h]of[[-1,2],[0,3],[2,2],[-3,1],[3,1]])for(let k=1;k<=h;k++)put(cx+x,y-k+(Math.abs(x)>1?1:0),'a',2)}
+    if(B.top){const[cx,cy,r]=at[0],y=Math.ceil(cy-r);for(const[x,h]of[[-1,2],[0,3],[2,2],[-3,1],[3,1]])for(let k=1;k<=Math.round(h*tk);k++)for(let q=Math.round(x*tk);q<Math.max(Math.round(x*tk)+1,Math.round((x+1)*tk));q++)put(cx+q,y-k+(Math.abs(x)>1?Math.round(tk):0),'a',2)}
     /* the face, wrapped round its ball: a pixel shows only while it is on the side toward us, and not where the ball above hangs over it */
     const F=B.face,[cx,cy,r]=at[F.i];for(const[fx,fy,m]of ballFace(F.w)){const y=Math.floor(cy-F.y*r+fy),dy=y+.5-cy,R=Math.sqrt(Math.max(0,r*r-dy*dy)),q=(F.x*r+fx)/Math.max(1,R);if(Math.abs(q)>=1||R<1)continue;const th=Math.asin(q)+turn;if(Math.cos(th)<.12)continue;const x=Math.floor(cx+Math.sin(th)*R);if(at.some(([ax,ay,ar],j)=>j<F.i&&Math.hypot(x+.5-ax,y+.5-ay)<ar))continue;put(x,y,m,m==='K'?0:2)}
     return{M,S,W:Wd,H:Hd,ramp,at,base:H-low0}})}
@@ -17047,6 +17052,46 @@ function spitArt(g,f,d,c){const K=g+f+d+c[1]+c[2],C=spitArt.c||(spitArt.c=new Ma
   if(C.size>300)C.clear();C.set(K,q);return q}
 function drawPrShot(s){if(NESA&&!drawPrShot.k){drawPrShot.k=1;try{nesKeep(()=>drawPrShot(s))}finally{drawPrShot.k=0}return}const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(s.x)/u)*u,y=Math.round(Y(s.y)/u)*u-8*u,d=((Math.round((Math.atan2(s.vy,s.vx)-pmYaw())/(Math.PI/4))%8)+8)%8,c=spitArt(s.s.g,Math.floor(s.k*8)&1,d,s.c);
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,x-(c.width>>1)*u,y-(c.height>>1)*u,c.width*u,c.height*u);ctx.restore()}
+// A MONSTER'S SPRITE SHEET: one made in the arena's monster maker saved out as a PNG to draw over, and a painted one read back in as its art
+// (the panel: src/modes/arena.js). Laid out like the sheets in art/ (art/README.md): five rows, S SE E NE N (the west three are those mirrored),
+// a column for each pose, every cell the same size at the game's own scale, see-through round it. Under the last row are the colours to paint with:
+// each one's lit tone and its shadow below it. The game lights it as it does every sheet, so no light or shade of its own goes in.
+//   a cell: cw wide, its middle the creature's; ch high, the last eighth of it below the ground it stands on
+//   def.sheet = {u  the picture, one pixel an art pixel     R  the colours used in it: material -> [black, shadow, lit, lit]}
+const MSH={cols:[[0,''],[1,''],[-1,''],[0,'wind'],[0,'strike'],[0,'hold']],nm:['standing','step','other step','wind-up','strike','holding on'],strip:24,sw:8,max:480};
+const mshCol=(step,arm)=>arm==='wind'?3:arm==='strike'?4:arm==='hold'?5:step>0?1:step<0?2:0;
+/* every colour a sheet is read by, "#rrggbb" -> [material, tone]: the creature's own first, then the game's palette. R their ramps */
+function mshKey(ramps){const K={'#000000':['K',0]},R={},add=(m,r)=>{let on=0;for(const s of[2,1])if(!K[r[s]]){K[r[s]]=[m,s];on=1}if(on)R[m]=r};let i=0;for(const q of ramps)for(const m in q)add('m'+i++,pmRamp(q)[m]);
+  for(const[p]of PR_PAL)add('p'+p.slice(1),['#0a0a14',pmDim(p),p,p]);return{K,R}}
+/* its drawings for a facing: with limbs, a grid a pose; without any it only has the one */
+const mshGrid=(sp,v,[step,arm])=>sp.limbs.length||sp.sheet?limbGrid(sp,v,step,arm):sp.G[v];
+function mshCanvas(d){const sp=protoSprite(d);if(!sp)return null;const sw=monSwap(d.col),G=PR_ROWS.map((_,v)=>MSH.cols.map(c=>mshGrid(sp,v,c))),all=G.flat(),{K,R}=mshKey([...new Set(all.map(g=>g.ramp))].map(r=>monRamp(r,sw))),
+    [hw,up,dn]=all.reduce(([a,b,c],g)=>{for(let k=0;k<g.M.length;k++)if(g.M[k]){const x=k%g.W-(g.W>>1),y=(k/g.W|0)-(g.H-sp.foot);a=Math.max(a,x+1,-x);b=Math.max(b,-y);c=Math.max(c,y+1)}return[a,b,c]},[23,0,0])/* how far it reaches to a side, above the ground and below it */,cw=2*(hw+1),ch=8*Math.ceil(Math.max((up+1)/7,dn+1,6)),foot=ch/8,c=document.createElement('canvas');c.width=cw*MSH.cols.length;c.height=ch*5+MSH.strip;const g=c.getContext('2d');
+  G.forEach((L,v)=>L.forEach((q,i)=>{const ramp=pmRamp(monRamp(q.ramp,sw)),ox=i*cw+cw/2-(q.W>>1),oy=(v+1)*ch-foot-(q.H-sp.foot);for(let y=0;y<q.H;y++)for(let x=0;x<q.W;x++){const m=q.M[x+y*q.W];if(!m)continue;g.fillStyle=m==='K'?'#000000':ramp[m][Math.max(1,Math.min(2,q.S[x+y*q.W]))];g.fillRect(ox+x,oy+y,1,1)}}));
+  /* the colours */let x=0;for(const m of['K',...Object.keys(R)]){if(x+MSH.sw>c.width)break;for(const s of[2,1]){g.fillStyle=m==='K'?'#000000':R[m][s];g.fillRect(x,ch*5+MSH.strip-MSH.sw*(s===2?2:1),MSH.sw,MSH.sw)}x+=MSH.sw}
+  return c}
+/* a painted sheet, from its pixels -> {R, ...} ready to keep, or null if it isn't laid out as one. One saved bigger by whole steps is brought back down */
+function mshShrink(I){for(let k=8;k>1;k--){const{w,h,D}=I;if(w%k||h%k||!mshFits(w/k,h/k))continue;const P=new Uint32Array(D.buffer,D.byteOffset,w*h);let ok=1;for(let y=0;y<h&&ok;y++)for(let x=0;x<w;x++)if(P[x+y*w]!==P[x-x%k+(y-y%k)*w]){ok=0;break}
+    if(ok){const W0=w/k,H0=h/k,o=new Uint32Array(W0*H0);for(let y=0;y<H0;y++)for(let x=0;x<W0;x++)o[x+y*W0]=P[x*k+y*k*w];return{w:W0,h:H0,D:new Uint8ClampedArray(o.buffer)}}}
+  return mshFits(I.w,I.h)?I:null}
+const mshFits=(w,h)=>w%MSH.cols.length===0&&w/MSH.cols.length>=8&&w<=MSH.max*MSH.cols.length&&(h-MSH.strip)%40===0&&h>MSH.strip+80&&h<=MSH.max*5+MSH.strip;
+function mshHex(D,o){return'#'+(1<<24|D[o]<<16|D[o+1]<<8|D[o+2]).toString(16).slice(1)}
+function mshNear(K,h){if(K[h])return K[h];const c=pmRgb(h);let b=null,bd=1e9;for(const q in K){const p=pmRgb(q),d=(p[0]-c[0])**2+(p[1]-c[1])**2+(p[2]-c[2])**2;if(d<bd){bd=d;b=K[q]}}return K[h]=b}
+function mshRead(I,d){I=mshShrink(I);if(!I)return null;const sp=protoSprite(d),{K,R}=mshKey(sp?[...new Set((sp.sheet||[]).concat(sp.sheet?[]:PR_ROWS.flatMap((_,v)=>MSH.cols.map(c=>mshGrid(sp,v,c)))).map(g=>g.ramp))].map(r=>monRamp(r,monSwap(d.col))):[]),used={};let n=0;
+  const end=I.w*(I.h-MSH.strip)*4;for(let o=0;o<end;o+=4)if(I.D[o+3]>=128){n++;const m=mshNear(K,mshHex(I.D,o))[0];if(m!=='K')used[m]=R[m]}if(!n)return null;
+  const c=document.createElement('canvas');c.width=I.w;c.height=I.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(I.D),I.w,I.h),0,0);return{u:c.toDataURL('image/png'),R:used}}
+/* one kept in a file or a map, read back in */
+function mshTake(o){if(!o||typeof o!=='object'||typeof o.u!=='string'||o.u.length>3e6||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(o.u))return null;const R={};for(const m in o.R||{})if(/^[mp][0-9a-f]{1,6}$/.test(m)&&Array.isArray(o.R[m])&&o.R[m].length===4&&o.R[m].every(h=>/^#[0-9a-f]{6}$/.test(h)))R[m]=o.R[m].slice();return{u:o.u,R}}
+/* a picture's pixels, full size */
+function mshPix(u){return new Promise(res=>{const im=new Image();im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight;if(!w||w>8*MSH.max*6||h>8*MSH.max*6)return res(null);const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0);res({w,h,D:g.getImageData(0,0,w,h).data})};im.onerror=()=>res(null);im.src=u})}
+/* the grids of a def's sheet, facing by facing, a grid a pose; null while it loads */
+const MSH_G=new Map();
+function mshGrids(s){if(MSH_G.has(s.u))return MSH_G.get(s.u);MSH_G.set(s.u,null);mshPix(s.u).then(I=>{if(!I||!mshFits(I.w,I.h)){MSH_G.set(s.u,[]);return}const K={'#000000':['K',0]},cw=I.w/MSH.cols.length,ch=(I.h-MSH.strip)/5,L=[];for(const m in s.R)for(const q of[2,1])if(!K[s.R[m][q]])K[s.R[m][q]]=[m,q];
+    for(let v=0;v<5;v++)for(let i=0;i<MSH.cols.length;i++){const M=new Array(cw*ch).fill(''),S=new Uint8Array(cw*ch);for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const o=((v*ch+y)*I.w+i*cw+x)*4;if(I.D[o+3]<128)continue;const q=mshNear(K,mshHex(I.D,o));M[x+y*cw]=q[0];S[x+y*cw]=q[1]}L.push({M,S,W:cw,H:ch,ramp:s.R})}
+    MSH_G.set(s.u,L)});return null}
+/* the creature standing, cut out of its cell above the ground: the body of a monster that is only a sheet */
+function mshBody(g){const foot=g.H/8;let x0=g.W,x1=-1,y0=g.H;for(let y=0;y<g.H-foot;y++)for(let x=0;x<g.W;x++)if(g.M[x+y*g.W]){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y)}if(x1<0)return{...g,M:['K'],S:new Uint8Array(1),W:1,H:1};
+  const W0=x1-x0+1,H0=g.H-foot-y0,M=[],S=new Uint8Array(W0*H0);for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const o=x+x0+(y+y0)*g.W;M.push(g.M[o]);S[x+y*W0]=g.S[o]}return{M,S,W:W0,H:H0,ramp:g.ramp}}
 // THE PACK: how a group of creatures comes at him, so they never walk up in one clump. Everyone after him shares one ring round him: each has a
 // place on it, evenly apart, taken in the order they already stand so no two cross; from a clump they peel off to both sides and close round him.
 // On the ring they prowl, edging in and out, and only a few at a time have leave to attack (e.tok): first the ones behind his back, then those
@@ -17089,7 +17134,7 @@ function packMove(e,dt,step){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||.0
 // They are kept in this browser's map editor database ('meta', key 'protos'); a def is plain JSON, pictures and all, so a map can carry one.
 piece('prototype',{kind:'creature',bug:'proto',ord:9,qord:9,label:'Prototype creature (made from a picture)',nostudio:'made from a picture in the monster arena, where it stands beside the player',drawnBy:'drawProto via protoQueue (creatures/proto.js)',
   queue:vis=>protoQueue(vis),
-  foe:{list:()=>protos,live:e=>e.st!=='die',at:e=>[e.x,e.y-Math.min(.8,e.def.tall/64)-(e.z||0)/16],hurt:(e,d,bomb)=>hurtProto(e,d,bomb),r:e=>e.r,splash:[.4,-.2,.8,.5],update:dt=>protoUpdate(dt)}});
+  foe:{list:()=>protos,live:e=>e.st!=='die',at:e=>[e.x,e.y-Math.min(.8,protoTall(e.def)/64)-(e.z||0)/16],hurt:(e,d,bomb)=>hurtProto(e,d,bomb),r:e=>e.r,splash:[.4,-.2,.8,.5],update:dt=>protoUpdate(dt)}});
 let protos=[],prShots=[];
 const PR_ROWS=['S','SE','E','NE','N'],PR_VIEW={S:'front',SE:'front, turned',E:'side',NE:'back, turned',N:'back'};
 /* the ways it can move, after the creatures that have them. z: how high it flies, art px */
@@ -17102,7 +17147,7 @@ const PRB={
   shoot:{nm:'Spitter',d:'keeps its distance and spits: pick what, below'},
   hop:{nm:'Hopper',d:'crouches, then leaps on you'},
   still:{nm:'Stands still',d:'a target: turns to face you, never attacks'}};
-const protoNew=()=>({id:'p'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:'New monster',view:'front',img:{},flip:{},limbs:[],pack:'round',cut:.35,tall:30,beh:'walk',hp:30,dmg:1,sp:2.2,n:1});
+const protoNew=()=>({id:'p'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:'New monster',view:'front',img:{},flip:{},limbs:[],pack:'round',cut:.35,tall:30,big:1,beh:'walk',hp:30,dmg:1,sp:2.2,n:1});
 // ---- the saved ones
 let PRL=null;
 function protoAll(){return PRL?Promise.resolve(PRL):edsGet('meta','protos').then(L=>PRL=L||[]).catch(()=>PRL=[])}
@@ -17161,22 +17206,28 @@ function protoTurn(G,B,a){const M=new Array(G.W*G.H).fill(''),S=new Uint8Array(G
 function protoLine(G){const W0=G.W+2,H0=G.H+2,M=new Array(W0*H0).fill(''),S=new Uint8Array(W0*H0);let ed=0,bl=0;for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const m=G.M[x+y*G.W];if(!m)continue;const o=x+1+(y+1)*W0;M[o]=m;S[o]=G.S[x+y*G.W]}
   const R=M.slice();for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const o=x+y*W0,nb=[x>0?o-1:-1,x<W0-1?o+1:-1,y>0?o-W0:-1,y<H0-1?o+W0:-1];if(M[o]){if(nb.some(j=>j<0||!M[j])){ed++;if(M[o]==='K')bl++}}else if(nb.some(j=>j>=0&&M[j]))R[o]='K'}
   return{M:bl>ed*.6?M:R,S,W:W0,H:H0,ramp:G.ramp}}
+/* a small picture drawn much bigger: its pixels doubled with their corners rounded, as often as it takes, so its edges aren't stairs */
+const PR_BIG=new WeakMap();
+function protoBigger(I,tall){for(let n=0;n<4&&I.h*1.5<tall;n++){let q=PR_BIG.get(I);if(!q){const{w,h}=I,P=new Uint32Array(I.D.buffer,I.D.byteOffset,w*h),O=new Uint32Array(w*h*4),at=(x,y)=>x<0||y<0||x>=w||y>=h?0:P[x+y*w];
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=P[x+y*w],a=at(x,y-1),b=at(x+1,y),c=at(x-1,y),d=at(x,y+1),o=x*2+y*4*w;O[o]=c===a&&c!==d&&a!==b?a:p;O[o+1]=a===b&&a!==c&&b!==d?b:p;O[o+w*2]=d===c&&d!==b&&c!==a?c:p;O[o+w*2+1]=b===d&&b!==a&&d!==c?d:p}q={w:w*2,h:h*2,D:new Uint8ClampedArray(O.buffer)};PR_BIG.set(I,q)}I=q}return I}
+/* the whole creature's size, body, face and limbs together: d.big times what it is made at, no taller than PR_HIGH art px */
+const PR_HIGH=170,protoScale=d=>Math.min(d.big||1,Math.max(1,PR_HIGH/d.tall)),protoTall=d=>d.tall*protoScale(d);
 /* the five facings (S, SE, E, NE, N) as grids, or null while a picture loads. side: one side view stands in for a facing it has no picture of */
 const PR_G=new Map();
-function protoSprite(d){if(d.balls)d.tall=ballsTall(d.balls);const im=d.img||{},key=d.id+'|'+d.view+'|'+d.cut+'|'+d.tall+'|'+PR_ROWS.map(k=>im[k]?im[k].length+im[k].slice(-32)+(d.flip&&d.flip[k]?'f':''):'').join('|')+(d.limbs&&d.limbs.length?JSON.stringify(d.limbs):'')+(d.balls?JSON.stringify(d.balls):'');let G=PR_G.get(d.id);if(G&&G.key===key)return G;
-  if(d.balls){/* its body is a stack of balls (creatures/balls.js), whatever picture it has */const L=ballGrids(d.balls);G={key,G:L.map(protoLine),side:L.map(()=>false),c:new Map(),at:L.map(g=>g.at.map(([x,y,r])=>[x-g.W/2,g.H-y+.5,r]))/* each ball in each facing: across from the middle, up from its foot, its radius */};return protoDone(G,d)}
-  const own={};let any=0;for(const k of PR_ROWS){if(!im[k])continue;const I=protoPix(im[k]);if(!I)return G||null;const c=protoCells(I,protoCut(I,d.cut),d.tall,d.flip&&d.flip[k]);if(c){own[k]=c;any=1}}if(!any)return null;
+function protoSprite(d0){if(d0.balls)d0.tall=ballsTall(d0.balls);const k0=protoScale(d0),d=k0===1?d0:{...d0,k:k0,tall:d0.tall*k0,...(d0.balls?{balls:ballsBig(d0.balls,k0)}:{})},im=d.img||{},key=d.id+'|'+d.view+'|'+d.cut+'|'+d.tall+'|'+PR_ROWS.map(k=>im[k]?im[k].length+im[k].slice(-32)+(d.flip&&d.flip[k]?'f':''):'').join('|')+(d.limbs&&d.limbs.length?JSON.stringify(d.limbs):'')+(d.balls?JSON.stringify(d.balls):'')+(d.sheet?d.sheet.u.length+d.sheet.u.slice(-99,-20):'');let G=PR_G.get(d.id);if(G&&G.key===key)return G;const sh=d.sheet?mshGrids(d.sheet):[];if(!sh)return G||null;/* a painted sheet, still loading */
+  if(d.balls){/* its body is a stack of balls (creatures/balls.js), whatever picture it has */const L=ballGrids(d.balls);G={key,G:L.map(protoLine),side:L.map(()=>false),c:new Map(),at:L.map(g=>g.at.map(([x,y,r])=>[x-g.W/2,g.H-y+.5,r]))/* each ball in each facing: across from the middle, up from its foot, its radius */};return protoDone(G,d,sh)}
+  const own={};let any=0;for(const k of PR_ROWS){if(!im[k])continue;const I=protoPix(im[k]);if(!I)return G||null;const J=protoBigger(I,d.tall),c=protoCells(J,protoCut(J,d.cut),d.tall,d.flip&&d.flip[k]);if(c){own[k]=c;any=1}}if(!any){if(!sh.length)return null;G={key,G:PR_ROWS.map((_,v)=>mshBody(sh[v*MSH.cols.length])),side:PR_ROWS.map(()=>false),c:new Map()};return protoDone(G,d,sh)}
   const F=own.S||(!own.E&&(own.SE||own.N||own.NE)),B=own.N||(F&&protoBack(F)),out=PR_ROWS.map((k,i)=>own[k]||(own.E&&(i===1||i===3)?own.E:F?i===4&&own.N||protoTurn(F,B,[0,.6,1.1,2.2,Math.PI][i]):null));
   G={key,G:out.map(g=>g&&protoLine(g)),side:out.map((g,i)=>!own[PR_ROWS[i]]&&!!own.E&&(g===own.E||!g)),c:new Map()};const E=own.E&&protoLine(own.E);for(let i=0;i<5;i++)if(!G.G[i])G.G[i]=E;
-  return protoDone(G,d)}
-function protoDone(G,d){const g0=G.G[2]||G.G[0];G.r=Math.max(.25,Math.min(1.6,Math.min(g0.W,g0.H*.85)/32));limbSetup(G,d);PR_G.set(d.id,G);return G}
+  return protoDone(G,d,sh)}
+function protoDone(G,d,sh){const g0=G.G[2]||G.G[0];G.r=Math.max(.25,Math.min(d.k>1?2.4:1.6,Math.min(g0.W,g0.H*.85)/32));limbSetup(G,d);if(sh.length){G.sheet=sh;G.foot=sh[0].H/8}PR_G.set(d.id,G);return G}
 /* one facing lit: v 0-4, mir for the west three. A side view standing in for front or back keeps the way it last went (sx) */
 /* pose: limbPose, for one with limbs */
-function protoArt(sp,f,sx,L,pose=[0,'']){const v=Math.abs(f),mir=f<0||(v===0||v===4)&&sp.side[v]&&sx<0,k=v+'|'+mir+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(L.sw?'|'+L.sw.k:'')+(sp.limbs.length?'|'+pose:'');let c=sp.c.get(k);if(c)return c;if(sp.c.size>200)sp.c.clear();const G=sp.limbs.length?limbGrid(sp,v,...pose):sp.G[v];
+function protoArt(sp,f,sx,L,pose=[0,'']){const v=Math.abs(f),mir=f<0||(v===0||v===4)&&sp.side[v]&&sx<0,k=v+'|'+mir+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(L.sw?'|'+L.sw.k:'')+(sp.limbs.length||sp.sheet?'|'+pose:'');let c=sp.c.get(k);if(c)return c;if(sp.c.size>200)sp.c.clear();const G=sp.limbs.length||sp.sheet?limbGrid(sp,v,...pose):sp.G[v];
   c=pmLit(G,monRamp(G.ramp,L.sw),L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:G.W/2,band:4},null,null,mir);sp.c.set(k,c);return c}
-function drawProto(e){const sp=protoSprite(e.def);if(!sp)return;const rad=(Math.max(sp.G[2].W,sp.G[0].W)+sp.out)/32*TS+TS*.2;if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawProto(e),rad,Math.max(1.6,(e.def.tall+sp.up+(e.z||0))/16*TS/rad+.2));if(NESA&&!drawProto.k){drawProto.k=1;try{nesKeep(()=>drawProto(e))}finally{drawProto.k=0}return}
+function drawProto(e){const sp=protoSprite(e.def);if(!sp)return;const rad=(Math.max(sp.G[2].W,sp.G[0].W)+sp.out)/32*TS+TS*.2;if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawProto(e),rad,Math.max(1.6,(protoTall(e.def)+sp.up+(e.z||0))/16*TS/rad+.2));if(NESA&&!drawProto.k){drawProto.k=1;try{nesKeep(()=>drawProto(e))}finally{drawProto.k=0}return}
   if(e.st==='die'&&Math.floor(e.k*16)%2)return;/* dying: it blinks out */
-  const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),f=pmFacing(e.h),c=protoArt(sp,f,Math.cos(e.h-pmYaw())<-.05?-1:Math.cos(e.h-pmYaw())>.05?1:e.sx||1,pmLight(e),limbPose(e)),foot=sp.foot/* rows of it below the ground line */,sh=e.st==='wind'&&!sp.arm?(Math.floor(e.k*24)%2?1:-1):0,bob=e.mv&&!sp.up&&!(e.z>0)?Math.floor((e.fr||0))%2:0,z=Math.round(e.z||0)+bob;
+  const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),f=pmFacing(e.h),c=protoArt(sp,f,Math.cos(e.h-pmYaw())<-.05?-1:Math.cos(e.h-pmYaw())>.05?1:e.sx||1,pmLight(e),limbPose(e)),foot=sp.foot/* rows of it below the ground line */,sh=e.st==='wind'&&!sp.arm?(Math.floor(e.k*24)%2?1:-1):0,bob=e.mv&&!sp.up&&!sp.sheet&&!(e.z>0)?Math.floor((e.fr||0))%2:0,z=Math.round(e.z||0)+bob;
   const px=gx0+Math.round((X(e.x)-gx0)/u)*u+sh*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u;ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */ctx.drawImage(c,px-(c.width>>1)*u,fy-(c.height-1-foot+z)*u,c.width*u,c.height*u);ctx.restore();
   if(e.hp<e.max&&e.st!=='die')(draw.fbars||(draw.fbars=[])).push([px,fy-(sp.G[0].H+sp.up+3+z)*u,Math.max(0,e.hp/e.max)])}
 function protoQueue(vis){for(const e of protos)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e)){const sp=protoSprite(e.def);if(!sp)continue;const w=Math.max(...sp.G.map(g=>g.W))+sp.out*2+(sp.bow&&/^(rush|air|hold)$/.test(e.st)?sp.G[2].H*2*Math.sin(sp.bow.a):0);draw.dq.push([depthRow(e.x,e.y)+(e.z>0?.5:0),()=>drawProto(e),e.x,e.y,[w/32+.3,(sp.G[0].H+sp.up+(sp.arm?sp.out:0)+(e.z||0))/16+.8,.8]])}
@@ -17269,7 +17320,7 @@ function monCol(o){const c={};if(o&&typeof o==='object')for(const a in o)if(/^#[
 function monRead(o,id){const B=monOwn(id),n=(v,[a,b],f)=>v!=null&&isFinite(+v)?clamp(+v,a,b):f;return{hp:n(o.hp,MON_HP,B.hp),dmg:n(o.dmg,MON_DMG,B.dmg),sp:n(o.sp,MON_SP,1),col:monCol(o.col)}}
 function monReadVar(o){return o&&Object.hasOwn(MONK,o.base)&&/^[a-z0-9]+$/.test(o.id)?{...monRead(o,o.base),id:o.id,base:o.base,name:String(o.name||'Variant').slice(0,40)}:null}
 /* the homunculus as it was made, and what of it an edit may change */
-const HOMUN0=JSON.parse(JSON.stringify(HOMUN)),HOMUN_ED=['hp','dmg','sp','tall','beh','pack','limbs','balls','spit','col'];
+const HOMUN0=JSON.parse(JSON.stringify(HOMUN)),HOMUN_ED=['hp','dmg','sp','tall','beh','pack','limbs','balls','spit','big','sheet','col'];
 function monHomun(o){const q=o&&arenaRead({...HOMUN0,...o,img:HOMUN0.img}),d=q||HOMUN0;for(const k of HOMUN_ED)HOMUN[k]=d[k]}
 function monTake(o){if(!o||typeof o!=='object')return;MON.at=+o.at||0;MON.edits={};for(const id in o.edits||{})if(id==='homun')MON.edits.homun=o.edits.homun;else if(Object.hasOwn(MONK,id))MON.edits[id]=monRead(o.edits[id],id);
   MON.vars=(Array.isArray(o.vars)?o.vars:[]).map(monReadVar).filter(Boolean);monHomun(MON.edits.homun)}
@@ -17892,7 +17943,7 @@ function drawLights0(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl,nc)=>{if(vis
   if(bait)add(bait.x,bait.y,2.2,.55,'255,210,100');
   for(const f of foes)if(f.kind==='spider')add(f.x,f.y,.9,.3,'255,70,60');
   if(salt.life>0)add(salt.x,salt.y,2.6,.3*Math.min(1,salt.life/2),'240,235,225');
-  {const JIT=CRM?0:1/* the crypt: a steady torch, or the shadow edges and the light's dithered rim jump about on its many low walls (owner, Dec 10) */,ca=Math.cos(P.aim),sa=Math.sin(P.aim);if(!gearOn('torch')){LX=-500;LY=-500/* no torch: no light of his own, so nothing takes a rim from it (the same "no light" mark the studio uses) */}else if(WIZ()&&P._wizL){/* the wizard: his torch's ball, wherever it is in the frame */LX=P._wizL[0]+rnd(-.03,.03)*JIT;LY=P._wizL[1]+rnd(-.03,.03)*JIT}else if(SWD()&&P._pilot){/* sword out: the torch on his back, up over a shoulder */LX=P.x+(P._pilot[0]-X(P.x))/TS+rnd(-.05,.05)*JIT;LY=P.y-1.3+rnd(-.05,.05)*JIT}else if(P.pose==='carry'){const sd=P.face===2?-1:1;LX=P.x+sd*.45+rnd(-.05,.05)*JIT;LY=P.y-1.25+rnd(-.05,.05)*JIT}else{LX=P.x+ca*.75+rnd(-.05,.05)*JIT;LY=P.y+sa*.75-.3+rnd(-.05,.05)*JIT}if(CARTM&&CART&&CART.held&&CART.state==='ok'){const q=cartLampW(CART),[hx,hy]=cartHv(CART.d);LX=q[0]+hx*.75+rnd(-.03,.03)*JIT;LY=q[1]+hy*.75+.55+rnd(-.03,.03)*JIT}/* its pool falls on the floor just ahead: a light's brightest point burns out whatever sits on it *//* pushing, the flamethrower is put away: the cart's lantern is your light */if(P.cocoon){/* wrapped: the pilot light glows through the silk's foot, its pool on the floor in front */LX=P.x+rnd(-.03,.03)*JIT;LY=P.y+1.6+rnd(-.03,.03)*JIT}if(LX>-100&&isSolid(Math.floor(LX),Math.floor(LY))){LX=P.x;LY=P.y}}
+  {const JIT=CRM?0:1/* the crypt: a steady torch, or the shadow edges and the light's dithered rim jump about on its many low walls (owner, Dec 10) */,ca=Math.cos(P.aim),sa=Math.sin(P.aim);if(!gearOn('torch')&&!roomDark()){LX=P.x;LY=P.y-.3/* the room's own light, standing in for the torch's reach */}else if(!gearOn('torch')){LX=-500;LY=-500/* no torch: no light of his own, so nothing takes a rim from it (the same "no light" mark the studio uses) */}else if(WIZ()&&P._wizL){/* the wizard: his torch's ball, wherever it is in the frame */LX=P._wizL[0]+rnd(-.03,.03)*JIT;LY=P._wizL[1]+rnd(-.03,.03)*JIT}else if(SWD()&&P._pilot){/* sword out: the torch on his back, up over a shoulder */LX=P.x+(P._pilot[0]-X(P.x))/TS+rnd(-.05,.05)*JIT;LY=P.y-1.3+rnd(-.05,.05)*JIT}else if(P.pose==='carry'){const sd=P.face===2?-1:1;LX=P.x+sd*.45+rnd(-.05,.05)*JIT;LY=P.y-1.25+rnd(-.05,.05)*JIT}else{LX=P.x+ca*.75+rnd(-.05,.05)*JIT;LY=P.y+sa*.75-.3+rnd(-.05,.05)*JIT}if(CARTM&&CART&&CART.held&&CART.state==='ok'){const q=cartLampW(CART),[hx,hy]=cartHv(CART.d);LX=q[0]+hx*.75+rnd(-.03,.03)*JIT;LY=q[1]+hy*.75+.55+rnd(-.03,.03)*JIT}/* its pool falls on the floor just ahead: a light's brightest point burns out whatever sits on it *//* pushing, the flamethrower is put away: the cart's lantern is your light */if(P.cocoon){/* wrapped: the pilot light glows through the silk's foot, its pool on the floor in front */LX=P.x+rnd(-.03,.03)*JIT;LY=P.y+1.6+rnd(-.03,.03)*JIT}if(LX>-100&&isSolid(Math.floor(LX),Math.floor(LY))){LX=P.x;LY=P.y}}
   if(CARTM&&CART&&CART.state==='ok'&&!CART.held){const q=cartLampW(CART),fl=.9+.1*Math.sin(t*7);add(q[0],q[1],1.5*fl,.35,'255,150,60')}// parked, its lantern still burns low
   if(NESA){LX=Math.round(LX*16)/16;LY=Math.round(LY*16)/16}const LYF=LY,PLIFT=L1M||P.onShell||mountRider()?l1Lift(P.x,P.y):0;LY-=PLIFT;
   const firing=jets.length>0;if(CANDLE())add(LX,LY-.4,Math.max(1,candleR()*.55)+Math.random()*.15,P.candle>0?.5:.2,'255,170,80');else if(PUBM&&PUB&&PUB.hideP){if(!PUB.masked&&!PUB.slump)add(P.x+.3,P.y-.9,.9,.1+PUB.ember*.2,'255,140,60')/* the pipe's ember, not the torch */}else if(gearOn('torch'))add(LX,LY,(firing?3.6:2.4)+(NESA&&firing||CRM?0:Math.random()*(firing?1:.4)),firing?.85:.55,'255,140,50',null,NESA&&firing);/* nes: firing lifts the dark steadily, no flashing warm disc round the player */if(!CANDLE()&&FJ.tip&&!isSolid(Math.floor(FJ.tip.x),Math.floor(FJ.tip.y)))add(FJ.tip.x,FJ.tip.y,NESA?2.4:2.2+Math.random()*.6,.5+.1*(P.flame-1)/7,'255,140,50',null,NESA);// small lights (torches, glows) only count when the player can see the source itself: a torch on the far face of a wall stays dark
@@ -20277,26 +20328,35 @@ function arenaFight(){const w=ARN.wave.map(([id,n])=>n+' × '+arenaName(id)).joi
 function arenaMine(){return`<p class="note">Upload a picture and it becomes a rough monster you can fight.</p><div class="row"><button data-a="new" class="go">+ New monster</button><button data-a="load">Load a file…</button><button data-a="homun">Start from the homunculus</button></div><div class="grid">${(PRL||[]).map(d=>`<button data-a="edit" data-v="${d.id}">${edEsc(d.name)}</button>`).join('')}</div>`}
 const arenaSlot0=()=>ARN.sel.view==='side'?'E':'S';
 /* the sliders: key, name, low, high, step, what it reads */
-const ARN_SL=[['tall','Size',10,110,1,v=>(v/31).toFixed(1)+'× Worb'],['hp','Life',1,300,1,v=>Math.ceil(v/swordDmg())+(v>swordDmg()?' sword hits':' sword hit')],['dmg','Damage',.5,8,.5,v=>v+' of '+P.max],['sp','Speed',.5,9,.1,v=>v+(v<3?' slow':v<5?' steady':' fast')],['cut','Background',0,1,.05,v=>v?'cut '+Math.round(v*100)+'%':'keep all']];
+const ARN_SL=[['big','Whole size',.5,5,.25,v=>{const d=ARN.sel,k=d?protoScale(d):v;return+k.toFixed(2)+'×'+(k<v?' (most)':'')}],['tall','Body height',10,110,1,v=>(v/31).toFixed(1)+'× Worb'],['hp','Life',1,300,1,v=>Math.ceil(v/swordDmg())+(v>swordDmg()?' sword hits':' sword hit')],['dmg','Damage',.5,8,.5,v=>v+' of '+P.max],['sp','Speed',.5,9,.1,v=>v+(v<3?' slow':v<5?' steady':' fast')],['cut','Background',0,1,.05,v=>v?'cut '+Math.round(v*100)+'%':'keep all']];
 function arenaMake(){const d=ARN.sel,s0=arenaSlot0(),G=d.game;return`<div class="row"><button data-a="back">‹ All</button><input type="text" data-f="name" value="${edEsc(d.name)}" maxlength="40" class="grow" style="min-width:0"></div>
   <canvas id="arnC" width="300" height="130"></canvas>
-  ${d.balls||G?'':`<label class="row">The picture shows its <select data-f="view"><option value="front"${d.view==='front'?' selected':''}>front</option><option value="side"${d.view==='side'?' selected':''}>side, facing right</option></select></label>
+  ${d.balls||G||d.sheet?'':`<label class="row">The picture shows its <select data-f="view"><option value="front"${d.view==='front'?' selected':''}>front</option><option value="side"${d.view==='side'?' selected':''}>side, facing right</option></select></label>
   <div class="row"><button data-a="pic" data-v="${s0}" class="go">${d.img[s0]?'Change picture…':'Upload a picture…'}</button>${d.img[s0]?`<button data-a="flip" data-v="${s0}">Flip it</button>`:''}</div>
   <p class="note">One picture is enough. ${d.view==='side'?'Facing left? Press Flip it.':'It gets turned for the other directions.'} Best: the whole creature on a plain or see-through background.</p>
   <details${ARN.more?' open':''} data-d="more"><summary>More angles (optional)</summary><p class="note">Click a box to give that angle its own picture, facing right. Click a filled one to remove it.</p><div class="pics">${PR_ROWS.map(k=>`<button data-a="slot" data-v="${k}">${d.img[k]?`<img src="${d.img[k]}" alt="">`:'<span>+</span>'}${PR_VIEW[k]}</button>`).join('')}</div></details>`}
-  ${arenaBalls(d)}
+  ${d.sheet?'':arenaBalls(d)}
   ${arenaCols(d.col,arenaColsOf(d))}
-  ${arenaLimbs(d,s0)}
-  ${ARN_SL.filter(q=>d.balls?q[0]!=='cut'&&q[0]!=='tall':!G||q[0]!=='cut').map(([k,n,a,b,s,f])=>`<label class="sl"><span>${n}</span><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}" value="${d[k]}"><i data-o="${k}">${f(d[k])}</i></label>`).join('')}
+  ${d.sheet?'':arenaLimbs(d,s0)}
+  ${arenaSheet(d)}
+  ${ARN_SL.filter(q=>d.sheet?!/^(big|tall|cut)$/.test(q[0]):d.balls?q[0]!=='cut'&&q[0]!=='tall':!G||q[0]!=='cut').map(([k,n,a,b,s,f])=>`<label class="sl"><span>${n}</span><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}" value="${d[k]==null?1:d[k]}"><i data-o="${k}">${f(d[k]==null?1:d[k])}</i></label>`).join('')}
   <label class="row">Moves like a <select data-f="beh">${Object.keys(PRB).map(k=>`<option value="${k}"${d.beh===k?' selected':''}>${PRB[k].nm}</option>`).join('')}</select></label><p class="note" id="arnD">${PRB[d.beh].d}</p>
   ${d.beh==='shoot'?arenaSpit(d):''}
   <label class="row">In a group <select data-f="pack"><option value="round"${d.pack!=='rush'?' selected':''}>they surround you</option><option value="rush"${d.pack==='rush'?' selected':''}>they all rush you</option></select></label>
-  ${G?arenaSaves(0):`<div class="row"><button data-a="try" class="go"${Object.keys(d.img).length||d.balls?'':' disabled'}>Fight it</button><button data-a="dup">Copy</button><button data-a="file">Save to a file</button><button data-a="del">Delete</button></div>`}`}
+  ${G?arenaSaves(0):`<div class="row"><button data-a="try" class="go"${Object.keys(d.img).length||d.balls||d.sheet?'':' disabled'}>Fight it</button><button data-a="dup">Copy</button><button data-a="file">Save to a file</button><button data-a="del">Delete</button></div>`}`}
 /* the picture as it will look: standing beside Worb at the same scale, turning through the eight facings */
-function arenaPrev(){const c=document.getElementById('arnC'),d=ARN.sel;if(!c||!d)return;const g=c.getContext('2d'),sp=protoSprite(d),L={base:0,rx:0,ry:0,warm:0,sw:monSwap(d.col)};g.fillStyle='#0b0d1c';g.fillRect(0,0,c.width,c.height);const u=Math.max(1,Math.min(3,Math.floor(118/Math.max(34,d.tall+2+(sp?sp.up:0)))));gearWorb(g,48,122,u);
+function arenaPrev(){const c=document.getElementById('arnC'),d=ARN.sel;if(!c||!d)return;const g=c.getContext('2d'),sp=protoSprite(d),L={base:0,rx:0,ry:0,warm:0,sw:monSwap(d.col)};g.fillStyle='#0b0d1c';g.fillRect(0,0,c.width,c.height);const u=Math.max(1,Math.min(3,Math.floor(118/Math.max(34,protoTall(d)+2+(sp?sp.up:0)))))/Math.max(1,Math.ceil((protoTall(d)+2+(sp?sp.up:0))/118));gearWorb(g,48,122,u);
   if(!sp){g.fillStyle='#8b90a4';g.font='13px Inter,sans-serif';g.fillText(Object.keys(d.img).length?'working…':'no picture yet',130,70);return}
   const T=performance.now(),f=[0,1,2,3,4,-3,-2,-1][Math.floor(T/900)%8],q=T%900,turn=Math.floor(T/7200)%2/* one turn walking, the next attacking */,
-    pose=turn?[0,q<250?'':q<550?'wind':'strike']:[LIMB_STEP[Math.floor(T/150)&3],''],a=protoArt(sp,f,f<0?-1:1,L,pose),foot=sp.foot;arenaPins(sp);g.imageSmoothingEnabled=false;g.drawImage(a,Math.round(195-a.width*u/2),122-(a.height-foot)*u,a.width*u,a.height*u)}
+    pose=turn?[0,q<250?'':q<550?'wind':'strike']:[LIMB_STEP[Math.floor(T/150)&3],''],a=protoArt(sp,f,f<0?-1:1,L,pose),foot=sp.foot;if(!d.sheet)arenaPins(arenaFlat(d)||sp);g.imageSmoothingEnabled=false;g.drawImage(a,Math.round(195-a.width*u/2),122-(a.height-foot)*u,a.width*u,a.height*u)}
+/* placed on as it is made, whatever its whole size */const arenaFlat=d=>protoSprite((d.big||1)===1?d:{...d,big:1,id:d.id+'~1'});
+/* its sprite sheet: out to be drawn over, and back in (creatures/monster-sheet.js) */
+function arenaSheet(d){const has=Object.keys(d.img).length||d.balls||d.sheet;return`<b class="h">Sprite sheet</b><p class="note">${d.sheet?'It wears your painted sheet. Take it off to change its body, limbs or size.':'Save it as a PNG, draw over it, then load it back and the monster wears your drawing. Rows: front, front turned, side, back turned, back. Columns: '+MSH.nm.join(', ')+'. Keep the picture the same size; the colors to paint with are along the bottom.'}</p>
+  <div class="row"><button data-a="shsave"${has?'':' disabled'}>Save sprite sheet</button><button data-a="shload">Load painted sheet\u2026</button>${d.sheet?'<button data-a="shoff">Take it off</button>':''}</div>`}
+const arenaFileName=d=>d.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'monster';
+function arenaSheetClick(A,d){if(A==='shsave'){const c=mshCanvas(d);if(c)edSaveFile(arenaFileName(d)+'-sheet.png',c.toDataURL('image/png'));else arenaMsg('Its picture is still loading: try again')}
+  else if(A==='shoff'){delete d.sheet;arenaKeep();arenaDraw()}
+  else if(A==='shload')arenaPick('image/png').then(f=>f&&edsUrl(f)).then(u=>u&&mshPix(u).then(I=>{const q=I&&mshRead(I,d);if(!q){arenaMsg('That is not a sprite sheet saved from here, or its size was changed');return}d.sheet=q;d.col={};ARN.col=null;arenaKeep();arenaDraw()}));else return false;return true}
 /* what a spitter spits (creatures/spit.js) */
 const ARN_SP=[['t','Lasts',SPIT_T,.25,v=>v+' s'],['v','Flies',SPIT_V,.5,v=>v+(v<5?' slow':v<9?' steady':' fast')],['n','At once',SPIT_N,1,v=>v]];
 function arenaSpit(d){const q=spitRead(d.spit),lasts=q.fx.some(k=>k!=='hurt'&&k!=='tired');return`<b class="h">Spit</b><div class="fl">${Object.keys(SPIT_G).map(k=>`<button data-a="spitg" data-v="${k}" class="${q.g===k?'on':''}"><canvas data-sg="${k}" width="48" height="40"></canvas>${SPIT_G[k].nm}</button>`).join('')}</div>
@@ -20342,7 +20402,7 @@ function arenaPins(sp){const d=ARN.sel;if(!document.getElementById('arnL')||!sp.
       for(const x of X){g.beginPath();g.arc(Q.cx+x*u,Q.by-(1-l.y)*(F.H-2)*u,Math.max(4,u*1.5),0,6.3);g.lineWidth=2;g.strokeStyle=!ARN.face&&i===ARN.limb?'#f2d68a':'#5a6078';g.stroke()}});
     if(sp.at&&ARN.face){/* the ball picked in the list, faintly, and where the face is */const A=sp.at[v],f=d.balls.face,ring=(q,x,z,r,c2)=>{g.beginPath();g.arc(Q.cx+(q[0]+x)*u,Q.by-(q[1]+z)*u,r,0,6.3);g.lineWidth=2;g.strokeStyle=c2;g.stroke()},b=A[ARN.ball],q=A[f.i];if(b)ring(b,0,0,(b[2]+1)*u,'#5a6078');ring(q,q[2]*(v===2?.75:f.x),f.y*q[2],Math.max(5,u*2),'#f2d68a')}}}
 /* the face, put on the ball that was clicked, where it was clicked (on the side picture only its ball and height) */
-function arenaFace(c,d,x,z){const A=(protoSprite(d).at||[])[c.id==='arnL'?0:2];if(!A)return;let i=0,bd=1e9;A.forEach(([bx,bz,r],j)=>{const q=Math.hypot(x-bx,z-bz)/r;if(q<bd){bd=q;i=j}});const[bx,bz,r]=A[i],f=d.balls.face;f.i=i;if(c.id==='arnL')f.x=clamp((x-bx)/r,-.6,.6);f.y=clamp((z-bz)/r,-.7,.7)}
+function arenaFace(c,d,x,z){const A=((arenaFlat(d)||{}).at||[])[c.id==='arnL'?0:2];if(!A)return;let i=0,bd=1e9;A.forEach(([bx,bz,r],j)=>{const q=Math.hypot(x-bx,z-bz)/r;if(q<bd){bd=q;i=j}});const[bx,bz,r]=A[i],f=d.balls.face;f.i=i;if(c.id==='arnL')f.x=clamp((x-bx)/r,-.6,.6);f.y=clamp((z-bz)/r,-.7,.7)}
 function arenaPin(e){const c=e.target,d=ARN.sel,fc=ARN.face&&d&&d.balls,l=fc||d&&d.limbs[ARN.limb],P0=ARN.pin,Q=P0&&c&&P0[c.id];if(!l||!Q||e.type==='pointermove'&&!(e.buttons&1))return;const b=c.getBoundingClientRect(),F=P0.F,x=((e.clientX-b.left)*c.width/b.width-Q.cx)/Q.u,z=(Q.by-(e.clientY-b.top)*c.height/b.height)/Q.u,side=d.view==='side'&&!d.balls;
   if(fc){arenaFace(c,d,x,z);arenaKeep();arenaPrev();return}
   if(c.id==='arnL'){const q=clamp(.5+x/(F.W-2),0,1);l.x=side?q:Math.min(q,1-q)}else if(side)l.w=clamp(Math.abs(x)/(F.W/2),0,1);else l.f=clamp(x/((F.W-2)/2),-1,1);
@@ -20357,7 +20417,7 @@ function arenaClick(e){const b=e.target.closest('[data-a]'),v=b&&b.dataset.v,d=A
   if(A==='close')arenaOpen(false);else if(A==='tab'){if(v==='fight')arenaDrop();ARN.tab=v;arenaDraw()}else if(A==='n'){ARN.n=+v;arenaDraw()}else if(A==='floor'){arenaFloor(ARN.tex[+v]||null);arenaDraw()}
   else if(A==='add'){arenaAdd(v,ARN.n);arenaDraw()}else if(A==='clear'){arenaClear();ARN.wave=[];arenaDraw()}else if(A==='round'){arenaRound();P.hp=ARN.hp=P.max;arenaOpen(false)}
   else if(A==='new'){const q=protoNew();PRL=PRL||[];PRL.push(q);arenaSel(q)}else if(A==='homun'){const q=JSON.parse(JSON.stringify(HOMUN));q.id=protoNew().id;q.name='My homunculus';PRL=PRL||[];PRL.push(q);arenaSel(q);arenaKeep()}else if(A==='edit')arenaSel(PRL.find(q=>q.id===v));else if(A==='back'){const g=ARN.mon||d&&d.game;arenaDrop();ARN.sel=null;if(g)ARN.tab='fight';arenaDraw()}
-  else if(arenaMonClick(A,v,b)){}else if(d&&/^(ball|face)/.test(A)&&arenaBallClick(A,v,d)){}else if(A==='spitg'||A==='spitc'){const q=d.spit=spitRead(d.spit);q[A==='spitg'?'g':'c']=v;arenaKeep();arenaDraw()}
+  else if(arenaMonClick(A,v,b)){}else if(d&&/^(ball|face)/.test(A)&&arenaBallClick(A,v,d)){}else if(d&&/^sh/.test(A)&&arenaSheetClick(A,d)){}else if(A==='spitg'||A==='spitc'){const q=d.spit=spitRead(d.spit);q[A==='spitg'?'g':'c']=v;arenaKeep();arenaDraw()}
   else if(A==='pic')arenaPick('image/*').then(f=>f&&arenaPic(v,f));
   else if(A==='slot'){if(d.img[v]){delete d.img[v];delete d.flip[v];arenaKeep();arenaDraw()}else arenaPick('image/*').then(f=>f&&arenaPic(v,f))}
   else if(A==='flip'){d.flip[v]=d.flip[v]?0:1;arenaKeep()}
@@ -20368,7 +20428,7 @@ function arenaClick(e){const b=e.target.closest('[data-a]'),v=b&&b.dataset.v,d=A
   else if(A==='file')edSaveFile((d.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')||'monster')+'.monster.json',JSON.stringify(d));
   else if(A==='load')arenaPick('.json,application/json').then(f=>f&&f.text()).then(s=>{if(!s)return;let q=null;try{q=arenaRead(JSON.parse(s))}catch(err){}if(!q){arenaMsg("That isn't a saved monster");return}PRL=PRL||[];PRL.push(q);arenaSel(q);arenaKeep()})}
 /* a monster's file read back in: only what a monster has, each in its range */
-function arenaRead(o){if(!o||typeof o!=='object')return null;o={...o,img:o.img||{}};const q=protoNew();q.name=String(o.name||q.name).slice(0,40);q.view=o.view==='side'?'side':'front';if(PRB[o.beh])q.beh=o.beh;for(const[k,,a,b]of ARN_SL)if(isFinite(+o[k]))q[k]=clamp(+o[k],a,b);for(const k of PR_ROWS){const u=o.img[k];if(typeof u==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u)){q.img[k]=u;if(o.flip&&o.flip[k])q.flip[k]=1}}q.limbs=limbRead(o.limbs);{const B=ballsRead(o.balls);if(B)q.balls=B}if(o.spit)q.spit=spitRead(o.spit);q.pack=o.pack==='rush'?'rush':'round';q.col=monCol(o.col);return Object.keys(q.img).length||q.balls?q:null}
+function arenaRead(o){if(!o||typeof o!=='object')return null;o={...o,img:o.img||{}};const q=protoNew();q.name=String(o.name||q.name).slice(0,40);q.view=o.view==='side'?'side':'front';if(PRB[o.beh])q.beh=o.beh;for(const[k,,a,b]of ARN_SL)if(isFinite(+o[k]))q[k]=clamp(+o[k],a,b);for(const k of PR_ROWS){const u=o.img[k];if(typeof u==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u)){q.img[k]=u;if(o.flip&&o.flip[k])q.flip[k]=1}}q.limbs=limbRead(o.limbs);{const B=ballsRead(o.balls);if(B)q.balls=B}if(o.spit)q.spit=spitRead(o.spit);{const s=mshTake(o.sheet);if(s)q.sheet=s}q.pack=o.pack==='rush'?'rush':'round';q.col=monCol(o.col);return Object.keys(q.img).length||q.balls||q.sheet?q:null}
 function arenaInput(e){const T=e.target,d=ARN.sel;if(T.dataset.c==='shade'){shadeBlack(T.checked);return}if(T.dataset.c){ARN[T.dataset.c]=T.checked;return}if(ARN.mon){arenaMonInput(T);return}if(!d)return;
   if(T.dataset.b){arenaBallInput(T,d);return}if(T.dataset.p){arenaSpitInput(T,d);return}
   if(T.dataset.l){const l=d.limbs[ARN.limb];if(l){l[T.dataset.l]=+T.value;const o=document.querySelector('#arn [data-o="l'+T.dataset.l+'"]');if(o)o.textContent=T.value+' px';arenaKeep()}return}
@@ -20400,7 +20460,7 @@ function arenaMon(){const d=ARN.mon,K=MONK[d.base];return`<div class="row"><butt
   ${arenaSaves(d.of)}`}
 const arenaSaves=v=>`<div class="row"><button data-a="mtry" class="go">Fight it</button><button data-a="msave" class="go">${v?'Save':'Save to the game'}</button><button data-a="mvar">Save as a variant</button><button data-a="${v?'mdel':'mown'}">${v?'Delete':'Back to original'}</button></div><p class="note">${v?'A variant is its own monster: fight it here, or put it in a nest in the map editor.':'Save to the game changes this monster on every map. A variant is a new monster beside it, and leaves this one alone. A new name is used for a variant.'}</p>`;
 /* its colours, each worn as it is or as another of the game's own: pick one, then what it becomes */
-function arenaColsOf(d){const sp=protoSprite(d);return sp?monCols([...sp.G.map(g=>g.ramp),...(sp.arm?[{z:LIMB_CLAW}]:[])]):[]}
+function arenaColsOf(d){const sp=protoSprite(d);return sp?monCols(sp.sheet?[d.sheet.R]:[...sp.G.map(g=>g.ramp),...(sp.arm?[{z:LIMB_CLAW}]:[])]):[]}
 function arenaCols(col,L){if(!L.length)return'';const c=col||{},s=ARN.col;return`<b class="h">Colors</b><p class="note">Pick a color it has, then the one to change it to.</p><div class="sw">${L.map(h=>`<button data-a="mcol" data-v="${h}" class="${h===s?'on':''}" style="background:${c[h]||h}" aria-label="Its color ${c[h]||h}"></button>`).join('')}</div>
   ${L.includes(s)?`<p class="note">Change it to:</p><div class="sw">${MON_PAL.map(p=>`<button data-a="mcol2" data-v="${p}" class="${(c[s]||s)===p?'on':''}" style="background:${p}" aria-label="Change to ${p===MON_BLACK?'black':p}"></button>`).join('')}</div><button data-a="mcol0">Back to its own color</button>`:''}`}
 function arenaMonPrev(){const c=document.getElementById('arnC'),d=ARN.mon;if(!c||!d)return;const g=c.getContext('2d'),T=performance.now(),f=[0,1,2,3,4,-3,-2,-1][Math.floor(T/900)%8],u=2,[a,ax,ay,flip]=MONK[d.base].pic(Math.abs(f),f<0,Math.floor(T/150)&3,{base:0,rx:0,ry:0,warm:0,sw:monSwap(d.col)});
