@@ -26,7 +26,7 @@ function zoomTick(){let f=0;ZOOM.ox=ZOOM.oy=0;
 function camSnap(){const k=TS*dpr;if(!(k>0))return null;const s=[camX,camY],cx=VW/2*dpr,cy=VH/2*dpr;camX=(cx-Math.round(cx-camX*k))/k;camY=(cy-Math.round(cy-camY*k))/k;return s}
 /* a point on screen to where it lands in the drawn (unscaled) frame: aiming and inspect go through it */
 function zoomPt(x,y){const s=ZOOM.s||1;return[VW/2+(x-VW/2)/s,VH/2+(y-VH/2)/s]}
-/* the angle from him to the mouse pointer in the world (the flame's and the sword's hand aim) */function mouseAng(){const[x,y]=zoomPt(mouse.x,mouse.y);return Math.atan2(camY+(y-VH/2)/TS-(P.y-.3),camX+(x-VW/2)/TS-P.x)}
+/* the angle from him to the mouse pointer in the world (the torch's hand aim). In the tilted view the pointer is turned back through the lean onto the ground: the world point under it, not the flat one */function mouseAng(){const[x,y]=zoomPt(mouse.x,mouse.y),p=typeof TILT!=='undefined'&&TILT.act&&TILT.p;let sx=x,sy=y;if(p&&p.M&&p.M.a){const M=p.M,fx=x*dpr,fy=y*dpr,u=(fy-p.oy)/(p.Z*p.c*p.D),d=u*p.D/(1+u*p.s),sc=p.Z*p.D/Math.max(1,p.D-d*p.s),xr=(fx-p.ox)/sc,dx=xr*p.cs-d*p.sn,dy=xr*p.sn+d*p.cs;sx=(p.px+dx-M.e)/M.a;sy=(p.py+dy-M.f)/M.d}return Math.atan2(camY+(sy-VH/2)/TS-(P.y-.3),camX+(sx-VW/2)/TS-P.x)}
 /* the game view: 4:3 on a desktop (VIEW tiles high, a third more across), with the HUD in panels at the sides;
    on a phone a square spanning the width, the HUD above and below it. VIEW is in screen (CSS) pixels: w across, h (and s) high. */
 const VIEW={on:0,x:0,y:0,s:0,w:0,h:0,side:0,tiles:16};

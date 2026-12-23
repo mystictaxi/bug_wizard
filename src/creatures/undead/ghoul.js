@@ -43,10 +43,10 @@ function ghoulPose(g,vi){const side=vi===2,T=t+(g.ph??(g.ph=Math.random()*6.283)
   else if(st==='die'){/* reaching up, jaw wide, shuddering as it goes down */Q.arms='up';Q.jo=2;Q.hy=-1;Q.tx=shk();Q.ay=side?-6:-2;Q.ax=side?-3:-1;if(side){Q.lx=-2;Q.hx=-1}}
   if(g.flash>0&&st!=='die'){/* stung by the flame: the head snaps back */Q.jo=2;if(side)Q.hx-=2;else Q.hy-=1}
   return Q}
-function ghoulArt(vi,base,rx,ry,warm,ox=0){const k=vi+'|'+base+'|'+rx+'|'+ry+'|'+warm+'|'+ox;let cv=GHOUL.c.get(k);if(cv)return cv;const G=GHOUL.v[vi],H=G.length,W2=G[0].length;cv=document.createElement('canvas');cv.width=W2;cv.height=H;const g=cv.getContext('2d'),at=(x,y)=>x<0||y<0||x>=W2||y>=H?'.':G[y][x];
+function ghoulArt(vi,base,rx,ry,warm,ox=0,sw=null){const k=vi+'|'+base+'|'+rx+'|'+ry+'|'+warm+'|'+ox+(sw?'|'+sw.k:''),RA=monRamp(GHOUL.ramp,sw);let cv=GHOUL.c.get(k);if(cv)return cv;const G=GHOUL.v[vi],H=G.length,W2=G[0].length;cv=document.createElement('canvas');cv.width=W2;cv.height=H;const g=cv.getContext('2d'),at=(x,y)=>x<0||y<0||x>=W2||y>=H?'.':G[y][x],rimOn=pmBlackBody({M:G.join('').split('').map(ch=>ch==='.'||ch==='K'||!GHOUL.key[ch]?'':GHOUL.key[ch][0])},RA);
   for(let y=0;y<H;y++)for(let x=0;x<W2;x++){const ch=G[y][x];if(ch==='.')continue;let c;
-    if(ch==='K'){c='#000000';if(base>-9&&(rx||ry)&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?'#d06a50':'#806bb8'/* the rim: the outline toward the light */}
-    else{const[m,st]=GHOUL.key[ch];let s=st+base;if(rx&&(x+ox-GHOUL.cx)*rx<-3)s-=1;/* the side away from the light */c=s<0?'#000000':GHOUL.ramp[m][Math.min(3,s)]}
+    if(ch==='K'){c='#000000';if(rimOn&&base>-9&&(rx||ry)&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?'#d06a50':'#806bb8'/* the rim, only on a black body (Dec 23) */}
+    else{const[m,st]=GHOUL.key[ch];let s=st+base;if(rx&&(x+ox-GHOUL.cx)*rx<-3)s-=1;/* the side away from the light */c=s<0?'#000000':RA[m][Math.min(3,s)]}
     g.fillStyle=c;g.fillRect(x,y,1,1)}
   GHOUL.c.set(k,cv);return cv}
 /* which view: toward us (0), away (1), side on (2, the grid faces right; mir for left) */
@@ -57,11 +57,11 @@ function drawGhoul(g){if(!fhTint.in&&flameLit(g))return fhTint(g,()=>drawGhoul(g
   const[vi,mir]=ghoulView(g.fx??0,g.fy??1);let L=worbLight(g.x,g.y,g);{/* brighter than Worb's steps (owner: "they stay dark too long, you have to get right on them with the light"): your torch reaches them a good
      way out (its full reach, not the pool of light on the floor), as long as nothing stands between you */const dT=Math.hypot(LX-g.x,LY-g.y),tc=sightClr(P.x,P.y,g.x,g.y)?Math.max(0,1-dT/9.5)*.5:0,I=Math.max(g.wl?g.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
     if(b!==L.base){const tw=tc>=(g.wl?g.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-g.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-g.y)):L.ry,warm:tw?1:L.warm}}}if(g.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:1}/* caught by the fire: lit from it, rimmed warm */;
-  const cv=ghoulArt(vi,L.base,mir?-L.rx:L.rx,L.ry,L.warm),W2=GHOUL.w0,cm=GHOUL.cm[vi],rm=GHOUL.rm[vi],CX=x=>x<0?x:x>=cm.length?x+cm[cm.length-1]-cm.length+1:cm[x],RY=y=>y<0?y:y>=rm.length?y+rm[rm.length-1]-rm.length+1:rm[y];
+  const sw=monSw(g),cv=ghoulArt(vi,L.base,mir?-L.rx:L.rx,L.ry,L.warm,0,sw),W2=GHOUL.w0,cm=GHOUL.cm[vi],rm=GHOUL.rm[vi],CX=x=>x<0?x:x>=cm.length?x+cm[cm.length-1]-cm.length+1:cm[x],RY=y=>y<0?y:y>=rm.length?y+rm[rm.length-1]-rm.length+1:rm[y];
   /* how far down in the water: rising out of it, sinking back when it dies */
   const sink=g.st==='rise'?Math.round((1-ghoulHeave(Math.min(1,g.k/GH_RISE)))*(H-3)):g.st==='die'?Math.round(Math.min(1,g.k/GH_DIE)*(H-3)):0;
   const Q=ghoulPose(g,vi),x0=px-GHOUL.cx*u,y0=fy-H*u+sink*u,bl=(c,sx,sy,w,h,dx,dy)=>{const a=CX(sx),b=RY(sy);w=CX(sx+w)-a;h=RY(sy+h)-b;if(w>0&&h>0)ctx.drawImage(c,a,b,w,h,x0+(a+dx)*u,y0+(b+dy)*u,w*u,h*u)},
-    part=(i,ox,oy,dk)=>{const c=ghoulArt(i,L.base-(dk||0),mir?-L.rx:L.rx,L.ry,L.warm,ox);ctx.drawImage(c,x0+ox*u,y0+oy*u,c.width*u,c.height*u)},hole=(c0,r0,w,h,dx,dy)=>{const a=CX(c0),b=RY(r0);ctx.fillStyle='#000';ctx.fillRect(x0+(a+dx)*u,y0+(b+dy)*u,(CX(c0+w)-a)*u,h*u)};
+    part=(i,ox,oy,dk)=>{const c=ghoulArt(i,L.base-(dk||0),mir?-L.rx:L.rx,L.ry,L.warm,ox,sw);ctx.drawImage(c,x0+ox*u,y0+oy*u,c.width*u,c.height*u)},hole=(c0,r0,w,h,dx,dy)=>{const a=CX(c0),b=RY(r0);ctx.fillStyle='#000';ctx.fillRect(x0+(a+dx)*u,y0+(b+dy)*u,(CX(c0+w)-a)*u,h*u)};
   ctx.save();ctx.imageSmoothingEnabled=false;if(wet||sink){ctx.beginPath();ctx.rect(-1e4,-1e4,3e4,fy-(wet?8:0)*u+1e4/* waist deep, with the player's (Dec 11) */);ctx.clip()}/* cut at the waterline: his feet are under it, as the player's are */
   if(mir){ctx.translate(px*2,0);ctx.scale(-1,1)}
   const{tx,ty,lx,hx,hy,jo,arms,ax,ay,aL,aR,leg}=Q,up=arms!=='hang';

@@ -1,0 +1,52 @@
+// MONSTER EDITS: a finished creature with its life, damage, speed or colours changed, without touching its code. Made in the monster arena (its Edit
+// buttons, src/modes/arena.js) and kept in this browser; on the hosted page also in the page's database (collection "monsters"), so they
+// follow the owner from one computer to another and can be read back into data/creatures.json when they are to be the game's own.
+//   MON.edits[id]  what a creature of the game (ARN_KINDS id) is now, on every map     MON.vars  variants: the same with an id, a name and a base
+//   an edit: {hp, dmg, sp (1 its own speed), col:{drawn colour: worn colour}}; the homunculus's is a whole prototype def without its picture
+// A creature is dressed once, as it comes into the map (monDress): e.mon. Its speed is taken from how far it moved that frame (monPre, monPost), so
+// everything it does is quicker or slower, whatever its own code; its damage in hurtPlayer (monDmg); its colours as it is lit (monRamp, by L.sw).
+const MON={edits:{},vars:[],at:0},MON_SP=[.5,1.8];
+/* what can be edited: its own life and damage (0: it never hurts him), and for those drawn from a colour ramp the ramp and a picture for the panel:
+   pic(v 0-4, mirrored, step 0-3, L) -> [canvas, its middle's column, its ground row] */
+const MONK={
+  slick:{hp:()=>CR.mites.mite.hp,dmg:1},big:{hp:()=>CR.mites.big.hp,dmg:1},milli:{hp:()=>CR.mites.milli.hp,dmg:1},gmilli:{hp:()=>GMIL.HP,dmg:2},helm:{hp:()=>CR.mites.helm.hp,dmg:1},pill:{hp:()=>4,dmg:1},
+  slug:{hp:()=>CR.mites.slug.hp,dmg:1},moth:{hp:()=>CR.mites.moth.hp,dmg:1},ghop:{hp:()=>GHOP.KID>=1?1:GHOP.HP,dmg:0},sticky:{hp:()=>CR.mites.sticky.hp,dmg:1},acid:{hp:()=>CR.mites.acid.hp,dmg:1},ram:{hp:()=>CR.mites.ram.hp,dmg:1},
+  ghoul:{hp:()=>GH_HP,dmg:1,ramp:()=>GHOUL.ramp,pic:(v,mir,q,L)=>{const vi=v===2||v===1||v===3?2:v===4?1:0,c=ghoulArt(vi,L.base,0,0,0,0,L.sw);return[c,GHOUL.cx,GHOUL.H,vi===2&&mir]}},
+  dfly:{hp:()=>DF.HP,dmg:1,ramp:()=>DF_RAMP,pic:(v,mir,q,L)=>[dflyArt(v,mir,DF_BEAT[q],0,L),20,36]},
+  ebat:{hp:()=>EB.HP,dmg:1,ramp:()=>EB_RAMP,pic:(v,mir,q,L)=>[ebatArt(v,mir,q%3,0,0,L),40,46]},
+  sala:{hp:()=>SL.HP,dmg:1,ramp:()=>SL_RAMP,pic:(v,mir,q,L)=>[salArt(v,mir,'',q,1,L),34,50]},
+  roll:{hp:()=>RL.HP,dmg:1,ramp:()=>RL_RAMP,pic:(v,mir,q,L)=>[rolArt(v,mir,'open',0,L),RL_OX,RL_OY]}};
+const monOwn=id=>({hp:MONK[id].hp(),dmg:MONK[id].dmg,sp:1,col:{}});
+/* which of them a creature in the map is */
+function monId(e){return e.mid||(e.kind==='dfly'?(e.bat?'ebat':'dfly'):e.kind==='sala'||e.kind==='roll'?e.kind:!e.kind&&ghouls.includes(e)?'ghoul':null)}
+/* put an edit on one (v: a variant's, else what its kind is now): once only */
+function monDress(e,v){if(e.mon!==undefined||e.def)return;const id=v?v.base:monId(e),ed=v||id&&MON.edits[id];if(!ed||!MONK[id]){e.mon=null;return}
+  const B=monOwn(id),k=ed.hp/B.hp;e.hp*=k;if(e.max)e.max*=k;e.mon={kd:B.dmg?ed.dmg/B.dmg:1,ks:ed.sp,sw:monSwap(ed.col)}}
+function monAll(f){for(const m of mites)f(m);for(const g of ghouls)f(g);for(const e of bogFoes())f(e)}
+function monPre(){monAll(e=>{if(e.mon===undefined)monDress(e);if(e.mon&&e.mon.ks!==1){e._mx=e.x;e._my=e.y}})}
+function monPost(){monAll(e=>{if(!e.mon||e.mon.ks===1||e._mx==null||e.st==='hold')return;const k=e.mon.ks,x=e._mx+(e.x-e._mx)*k,y=e._my+(e.y-e._my)*k;e._mx=null;if(k<1||!isSolid(Math.floor(x),Math.floor(y))){e.x=x;e.y=y}})}
+const monDmg=(e,d)=>e&&e.mon?d*e.mon.kd:d;
+// ---- colours: a drawn colour (a ramp's lit step) worn as another, with its own shadow; black lines and eyes stay
+const MON_BLACK='#000000',MON_PAL=[MON_BLACK,...PR_PAL.map(p=>p[0])]/* what it can be changed to: solid black as the bugs are, or the game's own */,MON_SW=new Map();
+function monSwap(col){const k=Object.keys(col||{}).sort().map(a=>a+col[a]).join();if(!k)return null;let s=MON_SW.get(k);if(!s){s={k,m:{},c:new WeakMap()};for(const a in col){const h=col[a],r=q=>parseInt(h.slice(q,q+2),16)*.55,d=protoNear(r(1),r(3),r(5),h);s.m[a]=h===MON_BLACK?[h,h,h,h]:['#0a0a14',d[0],h,h]}MON_SW.set(k,s)}return s}
+function monRamp(R,sw){if(!sw)return R;let q=sw.c.get(R);if(!q){q={};for(const m in R)q[m]=sw.m[R[m][2]]||R[m];sw.c.set(R,q)}return q}
+const monSw=e=>e.mon?e.mon.sw:e.def?monSwap(e.def.col):null;
+const monCols=L=>[...new Set(L.flatMap(R=>Object.values(R).map(r=>r[2])))];
+// ---- read back in: only what an edit has, each in its range
+const MON_HP=[.5,400],MON_DMG=[0,8];
+function monCol(o){const c={};if(o&&typeof o==='object')for(const a in o)if(/^#[0-9a-f]{6}$/.test(a)&&MON_PAL.includes(o[a]))c[a]=o[a];return c}
+function monRead(o,id){const B=monOwn(id),n=(v,[a,b],f)=>v!=null&&isFinite(+v)?clamp(+v,a,b):f;return{hp:n(o.hp,MON_HP,B.hp),dmg:n(o.dmg,MON_DMG,B.dmg),sp:n(o.sp,MON_SP,1),col:monCol(o.col)}}
+function monReadVar(o){return o&&Object.hasOwn(MONK,o.base)&&/^[a-z0-9]+$/.test(o.id)?{...monRead(o,o.base),id:o.id,base:o.base,name:String(o.name||'Variant').slice(0,40)}:null}
+/* the homunculus as it was made, and what of it an edit may change */
+const HOMUN0=JSON.parse(JSON.stringify(HOMUN)),HOMUN_ED=['hp','dmg','sp','tall','beh','pack','limbs','col'];
+function monHomun(o){const q=o&&arenaRead({...HOMUN0,...o,img:HOMUN0.img}),d=q||HOMUN0;for(const k of HOMUN_ED)HOMUN[k]=d[k]}
+function monTake(o){if(!o||typeof o!=='object')return;MON.at=+o.at||0;MON.edits={};for(const id in o.edits||{})if(id==='homun')MON.edits.homun=o.edits.homun;else if(Object.hasOwn(MONK,id))MON.edits[id]=monRead(o.edits[id],id);
+  MON.vars=(Array.isArray(o.vars)?o.vars:[]).map(monReadVar).filter(Boolean);monHomun(MON.edits.homun)}
+// ---- kept: in this browser, and with the hosted page; whichever is newer is the one used
+let monDbP=null;
+function monDb(){return monDbP||(monDbP=(async()=>{try{const h=window['claude'];return h&&h.use?await h.use('db'):null}catch(e){return null}})())}
+const monPlain=()=>JSON.parse(JSON.stringify({at:MON.at,edits:MON.edits,vars:MON.vars}));
+/* true once this browser or the page has it */
+async function monSave(){MON.at=Date.now();const o=monPlain();let ok=await edsPut('meta','monsters',o).then(()=>1).catch(()=>0);const page=monDb().then(db=>db?db.doc('monsters/saved').set(o).then(()=>1):0).catch(()=>0);return!!(ok||await page)}
+async function monLoad(){try{const o=await edsGet('meta','monsters');if(o&&(+o.at||0)>MON.at)monTake(o)}catch(e){}
+  try{const db=await monDb();if(!db)return;const s=await db.doc('monsters/saved').get();const o=s.exists&&s.data();if(o&&(+o.at||0)>MON.at){monTake(o);edsPut('meta','monsters',monPlain()).catch(()=>{})}}catch(e){}}

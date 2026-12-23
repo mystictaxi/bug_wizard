@@ -145,11 +145,15 @@ function drawHole(h){const r=holeR(h),shut=t>h.t1,R=Math.round(r*16),L=Math.max(
   ctx.save();ctx.imageSmoothingEnabled=false;if(shut){/* filling in: the throat is gone under loose earth, and the spoil fades into the floor */ctx.globalAlpha=Math.max(0,1-(t-h.t1)/HOLE_SHUT);ctx.drawImage(holeSprite(R,L,h.seed%7),Math.round(X(h.x)-w/2),Math.round(Y(h.y)-w/2),w,w)}else ctx.drawImage(sp,Math.round(X(h.x)-w/2),Math.round(Y(h.y)-w/2),w,w);ctx.restore()}
 const BEETLE_HP_DROP=3;/* a rhino beetle's small health orbs */
 // a nest's room, as its first rectangle
-const zoneRect=n=>{const r=n.cells&&L1R&&L1R.find(q=>q.i===n.cells[0]);return r?r.rects[0]:[n.fx-8,n.fy-8,16,16]};
-const inRoom=(n,x,y)=>{if(!n||!n.cells)return!isWall(Math.floor(x),Math.floor(y));const k=Math.floor(x)+Math.floor(y)*W;return n.cells.includes(cellOf[k])&&!isWall(Math.floor(x),Math.floor(y))};
+const zoneRect=n=>{if(n.rect)return n.rect;const r=n.cells&&L1R&&L1R.find(q=>q.i===n.cells[0]);return r?r.rects[0]:[n.fx-8,n.fy-8,16,16]};
+const inRoom=(n,x,y)=>{if(!n||!n.cells)return!isWall(Math.floor(x),Math.floor(y))&&!(n&&n.rect&&(!nestIn(n,x,y,.5)||solid[Math.floor(x)+Math.floor(y)*W]===11||wetTile(x,y)));const k=Math.floor(x)+Math.floor(y)*W;return n.cells.includes(cellOf[k])&&!isWall(Math.floor(x),Math.floor(y))};
 const RAMP=[{b:18,k:.62,cap:120},{b:22,k:1.2,cap:180},{b:27,k:1.7,cap:250}];/* three zones before the boss; long fights (3 to 4.5 min of beats), each zone longer than the last, so a kill streak can build *//* later zones grow mostly through more beats */
-function rampScript(n,MT){/* the swarm test fights the nest you picked (SWARMZ: 0, 1 or 2) */const z=Math.min(RAMP.length-1,SWR&&window.SWARMZ!=null?+window.SWARMZ:nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length),r=RAMP[z],mid=[];while(mid.length<r.b-2){const pool=MT.slice().sort(()=>Math.random()-.5);for(const m of pool)if(mid.length<r.b-2&&mid[mid.length-1]!==m)mid.push(m)}
+function rampScript(n,MT){/* the swarm test fights the nest you picked (SWARMZ: 0, 1 or 2) */const z=SWR&&window.SWARMZ!=null?Math.min(RAMP.length-1,+window.SWARMZ):nestZ(n),r=RAMP[z],mid=[];while(mid.length<r.b-2){const pool=MT.slice().sort(()=>Math.random()-.5);for(const m of pool)if(mid.length<r.b-2&&mid[mid.length-1]!==m)mid.push(m)}
   n.script=['arc'];n.wk=r.k;n.cap=r.cap;n.rampZ=z;arcInit(n,z)}
+/* is (x,y) on a nest's ground: its room, or outdoors the floor before it and m tiles round that */
+const nestIn=(n,x,y,m=3)=>n.cells?n.cells.includes(cellOf[Math.floor(x)+Math.floor(y)*W]):n.rect?x>=n.rect[0]-m&&x<n.rect[0]+n.rect[2]+m&&y>=n.rect[1]-m&&y<n.rect[1]+n.rect[3]+m:Math.hypot(x-n.fx,y-n.fy)<ZONE_R+5;
+/* which fight a nest gives, 0 to 2: an editor nest's own, else one step up for every nest burned */
+const nestZ=n=>Math.min(RAMP.length-1,n&&n.sw?n.z||0:nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length);
 const zoneW=n=>n.arc?1:CARTM&&n.wk&&n.script?n.script.length-3:ZONE_WAVES;// the beat after which a zone can close once its bugs are dead
 function cartOff(){CART=null;GATE=null;cartMenuOn=false;const m=document.getElementById('cartMenu');if(m)m.hidden=true;const b=document.getElementById('cartBtn');if(b)b.hidden=true;cartTick.nb=false}
 const FHEAT=()=>CARTM&&UP.dmg?1.5:1;

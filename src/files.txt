@@ -137,6 +137,7 @@ world/world-keep.js
 world/ladders.js
 props/furniture/stair_steps.js
 world/interior.js
+world/interior-furnish.js
 world/crumble.js
 props/furniture/fountain.js
 props/furniture/big_bed.js
@@ -179,6 +180,7 @@ outdoors/painted-lines.js
 outdoors/painted-buildings.js
 outdoors/painted-check.js
 outdoors/painted-play.js
+outdoors/painted-nest.js
 outdoors/garden-setup.js
 outdoors/abbey-flood.js
 outdoors/garden-art.js
@@ -237,7 +239,9 @@ creatures/salamander.js
 creatures/beetle-mount.js
 creatures/eye-roller.js
 creatures/limbs.js
+creatures/pack.js
 creatures/proto.js
+creatures/monster-edits.js
 creatures/undead/skull-chain.js
 creatures/undead/skull-burp.js
 creatures/centipede-sprite.js
@@ -275,7 +279,10 @@ editor/ed-lines.js
 editor/ed-buildings.js
 editor/ed-area.js
 editor/ed-play.js
+editor/ed-interior.js
+editor/ed-swarm.js
 editor/ed-check.js
+ui/lights-switch.js
 modes/arena.js
 debug/frame-guard.js
 core/boot.js

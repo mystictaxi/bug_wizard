@@ -4,7 +4,9 @@
 // facings (protoTurn), seen from the side it is mirrored. It isn't animated: it bobs a pixel as it walks, shivers as it winds up.
 // It moves by one of the ways in PRB, with its own life, damage and speed.
 //   a definition (def): {id, name, view 'front'|'side', img:{S,SE,E,NE,N: data URLs}, flip:{S:1..}, cut (background, 0-1), tall (art px),
-//                        beh (PRB), hp, dmg, sp (tiles a second), n (how many come at once), limbs: legs and arms put onto it (creatures/limbs.js)}
+//                        beh (PRB), hp, dmg, sp (tiles a second), n (how many come at once), limbs: legs and arms put onto it (creatures/limbs.js),
+//                        pack 'round' (a group surrounds him and takes turns: creatures/pack.js) | 'rush' (each comes straight at him),
+//                        col: its colours worn as others (creatures/monster-edits.js)}
 //   protoAll() the saved ones · protoSave(def), protoDel(id) · protoSpawn(def,x,y) puts one in the map · protoSprite(def) its five facings
 // They are kept in this browser's map editor database ('meta', key 'protos'); a def is plain JSON, pictures and all, so a map can carry one.
 piece('prototype',{kind:'creature',bug:'proto',ord:9,qord:9,label:'Prototype creature (made from a picture)',nostudio:'made from a picture in the monster arena, where it stands beside the player',drawnBy:'drawProto via protoQueue (creatures/proto.js)',
@@ -22,7 +24,7 @@ const PRB={
   shoot:{nm:'Spitter',d:'keeps its distance and spits'},
   hop:{nm:'Hopper',d:'crouches, then leaps on you'},
   still:{nm:'Stands still',d:'a target: turns to face you, never attacks'}};
-const protoNew=()=>({id:'p'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:'New monster',view:'front',img:{},flip:{},limbs:[],cut:.35,tall:30,beh:'walk',hp:30,dmg:1,sp:2.2,n:1});
+const protoNew=()=>({id:'p'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:'New monster',view:'front',img:{},flip:{},limbs:[],pack:'round',cut:.35,tall:30,beh:'walk',hp:30,dmg:1,sp:2.2,n:1});
 // ---- the saved ones
 let PRL=null;
 function protoAll(){return PRL?Promise.resolve(PRL):edsGet('meta','protos').then(L=>PRL=L||[]).catch(()=>PRL=[])}
@@ -90,8 +92,8 @@ function protoSprite(d){const im=d.img||{},key=d.id+'|'+d.view+'|'+d.cut+'|'+d.t
   const g0=G.G[2]||G.G[0];G.r=Math.max(.25,Math.min(1.6,Math.min(g0.W,g0.H*.85)/32));limbSetup(G,d);PR_G.set(d.id,G);return G}
 /* one facing lit: v 0-4, mir for the west three. A side view standing in for front or back keeps the way it last went (sx) */
 /* pose: limbPose, for one with limbs */
-function protoArt(sp,f,sx,L,pose=[0,'']){const v=Math.abs(f),mir=f<0||(v===0||v===4)&&sp.side[v]&&sx<0,k=v+'|'+mir+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(sp.limbs.length?'|'+pose:'');let c=sp.c.get(k);if(c)return c;if(sp.c.size>200)sp.c.clear();const G=sp.limbs.length?limbGrid(sp,v,...pose):sp.G[v];
-  c=pmLit(G,G.ramp,L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:G.W/2,band:4},null,null,mir);sp.c.set(k,c);return c}
+function protoArt(sp,f,sx,L,pose=[0,'']){const v=Math.abs(f),mir=f<0||(v===0||v===4)&&sp.side[v]&&sx<0,k=v+'|'+mir+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(L.sw?'|'+L.sw.k:'')+(sp.limbs.length?'|'+pose:'');let c=sp.c.get(k);if(c)return c;if(sp.c.size>200)sp.c.clear();const G=sp.limbs.length?limbGrid(sp,v,...pose):sp.G[v];
+  c=pmLit(G,monRamp(G.ramp,L.sw),L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:G.W/2,band:4},null,null,mir);sp.c.set(k,c);return c}
 function drawProto(e){const sp=protoSprite(e.def);if(!sp)return;const rad=(Math.max(sp.G[2].W,sp.G[0].W)+sp.out)/32*TS+TS*.2;if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawProto(e),rad,Math.max(1.6,(e.def.tall+sp.up+(e.z||0))/16*TS/rad+.2));if(NESA&&!drawProto.k){drawProto.k=1;try{nesKeep(()=>drawProto(e))}finally{drawProto.k=0}return}
   if(e.st==='die'&&Math.floor(e.k*16)%2)return;/* dying: it blinks out */
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),f=pmFacing(e.h),c=protoArt(sp,f,Math.cos(e.h-pmYaw())<-.05?-1:Math.cos(e.h-pmYaw())>.05?1:e.sx||1,pmLight(e),limbPose(e)),foot=sp.foot/* rows of it below the ground line */,sh=e.st==='wind'&&!sp.arm?(Math.floor(e.k*24)%2?1:-1):0,bob=e.mv&&!sp.up&&!(e.z>0)?Math.floor((e.fr||0))%2:0,z=Math.round(e.z||0)+bob;
@@ -107,12 +109,17 @@ function hurtProto(e,d,bomb){if(e.st==='die')return;if(bomb&&e.st==='hold'){grab
   if(e.hp<=0){if(e.st==='hold')grabLetGo(e);e.st='die';e.k=0;bigKills++;manaKillDrop(e.x,e.y);sfx(e.r>.55?'agony':'squeal');const sp=protoSprite(e.def),R=sp&&Object.values(sp.G[0].ramp)[0];splatter(e.x,e.y,Math.min(2,e.r*2),null);burst(e.x,e.y,Math.round(8+e.r*16),R?R[2]:'#7c3a5a',4)}}
 /* a step along (vx, vy) tiles a second; true if a wall stopped it */
 function protoStep(e,vx,vy,dt){const x=e.x+vx*dt,y=e.y+vy*dt;e.x=x;e.y=y;pushSolid(e,Math.min(e.r,.9));pushWater(e,Math.min(e.r,.9));e.x=clamp(e.x,1,W-1);e.y=clamp(e.y,1,H-1);e.mv=1;e.fr+=Math.hypot(vx,vy)*dt*3;if(Math.abs(vx)>.2)e.sx=Math.sign(vx);return Math.hypot(e.x-x,e.y-y)>Math.hypot(vx,vy)*dt*.6}
+/* the room its limbs take beside its body, tiles */
+function protoReach(e){const sp=protoSprite(e.def);return sp?sp.out/64:0}
 /* it reaches you: the blow, once an attack; true if it landed or was stopped on the shield ('guard'). With arms it takes hold instead ('held') */
-function protoHit(e,reach=.35){const sp=protoSprite(e.def),arm=sp?sp.arm:0;if(e.hit||Math.hypot(P.x-e.x,P.y-e.y)>Math.max(e.r+reach,arm/16+.3)||P.hp<=0)return 0;
+function protoHit(e,reach=.35){const sp=protoSprite(e.def),arm=sp?sp.arm:0;if(e.hit||Math.hypot(P.x-e.x,P.y-e.y)>Math.max(e.r+reach,arm/16+.3,e.r*.8+PTOUCH/* as near as the crowd spacing lets it come */)||P.hp<=0)return 0;
   if(arm&&e.st!=='go'){const g=grabTry(e);if(g===1){e.hit=1;return'held'}if(g){e.hit=1;return g}return 0}e.hit=1;return hurtPlayer(e.def.dmg,e)?'guard':1}
+/* one that hunts as part of a group: the ones that come up to him (a flyer and a spitter keep their own distance) */
+function protoPacks(e){const ok=(e.def.pack||'round')==='round'&&!e.pin&&!e.studio&&e.st!=='die'&&e.st!=='lurk'&&!/^(fly|shoot|still)$/.test(e.def.beh)&&Math.hypot(P.x-e.x,P.y-e.y)<PACK.SEE;if(!ok){e.pk=null;e.tok=0}return ok}
 function protoUpdate(dt){
   for(const s of prShots){s.k+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.k>2.5||isSolid(Math.floor(s.x),Math.floor(s.y))){s.gone=1;burst(s.x,s.y,4,s.c[2],2);continue}if(Math.hypot(P.x-s.x,P.y-s.y)<.45&&P.hp>0){s.gone=1;hurtPlayer(s.dmg,{x:s.x-s.vx*.05,y:s.y-s.vy*.05,beam:1});burst(s.x,s.y,6,s.c[2],3)}}
   if(prShots.length)prShots=prShots.filter(s=>!s.gone);if(!protos.length)return;
+  packTick(protos.filter(protoPacks),dt);
   for(const e of protos){if(e.studio)continue;e.flash-=dt;e.k+=dt;e.mv=0;if(e.pin)continue;if(e.st==='die'){if(e.k>.6)e.gone=1;continue}const D=e.def,B=PRB[D.beh]?D.beh:'walk';{const sp=protoSprite(D);if(sp)e.r=sp.r}
     const fi=fidx(e.x,e.y);if(fi>=0&&fire[fi]>0&&!(e.z>6))hurtProto(e,3*dt);if(e.st==='die')continue;
     const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||.01,toP=Math.atan2(dy,dx),live=state==='play'&&P.hp>0,see=sightClr(e.x,e.y,P.x,P.y),V=D.sp,to=s=>{e.st=s;e.k=0;e.hit=0},lunge=(v,a)=>{e.ux=Math.cos(a)*v;e.uy=Math.sin(a)*v},
@@ -129,12 +136,13 @@ function protoUpdate(dt){
     else if(e.st==='rush'){/* the lunge, the charge, the dive: straight, along the line it took */const w=protoStep(e,e.ux,e.uy,dt),h=protoHit(e);
       if(h==='held')to('hold');else if(h){e.cd=rnd(1,1.8);to(h==='guard'?'stun':'rec')}else if(w){if(B==='charge'){shake=Math.max(shake,.3);sfx('thud');e.cd=1;to('stun')}else to('rec')}else if(e.k>e.T){e.cd=rnd(.8,1.6);to('rec')}if(B==='fly'&&e.st==='rec')e.tx=null}
     else if(e.st==='air'){const u=Math.min(1,e.k/.45),q=e.hx,ox=e.x,oy=e.y;protoStep(e,(q[0]+(q[2]-q[0])*u-ox)/Math.max(dt,1e-3),(q[1]+(q[3]-q[1])*u-oy)/Math.max(dt,1e-3),dt);e.z=u<1?4*18*u*(1-u):0;if(u>.7&&protoHit(e)==='held'){e.z=0;to('hold');continue}if(u>=1){e.z=0;e.cd=rnd(.35,.9);to('go')}}
-    else if(B==='swarm'){const wv=Math.sin(t*4+e.ph)*.8+(d<2.5?e.sd*.7:0);if(d>e.r+.25)walk(px-py*wv,py+px*wv,V);e.h=d<1.5?toP:e.h;if(e.cd<=0&&protoHit(e,.4))e.cd=.9;e.hit=0}
+    else if(e.pk&&!e.tok&&see){/* in a pack, waiting its turn: round to its place, watching him */packMove(e,dt,(vx,vy)=>protoStep(e,vx,vy,dt));e.h=toP}
+    else if(B==='swarm'){const wv=Math.sin(t*4+e.ph)*.8+(d<2.5?e.sd*.7:0);if(d>e.r*.8+PBODY)walk(px-py*wv,py+px*wv,V);e.h=d<1.5?toP:e.h;const h=e.cd<=0&&protoHit(e,.4);if(h)e.cd=.9;e.hit=0;if(h==='held')to('hold')}
     else if(B==='fly'){/* a dart, a hang, another dart */if(e.tx==null||(e.tm-=dt)<=0){const a=toP+Math.PI+rnd(-1.1,1.1),r=rnd(2.4,3.6)+e.r;e.tx=P.x+Math.cos(a)*r;e.ty=P.y+Math.sin(a)*r;e.tm=rnd(.5,1.1)}const ax=e.tx-e.x,ay=e.ty-e.y,l=Math.hypot(ax,ay);if(l>.1)protoStep(e,ax/l*Math.min(V*2,l/dt),ay/l*Math.min(V*2,l/dt),dt);e.h=toP;if(e.cd<=0&&d<4.6+e.r&&see){e.T=.38;to('wind')}}
     else if(B==='shoot'){const w=d<4?-1:d>6.5?1:0;walk(w?px*w-py*.3*e.sd:-py*e.sd,w?py*w+px*.3*e.sd:px*e.sd,V);if(Math.random()<dt*.4)e.sd*=-1;e.h=toP;if(e.cd<=0&&d<9&&see){e.T=.5;to('wind')}}
     else if(B==='hop'){e.h=toP;if(e.cd<=0){e.T=.25;to('wind')}}
     else if(B==='charge'){if(d>3.5||!see)walk(px,py,V*.7);else walk(-py*e.sd,px*e.sd,V*.6);e.h=toP;if(e.cd<=0&&d<8&&see){e.T=.65;to('wind');sfx('hgroan')}}
     else{/* walker; a lurker once it is up */if(d>e.r+.5)walk(px,py,V);if(e.cd<=0&&d<e.r+1.4&&see){e.T=.36;to('wind')}else if(B==='lurk'&&d>9)to('lurk')}
     /* never inside you, nor inside one another */if(e.st!=='rush'&&e.st!=='air'){const m=e.r+.2;if(d<m){e.x-=dx/d*(m-d);e.y-=dy/d*(m-d);pushSolid(e,Math.min(e.r,.9))}}
-    for(const o of protos)if(o!==e&&o.st!=='die'&&!(o.z>0)===!(e.z>0)){const ax=e.x-o.x,ay=e.y-o.y,l=Math.hypot(ax,ay),m=(e.r+o.r)*.95;if(l<m&&l>0){e.x+=ax/l*(m-l)*.5;e.y+=ay/l*(m-l)*.5;pushSolid(e,Math.min(e.r,.9))}}}
+    for(const o of protos)if(o!==e&&o.st!=='die'&&!(o.z>0)===!(e.z>0)){const ax=e.x-o.x,ay=e.y-o.y,l=Math.hypot(ax,ay),m=(e.r+o.r)*.95+Math.min(.35,protoReach(e)+protoReach(o));if(l<m&&l>0){e.x+=ax/l*(m-l)*.5;e.y+=ay/l*(m-l)*.5;pushSolid(e,Math.min(e.r,.9))}}}
   protos=protos.filter(e=>!e.gone)}

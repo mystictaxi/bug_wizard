@@ -55,7 +55,12 @@ Coordinates are tiles, `x` east and `y` south, from the map's top-left corner. R
   `z` the areas, one letter a tile over the whole map, run-length coded (`.` the wood's wall, `w` woods, `c` clearing, `p` pond; `w12` is twelve woods tiles),
   `lines` `[{k, p}]` a `trail` or `stream` drawn through the points `p` (tile centres), `seed` the fill's seed (the same map fills the same way every time).
   `edits` the editor's hand edits, applied after the fill: `del` `[[k, x, y], ...]` takes out the tree (`t`) or boulder (`r`) the fill laid there, `add` `[{k, x, y, v}, ...]` puts one in (`v` its look).
+  `play.swarm` `[{x, y, z}]` swarm nests, their backs to the north; `z` 0 to 2, how hard they fight (`src/outdoors/painted-nest.js`).
   The editor's Export gives the whole file; its forest region is the map less 6 tiles of wall all round.
+- `paint.inn` (maps made as New map indoors): an interior instead of a forest. `src/world/interior.js` turns it into regions, doors and pieces and says what each field holds;
+  the room tiles are the painted layer `L.rm` (room number, 1 up). `rooms` and halls, `doors` (a `to` and `at` on an outer one lead to another map), `stairs` (`a` the foot, `b` the head),
+  `things` (furniture and wall pieces, `lit` 0 cold; `fill` 1 put in by Furnish), `cols` (columns). `age`, `cob` and `flood` are the map's, and a room can have its own.
+  `floors` are bands stacked down the map, `fh` tiles each with 12 of rock between, joined only by stairs. Furnish lays rooms out by their `use` (`src/world/interior-furnish.js`). `look` 1 gives the map the lights switch (U, `src/ui/lights-switch.js`).
 
 Walls aren't listed either: every tile next to a region's floor is an edge, and `edges.json` says what stands there.
 
