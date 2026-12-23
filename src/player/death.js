@@ -4,7 +4,7 @@
 let deathT=0,deathDone=false;
 const DIE_T=3.6;/* on his knees (.45 s), the bugs pile over him, black by 2.4 s; then the wake and a 1.2 s fade back */
 // in an active swarm? (standing in a woken zone's room). The boss is not a swarm death: it resets fully and you wake at the cart, so a retry costs time, not the bank
-function swarmAt(){const cl=cellOf[Math.floor(P.x)+Math.floor(P.y)*W];for(const n of nests){if(n.state!=='active'||n.bossOnly)continue;if(n.cells?n.cells.includes(cl):Math.hypot(P.x-n.fx,P.y-n.fy)<ZONE_R+5)return{n}}return null}
+function swarmAt(){for(const n of nests){if(n.state!=='active'||n.bossOnly)continue;if(nestIn(n,P.x,P.y))return{n}}return null}
 /* no score: death shows no kill count */function deathScore(){}
 function cartDeath(){if(deathT>0)return true;P.deaths=(P.deaths||0)+1;/* camp mode: death takes your upgrades for good (no pack to go back for) */deathScore();let mp=0;stkReset();const sw=swarmAt();P.dieSw=sw;P.dieA=0;P.sayDie=mp;deathT=DIE_T;deathDone=false;introT=DIE_T;P.vx=P.vy=0;burnHeld=false;if(flameG)flameG.gain.value=0;if(rollG)rollG.gain.value=0;sfx('hurt');
   const pk={c:P.carry?P.carry.c:0,s:P.carry?P.carry.s:0};P.carry={c:0,s:0};
@@ -12,8 +12,8 @@ function cartDeath(){if(deathT>0)return true;P.deaths=(P.deaths||0)+1;/* camp mo
   if(P.part){drops.push({x:P.x+.4,y:P.y,kind:'part',part:P.part,v:1,life:1e9,mat:1,ph:0});P.part=null}
   cartLetGo();return true}
 function deathTick(dt){cocoonTick(dt);if(deathT<=0)return;deathT-=dt;const el=DIE_T-deathT,k=deathT>1.2?Math.max(0,Math.min(1,(el-1.1)/(DIE_T-2.3))):deathT/1.2;if(!deathDone)P.dieA=el;const f=document.getElementById('cartFade');if(f)f.style.opacity=Math.max(0,Math.min(1,k)).toFixed(3);
-  if(deathT<=1.2&&!deathDone){deathDone=true;P.dieA=null;if(cndOn()&&!CARTM){cndWake();return}const sw=P.dieSw;P.dieSw=null;
-    for(const n of nests){if(n.state!=='active'||n.bossOnly)continue;const pn=n.cells?n.cells.includes(cellOf[Math.floor(P.x)+Math.floor(P.y)*W]):Math.hypot(P.x-n.fx,P.y-n.fy)<ZONE_R+5;if(!pn&&n.script&&n.awayT<1)continue;
+  if(deathT<=1.2&&!deathDone){deathDone=true;P.dieA=null;if(cndOn()&&!CARTM){for(const n of nests)if(n.sw&&n.state==='active')restNest(n);cndWake();return}const sw=P.dieSw;P.dieSw=null;
+    for(const n of nests){if(n.state!=='active'||n.bossOnly)continue;const pn=nestIn(n,P.x,P.y);if(!pn&&n.script&&n.awayT<1)continue;
       if(!pn&&!(n.script&&n.bi>0))continue;n.script=null;n.ev=[];n.waveN=0;n.qt=0;n.zt=0;n.queue=0;n.cleanup=false;n.bi=0;n.burst=0;for(const m of mites)if(m.nest===n)m.dead=true;for(const f2 of foes)if(f2.nest===n)f2.dead=true;for(const b of beetles)if(b.nest===n)b.dead=true;cents=cents.filter(c=>c.nest!==n)}
     if(BF&&BF.n&&BF.n.state!=='dead'&&(BF.state!=='quiet'||BF.sealed))bossReset();
     if(sw)swarmLoss(sw);
