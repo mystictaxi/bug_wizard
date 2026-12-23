@@ -151,7 +151,7 @@ function towerPin(dt){const S=P.lad,T=S.T,L=towerLad(T,S.n);S.t+=dt;P.d8=6;P.inv
 function towerChest(T){T.chest=2;T.art=null;BOOTS=1;P.sink=0;sfx('thud');burst(T.x+TWR.CHX,T.y+TWR.CHY,10,'#5a4030',2);showBanner('WADING BOOTS','the mud no longer takes you')}
 /* off the top: thrown or stepped over where the railing's gone; down into the mud below (dmg: the fall) */
 function towerFall(T,a,dmg){T.lv=undefined;a=Math.atan2(Math.max(.4,Math.sin(a)),Math.cos(a))/* out the front, where you can see where you land */;const[cx,cy]=towerC(T),z=towerLift(T);let r=3,x=cx,y=cy;for(;r<14;r+=.25){x=cx+Math.cos(a)*r;y=cy+Math.sin(a)*r;if(!towerIn(T,x,y,-(BOG_ISLE+2.5)))break}/* thrown clear out into the moat, past its island: never onto the walls or the stone at its foot */
-  P.onShell=null;towerSolid(T,1);if(P.gheld&&typeof ghoulLetGoAll==='function')ghoulLetGoAll();P.fly={x0:P.x,y0:P.y,x1:x,y1:y,t:0,T:.55+r*.02,h:.6,z0:z,dmg:dmg||1};P.inv=0;sfx('whoosh');shake=Math.max(shake,.3)}
+  P.onShell=null;towerSolid(T,1);if(P.gheld&&typeof grabLetGoAll==='function')grabLetGoAll();P.fly={x0:P.x,y0:P.y,x1:x,y1:y,t:0,T:.55+r*.02,h:.6,z0:z,dmg:dmg||1};P.inv=0;sfx('whoosh');shake=Math.max(shake,.3)}
 /* a bomb on the top floor: the statue cracks, and at TWR_STAT it comes down */
 function towerBomb(tx,ty){const T=bogTowers[0];if(!T||!T.statue||!towerOnTop(T))return;const[cx,cy]=towerStat(T);if(!inArea(cx,cy,tx,ty))return;T.sh++;sfx('thud');shake=Math.max(shake,.3);
   if(T.sh>=TWR_STAT){T.statue=0;burst(cx,cy,30,'#3c4170',6);burst(cx,cy,14,'#20223e',4);sfx('rumble');shake=Math.max(shake,.7);for(const e of dfbs)if(e.home2!=='rail'&&dfbPerched(e))dfbTakeOff(e)}}

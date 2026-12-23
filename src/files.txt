@@ -68,6 +68,7 @@ cart/cart-menu.js
 cart/cart-art.js
 cart/cart-hud-studio.js
 zones/zone-arc.js
+zones/nest-lane.js
 zones/payout-theft.js
 cart/hawk.js
 cart/thieves.js
@@ -218,6 +219,7 @@ creatures/bosses/rhino_beetle.js
 creatures/shared.js
 creatures/npcs/worb.js
 creatures/npcs/survivor.js
+creatures/grab.js
 creatures/undead/ghoul.js
 creatures/undead/ghoul-pack.js
 creatures/pixel-model.js
@@ -234,6 +236,7 @@ outdoors/tower-inside.js
 creatures/salamander.js
 creatures/beetle-mount.js
 creatures/eye-roller.js
+creatures/limbs.js
 creatures/proto.js
 creatures/undead/skull-chain.js
 creatures/undead/skull-burp.js

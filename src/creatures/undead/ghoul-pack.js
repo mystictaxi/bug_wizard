@@ -6,7 +6,7 @@
    its place (bent toward it where the next step allows). */
 const GPACK={off:0/* 1: the old single file, to compare */,T:.25/* s between regroupings */,LINK:6/* tiles: this near another chaser, they are one pack */,SEE:16,STEP:.3/* rad between neighbours on the ring */,
   MAXA:.85/* rad: the pack's widest spread either side */,RING:.55/* of its distance: the ring it aims for */,RMIN:.9,LEAD:.22/* slows per tile ahead of the pack */,SLOWMIN:.55,CLOSE:3.4/* nearer than this, no holding back */,AHEAD:1.7,SIDE:.9};
-function ghoulPackChaser(g){return g.st==='walk'&&!g.studio&&!g.eaten&&!ghoulHolds(g)}
+function ghoulPackChaser(g){return g.st==='walk'&&!g.studio&&!g.eaten&&!grabHolds(g)}
 function ghoulPackTick(dt){if(GPACK.off){for(const g of ghouls)g.pk=null;return}if((GPACK.tm=(GPACK.tm||0)-dt)>0)return;GPACK.tm=GPACK.T;
   const C=[];for(const g of ghouls){g.pk=null;if(!ghoulPackChaser(g))continue;const d=Math.hypot(P.x-g.x,P.y-g.y);if(d<GPACK.SEE&&d>.8)C.push(g)}
   const n=C.length;if(n<2)return;const gid=C.map((_,i)=>i),root=i=>{while(gid[i]!==i)i=gid[i]=gid[gid[i]];return i};

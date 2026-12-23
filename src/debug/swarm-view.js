@@ -1,7 +1,7 @@
 // ===== swarm view (V, or #schem): the game seen from above with nothing on top, to work on the swarm alone. Walls are lines, things in the
 // rooms are grey blocks, bugs are dots coloured by what they're doing (grey: free swarm; colours: a formation; hollow: holding still before it moves)
 let SCHEM=/(^|[#&])schem\b/.test(location.hash),SCHZ=.5;
-const SCH_COL={ring:'#ff5050',pulse:'#ffc83c',ray:'#ff8c28',sweep:'#50c8ff',orbit:'#a0ff78',lunge:'#ff50ff'};
+const SCH_COL={row:'#50c8ff',ray:'#ff8c28',snake:'#a0ff78',pincer:'#ff5050',wiper:'#ffc83c',dive:'#ff50ff'};
 // debug (O in the swarm view): empty the woken zone's room of everything standing in it (furniture, columns), to try the swarm in an open room
 function schOpen(){const n=nests.find(q=>q.state==='active')||nests.filter(q=>q.state!=='dead'&&!q.bossOnly).sort((a,b)=>Math.hypot(a.fx-P.x,a.fy-P.y)-Math.hypot(b.fx-P.x,b.fy-P.y))[0];if(!n||!n.cells)return;let c=0;
   for(let k=0;k<N;k++){if(!n.cells.includes(cellOf[k]))continue;const v=solid[k];if(v===1||v===6||v===12||v===9||v===11)continue;if(v||furn[k]){solid[k]=0;furn[k]=0;c++}}fieldDirty=true;txt(P.x,P.y-1,'room emptied ('+c+' tiles)','#9fe6e0',16)}

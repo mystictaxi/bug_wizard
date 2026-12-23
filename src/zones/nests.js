@@ -1,16 +1,16 @@
-// nests (level 1): a big mound standing in the clear middle of its room. Dormant it lets out a trickle, and guards come out as you close in; set it alight and the swarm comes to defend it.
+// nests (level 1): a big mound against the north wall of its room, the floor before it clear. Dormant it lets out a trickle, and guards come out as you close in; set it alight and the swarm comes to defend it.
 // It has a life bar; flame wears it down, and it slowly grows back while you ease off. When it burns through, the zone is over.
-// the clearing: every piece of furniture (whole, never cut) and every cover object touching the circle is shoved out toward the walls, as if the bugs swept
-// the floor to build: pushed straight out from the nest to the first spot it fits, chairs knocked over. A piece with nowhere to go is dragged off.
-function nestClear(q,ri){const R=q.R,inC=(x,y)=>(x+.5-q.x-.5)**2+(y+.5-q.y-.5)**2<=(R+.5)**2,seen=new Uint8Array(N),pieces=[];
+// the clearing: every piece of furniture (whole, never cut) and every cover object touching the nest's lane (nestKeeps) is shoved out to its sides, as if the
+// bugs swept the floor: pushed sideways to the first spot it fits, chairs knocked over. A piece with nowhere to go is dragged off.
+function nestClear(q,ri){const inC=(x,y)=>nestKeeps(q,x,y),x0=Math.floor(q.x-q.hw),x1=Math.ceil(q.x+q.hw),seen=new Uint8Array(N),pieces=[];
   const take=(tiles,cv)=>{const pc={tiles:tiles.map(k=>({k,f:furn[k],d:fdir[k],s:solid[k]})),cv};for(const k of tiles){if(solid[k]===2||solid[k]===3||solid[k]===10)solid[k]=0;furn[k]=0;fdir[k]=0;if(coverOf)coverOf[k]=-1}pieces.push(pc)};
   for(const c of covers){if(c.gone||!c.tiles.some(k=>inC(k%W,Math.floor(k/W))))continue;for(const k of c.tiles)seen[k]=1;take(c.tiles.slice(),c)}
-  for(let y=q.y-Math.ceil(R)-1;y<=q.y+R+1;y++)for(let x=q.x-Math.ceil(R)-1;x<=q.x+R+1;x++){const k=x+y*W;if(!inC(x,y)||cellOf[k]!==ri||seen[k]||!furn[k])continue;const f=furn[k],st=[k],got=[k];seen[k]=1;
+  for(let y=q.y-2;y<=q.y1;y++)for(let x=x0;x<=x1;x++){const k=x+y*W;if(!inC(x,y)||cellOf[k]!==ri||seen[k]||!furn[k])continue;const f=furn[k],st=[k],got=[k];seen[k]=1;
     while(st.length){const kk=st.pop();for(const d of[1,-1,W,-W]){const k2=kk+d;if(!seen[k2]&&furn[k2]===f){seen[k2]=1;st.push(k2);got.push(k2)}}}take(got,null)}
   const nearDoor=(x,y)=>doors.some(d=>{for(let w=0;w<(d.w||1);w++){const dx=d.horiz?d.x+w:d.x,dy=d.horiz?d.y:d.y+w;if(Math.abs(dx-x)<=2&&Math.abs(dy-y)<=2)return true}return false});
   const fits=(pc,ox,oy)=>pc.tiles.every(({k})=>{const x=k%W+ox,y=Math.floor(k/W)+oy,k2=x+y*W;return x>0&&y>0&&x<W-1&&y<H-1&&cellOf[k2]===ri&&!solid[k2]&&!furn[k2]&&!inC(x,y)&&!nearDoor(x,y)&&!(stair&&stair[k2])&&!(runAt&&runAt[k2]>=0&&false)});
-  for(const pc of pieces){let cx=0,cy=0;for(const{k}of pc.tiles){cx+=k%W+.5;cy+=Math.floor(k/W)+.5}cx/=pc.tiles.length;cy/=pc.tiles.length;let ax=cx-q.x-.5,ay=cy-q.y-.5;const L=Math.hypot(ax,ay)||1;if(L<.5){const a=Math.random()*6.283;ax=Math.cos(a);ay=Math.sin(a)}else{ax/=L;ay/=L}
-    let ok=null;for(let st=1;st<=14&&!ok;st++)for(const sp of[0,.35,-.35,.7,-.7]){const ca=Math.cos(sp),sa=Math.sin(sp),dx=ax*ca-ay*sa,dy=ax*sa+ay*ca,ox=Math.round(dx*st),oy=Math.round(dy*st);if(fits(pc,ox,oy)){ok=[ox,oy];break}}
+  for(const pc of pieces){let cx=0,cy=0;for(const{k}of pc.tiles){cx+=k%W+.5;cy+=Math.floor(k/W)+.5}cx/=pc.tiles.length;cy/=pc.tiles.length;const ax=cx<q.x+.5?-1:1;
+    let ok=null;for(let st=1;st<=16&&!ok;st++)for(const sp of[0,.35,-.35,.7,-.7]){const ox=Math.round(ax*Math.cos(sp)*st),oy=Math.round(Math.sin(sp)*st);if(fits(pc,ox,oy)){ok=[ox,oy];break}}
     if(!ok){if(pc.cv){pc.cv.gone=true;pc.cv.tiles=[]}continue}const[ox,oy]=ok,nt=[];
     for(const o of pc.tiles){const k2=o.k+ox+oy*W;furn[k2]=o.f;solid[k2]=o.s||2;fdir[k2]=o.f===FT.CHAIR?(4|(o.d&3)):o.d;nt.push(k2)}
     if(pc.cv){pc.cv.tiles=nt;pc.cv.x+=ox;pc.cv.y+=oy;for(const k of nt)coverOf[k]=pc.cv.id}}
@@ -74,7 +74,7 @@ function drawLintel(c){const u=Math.max(1,Math.round(TS/16)),k=c.gap,i=k%W,j=(k/
 function chokeOver(){for(const c of chokes){if(c.kind!=='duck'||c.st!=='choke')continue;const k=c.gap,gx=k%W+.5,gy=((k/W)|0)+.5;if(Math.abs(P.x-gx)<1.4&&P.y>gy-1.6&&P.y<gy+.6)drawLintel(c)}}
 function nestWebsBurn(n){if(!webT)return;const ri=n.cells[0];for(let k=0;k<N;k++)if(webT[k]>.05&&cellOf[k]===ri&&webB[k]<=0){webB[k]=rnd(.25,.9);webH[k]=0;if(webN)webN[k]=0}sfx('whoosh')}
 let NESTR=[],NEST_KEEP=[],CHOKE=null,chokes=[];/* the ground a nest stands on, as tiles off its own (x, y): its whole heap, so you can't walk into it */const NEST_FOOT=[];for(let b=-2;b<=0;b++)for(let a=(b<-1?-2:-3);a<=(b<-1?2:3);a++)NEST_FOOT.push([a,b]);const CHASE_NEAR=1.6,CHASE_LIFE=[5,8,7,10];/* chase life: secs [min,max] loose bugs, [min,max] helm/ram */
-const NEST_CLEAR=7.5,NESTB=n=>!!(n&&CARTM&&n.kind==='floor'&&!n.bossOnly&&!n.isQueen),NEST_LIFE=210,NEST_REGEN=.003,NEST_EASE=3.5,NEST_GUARD_R=9;
+const NESTB=n=>!!(n&&CARTM&&n.kind==='floor'&&!n.bossOnly&&!n.isQueen),NEST_LIFE=210,NEST_REGEN=.003,NEST_EASE=3.5,NEST_GUARD_R=9;
 const nestHpPh=n=>{const f=n.hp/n.max;return f>.75?0:f>.5?1:f>.25?2:3};
 function nestBurn(n){const A=n.arc;if(A){A.done=1;A.emit=[]}n.queue=0;for(const m of mites)if(!m.dead&&m.nest===n){m.dead=true;burst(m.x,m.y,5,'#ff8a3a',3)}for(const f of foes)if(!f.dead&&f.nest===n){f.dead=true;burst(f.x,f.y,10,'#ff8a3a',4)}
   /* its rhino beetles burn with it (no drop of their own), and a burned nest always leaves a rainbow bug (a full heal) where it stood (Dec 5) */for(const b of beetles)if(!b.dead&&b.nest===n){b.dead=true;splatter(b.x,b.y,2.4,null);burst(b.x,b.y,40,'#ff8a3a',7);burst(b.x,b.y,20,'#2a1c14',4)}if(NESTB(n))rainbows.push({x:n.fx+rnd(-.6,.6),y:n.fy+1.6,life:30,fa:Math.random()*6.283,ph:rnd(0,6)});
