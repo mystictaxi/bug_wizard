@@ -2647,7 +2647,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'697544be',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'978baadb',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -12455,7 +12455,7 @@ function nesCritPx(D,w,h,o,P){const{sdx,sdy,rimOn,lit,back,fl}=P;
     const fx=x-sdx,fy=y-sdy,away=(sdx||sdy)&&(fx<0||fy<0||fx>=w||fy>=h||K[fy*w+fx]<0);
     if(!soft){r=0;gg=0;b=0}/* a bug: solid black, only the torch's rim on its lit edge (owner, Dec 8) */else if(away&&lit>.15){r=r*.55|0;gg=gg*.55|0;b=b*.55|0}else if(back){r=r*.75|0;gg=gg*.75|0;b=b*.75|0}
     if(rimOn&&!gm){const ex=x+sdx,ey=y+sdy,e2x=x+sdx*2,e2y=y+sdy*2,edge=(sdx||sdy)&&(ex<0||ey<0||ex>=w||ey>=h||K[ey*w+ex]<0)&&!away&&(soft||e2x<0||e2y<0||e2x>=w||e2y>=h||K[e2y*w+e2x]<0)&&!(soft&&(y>fy62||(y<h-1&&K[i+w]<0))),bk=soft&&back&&y<h-1&&K[i+w]>=0&&((y>0&&K[i-w]<0)||(x>0&&x<w-1&&K[i-1]<0&&K[i+1]>=0)||(x<w-1&&x>0&&K[i+1]<0&&K[i-1]>=0));/* only on parts at least two pixels thick: a leg lit on both sides would read as bone */if(edge||bk){r=208;gg=106;b=80}}/* a bug: the rim only on the edge facing the flame, never round a backlit outline (thin parts lit on both sides read pale) */
-    if(fl){r=255;gg=254;b=246}/* the hit: one frame of the flame's white */out[q]=r;out[q+1]=gg;out[q+2]=b;out[q+3]=255}
+    if(fl){r=255;gg=58;b=58}/* the hit: a red flash (Gage, Dec 23) */out[q]=r;out[q+1]=gg;out[q+2]=b;out[q+3]=255}
 }
 function nesMoths(vis,sh=1){/* nes: the moths are drawn over the dark as small sprites: blue wings that beat, a pale blue body, a black outline. Kept in the keep mask in their own blue (MOTH_BLUE), so the palette leaves them as drawn and the eye glow gives them its two-step halo (eye-glow.js) */
   const u=Math.max(1,Math.round(TS/16)),SN=v=>Math.round(v*dpr)/dpr/* whole canvas pixels: a part-covered pixel would blend and lose its colour */,OPEN=['.WW.WW.','WWWBWWW','.WWBWW.','..W.W..'],SHUT=['.......','..WBW..','.WWBWW.','..W.W..'];
@@ -15484,7 +15484,7 @@ function ghoulArt(vi,base,rx,ry,warm,ox=0,sw=null){const k=vi+'|'+base+'|'+rx+'|
   for(let y=0;y<H;y++)for(let x=0;x<W2;x++){const ch=G[y][x];if(ch==='.')continue;let c;
     if(ch==='K'){c='#000000';if(rimOn&&base>-9&&(rx||ry)&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?'#d06a50':'#806bb8'/* the rim, only on a black body (Dec 23) */}
     else{const[m,st]=GHOUL.key[ch];let s=st+base;const away=rx&&(x+ox-GHOUL.cx)*rx<-3;if(away)s-=1;/* the side away from the light */c=s<0||SHB.on&&(away||st<2)?'#000000':RA[m][Math.min(3,s)]}
-    g.fillStyle=c;g.fillRect(x,y,1,1)}
+    if(warm===2&&c!=='#000000')c='#ff3a3a'/* hit flash */;g.fillStyle=c;g.fillRect(x,y,1,1)}
   GHOUL.c.set(k,cv);return cv}
 /* which view: toward us (0), away (1), side on (2, the grid faces right; mir for left) */
 function ghoulView(vx,vy){if(Math.abs(vy)>Math.abs(vx)*.9)return vy>0?[0,0]:[1,0];return[2,vx<0?1:0]}
@@ -15493,7 +15493,7 @@ function drawGhoul(g){if(!fhTint.in&&flameLit(g))return fhTint(g,()=>drawGhoul(g
   if(g.st==='sunk'||g.st==='wait')return;const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(g.x)-gx0)/u)*u,fy=gy0+Math.round((Y(g.y)+u*6-gy0)/u)*u,H=GHOUL.H,wet=ghoulInWater(g);
   const[vi,mir]=ghoulView(g.fx??0,g.fy??1);let L=worbLight(g.x,g.y,g);{/* brighter than Worb's steps (owner: "they stay dark too long, you have to get right on them with the light"): your torch reaches them a good
      way out (its full reach, not the pool of light on the floor), as long as nothing stands between you */const dT=Math.hypot(LX-g.x,LY-g.y),tc=sightClr(P.x,P.y,g.x,g.y)?Math.max(0,1-dT/9.5)*.5:0,I=Math.max(g.wl?g.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
-    if(b!==L.base){const tw=tc>=(g.wl?g.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-g.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-g.y)):L.ry,warm:tw?1:L.warm}}}if(g.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:1}/* caught by the fire: lit from it, rimmed warm */;
+    if(b!==L.base){const tw=tc>=(g.wl?g.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-g.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-g.y)):L.ry,warm:tw?1:L.warm}}}if(g.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:2}/* caught by the fire: lit from it, rimmed warm */;
   const sw=monSw(g),cv=ghoulArt(vi,L.base,mir?-L.rx:L.rx,L.ry,L.warm,0,sw),W2=GHOUL.w0,cm=GHOUL.cm[vi],rm=GHOUL.rm[vi],CX=x=>x<0?x:x>=cm.length?x+cm[cm.length-1]-cm.length+1:cm[x],RY=y=>y<0?y:y>=rm.length?y+rm[rm.length-1]-rm.length+1:rm[y];
   /* how far down in the water: rising out of it, sinking back when it dies */
   const sink=g.st==='rise'?Math.round((1-ghoulHeave(Math.min(1,g.k/GH_RISE)))*(H-3)):g.st==='die'?Math.round(Math.min(1,g.k/GH_DIE)*(H-3)):0;
@@ -15672,7 +15672,7 @@ function pmLit(G,ramp0,base,rx,ry,warm,cx,keep,dith,mir){const ramp=pmRamp(ramp0
     if(keep&&keep[m])col=keep[m];
     else if(m==='K'){col='#000000';if(rimOn&&base>-9&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=warm?'#d06a50':'#806bb8'}
     else{const R=ramp[m];if(!R)continue;if(dith&&dith[m]&&(x+y)%2){if(dith[m]===2)continue/* see-through: the ground shows between */;col='#000000'}else{let s=G.S[x+y*G.W]+base;const away=rx&&(x-cx)*rx<-4-(band?band*(PM_BAY[(x&3)+(y&3)*4]+.5)/16:0);if(away)s-=1;col=SHB.on&&(away||G.S[x+y*G.W]<2)?'#000000'/* shade-test.js */:s<0?R[0]:R[Math.min(3,s)]}}
-    g.fillStyle=col;g.fillRect(mir?G.W-1-x:x,y,1,1)}
+    if(warm===2&&col!=='#000000')col='#ff3a3a'/* the hit: the whole body flashes red, outline stays black (warm 2 = hurt, part of every cache key) */;g.fillStyle=col;g.fillRect(mir?G.W-1-x:x,y,1,1)}
   return c}
 /* the facing: 0 S, 1 SE, 2 E, 3 NE, 4 N, and -1 SW, -2 W, -3 NW (drawn as SE, E, NE turned round) */
 /* tilted, a creature stands on a card square to the camera, which turns with free look: its facing is the one the camera sees (as his own: tfQueue) */
@@ -15682,7 +15682,7 @@ const PM_ANG=[Math.PI/2,Math.PI/4,0,-Math.PI/4,-Math.PI/2];
 /* the light on a creature, as the ghouls take it: your torch reaches it a good way out when nothing stands between */
 function pmLight(e){let L=worbLight(e.x,e.y,e);const dT=Math.hypot(LX-e.x,LY-e.y),tc=sightClr(P.x,P.y,e.x,e.y)?Math.max(0,1-dT/9.5)*.5:0,I=Math.max(e.wl?e.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
   if(b!==L.base){const tw=tc>=(e.wl?e.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-e.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-e.y)):L.ry,warm:tw?1:L.warm}}
-  if(e.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:1};const sw=monSw(e)/* wears other colours (monster-edits.js) */;return sw?{...L,sw}:L}
+  if(e.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:2};const sw=monSw(e)/* wears other colours (monster-edits.js) */;return sw?{...L,sw}:L}
 // SPRITE SHEETS: a creature drawn by hand as a PNG instead of built from parts. The sheet is painted only in key colours, one for each material
 // and tone (lit top, shadowed side), black for the outline, and the kept colours (the eyes); the loader reads it back into the same grid pmGrid
 // makes ({M,S,W,H}), so pmLit lights it exactly as before: the light's step, the far side a step down, the warm rim on the outline toward a flame,
