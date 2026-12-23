@@ -27,14 +27,14 @@ function monPre(){monAll(e=>{if(e.mon===undefined)monDress(e);if(e.mon&&e.mon.ks
 function monPost(){monAll(e=>{if(!e.mon||e.mon.ks===1||e._mx==null||e.st==='hold')return;const k=e.mon.ks,x=e._mx+(e.x-e._mx)*k,y=e._my+(e.y-e._my)*k;e._mx=null;if(k<1||!isSolid(Math.floor(x),Math.floor(y))){e.x=x;e.y=y}})}
 const monDmg=(e,d)=>e&&e.mon?d*e.mon.kd:d;
 // ---- colours: a drawn colour (a ramp's lit step) worn as another, with its own shadow; black lines and eyes stay
-const MON_SW=new Map();
-function monSwap(col){const k=Object.keys(col||{}).sort().map(a=>a+col[a]).join();if(!k)return null;let s=MON_SW.get(k);if(!s){s={k,m:{},c:new WeakMap()};for(const a in col){const h=col[a],r=q=>parseInt(h.slice(q,q+2),16)*.55,d=protoNear(r(1),r(3),r(5),h);s.m[a]=['#0a0a14',d[0],h,h]}MON_SW.set(k,s)}return s}
+const MON_BLACK='#000000',MON_PAL=[MON_BLACK,...PR_PAL.map(p=>p[0])]/* what it can be changed to: solid black as the bugs are, or the game's own */,MON_SW=new Map();
+function monSwap(col){const k=Object.keys(col||{}).sort().map(a=>a+col[a]).join();if(!k)return null;let s=MON_SW.get(k);if(!s){s={k,m:{},c:new WeakMap()};for(const a in col){const h=col[a],r=q=>parseInt(h.slice(q,q+2),16)*.55,d=protoNear(r(1),r(3),r(5),h);s.m[a]=h===MON_BLACK?[h,h,h,h]:['#0a0a14',d[0],h,h]}MON_SW.set(k,s)}return s}
 function monRamp(R,sw){if(!sw)return R;let q=sw.c.get(R);if(!q){q={};for(const m in R)q[m]=sw.m[R[m][2]]||R[m];sw.c.set(R,q)}return q}
 const monSw=e=>e.mon?e.mon.sw:e.def?monSwap(e.def.col):null;
 const monCols=L=>[...new Set(L.flatMap(R=>Object.values(R).map(r=>r[2])))];
 // ---- read back in: only what an edit has, each in its range
 const MON_HP=[.5,400],MON_DMG=[0,8];
-function monCol(o){const c={};if(o&&typeof o==='object')for(const a in o)if(/^#[0-9a-f]{6}$/.test(a)&&PR_PAL.some(p=>p[0]===o[a]))c[a]=o[a];return c}
+function monCol(o){const c={};if(o&&typeof o==='object')for(const a in o)if(/^#[0-9a-f]{6}$/.test(a)&&MON_PAL.includes(o[a]))c[a]=o[a];return c}
 function monRead(o,id){const B=monOwn(id),n=(v,[a,b],f)=>v!=null&&isFinite(+v)?clamp(+v,a,b):f;return{hp:n(o.hp,MON_HP,B.hp),dmg:n(o.dmg,MON_DMG,B.dmg),sp:n(o.sp,MON_SP,1),col:monCol(o.col)}}
 function monReadVar(o){return o&&Object.hasOwn(MONK,o.base)&&/^[a-z0-9]+$/.test(o.id)?{...monRead(o,o.base),id:o.id,base:o.base,name:String(o.name||'Variant').slice(0,40)}:null}
 /* the homunculus as it was made, and what of it an edit may change */
