@@ -4,6 +4,8 @@
 // the view (gearPage). One rule for every box: confirm lifts what's in it, confirm on another box puts it there (or swaps the two), confirm
 // again on the same box takes it off, or puts it on in its own slot (what was there goes to the bag); with the mouse or a finger, dragging does it too. Boxes: g0-g2 worn (GEAR_SLOT), s0-s5 the torch's sockets, b0- the bag.
 const GEAR={worn:[],stones:[],bag:[],sock:2,lift:null,say:''},GEAR_SOCK=6,GEAR_BAG=18,GEAR_DARK=.3/* the torch's reach without the torch: just enough to see your own feet */;
+/* the torch put away somewhere with no light of its own: the dark closes in. The monster arena is lit, unless he ticked Dark there */
+function roomDark(){return!gearOn('torch')&&!(ARENA()&&!ARN.dark)}
 /* the slots as he faces us, his right hand first: name, short name for a phone, what it takes */
 const GEAR_SLOT=[['right hand','right','holds the sword or a shield'],['left hand','left','holds the torch or a shield'],['ring','ring','wears one ring']];
 /* k: what sort of box it goes in; at: which gear slot; mod: the fire shape a stone or ring gives (MODS), also its colour and its mark */
