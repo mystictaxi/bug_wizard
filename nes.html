@@ -2634,7 +2634,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'ae40be2d',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'24450492',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4629,7 +4629,7 @@ if(uWT>.5){/* an indoor wall's own stone (repeats), lit per corner (vD), faded l
 if(t.x<0.||t.y<0.||t.x>1.||t.y>1.){if(uC>.5||vD>3.5)discard;/* a canopy wall's art past the frame: nothing, never a black bar */gl_FragColor=uMk>.5?vec4(0.):vec4(0.,0.,0.,1.);gl_FragDepthEXT=fd;return;}
 vec4 c=texture2D(uS,t);
 #ifdef GL_OES_standard_derivatives
-/* the ground laid back foreshortens, so a far row packs several art rows into one screen row: one nearest tap drops whole rows of single-pixel detail (scum, speckle) and the rest bands. Past one texel a pixel, the pixel's footprint is averaged (4 taps); closer it stays one crisp tap */if(uC<.5&&uVF<.5){vec2 ddx=dFdx(t),ddy=dFdy(t);vec2 fx=ddx*uTz,fy=ddy*uTz;if(max(length(fx),length(fy))>1.2){c=(texture2D(uS,t-ddx*.25-ddy*.25)+texture2D(uS,t+ddx*.25-ddy*.25)+texture2D(uS,t-ddx*.25+ddy*.25)+texture2D(uS,t+ddx*.25+ddy*.25))*.25;}}
+/* the ground laid back foreshortens, so a far row packs several art rows into one screen row: one nearest tap drops whole rows of single-pixel detail (scum, speckle) and the rest bands. Past one texel a pixel, the pixel's footprint is averaged (4 taps); closer it stays one crisp tap */if((uC<.5||uC>1.5)&&uVF<.5){vec2 ddx=dFdx(t),ddy=dFdy(t);vec2 fx=ddx*uTz,fy=ddy*uTz;if(max(length(fx),length(fy))>1.2){vec4 cA=(texture2D(uS,t-ddx*.25-ddy*.25)+texture2D(uS,t+ddx*.25-ddy*.25)+texture2D(uS,t-ddx*.25+ddy*.25)+texture2D(uS,t+ddx*.25+ddy*.25))*.25;/* a furniture box (uC 2) too, but for its cut-out edges and its rim light's exact colour */if(uC<.5||cA.a>.99&&distance(c.rgb,vec3(.816,.416,.314))>.01)c=cA;}}
 #endif
 if(c.a<(uC>.5?by4(gl_FragCoord.xy):.5))discard;/* a card's soft alpha (a column's faded top) dithers out in hard pixels, as top-down fades it, never a cut line */if(uC<.5&&vD>4.5)c.rgb*=shd(w0,vD-4.);if(uC<.5&&vD>4.1&&vD<4.4){if(max(c.r,max(c.g,c.b))>.045)discard;c.rgb=vec3(0.);}/* a canopy face above its own strip: only the margin's black *//* far ahead it all fades smoothly to black, and toward the sides of the top-down frame the ground comes from (looking along its short side the view is wider than it) */vec2 fu=vec2(uU.x*w0.x+uU.y,uU.z*(w0.y-w0.z)+uU.w);float ed=min(min(fu.x-uV.x,uV.z-fu.x)*uE.x,min(fu.y-uV.y,uV.w-fu.y)*uE.y);float fk=1.-max(vG,clamp(1.-ed/uE.z,0.,1.)*uG.z);
 bool rim=distance(c.rgb,vec3(.965,.745,.702))<.01||distance(c.rgb,vec3(.816,.416,.314))<.01||distance(c.rgb,vec3(.925,.392,.094))<.01;/* the warm rim light's own two colours, and the forest centipede's orange rim (NES_GMO): the palette pass knows them only exactly, so the fade takes them whole or not at all (dimmed, they turned into brown bark) */vec4 kc=texture2D(uK,t);bool code=kc.a>.5&&(distance(kc.rgb,vec3(.2,.4,.8))<.03||abs(kc.r-.431)<.012&&kc.g>.76||distance(kc.rgb,vec3(.6,.2,.4))<.03/* a wooden wall (woodKeep) */);/* marks that are codes for the palette pass (open water, mist) are kept whole under the fades: dimmed, they stopped matching and the water fell back to the checkered light steps */bool krim=kc.a>.5&&distance(kc.rgb,vec3(.925,.392,.094))<.01;/* the centipede's rim kept in the mask: whole or not at all too (dimmed by the haze it turned red) */gl_FragColor=uMk>.5?(code?(fk>.01?kc:vec4(0.)):krim?(fk>.5?kc:vec4(0.)):kc*vec4(fk,fk,fk,1.)):vec4(rim?(fk>.5?c.rgb:vec3(0.)):c.rgb*fk,1.);if(uVF>.5&&uMk>.5)gl_FragColor=vec4(0.);/* the fountain and the canopy come from their own texture: the ground's keep marks (sampled at the same spot) aren't theirs */gl_FragDepthEXT=fd;}`);
@@ -4848,7 +4848,7 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
   for(const b of pk){g.save();g.setTransform(1,0,0,1,0,0);g.beginPath();g.rect(b.ax,b.ay,b.aw,b.ah);g.clip();g.setTransform(M.a*as,0,0,M.d*as,Math.round(b.ax+1+b.hw*tA-M.a*as*X(b.x)),Math.round(b.ay+1+b.ht*tA-M.d*as*Y(b.y)));
     g.imageSmoothingEnabled=false;const sv=ctx,ck=pfmT(),nb=draw.fbars?draw.fbars.length:0;ctx=g;TFL.card=1;try{b.fn();tfBarsAt(b,nb);if(b.dk){/* a prop standing indoors (dk: its footprint's centre and reach) takes the darkness where it stands (the torch's line of sight and every light), its own colours (algae) and all, as top-down's dark layer covers it */const[cx,cy,r]=b.dk,dx=P.x-cx,dy=P.y-cy,dl=Math.hypot(dx,dy)||1,a=1-lightLv(cx+dx/dl*r,cy+dy/dl*r)/* read just outside it on the torch's side: its own footprint is always in its own shadow */;if(a>.02){g.save();g.globalCompositeOperation='source-atop';g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(1,3,12,${a.toFixed(3)})`;g.fillRect(b.ax,b.ay,b.aw,b.ah);g.restore()}}if(b.grass&&meA){/* further tufts a step or two darker, so the rows read as layers */const dd=meA.d-b.d,F=TFL.fd,a=dd>F[1]?F[3]:dd>F[0]?F[2]:0;if(a){g.globalCompositeOperation='source-atop';g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(0,0,0,${a})`;g.fillRect(b.ax,b.ay,b.aw,b.ah);g.globalCompositeOperation='source-over'}}}catch(e){if(window.TGLDBG)console.log("card err",e.message)}finally{ctx=sv;TFL.card=0;g.restore();pfm('   cards: '+(b.k||'other'),ck)}}
   if(KM)CMK=svK;pfm(' tilt cards',pt0);
-  const pR=draw.pRect;
+  const bxs=[];for(let i=pk.length-1;i>=0;i--)if(pk[i].box)bxs.push(...pk.splice(i,1))/* furniture boxes (tilt-box.js): drawn on the sheet with the cards, laid as solid shapes below */;const pR=draw.pRect;
   pk.sort((a,b)=>a.d-b.d)/* far to near: equal depths go to the nearer */;{const S=pk.filter(b=>b.see);TGL.seeCards=S;if(S.length){const O=pk.filter(b=>!b.see);pk.length=0;pk.push(...O,...S)}G.nSee=S.length}/* the wide things last, drawn with the see-through circle on */const upx=sn*c,upy=-cs*c,upz=s/* the camera's up, in the world */;const AH=at.height;
   /* grass and weeds round his feet lean aside, out from behind him and off his front, so they bend round him and never vanish behind his body */const me=pk.find(b=>b.me),lean=b=>{if(!me||!b.grass)return 0;const dx=b.x-me.x,dy=b.wy-me.wy,l=dx*cs+dy*sn,dd=-dx*sn+dy*cs,R=TGL.lnR;if(Math.abs(l)>R||dd<-TGL.lnB||dd>TGL.lnF)return 0;return(l<0?-1:1)*(1-Math.abs(l)/R)*(dd<0?1+dd/TGL.lnB:1-dd/TGL.lnF)*TGL.ln};
   for(const b of pk){const lo=lean(b);const fz=b.sz,r0=[b.sx-cs*b.hw,b.sy-sn*b.hw],r1=[b.sx+cs*b.hw,b.sy+sn*b.hw],u0=(b.ax+1)/AW,u1=(b.ax+1+2*b.hw*tA)/AW,v0=(b.ay+1)/AH,v1=(b.ay+1+(b.ht+b.hb)*tA)/AH;
@@ -4862,6 +4862,8 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
   /* draw: into the frame targets, the right way up for the CRT pass (it reads its canvas flipped: row 0 at the bottom) */
   G.va.bindVertexArrayOES(G.vao);gl.clearDepth(1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.colorMask(true,true,true,true);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
   const nW0=V.length/6,nW=VW.length/6;if(nW){V.add(VW);tglWallTex()}const nC0=V.length/6,nC=VC.length/6;if(nC){V.add(VC);tglCnvTex()}
+  /* the furniture boxes: every corner at its own spot, its depth that spot's on the floor (heights lean along the camera's up, so they add none) */
+  const nB0=V.length/6;for(const b of bxs){const cu=b.ax+1+b.hw*tA,cw=b.ay+1+b.ht*tA;boxFaces(b.box,(x,y,z,u,v)=>{const gx=b.x+x,gy=b.wy+y,[fx,fy,fz]=SH(gx,gy,b.e),[zq,wq]=clip(fx-sn*FBOX.pull,fy+cs*FBOX.pull,fz),q=SH(gx,gy,b.e+z-b.box.sk);V.push(q[0],q[1],q[2],(cu+u*tA)/AW,(cw+v*tA)/AH,Math.min(1,Math.max(1e-6,zq/Math.max(1e-3,wq)*.5+.5)))})}const nB=V.length/6-nB0;
   gl.useProgram(G.pr);gl.bindBuffer(gl.ARRAY_BUFFER,G.buf);gl.bufferData(gl.ARRAY_BUFFER,V.a.subarray(0,V.n),gl.STREAM_DRAW);
   const st=24;gl.enableVertexAttribArray(G.L.P);gl.vertexAttribPointer(G.L.P,3,gl.FLOAT,false,st,0);gl.enableVertexAttribArray(G.L.T);gl.vertexAttribPointer(G.L.T,2,gl.FLOAT,false,st,12);if(G.L.D>=0){gl.enableVertexAttribArray(G.L.D);gl.vertexAttribPointer(G.L.D,1,gl.FLOAT,false,st,20)}
   gl.uniformMatrix4fv(G.U.M,false,Mx);gl.uniform1f(G.U.Mk,0);gl.uniform2f(G.U.Tz,w,h);gl.uniform4f(G.U.F,tx,ty,cs,sn);gl.uniform4f(G.U.U,ax/w,bx/w,ay/h,by/h);{const fe=tfHaze();gl.uniform3f(G.U.G,fe-TFL.f1,TFL.f1,k)}/* the haze ends just short of the frame's far edge */gl.uniform1i(G.U.S,6);gl.uniform1i(G.U.K,7);tglShadow(X0,Y0,X1,Y1);gl.uniform3f(G.U.H,UX,UY,UZ);gl.uniform3f(G.U.E,Math.abs(w/ax),Math.abs(h/ay),TFL.fe);gl.uniform4f(G.U.V,0,0,1,1)/* the whole canvas holds the world (the panels go over it) */
@@ -4877,7 +4879,7 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
     let n=0;const put=(x,y,z,up,r,d)=>{const q=pj(x+ux*up,y+uy*up,z+uz*up);if(!q||n>=4)return;v.set([q[0],q[1],r*tp,d],n*4);n++};put(mx,my,mz,.9,TGL.seeR*kk,mzd);
     if(draw.miteFn&&TGL.seeFoe>0){const L=mites.filter(m=>!m.dead&&!m.fly&&Math.hypot(m.x-P.x,m.y-P.y)<TGL.seeFoe&&SEEN(m.x,m.y,m)).sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y)).slice(0,3);for(const m of L){const[wy,e]=tglPos(m.x,m.y),[x,y,z]=SH(m.x,wy,e);put(x,y,z,.45,TGL.seeR*.75,dpt(x,y,z))}}
     return{v,on:1,band,px:Math.max(1,tp/16),e:eT+.35}})();
-  gl.uniform4fv(G.U.Se,SE.v);const seeU=on=>gl.uniform4f(G.U.Sq,on&&SE.on?1:0,SE.band||1,SE.px||1,SE.e||0),crd=()=>{const nS=Math.min(G.nSee||0,pk.length),nN=pk.length-nS;if(nN)gl.drawArrays(gl.TRIANGLES,nG,nN*6);if(nS){seeU(1);gl.drawArrays(gl.TRIANGLES,nG+nN*6,nS*6);seeU(0)}};seeU(0);
+  gl.uniform4fv(G.U.Se,SE.v);const seeU=on=>gl.uniform4f(G.U.Sq,on&&SE.on?1:0,SE.band||1,SE.px||1,SE.e||0),crd=()=>{if(nB){gl.uniform1f(G.U.C,2);gl.uniform2f(G.U.Tz,AW,AH);gl.drawArrays(gl.TRIANGLES,nB0,nB);gl.uniform1f(G.U.C,1);gl.uniform2f(G.U.Tz,w,h)}const nS=Math.min(G.nSee||0,pk.length),nN=pk.length-nS;if(nN)gl.drawArrays(gl.TRIANGLES,nG,nN*6);if(nS){seeU(1);gl.drawArrays(gl.TRIANGLES,nG+nN*6,nS*6);seeU(0)}};seeU(0);
   const geo=()=>{gnd();wtx();ctx2();if(pk.length){gl.bindTexture(gl.TEXTURE_2D,G.ta);gl.uniform1f(G.U.C,1);crd()}};
   /* the keep mask, tilted the same way: what shows keeps its own colours (pink spike balls, red eyes, flowers) through the palette pass */
   const dim=typeof DTR!=='undefined'&&DTR.on?DTR.f:0/* going through a door: the world fades to black, all but him and the door */,MS=KM&&fmTiltOn()/* the mist's layers over the ground, worked out on the card (src/fx/forest-mist.js) */,two=!!(KM&&(KM.any||am.any||MS));gl.viewport(0,0,G.fw,G.fh);
@@ -4929,6 +4931,54 @@ function tglShadow(X0,Y0,X1,Y1){const G=TGL,gl=G.gl,on=!gard&&!UNLIT&&!!lastPoly
   g.fillStyle='#fff';g.beginPath();lastPoly.forEach(([x,y],k)=>{const px=(x-X0)*S,py=(y-Y0)*S;k?g.lineTo(px,py):g.moveTo(px,py)});g.closePath();g.fill();
   if(!G.tsh){G.tsh=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,G.tsh);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
   gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,G.tsh);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.activeTexture(gl.TEXTURE6);gl.uniform1i(G.U.Sh,3);gl.uniform4f(G.U.ShR,X0,Y0,1/(X1-X0+1),1/(Y1-Y0+1))}
+/* Furniture in the tilted view, as solid boxes: the top lies flat at the piece's height, its front and sides stand under it, and the whole turns
+   with the piece. The art is the top-down art as it is (a top at height h is drawn h px up the screen, its front below it), laid back on the box it
+   shows, on the grid and once it is pushed loose alike, so nothing changes shape when he leans on it.
+   A piece says its shape in its own file (box: in src/props/furniture/<id>.js), a list of parts, or a function of its facing giving one:
+     h        height of the part's top, art px
+     n, s     its north and south edges on the floor, art px in from the footprint's (default 0)
+     x0, x1   its west and east edges, art px in from the footprint's (default 0); w: a fixed width from x0 instead
+     up       art px standing up above its top along its north edge (a headboard, a pew's finial, a candle)
+     c        [top, side] plain colours, for a part the top-down art never shows
+   A piece without one (a round block, a sack) stays an upright card. */
+const FBOX={pull:.85/* tiles its depth is pulled toward the camera: just over what a card's is with his boots half a tile on, so it covers whoever stands north of it and never whoever stands south */,cut:2/* tiles a face runs before it is split (its depth is worked out at the corners) */,by:null};
+function boxParts(f,dir){if(!FBOX.by){FBOX.by=[];for(const p of Object.values(PIECES))if(p.box&&p.ft)FBOX.by[FT[p.ft]]=p.box}const b=FBOX.by[f];return b?typeof b==='function'?b(dir|0):b:null}
+/* standing in the flood, a piece is cut WET_CUT art px up (wetDraw): in the tilted view it goes down by as much, so its waterline lies on the water, as his does (tfSink) */
+function furnSink(k){return!STUDIO&&CRM&&CRY&&CRY.d&&CRY.d[k]?WET_CUT/16*TILT.k:0}
+function boxView(){return!!(TILT.act&&TILT.free&&!draw.eyeIn&&tglOk())}
+/* queue one: f its type, w x h its footprint, (cx,cy) its middle, a its turn; paint draws its art unturned about that middle; burn (if given) chars it */
+function boxPush(o){const{f,w,h,cx,cy,a,paint,burn}=o,P0=boxParts(f,o.dir);
+  /* its parts in tiles from its middle: [west, east, north, south, height, up, colour's place on the card] */const cols=[],parts=P0.map(p=>{const x0=-w/2+(p.x0||0)/16,x1=p.w?x0+p.w/16:w/2-(p.x1||0)/16;let ci=-1;if(p.c){ci=cols.length;cols.push(...p.c)}return{x0,x1,y0:-h/2+(p.n||0)/16,y1:h/2-(p.s||0)/16,h:p.h/16,up:(p.up||0)/16,ci}});
+  const top=Math.max(...parts.map(p=>p.h-p.y0+p.up)),bot=Math.max(...parts.map(p=>p.y1)),H=Math.max(...parts.map(p=>p.h)),hw=w/2+.5,ht=top+.5,hb=bot+.25,ca=Math.cos(a),sa=Math.sin(a),sw=q=>[-hw+(q*3+1.5)/16,-ht+1.5/16];
+  draw.dq.push([depthRow(cx,cy+h/2-.05),()=>{const u=TS/16;paint();
+    furnRim(f,cx-w/2,cy-h/2,w,h,paint);
+    ctx.save();ctx.globalCompositeOperation='source-atop';if(burn)burn();ctx.restore();
+    cols.forEach((c,q)=>{const[x,y]=sw(q);ctx.fillStyle=MU(c);ctx.fillRect(X(cx)+x*TS-u*1.5,Y(cy)+y*TS-u*1.5,u*3,u*3)});
+    /* the dark where each tile of it stands (it is drawn after the floor's dark layer), read a little south of the tile's middle as the other furniture does */
+    ctx.save();ctx.globalCompositeOperation='source-atop';for(let j=0;j<h;j++)for(let i=0;i<w;i++){const lx=i+.5-w/2,ly=j+.5-h/2,d=1-lightLv(cx+lx*ca-ly*sa,cy+lx*sa+ly*ca+.2);if(d<.02)continue;
+      const x0=i?i-w/2:-hw,x1=i<w-1?i+1-w/2:hw,y0=j?j-h/2-H:-ht,y1=j<h-1?j+1-h/2-H:hb;ctx.fillStyle=`rgba(1,3,12,${d.toFixed(3)})`;ctx.fillRect(X(cx)+x0*TS,Y(cy)+y0*TS,(x1-x0)*TS,(y1-y0)*TS)}ctx.restore()},
+    cx,cy,[hw,ht,hb],{box:{parts,ca,sa,sw,sk:furnSink(Math.floor(cx)+Math.floor(cy)*W)}}])}
+/* a grid piece, whole: its tiles drawn together */
+function boxGrid(ks){let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const k of ks){const i=k%W,j=(k/W)|0;a0=Math.min(a0,i);a1=Math.max(a1,i);b0=Math.min(b0,j);b1=Math.max(b1,j)}
+  const L=ks.slice().sort((p,q)=>p-q),each=fn=>{for(const k of L)fn(X(k%W),Y((k/W)|0),k)},w=a1-a0+1,h=b1-b0+1;
+  boxPush({f:furn[ks[0]],dir:fdir[ks[0]],w,h,cx:a0+w/2,cy:b0+h/2,a:0,paint:()=>each((x,y,k)=>drawFurn(x,y,k%W,(k/W)|0,k)),burn:()=>each((x,y,k)=>drawBurn(x,y,k))})}
+function boxCover(cv){boxPush({f:cv.f,w:cv.w,h:cv.h,cx:cv.x+cv.w/2,cy:cv.y+cv.h/2,a:0,paint:()=>drawCover(cv)})}
+/* a grid tile that stands as part of a box: queued once a frame, whole. True if it does (the caller leaves the tile alone) */
+function boxTile(k){if(!boxView()||!boxParts(furn[k],fdir[k]))return false;const D=draw.bx;if(D.has(k))return true;
+  const cv=coverOf&&coverOf[k]>=0?covers[coverOf[k]]:null;if(cv&&!cv.native){for(const q of cv.tiles)D.add(q);D.add(k);draw.bxQ.push(()=>boxCover(cv));return true}
+  /* one piece: the same kind, touching, facing the same way */const f=furn[k],d=fdir[k],ks=[k];D.add(k);for(let q=0;q<ks.length&&ks.length<64;q++)for(const o of[1,-1,W,-W]){const n=ks[q]+o;if(!D.has(n)&&furn[n]===f&&fdir[n]===d&&solid[n]&&!(coverOf&&coverOf[n]>=0&&coverOf[n]!==coverOf[k])){D.add(n);ks.push(n)}}
+  draw.bxQ.push(()=>boxGrid(ks));return true}
+/* the box's faces as triangles for the 3D view: put(x, y, z, u, v) takes a world spot (tiles from its middle, turned) and its art's (tiles from the middle, unturned) */
+function boxFaces(B,put){const{ca,sa}=B,V=(x,y,z,u,v)=>put(x*ca-y*sa,x*sa+y*ca,z,u,v),quad=(p,q,r,s)=>{V(...p);V(...q);V(...r);V(...p);V(...r);V(...s)},
+    cuts=(a,b)=>{const n=Math.max(1,Math.ceil((b-a)/FBOX.cut)),L=[];for(let i=0;i<=n;i++)L.push(a+(b-a)*i/n);return L},E=.02/16;
+  for(const p of B.parts){const{x0,x1,y0,y1,h,up,ci}=p,w=x1-x0,l=y1-y0,xs=cuts(x0,x1),ys=cuts(y0,y1),flat=ci>=0,T=flat?B.sw(ci):null,S=flat?B.sw(ci+1):null;
+    for(let j=0;j+1<ys.length;j++)for(let i=0;i+1<xs.length;i++){const c=(x,y)=>[x,y,h,...(flat?T:[x,y-h])];quad(c(xs[i],ys[j]),c(xs[i+1],ys[j]),c(xs[i+1],ys[j+1]),c(xs[i],ys[j+1]))}
+    /* a side toward the camera (one turned away or edge-on is never seen): from (ax,ay) to (bx,by), its art the south side's, the ends kept and the middle drawn out */
+    const side=(ax,ay,bx,by,len)=>{const e=Math.min(.25,len/2,w/2),K=len<=w+.01&&len>=w-.01?[[0,0],[1,1]]:[[0,0],[e/len,e/w],[1-e/len,1-e/w],[1,1]];
+      for(let i=0;i+1<K.length;i++){const n=Math.max(1,Math.ceil((K[i+1][0]-K[i][0])*len/FBOX.cut));for(let q=0;q<n;q++){const f=t=>[K[i][0]+(K[i+1][0]-K[i][0])*t,K[i][1]+(K[i+1][1]-K[i][1])*t],[t0,u0]=f(q/n),[t1,u1]=f((q+1)/n);if(t1-t0<1e-6)continue;
+        const c=(t,u,z)=>[ax+(bx-ax)*t,ay+(by-ay)*t,z,...(flat?S:[x0+w*u,y1-z+(z?E:-E)])];quad(c(t0,u0,h),c(t1,u1,h),c(t1,u1,0),c(t0,u0,0))}}};
+    if(ca>.04)side(x0,y1,x1,y1,w);if(ca<-.04)side(x1,y0,x0,y0,w);if(sa>.04)side(x1,y1,x1,y0,l);if(sa<-.04)side(x0,y0,x0,y1,l);
+    if(up>0&&Math.abs(ca)>.04)for(let i=0;i+1<xs.length;i++){const c=(x,z)=>[x,y0,z,x,y0-z];quad(c(xs[i],h+up),c(xs[i+1],h+up),c(xs[i+1],h),c(xs[i],h))}}}
 // a crack found under a burnt piece: its ash and smoke are swept off (the bugs boil out through it) so the crack reads clearly
 function clearCrackAsh(n){const cv=n.cover!=null?covers[n.cover]:null,K=new Set();if(cv)for(const k of cv.tiles){const x=k%W,y=(k/W)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)K.add(x+a+(y+b)*W)}
   for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)K.add(Math.floor(n.fx)+a+(Math.floor(n.fy)+b)*W);const inK=(x,y)=>K.has(Math.floor(x)+Math.floor(y)*W);
@@ -7267,13 +7317,13 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
     if(ign[k]>0&&fire[k]<=0&&Math.sin(t*40+k)>0){ctx.fillStyle='rgba(255,140,40,.3)';ctx.fillRect(x,y,TS,TS)}}
   drawWater(i0,i1,j0,j1);drawBones(vis);drawDamp(vis);
   // walls and obstacles
-  draw.fid=(draw.fid||0)+1;draw.bq=[];draw.bh=[];
+  draw.fid=(draw.fid||0)+1;draw.bq=[];draw.bh=[];draw.bx=new Set();draw.bxQ=[];
   drawSolids(i0,i1,j0,j1);
   // every furniture piece takes the rim light as one shape (its tiles together, so no seams light up)
   if(draw.fl&&draw.fl.length){const seen=new Set(draw.fl),done=new Set();for(const k0 of draw.fl){if(done.has(k0))continue;const f=furn[k0],g=[k0],st=[k0];done.add(k0);
       while(st.length){const k=st.pop();for(const d of[1,-1,W,-W]){const n=k+d;if(seen.has(n)&&!done.has(n)&&furn[n]===f){done.add(n);g.push(n);st.push(n)}}}
       let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const k of g){const i=k%W,j=(k/W)|0;a0=Math.min(a0,i);a1=Math.max(a1,i);b0=Math.min(b0,j);b1=Math.max(b1,j)}
-      rimLight((a0+a1+1)/2,b1+.9,.5,X(a0)-TS*.5,Y(b0)-TS*(f===FT.STATUE?3.4:1.6),(a1-a0+2)*TS,(b1-b0+(f===FT.STATUE?4.6:2.8))*TS,()=>{for(const k of g)drawFurn(X(k%W),Y((k/W)|0),k%W,(k/W)|0,k)},{seen:sightClr(P.x,P.y,(a0+a1+1)/2,b1+1.15)||sightClr(P.x,P.y,(a0+a1+1)/2,b0-.15),cold:f!==FT.STABLE&&f!==FT.ALTAR&&f!==FT.FOUNT&&f!==FT.OVEN&&f!==FT.RUBBLE&&f!==FT.SARC&&f!==FT.STATUE&&f!==FT.CHEST&&f!==FT.CHESTO?.35:0,rk:f===FT.CHAIR?.4:1})}
+      furnRim(f,a0,b0,a1-a0+1,b1-b0+1,()=>{for(const k of g)drawFurn(X(k%W),Y((k/W)|0),k%W,(k/W)|0,k)})}
     draw.fl.length=0}
   if(draw.cl&&draw.cl.length){for(const cv of draw.cl){const cx=cv.x+cv.w/2;rimLight(cx,cv.y+cv.h-.1,.5,X(cv.x)-TS*.5,Y(cv.y)-TS*1.6,(cv.w+1)*TS,(cv.h+2.6)*TS,()=>drawCover(cv),{seen:sightClr(P.x,P.y,cx,cv.y+cv.h+.15)||sightClr(P.x,P.y,cx,cv.y-.15),cold:cv.f!==FT.STABLE&&cv.f!==FT.ALTAR&&cv.f!==FT.FOUNT?.35:0})}draw.cl.length=0}
   // nests
@@ -7389,7 +7439,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   /* the cracks: drawn after the light layer, so they stay pure black (no torch warmth or haze on them) and their eyes red. The player's lit copy still draws over them */
   drawNests(vis);
   // flame stream
-  depthQueue([]);wdQueue(vis);ladQueue(vis);twInQueue(vis);crumQueue(vis);cryptBellQueue(vis);cryptFlotQueue(vis);cryptAltarQueue(vis);for(const cv of draw.bh||[])draw.dq.push([cv.y+cv.h-.05,()=>drawCover(cv),cv.x+cv.w/2,cv.y+cv.h-.05]);for(const[i,j,k]of draw.bq||[])draw.dq.push([j+.95,()=>{const x=X(i),y=Y(j);drawFurn(x,y,i,j,k);drawBurn(x,y,k);if(furnStands(k))furnDark(i,j,x,y)},i+.5,j+.95]);fjQueue();if(MOD('orbit'))for(const e of emberPos())draw.dq.push([depthRow(e[0],e[1]),()=>modDraw(e),e[0],e[1]]);npcQueue(vis);ghoulQueue(vis);bodyQueue(vis);bogFoeQueue(vis);mountQueue(vis);rollerQueue(vis);skullQueue(vis);skGasQueue(vis);cndQueue(vis);if(CRM)for(const d of drops)if(d.kind==='mod'&&!d.hid&&!d.mat&&vis(d.x,d.y)&&SEEN(d.x,d.y,d))draw.dq.push([depthRow(d.x,d.y)+.3,()=>drawPickOrb(d),d.x,d.y]);skBugQueue(vis);flSplashQueue();if(PUBM&&PUB)pubQueue();if(RIDE)rideQueue(vis);else if(STUDIO&&(STUDIO_SUBJECTS[STUDIO.subj]||[])[1]==='pub')pubStudioQueue();if(APM||abFront())apRailQueue(vis);for(const c of chokes)if(c.kind==='duck'&&c.st==='choke'){const k=c.gap;draw.dq.push([((k/W)|0)+1,()=>drawLintel(c),k%W+.5,((k/W)|0)+.9])}
+  depthQueue([]);wdQueue(vis);ladQueue(vis);twInQueue(vis);crumQueue(vis);cryptBellQueue(vis);cryptFlotQueue(vis);cryptAltarQueue(vis);for(const cv of draw.bh||[])draw.dq.push([cv.y+cv.h-.05,()=>drawCover(cv),cv.x+cv.w/2,cv.y+cv.h-.05]);for(const[i,j,k]of draw.bq||[])draw.dq.push([j+.95,()=>{const x=X(i),y=Y(j);drawFurn(x,y,i,j,k);drawBurn(x,y,k);if(furnStands(k))furnDark(i,j,x,y)},i+.5,j+.95,null,SHOVE_FT.has(furn[k])?{sk:furnSink(k)}:null]);for(const f of draw.bxQ||[])f();fjQueue();if(MOD('orbit'))for(const e of emberPos())draw.dq.push([depthRow(e[0],e[1]),()=>modDraw(e),e[0],e[1]]);npcQueue(vis);ghoulQueue(vis);bodyQueue(vis);bogFoeQueue(vis);mountQueue(vis);rollerQueue(vis);skullQueue(vis);skGasQueue(vis);cndQueue(vis);if(CRM)for(const d of drops)if(d.kind==='mod'&&!d.hid&&!d.mat&&vis(d.x,d.y)&&SEEN(d.x,d.y,d))draw.dq.push([depthRow(d.x,d.y)+.3,()=>drawPickOrb(d),d.x,d.y]);skBugQueue(vis);flSplashQueue();if(PUBM&&PUB)pubQueue();if(RIDE)rideQueue(vis);else if(STUDIO&&(STUDIO_SUBJECTS[STUDIO.subj]||[])[1]==='pub')pubStudioQueue();if(APM||abFront())apRailQueue(vis);for(const c of chokes)if(c.kind==='duck'&&c.st==='choke'){const k=c.gap;draw.dq.push([((k/W)|0)+1,()=>drawLintel(c),k%W+.5,((k/W)|0)+.9])}
   if(!CYM)for(const r of rainbows)if(vis(r.x,r.y)){let row=depthRow(r.x,r.y);for(const n of nests)if(NESTB(n)&&r.x>n.tx-3.2&&r.x<n.tx+4.2&&r.y>n.ty-2.8&&r.y<n.ty+1.1)row=Math.max(row,n.ty+1);draw.dq.push([row,()=>drawRainbow(r),r.x,r.y])}   /* indoors the fliers go in the wall pass at their own row (depth rule): over the wall behind them, under a wall in front of them */if(!CYM)for(const m of mites)if(m.fly&&vis(m.x,m.y)&&SEEN(m.x,m.y,m)){const lv=Math.min(1,lightLv(m.x,m.y)*1.4);if(lv<.04)continue;draw.dq.push([depthRow(m.x,m.y),()=>{ctx.globalAlpha=lv;drawMite(m);ctx.globalAlpha=1},m.x,m.y])}draw.boom=drawBoom;for(const b of booms)if(!b.lf)draw.dq.push([depthRow(b.x,b.y)+.5,()=>drawBoom(b),b.x,b.y]);
   if(P.shield>0){const px=X(P.x),py=Y(P.y),RR=TS*1.5,u=Math.max(1,Math.round(TS/16)),fade=Math.min(1,P.shield/.5),blink=P.shield<Math.min(2.5,(P.shMax||12)*.3)&&Math.floor(t*8)%2;ctx.save();ctx.globalCompositeOperation='lighter';
     const COL=['232,244,255','185,168,255','255,217,240','255,232,160'],hsh=q=>{const x=Math.sin(q*127.1)*43758.5;return x-Math.floor(x)};
@@ -7751,6 +7801,7 @@ const drawBoom=b=>{const p=b.t/.8,r=TS*(.5+2.3*(1-Math.pow(1-Math.min(1,b.t/.35)
 /* parts of draw(): walls, doorways, closets and light over the scene, called in draw()'s order */
 /* solid tiles in view: walls, furniture covers, front tiles (loose pieces draw in the depth pass) */
 function drawSolids(i0,i1,j0,j1){for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(!v||(bodyAt&&bodyAt[k]>=0&&!furn[k])/* a loose piece: drawn whole in the depth pass */||v===5||v===1||v===4||v===6||v===7||v===9||v===12||v===BOG_BRUSH_S/* thorn bushes draw themselves */||v===CRUM.S/* crumbling heaps too */||v===TWR_S/* the bog's old tower */)continue;if(v===11&&!furn[k]){if(blockOf&&blockOf[k]>=0&&blockers[blockOf[k]].st==='front')drawFrontTile(X(i),Y(j),i,j,k);continue}const x=X(i),y=Y(j);
+    if(furn&&furn[k]&&boxTile(k))continue;/* the tilted view: a solid box, laid in 3D (tilt-box.js) */
     if(coverOf&&coverOf[k]>=0&&!covers[coverOf[k]].native){const cv=covers[coverOf[k]];if(cv.f===FT.HALTAR){/* tall: drawn in the depth pass (cryptAltarQueue), not under the walls */continue}if(cv.f===FT.BHEAP){/* a heap of skulls in a corner: tall, so drawn in the depth pass over the wall's foot */if(cv.df!==draw.fid){cv.df=draw.fid;(draw.bh||(draw.bh=[])).push(cv)}continue}if(cv.df!==draw.fid){cv.df=draw.fid;drawCover(cv);if(cv.f!==FT.RUG)(draw.cl||(draw.cl=[])).push(cv)}continue}
     if(v===6){const hh=hearths.find(q=>q.tx===i&&q.ty===j);ctx.fillStyle='#62544a';ctx.fillRect(x,y,TS,TS);if(hh){const ax=hh.ax,ay=hh.ay,w=TS*2,hx=x,hy=y,ox=hh.side===2?TS*.35:hh.side===3?0:0,oy=hh.side===0?TS*.35:0;
         ctx.fillStyle='#7d6f64';if(ax){ctx.fillRect(hx,hy,w,TS)}else{ctx.fillRect(hx,hy,TS,w)}
@@ -7859,6 +7910,8 @@ function furnStands(k){const f=furn[k];return!!(f&&TILT.act&&TILT.free&&!gard&&f
 /* standing up it's drawn after the dark layer that covered it on the floor: it takes the same dark itself, by the light where it stands (the torch's
    reach, a column's shadow, other flames: lightLv) */
 function furnDark(i,j,x,y){const a=1-lightLv(i+.5,j+.7);if(a<.02)return;ctx.save();ctx.globalCompositeOperation='source-atop';ctx.fillStyle=`rgba(1,3,12,${a.toFixed(3)})`;ctx.fillRect(x-TS,y-TS*2,TS*3,TS*3.2);ctx.restore()}
+/* the rim light on a furniture piece as one shape (its tiles together, so no seams light up): its footprint from tile (x,y), w by h */
+function furnRim(f,x,y,w,h,paint){const cx=x+w/2,st=f===FT.STATUE;rimLight(cx,y+h-.1,.5,X(x)-TS*.5,Y(y)-TS*(st?3.4:1.6),(w+1)*TS,(h+(st?3.6:1.8))*TS,paint,{seen:sightClr(P.x,P.y,cx,y+h+.15)||sightClr(P.x,P.y,cx,y-.15),cold:f!==FT.STABLE&&f!==FT.ALTAR&&f!==FT.FOUNT&&f!==FT.OVEN&&f!==FT.RUBBLE&&f!==FT.SARC&&f!==FT.STATUE&&f!==FT.CHEST&&f!==FT.CHESTO?.35:0,rk:f===FT.CHAIR?.4:1})}
 /* parts of draw(): pickups, centipedes, spiders, foes and nests, called in draw()'s order */
 /* pickups and crates lying out (drops) */
 function drawDrops(vis,one){for(const d of drops){if(one&&d!==one)continue;if(d.hid||!vis(d.x,d.y)||!SEEN(d.x,d.y,d))continue;/* hidden in a piece of furniture: nothing shows */if(d.mat){drawMat(d);continue}if(d.kind==='gear'){pmGearDraw(d);continue}if(d.kind==='mod'||d.kind==='bombs'||d.kind==='kit'){if(d.kind!=='mod'&&d.life<3&&Math.floor(t*8)%2)continue;if(CRM&&d.kind==='mod')continue/* in the monastery the boost goes in the depth pass, so the walls in front of it cover it and those behind it don't */;drawPickOrb(d);continue}litPick(d.x,d.y,()=>{const x=X(d.x),y=Y(d.y)+Math.sin(t*4+d.x)*2;ctx.globalAlpha=d.life<3?(Math.floor(t*8)%2?1:.3):1;
@@ -8370,11 +8423,18 @@ function bodyAtPt(x,y,e=0){if(!bodies.length||bodyInit.f!==furn)return null;for(
 function leanOn(x,y,nx,ny,o,pow,dt,bx,by){const b=bodyAtPt(x,y,.02);if(b){bodyPush(b,x,y,nx,ny,o,pow);return true}
   const k=furnAt(x,y,bx,by);if(k<0||!shovable(k))return false;if(BODY_FT.has(furn[k])){const nb=bodyFrom(shovePiece(k));bodyPush(nb,x,y,nx,ny,o,pow);return true}
   const ax=Math.abs(nx)>=Math.abs(ny);furnPush(k,ax?Math.sign(nx):0,ax?0:Math.sign(ny),o,pow,dt);return true}
-function bodyQueue(vis){if(!bodies.length||bodyInit.f!==furn)return;for(const b of bodies){if(b.dead||!vis(b.cx,b.cy,Math.max(b.w,b.h))||!SEEN(b.cx,b.cy))continue;const B=bodyBox(b);let sy=-1e9;
+function bodyQueue(vis){if(!bodies.length||bodyInit.f!==furn)return;for(const b of bodies){if(b.dead||!vis(b.cx,b.cy,Math.max(b.w,b.h))||!SEEN(b.cx,b.cy))continue;if(boxView()){bodyStand(b);continue}const B=bodyBox(b);let sy=-1e9;
     for(const[a,c]of[[-1,-1],[1,-1],[1,1],[-1,1]])sy=Math.max(sy,boxWorld(B,a*B.hw,c*B.hh)[1]);const r=Math.max(0,Math.floor(sy-.35)),qy=sy-.35;
     /* the tilted view lays each entry on a card: size it to the turned sprite (its canvas has a tile spare each side and two above), or a long piece turned across loses its corners */
     let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[a,c]of[[-1,-2],[1,-2],[1,1],[-1,1]]){const[x,y]=boxWorld(B,a*(B.hw+1),c<0?-(B.hh+2):B.hh+1);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
     draw.dq.push([r,()=>{drawBody(b);bodyFront(b,r)},b.cx,qy,[Math.max(b.cx-x0,x1-b.cx),qy-y0,Math.max(.5,y1-qy)]])}}
+/* a loose piece in the tilted view: the same box as on the grid, turned with it (tilt-box.js); a piece with no box (a round block, a sack) stands as a card, never laid over */
+function bodyStand(b){const paint=()=>{const wet=!STUDIO&&CRM&&CRY&&CRY.d&&CRY.d[Math.floor(b.cx)+Math.floor(b.cy)*W],sm=ctx.imageSmoothingEnabled;if(b.key!==TS+'|'+dpr)bodyRender(b);ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(X(b.cx),Y(b.cy));
+      if(wet){/* cut at the waterline, as on the grid (wetDraw) */ctx.beginPath();ctx.rect(-1e5,-1e5,2e5,1e5+b.h/2*TS-WET_CUT*Math.max(1,Math.round(TS/16)));ctx.clip()}
+      if(b.burn){const left=b.stamps.filter(k=>solid[k]&&bodyAt[k]===b.id).length/Math.max(1,b.stamps.length);ctx.globalAlpha*=Math.min(1,left*1.4)}bodyBlit(b);ctx.restore();ctx.imageSmoothingEnabled=sm},
+    burn=b.burn?()=>{let m=0;for(const k of b.stamps)if(fburn[k]>0)m=Math.max(m,1-fburn[k]/6);if(m>0){ctx.fillStyle=`rgba(0,0,0,${Math.min(.6,m*.7).toFixed(2)})`;ctx.fillRect(X(b.cx)-(b.w/2+1)*TS,Y(b.cy)-(b.h/2+2)*TS,(b.w+2)*TS,(b.h+3)*TS)}}:null,dir=b.tiles[0].v.fdir;
+  if(boxParts(b.ft,dir))boxPush({f:b.ft,dir,w:b.w,h:b.h,cx:b.cx,cy:b.cy,a:b.a,paint,burn});
+  else{const fy=b.cy+b.h/2-.05;draw.dq.push([depthRow(b.cx,fy),()=>{paint();furnDark(b.cx-.5,b.cy-.5,X(b.cx)-TS/2,Y(b.cy)-TS/2)},b.cx,fy,[b.w/2+.5,b.h+1.5,.5],{sk:furnSink(Math.floor(b.cx)+Math.floor(b.cy)*W)}])}}
 /* the south outline of a loose piece's box at x (the largest y of its edges there), or null past its ends */
 function boxSouthAt(B,x){const C=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,c])=>boxWorld(B,a*B.hw,c*B.hh));let y=null;for(let q=0;q<4;q++){const[x1,y1]=C[q],[x2,y2]=C[(q+1)%4];if(x<Math.min(x1,x2)||x>Math.max(x1,x2))continue;const v=Math.abs(x2-x1)<1e-6?Math.max(y1,y2):y1+(y2-y1)*(x-x1)/(x2-x1);if(y==null||v>y)y=v}return y}
 /* a turned piece is queued by its furthest-south corner, so a ghoul leaning on its near edge can land in the queue before it and be drawn under it: lay such ghouls again over it */
@@ -8382,12 +8442,14 @@ function bodyFront(b,r){if(!ghouls.length)return;const B=bodyBox(b),R=(b.w+b.h)/
 function drawBody(b){if(b.key!==TS+'|'+dpr)bodyRender(b);drawBody0(b);
   /* the NES look maps furniture through its own mask (as drawFurn does): the turned sprite goes in it too, or it would take the walls' colours */
   if(NESA&&FMK&&!b.burn){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{drawBody0(b)}finally{ctx.restore();ctx=sv}FMK.any=1}}
+/* its sprite and its rim light, about its middle at (0,0) */
+function bodyBlit(b){const x=-(b.w/2+1)*TS,y=-(b.h/2+2)*TS,w=(b.w+2)*TS,h=(b.h+3)*TS,mk=FMK&&ctx===FMK.g;ctx.drawImage(b.spr,x,y,w,h);if(b.mi&&mk)ctx.drawImage(b.mi,x,y,w,h);if(b.rim&&!mk){const S=shadeAt(b.cx,b.cy),ga=ctx.globalAlpha;ctx.globalAlpha=ga*(.07+.8*Math.max(0,S-.25));ctx.drawImage(b.rim,x,y,w,h);ctx.globalAlpha=ga}}
 function drawBody0(b){const sv=ctx.imageSmoothingEnabled,ck=Math.floor(b.cx)+Math.floor(b.cy)*W,wet=!STUDIO&&CRM&&CRY&&CRY.d&&CRY.d[ck];ctx.save();
   if(wet){/* standing in the flood: cut at the waterline like grid furniture (wetDraw): everything north of its footprint's south outline, lifted WET_CUT px */const u=Math.max(1,Math.round(TS/16)),B=bodyBox(b),C=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,c])=>{const[x,y]=boxWorld(B,a*B.hw,c*B.hh);return[X(x),Y(y)-WET_CUT*u]});
     ctx.beginPath();for(let q=0;q<4;q++){let p1=C[q],p2=C[(q+1)%4];if(p1[0]>p2[0])[p1,p2]=[p2,p1];if(p2[0]-p1[0]<.5)continue;ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p1[0],-1e5);ctx.lineTo(p2[0],-1e5);ctx.lineTo(p2[0],p2[1]);ctx.closePath()}ctx.clip()}
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(X(b.cx),Y(b.cy));ctx.rotate(b.a);
   if(b.burn){const left=b.stamps.filter(k=>solid[k]&&bodyAt[k]===b.id).length/Math.max(1,b.stamps.length);ctx.globalAlpha*=Math.min(1,left*1.4)}
-  ctx.drawImage(b.spr,-(b.w/2+1)*TS,-(b.h/2+2)*TS,(b.w+2)*TS,(b.h+3)*TS);if(b.mi&&FMK&&ctx===FMK.g)ctx.drawImage(b.mi,-(b.w/2+1)*TS,-(b.h/2+2)*TS,(b.w+2)*TS,(b.h+3)*TS);if(b.rim&&ctx!==(FMK&&FMK.g)){const S=shadeAt(b.cx,b.cy),ga=ctx.globalAlpha;ctx.globalAlpha=ga*(.07+.8*Math.max(0,S-.25));ctx.drawImage(b.rim,-(b.w/2+1)*TS,-(b.h/2+2)*TS,(b.w+2)*TS,(b.h+3)*TS);ctx.globalAlpha=ga}ctx.restore();ctx.restore();ctx.imageSmoothingEnabled=sv;
+  bodyBlit(b);ctx.restore();ctx.restore();ctx.imageSmoothingEnabled=sv;
   if(b.burn)for(const k of b.stamps)if(fburn[k]>0){const i=k%W,j=(k/W)|0;ctx.fillStyle=`rgba(0,0,0,${Math.min(.6,(1-fburn[k]/6)*.7).toFixed(2)})`;ctx.fillRect(X(i)+TS*.1,Y(j)-TS*.3,TS*.8,TS*.9)}}
 const HURT_RED='#6e2a36',RED_TINT=new WeakMap();function redTint(spr){let c=RED_TINT.get(spr);if(c)return c;c=document.createElement('canvas');c.width=spr.width;c.height=spr.height;const g=c.getContext('2d');g.drawImage(spr,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#ff3a3a';g.fillRect(0,0,c.width,c.height);RED_TINT.set(spr,c);return c}
 const MUC=new Map();function MU(c){if(typeof c!=='string'||c[0]!=='#')return c;let v=MUC.get(c);if(v)return v;let h=c.slice(1);if(h.length===3)h=h.replace(/./g,'$&$&');const r=parseInt(h.slice(0,2),16),g=parseInt(h.slice(2,4),16),b=parseInt(h.slice(4,6),16);
@@ -8449,7 +8511,7 @@ function drawFurnBase0(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(
   const A=(FURN_ART||pieceArt())[f];if(A)return A(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF)}
 function drawBurn(x,y,k){if(!fburn||fburn[k]<=0)return;const u=Math.max(1,Math.round(TS/16));ctx.fillStyle=`rgba(0,0,0,${Math.min(.7,(1-fburn[k]/6)*.8).toFixed(2)})`;ctx.fillRect(x,y,TS,TS)}
 // Small table: furniture type FT.STABLE.
-piece('small_table',{kind:'furn',ft:'STABLE',label:"Small table",studio:['small_table'],
+piece('small_table',{kind:'furn',ft:'STABLE',label:"Small table",studio:['small_table'],box:[{h:10,n:8,up:6}],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
 if(f===FT.STABLE){const n=same(-W),s2=same(W),ya=n?0:2;R2(xa,ya,xb-xa,(s2?16:10)-ya,STT);ctx.fillStyle='rgba(0,0,0,.28)';if(((j%3)+3)%3===0)ctx.fillRect(x+xa*u,y+ya*u,(xb-xa)*u,u);ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(x+(xa+2)*u,y+(ya+2)*u,3*u,u);
     if(!s2){R2(xa,10,xb-xa,3,STM);R2(xa,13,xb-xa,1,STD);if(!w)R2(1,13,3,3,STD);if(!e)R2(12,13,3,3,STD)}else if(j%4===0){if(!w)R2(1,12,3,4,STD);if(!e)R2(12,12,3,4,STD)}if(!n)R2(xa,ya,xb-xa,1,rim)}
@@ -8457,7 +8519,7 @@ if(f===FT.STABLE){const n=same(-W),s2=same(W),ya=n?0:2;R2(xa,ya,xb-xa,(s2?16:10)
 // Writing desk (the monastery's scriptorium): furniture type FT.DESK. Two tiles across, one deep, a monk's sloped desk facing north: the lid
 // rises toward the far edge, a black outline round it, walnut wood; on the left tile a page half copied, on the right an open book or the
 // inkpot and quill (marked apart, as things on a table are, so they keep their own colours). Chunky, sized to him: the front lip at his waist
-piece('writing_desk',{kind:'furn',ft:'DESK',label:"Writing desk (scriptorium)",studio:['writing_desk'],
+piece('writing_desk',{kind:'furn',ft:'DESK',label:"Writing desk (scriptorium)",studio:['writing_desk'],box:[{h:11,n:5,up:4}],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs){
 if(f===FT.DESK){const K='#000000',WD=['#5c4838','#4a3628','#3a2a20','#2a1e18'],a0=w?0:1,a1=e?16:15;
     R2(a0,-6,a1-a0,19,K);/* outline: the sloped lid from its high back edge down to the front, the front panel under it */
@@ -8469,7 +8531,7 @@ if(f===FT.DESK){const K='#000000',WD=['#5c4838','#4a3628','#3a2a20','#2a1e18'],a
       else{/* the inkpot and quill */R2(5,-3,5,5,K);R2(6,-2,3,3,'#1a1a24');R2(7,-2,1,1,'#3a3a4a');R2(9,-7,1,5,'#a2a7bf');R2(10,-8,1,2,'#a2a7bf')}}finally{TBLI=0}}
 }});
 // Table: furniture type FT.TABLE.
-piece('table',{kind:'furn',ft:'TABLE',label:"Table",studio:['table'],
+piece('table',{kind:'furn',ft:'TABLE',label:"Table",studio:['table'],box:[{h:10,n:8,up:14}],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
   if(f===FT.TABLE&&feast&&feast[k]){const R2=(a,b,w,h,c)=>{const q=TS/16,x0=Math.round(x+a*q),y0=Math.round(y+b*q);ctx.fillStyle=TBLI&&FMK&&ctx===FMK.g?'#f00':MU(c);ctx.fillRect(x0,y0,Math.round(x+(a+w)*q)-x0,Math.round(y+(b+h)*q)-y0)};const n=same(-W),s2=same(W),ya=n?0:3,yb=s2?16:10,TOP='#4a3626',TOPL='#5a4430',SEAM='#2e2018',RUN='#4a1e28',RUNE='#8a6a34';
     // one long planked top across both tiles: dark rim on the outside edges, planks running the length, a cloth runner down the middle
@@ -8497,7 +8559,7 @@ art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
     const it=hs%11;if(it<2){R2(5,ya+3,5,3,'#3e4256');R2(6,ya+3,3,1,'#7e84a0')}else if(it===2){R2(9,ya+1,2,5,'#4a5068');R2(9,ya,2,1,'#9aa0ba')}else if(it===3){R2(4,ya+4,6,1,'#2a2e40')}}
 }});
 // Table (tipped over): furniture type FT.TIPPED.
-piece('table_tipped',{kind:'furn',ft:'TIPPED',label:"Table (tipped over)",studio:['table_tipped'],
+piece('table_tipped',{kind:'furn',ft:'TIPPED',label:"Table (tipped over)",studio:['table_tipped'],box:d=>d===1?[{h:13,n:1,x0:9,w:6,up:2},{h:8,n:-3,x0:0,w:9}]:[{h:13,n:1,x0:1,w:6,up:2},{h:8,n:-3,x0:7,w:9}],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
   if(f===FT.TIPPED){const n=same(-W),s2=same(W),ea=fdir[k]===1,bx=ea?9:1,H2=13;R2(bx,-H2+(n?0:1),6,16-(n?0:1),STT);R2(bx,-H2+(n?0:1),6,1,rim);ctx.fillStyle='rgba(0,0,0,.22)';for(let q=-H2+4;q<3;q+=5)ctx.fillRect(x+bx*u,y+q*u,6*u,u);
     if(!s2){R2(bx,16-H2,6,H2,STM);R2(bx,16-H2,6,1,'rgba(0,0,0,.35)');R2(bx,15,6,1,STD)}if(!n||!s2){const lx=ea?bx+6:bx-5,ly=n?-H2+10:-H2+3;R2(lx,ly,5,2,STD);R2(lx,ly+5,5,2,STD)}}
@@ -8526,7 +8588,7 @@ art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
     for(const z of[2,6,9])arcF(8,cy-z,5,WD);disc(8,cy-H,5,WT);disc(8,cy-H,4,WM);disc(8,cy-H,3,WT);arcF(8,cy-H,5,WD);R2(5,cy-H-5,6,1,rim)}
 }});
 // Crate: furniture type FT.CRATE.
-piece('crate',{kind:'furn',ft:'CRATE',label:"Crate",studio:['crate'],
+piece('crate',{kind:'furn',ft:'CRATE',label:"Crate",studio:['crate'],box:[{h:9,n:3,s:2,x0:2,x1:2}],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
   if(f===FT.CRATE){// footprint 12x11 at rows 3..14, 9 high: its lid shows its full depth, its front its height
     R2(2,-6,12,11,WT);R2(2,-6,12,1,rim);for(const py of[-2,2])R2(2,py,12,1,WD);R2(2,-6,1,11,WD);R2(13,-6,1,11,WD);
@@ -8557,7 +8619,7 @@ art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
     const lx=X0+11;R2(lx,1,CW-6,8,TP);R2(lx,1,CW-6,1,TL);R2(lx,1,1,8,TL);R2(lx+CW-7,1,1,8,TD);R2(lx,9,CW-6,2,FR);R2(lx,9,CW-6,1,TD);R2(lx+CW-7,9,1,2,SD);R2(lx+1,11,CW-6,1,HO)}
 }});
 // Bier (chapel): furniture type FT.BIER.
-piece('bier',{kind:'furn',ft:'BIER',label:"Bier (chapel)",studio:['bier'],
+piece('bier',{kind:'furn',ft:'BIER',label:"Bier (chapel)",studio:['bier'],box:[{h:16,n:20,s:2,up:9}],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
   if(f===FT.BIER){if(furn[k-1]===FT.BIER||furn[k-W]===FT.BIER)return;// a bier (3x3 tiles): trestles under a board 75 cm up, a shrouded body on it under a dark pall that hangs over the sides; a guttered candle at its head and foot
     const PL='#2a1626',PLD='#1a0c18',PLT='#5a4630',SH='#383846',SHL='#464656',SHD='#22222e';R2(1,44,46,4,'rgba(0,0,0,.34)');
@@ -8705,7 +8767,7 @@ art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
     R2(4,6,1,4,'#2a2418');R2(10,8,3,1,'#2e2820');R2(11,13,4,1,'#5a5648');R2(13,14,2,1,'#4e4a3e');R2(2,0,6,1,rim)}
 }});
 // Choir stall (chapel): furniture type FT.STALL.
-piece('choir_stall',{kind:'furn',ft:'STALL',label:"Choir stall (chapel)",studio:['choir_stall'],
+piece('choir_stall',{kind:'furn',ft:'STALL',label:"Choir stall (chapel)",studio:['choir_stall'],box:[{h:6,n:5,s:3,up:13}],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
   if(f===FT.STALL){// a choir stall facing south, across the chancel: its high back (95 cm, 12 px) along the north edge with a carved panel, the seat's top in front of it, the seat front; carved ends
     const WL='#3e3446';R2(xa,13,xb-xa,2,'rgba(0,0,0,.32)');R2(xa,-10,xb-xa,2,WT);R2(xa,-10,xb-xa,1,rim);R2(xa,-8,xb-xa,7,WM);for(let sx=xa+3;sx<xb-1;sx+=4)R2(sx,-7,1,5,WD);R2(xa,-2,xb-xa,1,'rgba(0,0,0,.3)');
@@ -8722,7 +8784,7 @@ art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
     if(hs&4)R2(7,-6+((hs>>6)%8),1,1,ID)}
 }});
 // Pew: furniture type FT.PEW.
-piece('pew',{kind:'furn',ft:'PEW',label:"Pew",studio:['pew'],
+piece('pew',{kind:'furn',ft:'PEW',label:"Pew",studio:['pew'],box:d=>(d&3)===3?[{h:12,x1:2,x0:11,up:4},{h:6,n:-1,x0:3,x1:5}]:d&1?[{h:12,x0:2,x1:11,up:4},{h:6,n:-1,x0:5,x1:3}]:[{h:12,n:10,s:3,up:2},{h:6,n:3,s:5,x0:1,x1:1,c:[WT,WM]}],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
   if(f===FT.PEW&&(fdir[k]&1)){if((fdir[k]&3)===3){/* faces west: the same bench, mirrored */const R0=R2;R2=(a,b,w,h,c)=>R0(16-a-w,b,w,h,c)}{// faces east, toward the altar in the apse: a bench running north-south. The back (95 cm, 12 px) stands along its west edge, the seat (45 cm, 6 px up, 8 px deep) east of it; you see their tops, and the carved bench end at the south
     const n=same(-W),s2=same(W),WL='#3e3446';
@@ -8736,7 +8798,7 @@ art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
     R2(xa,-1,xb-xa,2,WT);R2(xa,-1,xb-xa,1,rim);R2(xa,1,xb-xa,12,WM);R2(xa,1,xb-xa,1,rim);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+xa*u,y+6*u,(xb-xa)*u,u);ctx.fillRect(x+xa*u,y+12*u,(xb-xa)*u,u);if(!w)R2(1,-2,2,15,WD);if(!e)R2(13,-2,2,15,WD)}
 }});
 // Bed: furniture type FT.BED.
-piece('bed',{kind:'furn',ft:'BED',label:"Bed",studio:['bed'],
+piece('bed',{kind:'furn',ft:'BED',label:"Bed",studio:['bed'],box:[{h:7,n:9,up:6}],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
   if(f===FT.BED){const n=same(-W),s2=same(W);if(!n){R2(2,-3,12,5,WD);R2(2,-3,12,1,rim);R2(2,2,1,14,WM);R2(13,2,1,14,WM);R2(4,3,8,3,'#555b7a');R2(4,3,8,1,'#7a80a0');R2(3,7,10,9,'#1d2440');R2(3,7,10,1,'#2c3558')}
     else{R2(2,0,1,10,WM);R2(13,0,1,10,WM);R2(3,0,10,9,'#1d2440');R2(3,6,10,1,'#151a30');if(!s2){R2(2,9,12,4,WM);R2(2,9,12,1,rim);R2(2,13,2,2,WD);R2(12,13,2,2,WD)}}}
@@ -9248,7 +9310,7 @@ art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
     return}
 }});
 // Big bed: furniture type FT.BIGBED (a cover: several tiles drawn as one piece, from the cover's north-west corner).
-piece('big_bed',{kind:'cover',ft:'BIGBED',label:"Big bed",studio:['big_bed'],
+piece('big_bed',{kind:'cover',ft:'BIGBED',label:"Big bed",studio:['big_bed'],box:[{h:9,n:5,s:2,up:10}],
 art(cv,u,x,y,R2,bp){
 if(cv.f===FT.BIGBED&&cv.cot){/* a monk's bed (the monastery): 2 tiles by 2, as long as he is tall, drawn chunky like him: round-knobbed posts,
     an arched headboard, a fat pillow, the brown blanket turned down over the linen, a low footboard; walnut wood, black outline throughout; all of it on the furniture's warm ramp */
@@ -9287,7 +9349,7 @@ art(cv,u,x,y,R2,bp){if(cv.f!==FT.HALTAR)return;
   {const fl=()=>{for(const[a,b0,h,f]of FL){const b=b0-h;R2(a-1,b-1,6,h+2,K);R2(a,b,4,h,WX);R2(a+3,b,1,h,WS);R2(a,b,4,1,'#a89660');R2(a+1,b-4-f,2,3+f,FI);R2(a+1,b-2,2,1,FO)}};if(typeof nesKeep==='function')nesKeep(fl);else fl()}
   if(bp>0)R2(0,-8,112,40,`rgba(0,0,0,${bp*.4})`)}});
 // Great table: furniture type FT.GTABLE (a cover: several tiles drawn as one piece, from the cover's north-west corner).
-piece('great_table',{kind:'cover',ft:'GTABLE',label:"Great table",studio:['great_table'],
+piece('great_table',{kind:'cover',ft:'GTABLE',label:"Great table",studio:['great_table'],box:[{h:10,n:10,s:-4}],
 art(cv,u,x,y,R2,bp){
   if(cv.f===FT.GTABLE){ctx.fillStyle='rgba(0,0,8,.4)';ctx.fillRect(x+u*2,y+TS*2,TS*4-u*4,u*4);
     R2(2,30,4,6,'#141012');R2(58,30,4,6,'#141012');R2(0,0,64,26,'#2e2624');for(let q=7;q<26;q+=6)R2(0,q,64,1,'#24201e');R2(0,0,64,1,'#3e3430');R2(0,26,64,5,'#1e1a1a');R2(0,30,64,1,'#141012');
@@ -12483,12 +12545,12 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
     ctx.drawImage(Pl.base,vx0,vy0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);waterKeep(waterMaskOf(Pl,Pl.F,Pl.W0,Pl.H0,.5),vx0,vy0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);
     g.clearRect(vx0,vy0,vw,vh);g.imageSmoothingEnabled=false;
     // the reflections waver (under the scum): each two-pixel band slides a pixel or two side to side, more in a gust
-    for(let y=vy0&~1;y<vy1;y+=2){const off=Math.round(Math.sin(t*1.7+y*.31+Pl.ph)*(.35+w*.9)+Math.sin(t*.9+y*.11)*w*.6),a=Math.max(0,vx0-4),b=Math.min(Pl.W0,vx1+4);g.drawImage(Pl.R,a,y,b-a,2,a+off,y,b-a,2)}
+    {const _t=pfmT();for(let y=vy0&~1;y<vy1;y+=2){const off=Math.round(Math.sin(t*1.7+y*.31+Pl.ph)*(.35+w*.9)+Math.sin(t*.9+y*.11)*w*.6),a=Math.max(0,vx0-4),b=Math.min(Pl.W0,vx1+4);g.drawImage(Pl.R,a,y,b-a,2,a+off,y,b-a,2)}pfm('      pools: reflections',_t)}
     /* dark green algae drifting in the water; wading through stirs it up, it swirls off your feet and slowly settles back (owner, Dec 9) */
     {if(!Pl.alg&&gard.crag){Pl.alg=[];Pl.lz=1;Pl.ab=new Map()}/* the crags: scummed over everywhere, the bits made a cell at a time as they come into view (algCell) */
     if(!Pl.alg)gPoolAlg(Pl);
 
-      const A=Pl.alg;if(state==='play'&&!STUDIO&&Pl.alF!==draw.fn){Pl.alF=draw.fn;const wd=G.wet&&G.wet[Math.floor(P.x)+Math.floor(P.y)*W],px=(P.x-Pl.x0)*16,py=(P.y+.2-Pl.y0)*16,pvx=P.vx||0,pvy=P.vy||0,mv=Math.min(1,Math.hypot(pvx,pvy));
+      const _ta=pfmT();const A=Pl.alg;if(state==='play'&&!STUDIO&&Pl.alF!==draw.fn){Pl.alF=draw.fn;const wd=G.wet&&G.wet[Math.floor(P.x)+Math.floor(P.y)*W],px=(P.x-Pl.x0)*16,py=(P.y+.2-Pl.y0)*16,pvx=P.vx||0,pvy=P.vy||0,mv=Math.min(1,Math.hypot(pvx,pvy));
         /* caught in your wake the scum breaks into bits and is dragged along your path, then drifts slowly back into its fringe (owner, Dec 9) */
         /* only the bits that are moving are stepped (the swamp holds tens of thousands): your wake finds the resting ones near you through algB's grid */
         const tvx=pvx*16/60*.85,tvy=pvy*16/60*.85,AC=Pl.act||(Pl.act=[]),fn=draw.fn,wake=a=>{if(a.wf===fn)return;a.wf=fn;const ex=a.x+a.dx-px,ey=(a.y+a.dy-py)*2.2;if(ex<14&&ex>-14&&ey<14&&ey>-14){const d=Math.hypot(ex,ey)+.01;if(d<14){const f=(14-d)/14;a.vx+=(tvx-a.vx)*f*.3*mv+ex/d*f*(.05+mv*.12)+(Math.random()-.5)*f*.25*mv;a.vy+=(tvy-a.vy)*f*.3*mv+ey/d*f*(.03+mv*.06)+(Math.random()-.5)*f*.12*mv;a.s=Math.min(1,a.s+f*(.05+mv*.25));if(!a.on){a.on=1;AC.push(a)}}}};
@@ -12497,11 +12559,11 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
           const k=.0012*(1-a.s)*(1-a.s);a.vx=(a.vx-a.dx*k)*.95;a.vy=(a.vy-a.dy*k)*.95;const nx=Math.round(a.x+a.dx+a.vx),ny=Math.round(a.y+a.dy+a.vy);if(nx<0||ny<0||nx>=Pl.W0||ny>=Pl.H0||Pl.F[nx+ny*Pl.W0]<=.5){a.vx*=-.3;a.vy*=-.3}else{a.dx+=a.vx;a.dy+=a.vy}a.s*=.993}}
       if(!Pl.aI){Pl.aI=new ImageData(Pl.W0,Pl.H0);Pl.aU=new Uint32Array(Pl.aI.data.buffer)}const AK=gDrawPools.ac||(gDrawPools.ac=document.createElement('canvas'));if(AK.width<vw||AK.height<vh){AK.width=Math.max(AK.width,vw);AK.height=Math.max(AK.height,vh)}
       {const U=Pl.aU,W0=Pl.W0,H0=Pl.H0,F=Pl.F,CR=gard.crag||!!Pl.st/* the bog's and the streams': toxic */,ST=Pl.st,CS=ST&&STRM_PURPLE?0xffb8508a:CR&&!ST?0xff30c0bc:0xff1e4a1e,CA=ST&&STRM_PURPLE?0xff90306a:CR&&!ST?0xff10a08c:0xff0e260c,CB=ST&&STRM_PURPLE?0xff68204e:CR&&!ST?0xff088c6e:0xff103010/* a stream's bank scum a step darker: the drifting bits are its bright ones *//* the bog's: toxic yellow scum *//* #1e4a1e, #0c260e, #103010 as ABGR; the crags': the mist's own yellow-green */;for(let y=vy0;y<vy1;y++)U.fill(0,y*W0+vx0,y*W0+vx1);const AB=algB(Pl);for(let cy=(vy0-24)>>3;cy<=(vy1+24)>>3;cy++)for(let cx=(vx0-24)>>3;cx<=(vx1+24)>>3;cx++){const AL=algCell(Pl,cx,cy);if(AL)for(const a of AL){/* only the bits near the view, found by their resting cell */const x=Math.round(a.x+a.dx+Math.sin(t*.4+a.y*.3)*.6),y=Math.round(a.y+a.dy);if(x<vx0||y<vy0||x>=vx1||y>=vy1)continue;const q=x+y*W0;if(F[q]<=(CR?.02:.5))continue;const c=a.s>.35?CS:a.c?CA:CB;U[q]=c;if(a.s>.5&&(a.x&1)){const x2=x+(a.vx>0?-1:1);if(x2>=0&&x2<W0)U[x2+y*W0]=c}/* a stirred wisp trails */}}
-        AK.getContext('2d').putImageData(Pl.aI,-vx0,-vy0,vx0,vy0,vw,vh);g.drawImage(AK,0,0,vw,vh,vx0,vy0,vw,vh)}}
+        AK.getContext('2d').putImageData(Pl.aI,-vx0,-vy0,vx0,vy0,vw,vh);g.drawImage(AK,0,0,vw,vh,vx0,vy0,vw,vh)}pfm('      pools: algae',_ta)}
     if(0&&gard.crag){if(!Pl.stn)Pl.stn=crgShoreStones(Pl);g.drawImage(Pl.stn,vx0,vy0,vw,vh,vx0,vy0,vw,vh)}/* the crags' stones sunk along the shores: off in the bog */
     for(const L of Pl.gl){const s=Math.sin(t*(L.lone?2.3:1.4)+L.ph);if(L.lone&&s<.55)continue;/* lone glints come and go */const len=Math.max(1,Math.round(L.L*(.6+.4*s)*(1+w*.3))),x=Math.round(L.x+Math.sin(t*1.1+L.ph+L.y*.2)*(1+w*1.5));
       g.fillStyle=L.b&&s>.2?'#6a74c0':L.lone?'#2c3678':'#424c98';g.fillRect(x,L.y,len,1)}
-    if(Pl.kind)gPoolWaves(Pl,g,vx0,vy0,vx1,vy1,w);/* a lake's waves and stones, the sea's swells, foam and what moves under it */
+    let _pt=pfmT();if(Pl.kind)gPoolWaves(Pl,g,vx0,vy0,vx1,vy1,w);pfm('      pools: waves',_pt);/* a lake's waves and stones, the sea's swells, foam and what moves under it */
     if(Pl.st){strmFlecks(Pl,g,vx0,vy0,vx1,vy1);/* a stream's scum drifting downstream (streams.js) */if(Pl.st.stones.length){if(!Pl.stn)Pl.stn=strmStones(Pl);g.drawImage(Pl.stn,vx0,vy0,vw,vh,vx0,vy0,vw,vh)}/* its ford's stones */}
     /* the near and side shores: a thin rippling line just inside the water, so the whole edge of the pond reads, not just the far bank (owner, Dec 9) */
     {if(!Pl.rim)gPoolRim(Pl);
@@ -12525,8 +12587,8 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
         for(const Q of G.wr||[]){const r=2+(t-Q.b)*7,px=Math.round((Q.x-Pl.x0)*16),py=Math.round((ringY(Q)-Pl.y0)*16);if(px+r<0||py+r<0||px-r>Pl.W0||py-r>Pl.H0)continue;const fd=1-Math.max(0,r-5)/15,sd=Math.round(Q.b*997)%97;g.fillStyle=fd>.6?'#424c98':fd>.3?'#2c3678':'#1e2860';
           for(let a=0,ai=0;a<6.283;a+=.9/r,ai++){if(((ai*7919+sd*31)%97)/97>fd*1.1)continue;/* fading slowly as it spreads, dot by dot */const qx=Math.round(px+Math.cos(a)*r),qy=Math.round(py+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<Pl.W0&&qy<Pl.H0&&Pl.F[qx+qy*Pl.W0]>.5)g.fillRect(qx,qy,1,1)}/* only on the water */}}}
     if(G.striders&&G.striders.length)striders(Pl,g);/* water striders skating on the scum (src/creatures/bugs/water_strider.js) */
-    g.globalCompositeOperation='destination-in';g.drawImage(Pl.mask,vx0,vy0,vw,vh,vx0,vy0,vw,vh);g.globalCompositeOperation='source-over';
-    ctx.drawImage(SC,0,0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);if(Pl.kind==='sea')gPoolTide(Pl,vx0,vy0,vx1,vy1,vw,vh,X0,Y0,u);/* the waves up the beach */else if(Pl.kind==='lake'){if(!Pl.lst)Pl.lst=gLakeStones(Pl);ctx.drawImage(Pl.lst,vx0,vy0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u)}/* its stones, over the shore line */if(NESA&&CMK&&G.striders&&G.stE&&G.stE.length){/* the striders' eyes into the keep mask: bright red whatever the light (owner, Dec 9) */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());if(G.stB)for(let i=0;i<G.stB.length;i+=3){g2.fillStyle=G.stB[i+2];g2.fillRect(X0+G.stB[i]*u,Y0+G.stB[i+1]*u,u,u)}g2.fillStyle=EYE_RED;for(let i=0;i<G.stE.length;i+=2)g2.fillRect(X0+G.stE[i]*u,Y0+G.stE[i+1]*u,u,u);g2.restore();CMK.any=1}}
+    _pt=pfmT();g.globalCompositeOperation='destination-in';g.drawImage(Pl.mask,vx0,vy0,vw,vh,vx0,vy0,vw,vh);g.globalCompositeOperation='source-over';
+    ctx.drawImage(SC,0,0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);pfm('      pools: put on',_pt);_pt=pfmT();if(Pl.kind==='sea')gPoolTide(Pl,vx0,vy0,vx1,vy1,vw,vh,X0,Y0,u);/* the waves up the beach */else if(Pl.kind==='lake'){if(!Pl.lst)Pl.lst=gLakeStones(Pl);ctx.drawImage(Pl.lst,vx0,vy0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u)}pfm('      pools: tide, stones',_pt);/* its stones, over the shore line */if(NESA&&CMK&&G.striders&&G.stE&&G.stE.length){/* the striders' eyes into the keep mask: bright red whatever the light (owner, Dec 9) */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());if(G.stB)for(let i=0;i<G.stB.length;i+=3){g2.fillStyle=G.stB[i+2];g2.fillRect(X0+G.stB[i]*u,Y0+G.stB[i+1]*u,u,u)}g2.fillStyle=EYE_RED;for(let i=0;i<G.stE.length;i+=2)g2.fillRect(X0+G.stE[i]*u,Y0+G.stE[i+1]*u,u,u);g2.restore();CMK.any=1}}
   ctx.restore()}
 piece('pool',{kind:'terrain',label:'Pool (water and algae)',studio:['pool'],drawnBy:'gDrawPools (src/outdoors/pools.js): water, algae (full scum or a fringe), baked by gPoolBake; gard.pools'});
 
@@ -12547,7 +12609,7 @@ function gPoolRim(Pl){const F=Pl.F,W0=Pl.W0,H0=Pl.H0,at=(x,y)=>x<0||y<0||x>=W0||
    Lake: its algae fringe like a pond's, slow ripples rolling in that follow the shape of the shore, small waves lapping at it, stones sunk along it.
    Sea: no scum; lines of foam and swells rolling in, every one following the shore's shape (Gage: no straight lines), waves rolling foaming up the beach and drawing back, black out deep and lighter in the shallows,
    and now and then something moving under the surface (a hump and its wake) */
-const PWV={lap:12/* px from the shore the lake's lapping reaches */,lakeR:150,seaR:84/* px out from the shore the rolling lines reach */,lakeGap:44,seaGap:14,lakeV:2.4,seaV:5/* the lake's: big swells rolling in gently, slower and further apart than the sea's (Gage) *//* px a second toward the shore */,
+const PWV={reT:1/20/* s the waves' picture is kept */,reM:24/* px it is worked out past the view */,lap:12/* px from the shore the lake's lapping reaches */,lakeR:150,seaR:84/* px out from the shore the rolling lines reach */,lakeGap:44,seaGap:14,lakeV:2.4,seaV:5/* the lake's: big swells rolling in gently, slower and further apart than the sea's (Gage) *//* px a second toward the shore */,
   seaS:[6,16]/* px from the shore its two lighter bands reach */,seaC:['#2c3678','#1e2860'],wash:15/* px a wave runs up the beach */,washT:7/* s for one to roll in and draw back */,washUp:.38/* share of that spent running in */,mon:[10,22]/* s between sightings under the sea */,monT:5};
 /* is this px's nearest shore across the water from you (the far bank, straight above: dir -1 for water px), or for a land px, is the water below it (dir 1: the far bank's own beach)? */
 function gPoolFar(F,W0,H0,x,y,dir,d){const n=Math.ceil(d*1.7)+2;for(let j=1;j<=n;j++){const yy=y+dir*j;if(yy<0||yy>=H0)return 0;const w=F[x+yy*W0]>.5;if(dir<0?!w:w)return 1}return 0}
@@ -12563,17 +12625,22 @@ function gPoolDT(Pl){if(Pl.DT)return Pl.DT;const W0=Pl.W0,H0=Pl.H0,F=Pl.F,sea=Pl
   return Pl.DT=D}
 function gPoolWaves(Pl,g,vx0,vy0,vx1,vy1,w){const D=gPoolDT(Pl),W0=Pl.W0,H0=Pl.H0,sea=Pl.kind==='sea',B=Pl.band,RS=Pl.bandR,ph=Pl.ph;
   // the shore: a wave running in and drawing back; out past it, lines rolling in toward the shore, each one the shore's own shape, broken and fading further out
+  /* worked out a little wider than the view and kept for a twentieth of a second: walking or not, most frames only put it on again (speed) */
+  const ox0=vx0,oy0=vy0,ox1=vx1,oy1=vy1,PB=Pl.wvC||(Pl.wvC={c:document.createElement('canvas'),t:-9}),fresh=t>=PB.t&&t-PB.t<PWV.reT&&vx0>=PB.x0&&vy0>=PB.y0&&vx1<=PB.x1&&vy1<=PB.y1;
+  if(!fresh){vx0=Math.max(0,vx0-PWV.reM);vy0=Math.max(0,vy0-PWV.reM);vx1=Math.min(W0,vx1+PWV.reM);vy1=Math.min(H0,vy1+PWV.reM);gPxOwn(PB,vx1-vx0,vy1-vy0)}
+  const WO=sea?Pl.bwo||(Pl.bwo=gWashOff(B,RS,6,H0,ph)):null,U=PB.u,vw=vx1-vx0,pt=(x,y,c)=>{U[x-vx0+(y-vy0)*vw]=PCOL[c]||pcol(c)};/* into one picture, put on once: a fillRect a pixel was the slow part */
   const sp=sea?1.3:.7,gap=sea?PWV.seaGap:PWV.lakeGap,v=sea?PWV.seaV:PWV.lakeV,lim=sea?PWV.seaR:PWV.lakeR;
 
-  for(let y=Math.max(0,vy0);y<Math.min(H0,vy1);y++)for(let i=RS[y];i<RS[y+1];i++){const x=B[i*6];if(x<vx0||x>=vx1)continue;const d=B[i*6+2];
-    if(sea){const o=B[i*6+4]*.35,c=((x+y)&1)===0,wv=gSeaWash(x,y,ph)*.6/* the shallows roll in and out with each wave (Gage) */,s0=PWV.seaS[0]+o+wv*.5,s1=PWV.seaS[1]+o+wv;let C=null;if(d<s0-1)C=PWV.seaC[0];else if(d<s0+1)C=c?PWV.seaC[0]:PWV.seaC[1];else if(d<s1-1.5)C=PWV.seaC[1];else if(d<s1+1.5&&c)C=PWV.seaC[1];if(C){g.fillStyle=C;g.fillRect(x,y,1,1)}}/* the sea is black out deep, lighter toward the shore where it is shallow and clearer (Gage): solid bands that follow the shore, no dither */
+  if(!fresh)for(let y=Math.max(0,vy0);y<Math.min(H0,vy1);y++)for(let i=RS[y];i<RS[y+1];i++){const x=B[i*6];if(x<vx0||x>=vx1)continue;const d=B[i*6+2];
+    if(sea){const o=B[i*6+4]*.35,c=((x+y)&1)===0,wv=(gSeaWashO(WO[i],ph),PWV.wash*gSeaWash.big*gSeaWash.f)*.6/* the shallows roll in and out with each wave (Gage) */,s0=PWV.seaS[0]+o+wv*.5,s1=PWV.seaS[1]+o+wv;let C=null;if(d<s0-1)C=PWV.seaC[0];else if(d<s0+1)C=c?PWV.seaC[0]:PWV.seaC[1];else if(d<s1-1.5)C=PWV.seaC[1];else if(d<s1+1.5&&c)C=PWV.seaC[1];if(C)pt(x,y,C)}/* the sea is black out deep, lighter toward the shore where it is shallow and clearer (Gage): solid bands that follow the shore, no dither */
     if(d<12){const h=ghs(x,y,77),f=2.5+3*(.5+.5*Math.sin(t*sp+x*.045+y*.02+ph));
-      if(sea){if(d<=f+.6&&d>f-.6&&h>.25){g.fillStyle='#5a64b0';g.fillRect(x,y,1,1)}else if(d<f-1&&h>.7&&((x+y+Math.floor(t*3))&3)===0){g.fillStyle='#424c98';g.fillRect(x,y,1,1)}continue}/* the sea's shallows: a foam line running in and out, bits of foam behind it */
-      if(d<=f+.6&&d>f-.6&&h>.12){g.fillStyle='#424c98';g.fillRect(x,y,1,1);continue}/* the wave's edge */
-      if(d<f-1){if(h>.8&&((x+y+Math.floor(t*4))&3)===0){g.fillStyle='#2c3678';g.fillRect(x,y,1,1)}continue}/* the wet sheen it leaves */}
+      if(sea){if(d<=f+.6&&d>f-.6&&h>.25){pt(x,y,'#5a64b0')}else if(d<f-1&&h>.7&&((x+y+Math.floor(t*3))&3)===0){pt(x,y,'#424c98')}continue}/* the sea's shallows: a foam line running in and out, bits of foam behind it */
+      if(d<=f+.6&&d>f-.6&&h>.12){pt(x,y,'#424c98');continue}/* the wave's edge */
+      if(d<f-1){if(h>.8&&((x+y+Math.floor(t*4))&3)===0){pt(x,y,'#2c3678')}continue}/* the wet sheen it leaves */}
     const p=((d+t*v+B[i*6+4])%gap+gap)%gap;if(p>=(sea?1.1:2.4))continue;const e=d/lim;if(B[i*6+3]<(sea?.3+e*.45:.2+e*.3))continue;/* broken into long runs, fewer further out */
-    if(!sea&&p>=1.1){if((x+y)&1)continue;g.fillStyle='#1e2860';g.fillRect(x,y,1,1);continue}/* a lake swell's soft back */
-    g.fillStyle=sea?(d<36?'#2c3678':'#1e2860'):(d<20?'#2c3678':'#1e2860');g.fillRect(x,y,1,1)}
+    if(!sea&&p>=1.1){if((x+y)&1)continue;pt(x,y,'#1e2860');continue}/* a lake swell's soft back */
+    pt(x,y,sea?(d<36?'#2c3678':'#1e2860'):(d<20?'#2c3678':'#1e2860'))}
+  if(!fresh){gPxPut(PB,null,0,0);PB.t=t;PB.x0=vx0;PB.y0=vy0;PB.x1=vx1;PB.y1=vy1}g.drawImage(PB.c,ox0-PB.x0,oy0-PB.y0,ox1-ox0,oy1-oy0,ox0,oy0,ox1-ox0,oy1-oy0);
   if(!sea)return;/* the lake's stones lie over its shore: gLakeStones, drawn unmasked */
   // the sea: now and then something big moves under the surface, a dark hump and the V of its wake
   let Mo=Pl.mon;if(!Mo||t>Mo.t1+Mo.wait){const r=gRng(((t*1000)|0)^(Pl.x0*7)),deep=[];for(let i=0;i<40;i++){const x=Math.floor(r()*W0),y=Math.floor(r()*H0);if(D[x+y*W0]>22)deep.push([x,y])}
@@ -12582,19 +12649,30 @@ function gPoolWaves(Pl,g,vx0,vy0,vx1,vy1,w){const D=gPoolDT(Pl),W0=Pl.W0,H0=Pl.H
     if(at(hx,hy)){for(let a=Math.PI;a<=2*Math.PI;a+=.18){const x=hx+Math.cos(a)*7,y=hy+Math.sin(a)*2.6;if(at(x,y)&&ghs(Math.round(a*10),3,5)<fd){g.fillStyle='#2c3678';g.fillRect(Math.round(x),Math.round(y),1,1)}}/* the hump's back breaking the surface */
       for(let i=2;i<16;i++){if(ghs(i,Math.floor(t*6),9)>fd*(1-i/18))continue;for(const sd of[-1,1]){const x=hx-ux*i*2+(-uy)*sd*i*.9,y=hy-uy*i*2+ux*sd*i*.45;if(at(x,y)){g.fillStyle=i<6?'#424c98':'#1e2860';g.fillRect(Math.round(x),Math.round(y),1,1)}}}/* its wake */}}}
 /* one wave's run up the beach at a spot: the phase through its rise and fall (gSeaWashC), how far it has come (gSeaWash, px) */
-function gSeaWashC(x,y,ph){const c0=t/PWV.washT+Math.sin(x*.021+ph)*.35+Math.sin(y*.033+x*.007)*.2,c=c0-Math.floor(c0),up=PWV.washUp;gSeaWash.big=.75+.25*Math.sin(Math.floor(c0)*2.4+ph)/* some waves run further than others */;
+function gSeaWashC(x,y,ph){return gSeaWashO(Math.sin(x*.021+ph)*.35+Math.sin(y*.033+x*.007)*.2,ph)}
+/* the same from the spot's own offset along the shore (fixed, so worked out once per pixel: gWashOff), which is all that differs from spot to spot */
+function gSeaWashO(o,ph){const c0=t/PWV.washT+o,fl=Math.floor(c0),c=c0-fl,up=PWV.washUp;if(fl!==gSeaWashO.fl||ph!==gSeaWashO.ph){gSeaWashO.fl=fl;gSeaWashO.ph=ph;gSeaWashO.b=.75+.25*Math.sin(fl*2.4+ph)}gSeaWash.big=gSeaWashO.b/* some waves run further than others */;
   gSeaWash.f=c<up?Math.sin(c/up*1.571):Math.cos((c-up)/(1-up)*1.571)**1.5;return c}
+function gWashOff(B,RS,n,H0,ph){const O=new Float32Array(B.length/n);for(let y=0;y<H0;y++)for(let i=RS[y];i<RS[y+1];i++){const x=B[i*n];O[i]=Math.sin(x*.021+ph)*.35+Math.sin(y*.033+x*.007)*.2}return O}
 function gSeaWash(x,y,ph){gSeaWashC(x,y,ph);return PWV.wash*gSeaWash.big*gSeaWash.f}
 /* the sea rolls in and out on the shore (Gage): every PWV.washT seconds a wave runs foaming up the beach and draws back, leaving the sand wet and dark and its foam in bits;
    along the shore each wave arrives a little sooner or later, so it sweeps along the beach. Drawn over the land round the sea */
 function gPoolTide(Pl,vx0,vy0,vx1,vy1,vw,vh,X0,Y0,u){gPoolDT(Pl);const B=Pl.tb,RS=Pl.tbR;if(!B||!B.length)return;const R=PWV.wash,up=PWV.washUp;
-  const TC=gPoolTide.c||(gPoolTide.c=document.createElement('canvas'));if(TC.width<vw||TC.height<vh){TC.width=Math.max(TC.width,vw);TC.height=Math.max(TC.height,vh)}const g=TC.getContext('2d');g.setTransform(1,0,0,1,-vx0,-vy0);g.clearRect(vx0,vy0,vw,vh);let n=0;
-  for(let y=Math.max(0,vy0);y<Math.min(Pl.H0,vy1);y++)for(let i=RS[y];i<RS[y+1];i++){const x=B[i*4];if(x<vx0||x>=vx1)continue;const d=B[i*4+2];
-    const c=gSeaWashC(x,y,Pl.ph),big=gSeaWash.big,e=R*big*gSeaWash.f+Math.sin(x*.11+y*.07)*.8,h=ghs(x,y,78);
-    if(d<e-1.2){g.fillStyle=d>e-5&&h>.55?'#424c98':PWV.seaC[0];g.fillRect(x,y,1,1);n++}/* the sheet of water, foamy toward its edge *//* the sheet of water, foamy toward its edge */
-    else if(d<e+.6){if(h>.1){g.fillStyle=c<up?'#6a74c0':'#5a64b0';g.fillRect(x,y,1,1);n++}}/* the foam at its edge *//* the foam at its edge */
-    else if(c>=up){const m=R*big;if(d<m){const k=(c-up)/(1-up);if(((x+y)&1)===0&&h>.2+k*.5){g.fillStyle='#000';g.fillRect(x,y,1,1);n++}else if(h>.93-k*.0&&k<.7){g.fillStyle='#2c3678';g.fillRect(x,y,1,1);n++}}}/* drawing back: wet sand and bits of foam left behind */}
-  if(n)ctx.drawImage(TC,0,0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u)}
+  const ox0=vx0,oy0=vy0,ox1=vx1,oy1=vy1,PB=Pl.tdC||(Pl.tdC={c:document.createElement('canvas'),t:-9}),fresh=t>=PB.t&&t-PB.t<PWV.reT&&vx0>=PB.x0&&vy0>=PB.y0&&vx1<=PB.x1&&vy1<=PB.y1;/* kept a moment, as the waves (gPoolWaves) */
+  if(!fresh){vx0=Math.max(0,vx0-PWV.reM);vy0=Math.max(0,vy0-PWV.reM);vx1=Math.min(Pl.W0,vx1+PWV.reM);vy1=Math.min(Pl.H0,vy1+PWV.reM);vw=vx1-vx0;vh=vy1-vy0;gPxOwn(PB,vw,vh)}
+  const WO=Pl.two||(Pl.two=gWashOff(B,RS,4,Pl.H0,Pl.ph)),U=PB.u,pt=(x,y,c)=>{U[x-vx0+(y-vy0)*vw]=PCOL[c]||pcol(c)};let n=0;
+  if(!fresh)for(let y=Math.max(0,vy0);y<Math.min(Pl.H0,vy1);y++)for(let i=RS[y];i<RS[y+1];i++){const x=B[i*4];if(x<vx0||x>=vx1)continue;const d=B[i*4+2];
+    const c=gSeaWashO(WO[i],Pl.ph),big=gSeaWash.big,e=R*big*gSeaWash.f+Math.sin(x*.11+y*.07)*.8,h=ghs(x,y,78);
+    if(d<e-1.2){pt(x,y,d>e-5&&h>.55?'#424c98':PWV.seaC[0]);n++}/* the sheet of water, foamy toward its edge *//* the sheet of water, foamy toward its edge */
+    else if(d<e+.6){if(h>.1){pt(x,y,c<up?'#6a74c0':'#5a64b0');n++}}/* the foam at its edge *//* the foam at its edge */
+    else if(c>=up){const m=R*big;if(d<m){const k=(c-up)/(1-up);if(((x+y)&1)===0&&h>.2+k*.5){pt(x,y,'#000');n++}else if(h>.93-k*.0&&k<.7){pt(x,y,'#2c3678');n++}}}/* drawing back: wet sand and bits of foam left behind */}
+  if(!fresh){gPxPut(PB,null,0,0);PB.t=t;PB.x0=vx0;PB.y0=vy0;PB.x1=vx1;PB.y1=vy1;PB.n=n}if(PB.n)ctx.drawImage(PB.c,ox0-PB.x0,oy0-PB.y0,ox1-ox0,oy1-oy0,X0+ox0*u,Y0+oy0*u,(ox1-ox0)*u,(oy1-oy0)*u)}
+/* a scratch picture the size of the part on screen, cleared, written a pixel at a time and put on in one go (gPoolWaves, gPoolTide); PCOL: '#rrggbb' as the pixel's word */
+const PCOL={};function pcol(h){const v=parseInt(h.slice(1),16);return PCOL[h]=(0xff000000|((v&255)<<16)|(v&0xff00)|(v>>16))>>>0}
+const GPX=[];let GPXi=0;
+function gPxBuf(w,h){const B=GPX[GPXi]||(GPX[GPXi]={c:document.createElement('canvas'),id:null,u:null});GPXi=(GPXi+1)%2;return gPxOwn(B,w,h)}
+function gPxOwn(B,w,h){if(!B.id||B.id.width!==w||B.id.height!==h){B.id=new ImageData(Math.max(1,w),Math.max(1,h));B.u=new Uint32Array(B.id.data.buffer)}else B.u.fill(0);B.w=w;B.h=h;return B}
+function gPxPut(B,g,x,y){const c=B.c;if(c.width<B.w||c.height<B.h){c.width=Math.max(c.width,B.w);c.height=Math.max(c.height,B.h)}c.getContext('2d').putImageData(B.id,0,0);if(g)g.drawImage(c,0,0,B.w,B.h,x,y,B.w,B.h)}
 /* a lake's stones (Gage): scattered loosely along the shore, never in a row, each lying across the waterline as often as not (half in the shallows, half on the bank),
    so the shore line never cuts them off; the crags' stone colours, a dark wet line where the water meets one */
 const PLS={gap:22/* px apart at least */,per:34/* px of shore for each */,land:6,water:9/* px either side of the waterline they may lie */};

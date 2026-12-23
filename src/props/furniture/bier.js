@@ -1,5 +1,5 @@
 // Bier (chapel): furniture type FT.BIER.
-piece('bier',{kind:'furn',ft:'BIER',label:"Bier (chapel)",studio:['bier'],
+piece('bier',{kind:'furn',ft:'BIER',label:"Bier (chapel)",studio:['bier'],box:[{h:16,n:20,s:2,up:9}],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
   if(f===FT.BIER){if(furn[k-1]===FT.BIER||furn[k-W]===FT.BIER)return;// a bier (3x3 tiles): trestles under a board 75 cm up, a shrouded body on it under a dark pall that hangs over the sides; a guttered candle at its head and foot
     const PL='#2a1626',PLD='#1a0c18',PLT='#5a4630',SH='#383846',SHL='#464656',SHD='#22222e';R2(1,44,46,4,'rgba(0,0,0,.34)');

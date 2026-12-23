@@ -1,5 +1,5 @@
 // Table: furniture type FT.TABLE.
-piece('table',{kind:'furn',ft:'TABLE',label:"Table",studio:['table'],
+piece('table',{kind:'furn',ft:'TABLE',label:"Table",studio:['table'],box:[{h:10,n:8,up:14}],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
   if(f===FT.TABLE&&feast&&feast[k]){const R2=(a,b,w,h,c)=>{const q=TS/16,x0=Math.round(x+a*q),y0=Math.round(y+b*q);ctx.fillStyle=TBLI&&FMK&&ctx===FMK.g?'#f00':MU(c);ctx.fillRect(x0,y0,Math.round(x+(a+w)*q)-x0,Math.round(y+(b+h)*q)-y0)};const n=same(-W),s2=same(W),ya=n?0:3,yb=s2?16:10,TOP='#4a3626',TOPL='#5a4430',SEAM='#2e2018',RUN='#4a1e28',RUNE='#8a6a34';
     // one long planked top across both tiles: dark rim on the outside edges, planks running the length, a cloth runner down the middle

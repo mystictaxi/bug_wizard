@@ -1,5 +1,5 @@
 // Pew: furniture type FT.PEW.
-piece('pew',{kind:'furn',ft:'PEW',label:"Pew",studio:['pew'],
+piece('pew',{kind:'furn',ft:'PEW',label:"Pew",studio:['pew'],box:d=>(d&3)===3?[{h:12,x1:2,x0:11,up:4},{h:6,n:-1,x0:3,x1:5}]:d&1?[{h:12,x0:2,x1:11,up:4},{h:6,n:-1,x0:5,x1:3}]:[{h:12,n:10,s:3,up:2},{h:6,n:3,s:5,x0:1,x1:1,c:[WT,WM]}],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
   if(f===FT.PEW&&(fdir[k]&1)){if((fdir[k]&3)===3){/* faces west: the same bench, mirrored */const R0=R2;R2=(a,b,w,h,c)=>R0(16-a-w,b,w,h,c)}{// faces east, toward the altar in the apse: a bench running north-south. The back (95 cm, 12 px) stands along its west edge, the seat (45 cm, 6 px up, 8 px deep) east of it; you see their tops, and the carved bench end at the south
     const n=same(-W),s2=same(W),WL='#3e3446';
