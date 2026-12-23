@@ -10,7 +10,7 @@ piece('wizard_pipe',{kind:'char',label:'Wizard smoking his pipe',studio:['wizard
 const WZ_PIPE=sprSheet(/*@PNG art/wiz-pipe.png@*/,WZ_W,WZ_H,1,4,WZ_KEY,()=>WZ.c.clear());
 const pipeOn=()=>STUDIO?STUDIO.subj==='wizard_pipe':!!P.smoke,pipeOut=()=>(STUDIO?t:P.smoke?P.smoke.t:0)%PIPE.puff>PIPE.puff-PIPE.out,pipeCol=()=>pipeOut()?'pipe1':'pipe0';
 function pipeGrid(col){return WZ_PIPE.ready?WZ_PIPE.G[(WZ_NOTORCH()?2:0)+(col==='pipe1'?1:0)]:null}
-function shelterAt(x,y){if(TWM)return true;const k=Math.floor(x)+Math.floor(y)*W,box=(a,b,w,h)=>x>=a&&x<a+w&&y>=b&&y<b+h;if(CRM)return!CRY.d[k];
+function shelterAt(x,y){if(TWM)return true;const k=Math.floor(x)+Math.floor(y)*W,box=(a,b,w,h)=>x>=a&&x<a+w&&y>=b&&y<b+h;if(CRM)return!CRY.d[k];if(INM)return!(CRY&&CRY.d[k]);/* a roof over him */
   if(L1&&(L1.shelter||[]).some(r=>box(...r)))return true;const G=typeof gard!=='undefined'&&gard;if(!G)return false;
   if((G.ruins||[]).some(R=>box(R.x,R.y,R.w,R.d)))return true;const E=pmPlay();return!!E&&(E.ev||[]).some(q=>q.k==='shelter'&&pmIn(q,x,y))}
 /* trying a map out from the editor: he can sit and smoke anywhere, tired or not (Gage, to see it) */function pipeCan(){return(typeof ED!=='undefined'&&ED.play||tireOn()&&P.tired>=1)&&shelterAt(P.x,P.y)&&state==='play'&&!P.smoke&&!(introT>0||deathT>0||P.fly||P.grabbed||P.gheld||P.eaten||P.cocoon||P.drop||P.lad||P.plank||P.snare||P.glue||P.webbed>0||mountRider())&&cndGround(P.x,P.y)&&!cndFoeNear(P.x,P.y,PIPE.foeR)}

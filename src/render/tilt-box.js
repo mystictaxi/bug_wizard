@@ -11,7 +11,7 @@
 const FBOX={pull:.85/* tiles its depth is pulled toward the camera: just over what a card's is with his boots half a tile on, so it covers whoever stands north of it and never whoever stands south */,cut:2/* tiles a face runs before it is split (its depth is worked out at the corners) */,by:null};
 function boxParts(f,dir){if(!FBOX.by){FBOX.by=[];for(const p of Object.values(PIECES))if(p.box&&p.ft)FBOX.by[FT[p.ft]]=p.box}const b=FBOX.by[f];return b?typeof b==='function'?b(dir|0):b:null}
 /* standing in the flood, a piece is cut WET_CUT art px up (wetDraw): in the tilted view it goes down by as much, so its waterline lies on the water, as his does (tfSink) */
-function furnSink(k){return!STUDIO&&CRM&&CRY&&CRY.d&&CRY.d[k]?WET_CUT/16*TILT.k:0}
+function furnSink(k){return!STUDIO&&(CRM||INM)&&CRY&&CRY.d&&CRY.d[k]?WET_CUT/16*TILT.k:0}
 function boxView(){return!!(TILT.act&&TILT.free&&!draw.eyeIn&&tglOk())}
 /* queue one: f its type, w x h its footprint, (cx,cy) its middle, a its turn; paint draws its art unturned about that middle; burn (if given) chars it */
 function boxPush(o){const{f,w,h,cx,cy,a,paint,burn}=o,P0=boxParts(f,o.dir);
@@ -24,7 +24,7 @@ function boxPush(o){const{f,w,h,cx,cy,a,paint,burn}=o,P0=boxParts(f,o.dir);
     /* the dark where each tile of it stands (it is drawn after the floor's dark layer), read a little south of the tile's middle as the other furniture does */
     ctx.save();ctx.globalCompositeOperation='source-atop';for(let j=0;j<h;j++)for(let i=0;i<w;i++){const lx=i+.5-w/2,ly=j+.5-h/2,d=1-lightLv(cx+lx*ca-ly*sa,cy+lx*sa+ly*ca+.2);if(d<.02)continue;
       const x0=i?i-w/2:-hw,x1=i<w-1?i+1-w/2:hw,y0=j?j-h/2-H:-ht,y1=j<h-1?j+1-h/2-H:hb;ctx.fillStyle=`rgba(1,3,12,${d.toFixed(3)})`;ctx.fillRect(X(cx)+x0*TS,Y(cy)+y0*TS,(x1-x0)*TS,(y1-y0)*TS)}ctx.restore()},
-    cx,cy,[hw,ht,hb],{box:{parts,ca,sa,sw,sk:furnSink(Math.floor(cx)+Math.floor(cy)*W)}}])}
+    cx,cy,[hw,ht,hb],{box:{pull:o.pull??FBOX.pull,parts,ca,sa,sw,sk:furnSink(Math.floor(cx)+Math.floor(cy)*W)}}])}
 /* a grid piece, whole: its tiles drawn together */
 function boxGrid(ks){let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const k of ks){const i=k%W,j=(k/W)|0;a0=Math.min(a0,i);a1=Math.max(a1,i);b0=Math.min(b0,j);b1=Math.max(b1,j)}
   const L=ks.slice().sort((p,q)=>p-q),each=fn=>{for(const k of L)fn(X(k%W),Y((k/W)|0),k)},w=a1-a0+1,h=b1-b0+1;

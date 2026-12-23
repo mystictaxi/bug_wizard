@@ -3,7 +3,7 @@
 // pictures it names but doesn't carry, and twins (the same rock look within 14 tiles, the same tree look side by side).
 // Used by the editor's Check panel (src/editor/ed-check.js) and by tools/check/maps.js for maps handed in (levels/maps/).
 // Each finding: {lv:'err'|'warn', t:text, x, y} (x, y: the tile, or none).
-function pmCheck(doc){const G=gard,P=doc.paint,out=[],add=(lv,t,x,y)=>out.push({lv,t,x,y});if(!G||!G.pz)return[{lv:'err',t:'The map did not build'}];
+function pmCheck(doc){if(doc.paint.inn)return inCheck(doc);/* an interior (src/world/interior.js) */const G=gard,P=doc.paint,out=[],add=(lv,t,x,y)=>out.push({lv,t,x,y});if(!G||!G.pz)return[{lv:'err',t:'The map did not build'}];
   const ok=(a,b)=>!LDG||ldgOk(a,b),open=k=>!solid[k];
   // reach: every open tile the start can walk to (cliffs one way only, ramps both)
   for(const[x,y]of G.noStair||[])add('warn','No room for these stairs: they need clear level ground for the whole flight and at their foot, so they were left out',x+.5,y+.5);

@@ -31,7 +31,7 @@ function gearHas(id){return GEAR.worn.includes(id)||GEAR.stones.includes(id)||GE
 function gearGive(id){if(gearHas(id))return;const i=GEAR.bag.indexOf(null);if(i>=0)GEAR.bag[i]=id}
 /* everything there is, in the bag, and every socket open, to test with: #gear, the upgrade room, or a map whose settings in the editor say so (paint.gear) */
 function gearKit(){for(const id in GEAR_IT)gearGive(id);GEAR.sock=GEAR_SOCK}
-function gearStart(){if(UPGM||gard&&gard.pm&&gard.pm.gear)gearKit()}
+function gearStart(){if(UPGM||pmDoc()&&pmDoc().gear)gearKit()}
 gearReset();
 /* is it worn (the old players had no slots: always) */
 function gearOn(id){return!BOTH()||GEAR.worn.includes(id)}
