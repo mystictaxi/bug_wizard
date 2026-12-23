@@ -6,8 +6,8 @@
 //     forward of its middle (on a side view x is that, and w 0-1 how far out to its side), len, thick (art px)}
 // What a limb brings: legs lift the body off the ground and carry it; arms make its lunge a grab (creatures/grab.js).
 const LIMB={
-  legs:{nm:'Legs',d:'it walks on them',len:[3,14],n0:{x:.24,y:.88,len:5,thick:4}},
-  arms:{nm:'Grabbing arms',d:'its lunge takes hold of you',len:[6,18],n0:{x:.04,y:.4,len:9,thick:4}},
+  legs:{nm:'Legs',d:'it walks on them',len:[3,18],n0:{x:.24,y:.88,len:5,thick:4}},
+  arms:{nm:'Grabbing arms',d:'its lunge takes hold of you',len:[6,24],n0:{x:.04,y:.4,len:9,thick:4}},
   wings:{nm:'Wings',d:'just for looks, unless it flies',len:[8,40],thick:[6,30],n0:{x:.25,y:.25,f:-.4,len:18,thick:13,st:'bat',c:'#5a1841'}}};
 const LIMB_HAND=[3,24],LIMB_MAX=6,LIMB_THICK=[2,8],LIMB_DEPTH=.35/* how far down the screen a pixel toward you is */,LIMB_CLAW=['#0a0a14','#7c533e','#b89a52','#b89a52'];
 const limbNew=k=>({k,...LIMB[k].n0});
