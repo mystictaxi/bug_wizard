@@ -73,3 +73,7 @@ function recoil(c){if(BC(c))return;if(c.recoil<=0)txt(c.segs[0].x,c.segs[0].y-1.
 
 function onBeat(){pulse=1}
 
+
+/* a centipede appears with its whole body already laid out behind the head (clearest of 8 directions), not one segment at a time */
+function centBody(c){const h=c.segs[0],step=.1,need=c.segs.length*SPACE*(c.sz||1)*(BC(c)?.74:1)+1,n=Math.ceil(need/step);let best=0,bd=-1;for(let a=0;a<8;a++){const d=a*Math.PI/4;let free=0;for(let q=1;q<=n;q++){if(isSolid(Math.floor(h.x-Math.cos(d)*q*step),Math.floor(h.y-Math.sin(d)*q*step)))break;free=q}if(free>bd){bd=free;best=d}}
+c.trail=[];for(let q=bd;q>=1;q--)c.trail.push({x:h.x-Math.cos(best)*q*step,y:h.y-Math.sin(best)*q*step});c.trail.push({x:h.x,y:h.y});c.emerge=0;layoutCent(c)}
