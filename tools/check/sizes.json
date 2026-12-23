@@ -27,7 +27,7 @@
 "wasp":{"w":7,"h":9},
 "spider":{"w":49,"h":66},
 "beetle":{"w":52,"h":55},
-"centipede":{"w":65,"h":62},
+"centipede":{"w":233,"h":64},
 "bomber":{"w":16,"h":17},
 "skull":{"w":21,"h":18},
 "chair":{"w":10,"h":26},

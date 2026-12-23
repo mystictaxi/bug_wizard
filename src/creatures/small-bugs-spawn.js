@@ -19,10 +19,14 @@ function spawnSmall(kind,x,y,src){if(mites.length>=MAXM)return;if(CUT(kind)){kin
   if(k==='moth'){bugStat(m,k);m.fly=true}
   if(k==='flea'){bugStat(m,k);m.hopT=rnd(0,.5);m.hz=0}
   if(k==='slug'){bugStat(m,k);m.trailT=0}
-  if(k==='milli'){bugStat(m,k);m.tr=[];m.segN=6+Math.floor(Math.random()*3);m.sw=Math.random()<.8?1:-1;if(gm)gmilliMake(m)}
+  if(k==='milli'){bugStat(m,k);m.tr=[];m.segN=6+Math.floor(Math.random()*3);m.sw=Math.random()<.8?1:-1;if(gm)gmilliMake(m);milliBody(m)}
   {const B=kindP(k);if(B&&B.spawn)B.spawn(m)}/* its own stats (the creature hooks) */
   if(k==='pill'){m.sp=rnd(1.3,1.7);m.hp=4;m.r=.27;m.ball=0;m.curlCd=0;m.combo=0}
   {const B=CR.mites.body;m.br=B[k]??B[m.kind]??m.r}/* its body as drawn: the room it keeps (crowd.js) */
   m.sp*=.6;pushSolidM(m,m.r);m.nest=src||null;spreadSpawn(m);mites.push(m)}
 function addSplat(x,y,r){const sat=[];const n=2+Math.floor(Math.random()*3);for(let q=0;q<n;q++)sat.push([Math.random()*6.283,rnd(1,1.9),rnd(.12,.3),rnd(1.4,2.6)]);splats.push({x,y,r,life:16,max:16,sat});if(splats.length>140)splats.splice(0,splats.length-140)}
 function splatter(x,y,size,dir){addSplat(x,y,.18+size*.2);paint(slick,x,y,.12*size,0);const n=size<.5?0:Math.min(6,Math.round(1+size*3));for(let q=0;q<n;q++){const a=(dir!=null&&Math.random()<.6?dir+Math.PI+rnd(-.9,.9):Math.random()*6.283),v=rnd(1.2,3.6)*(.7+size*.3);gobs.push({x,y,z:.1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:rnd(1.5,3.8),r:rnd(.035,.07)*(.8+size*.4)})}}
+
+/* a millipede spawns with its whole body laid out behind the head, along the clearest direction, so it never grows in a segment at a time */
+function milliBody(m){const n=(m.segN||7)*3,sg=.06*(m.sc||1);let best=0,bd=-1;for(let a=0;a<8;a++){const h=Math.random()*6.283;let free=0;for(let q=1;q<=n;q++){const x=m.x-Math.cos(h)*q*sg,y=m.y-Math.sin(h)*q*sg;if(isSolid(Math.floor(x),Math.floor(y)))break;free=q}if(free>bd){bd=free;best=h;if(free>=n)break}}
+m.tr=[];for(let q=bd;q>=1;q--)m.tr.push([m.x-Math.cos(best)*q*sg,m.y-Math.sin(best)*q*sg])}

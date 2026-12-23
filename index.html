@@ -2604,13 +2604,17 @@ function spawnSmall(kind,x,y,src){if(mites.length>=MAXM)return;if(CUT(kind)){kin
   if(k==='moth'){bugStat(m,k);m.fly=true}
   if(k==='flea'){bugStat(m,k);m.hopT=rnd(0,.5);m.hz=0}
   if(k==='slug'){bugStat(m,k);m.trailT=0}
-  if(k==='milli'){bugStat(m,k);m.tr=[];m.segN=6+Math.floor(Math.random()*3);m.sw=Math.random()<.8?1:-1;if(gm)gmilliMake(m)}
+  if(k==='milli'){bugStat(m,k);m.tr=[];m.segN=6+Math.floor(Math.random()*3);m.sw=Math.random()<.8?1:-1;if(gm)gmilliMake(m);milliBody(m)}
   {const B=kindP(k);if(B&&B.spawn)B.spawn(m)}/* its own stats (the creature hooks) */
   if(k==='pill'){m.sp=rnd(1.3,1.7);m.hp=4;m.r=.27;m.ball=0;m.curlCd=0;m.combo=0}
   {const B=CR.mites.body;m.br=B[k]??B[m.kind]??m.r}/* its body as drawn: the room it keeps (crowd.js) */
   m.sp*=.6;pushSolidM(m,m.r);m.nest=src||null;spreadSpawn(m);mites.push(m)}
 function addSplat(x,y,r){const sat=[];const n=2+Math.floor(Math.random()*3);for(let q=0;q<n;q++)sat.push([Math.random()*6.283,rnd(1,1.9),rnd(.12,.3),rnd(1.4,2.6)]);splats.push({x,y,r,life:16,max:16,sat});if(splats.length>140)splats.splice(0,splats.length-140)}
 function splatter(x,y,size,dir){addSplat(x,y,.18+size*.2);paint(slick,x,y,.12*size,0);const n=size<.5?0:Math.min(6,Math.round(1+size*3));for(let q=0;q<n;q++){const a=(dir!=null&&Math.random()<.6?dir+Math.PI+rnd(-.9,.9):Math.random()*6.283),v=rnd(1.2,3.6)*(.7+size*.3);gobs.push({x,y,z:.1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:rnd(1.5,3.8),r:rnd(.035,.07)*(.8+size*.4)})}}
+
+/* a millipede spawns with its whole body laid out behind the head, along the clearest direction, so it never grows in a segment at a time */
+function milliBody(m){const n=(m.segN||7)*3,sg=.06*(m.sc||1);let best=0,bd=-1;for(let a=0;a<8;a++){const h=Math.random()*6.283;let free=0;for(let q=1;q<=n;q++){const x=m.x-Math.cos(h)*q*sg,y=m.y-Math.sin(h)*q*sg;if(isSolid(Math.floor(x),Math.floor(y)))break;free=q}if(free>bd){bd=free;best=h;if(free>=n)break}}
+m.tr=[];for(let q=bd;q>=1;q--)m.tr.push([m.x-Math.cos(best)*q*sg,m.y-Math.sin(best)*q*sg])}
 /* Frame counter: frames a second, kept in PFM.fps and drawn by the HUD in the screen's bottom right corner (hudCorner). The ` key (or #fps) opens a box with the slowest frames, how long
    the game's own work takes each frame (the rest is the browser and graphics card), and where that time goes: pfm(part,start) adds to a part
    (update, the world's drawing, the tilted view's cards and uploads, the CRT pass). Closed, the parts cost nothing but a flag check. */
@@ -2643,7 +2647,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'2c4c4915',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'c0b26e21',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -3993,7 +3997,7 @@ function curl(m,ax,ay){if(m.kind!=='pill'||m.ball>0||m.curlCd>0||(m.nest&&m.nest
 function spawnBoss(n,type){if(CUT(type))type=CUT_TO[type];if((type==='spider'||type==='beetle'&&RHINO_OFF)&&!STUDIO&&!ARENA())return;const x=n.fx,y=n.fy,tx=Math.floor(x),ty=Math.floor(y);n.bossN++;
   const Q=type==='queen';if(Q)type=queenType();
   if(type==='beetle'&&(Q||beetles.filter(b=>!b.dead).length<2)){/* the rhino beetle is a mini boss now (design bible: Infestation zones): twice its old size, tough, and it ploughs through its own swarm's formations */const hp=Q?320:Math.round(40+20*(n.rampZ||0));let bx=tx,by=ty;/* it climbs out beside the crack, on open floor */if(!Q&&!STUDIO){let bd=1e9;for(let b2=-4;b2<=4;b2++)for(let a2=-4;a2<=4;a2++){const x2=tx+a2,y2=ty+b2,d2=Math.hypot(a2,b2);if(d2<1.5||d2>4.5||isSolid(x2,y2)||wetTile(x2,y2)||isSolid(x2+1,y2)||isSolid(x2-1,y2)||isSolid(x2,y2+1)||isSolid(x2,y2-1)||(n.cells&&!n.cells.includes(cellOf[x2+y2*W])))continue;const sc=d2+Math.hypot(x2-P.x,y2-P.y)*.15;if(sc<bd){bd=sc;bx=x2;by=y2}}burst(bx+.5,by+.5,24,'#5a4532',5)}beetles.push({nest:n,queen:Q,mini:!Q,big:Q?2.6:2,tx:bx,ty:by,x:Q?x:bx+.5,y:Q?y:by+.5,state:'walk',dx:-1,dy:0,cnt:0,hp,max:hp,plow:0,flash:0,face:0,cid:0});if(!Q&&!STUDIO){shake=Math.max(shake,.3);sfx('rumble');showBanner('RHINO BEETLE','','#e0603a')}if(Q){shake=.3;sfx('rumble');showBanner('IT\'S HERE','a giant rhino beetle · kill it to clear this zone','#e0603a')}}
-  else if(type==='centipede'&&(Q||cents.length<2)){const ns=BOSSL&&Q?8:Q?CENT_START+2:8,segs=[];for(let k=0;k<ns;k++)segs.push(newSeg(x,y));const c={nest:n,queen:Q,segs,trail:[{x,y}],hp:Q?170:70,max:Q?170:70,flash:0,recoil:0,trapped:false,region:null,tiles:new Set(),tileT:0,dir:Math.random()<.5?1:-1,food:0,stuckT:0,paintT:0,wig:0,heading:Math.atan2(P.y-y,P.x-x),emerge:Q?.9:4,barbs:true,barbHits:0,sz:BOSSL&&Q?1.55:1};cents.push(c);
+  else if(type==='centipede'&&(Q||cents.length<2)){const ns=BOSSL&&Q?8:Q?CENT_START+2:8,segs=[];for(let k=0;k<ns;k++)segs.push(newSeg(x,y));const c={nest:n,queen:Q,segs,trail:[{x,y}],hp:Q?170:70,max:Q?170:70,flash:0,recoil:0,trapped:false,region:null,tiles:new Set(),tileT:0,dir:Math.random()<.5?1:-1,food:0,stuckT:0,paintT:0,wig:0,heading:Math.atan2(P.y-y,P.x-x),emerge:Q?.9:4,barbs:true,barbHits:0,sz:BOSSL&&Q?1.55:1};cents.push(c);centBody(c);
     shake=.35;hitstop=.2;sfx('rumble');if(Q)showBanner('IT\'S HERE','kill it to clear this zone','#e0603a');rings.push({x,y,r:.3,life:1,c:'194,86,58'});rings.push({x,y,r:0,life:1.3,slow:1,c:'120,90,60'});burst(x,y,50,'#5a4532',7);return}
   else if(type==='spider'&&foes.length<7)foes.push({nest:n,home:{x,y},kind:'spider',mv:0,gait:0,vx:0,vy:0,x,y,hp:14,max:14,flash:0,shotT:2,aim:0,dir:Math.random()<.5?1:-1,h:0,r:.28});
   else if(type==='skull'&&foes.filter(f=>f.kind==='skull').length<3)foes.push({nest:n,kind:'skull',x,y,hp:55,max:55,flash:0,cd:2,st:0,mode:'walk',a:0,h:0,r:.45,cr:Math.random()<.5?1:-1});
@@ -5490,6 +5494,10 @@ function recoil(c){if(BC(c))return;if(c.recoil<=0)txt(c.segs[0].x,c.segs[0].y-1.
 
 function onBeat(){pulse=1}
 
+
+/* a centipede appears with its whole body already laid out behind the head (clearest of 8 directions), not one segment at a time */
+function centBody(c){const h=c.segs[0],step=.1,need=c.segs.length*SPACE*(c.sz||1)*(BC(c)?.74:1)+1,n=Math.ceil(need/step);let best=0,bd=-1;for(let a=0;a<8;a++){const d=a*Math.PI/4;let free=0;for(let q=1;q<=n;q++){if(isSolid(Math.floor(h.x-Math.cos(d)*q*step),Math.floor(h.y-Math.sin(d)*q*step)))break;free=q}if(free>bd){bd=free;best=d}}
+c.trail=[];for(let q=bd;q>=1;q--)c.trail.push({x:h.x-Math.cos(best)*q*step,y:h.y-Math.sin(best)*q*step});c.trail.push({x:h.x,y:h.y});c.emerge=0;layoutCent(c)}
 // ---------- the cart (#cart): your supplies ride in a handcart you push. Bank loot, buy upgrades, build bombs, refill at it ----------
 // Walk into its handles from behind to take hold; any action or a moment standing still lets go. Pushing is slower than walking.
 // Upgrades are permanent (localStorage bw_up); banked loot and cleared zones survive a death but not a reload (no save system yet).
