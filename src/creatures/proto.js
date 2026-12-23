@@ -111,7 +111,7 @@ function protoStep(e,vx,vy,dt){const x=e.x+vx*dt,y=e.y+vy*dt;e.x=x;e.y=y;pushSol
 /* the room its limbs take beside its body, tiles */
 function protoReach(e){const sp=protoSprite(e.def);return sp?sp.out/64:0}
 /* it reaches you: the blow, once an attack; true if it landed or was stopped on the shield ('guard'). With arms it takes hold instead ('held') */
-function protoHit(e,reach=.35){const sp=protoSprite(e.def),arm=sp?sp.arm:0;if(e.hit||Math.hypot(P.x-e.x,P.y-e.y)>Math.max(e.r+reach,arm/16+.3)||P.hp<=0)return 0;
+function protoHit(e,reach=.35){const sp=protoSprite(e.def),arm=sp?sp.arm:0;if(e.hit||Math.hypot(P.x-e.x,P.y-e.y)>Math.max(e.r+reach,arm/16+.3,e.r*.8+PTOUCH/* as near as the crowd spacing lets it come */)||P.hp<=0)return 0;
   if(arm&&e.st!=='go'){const g=grabTry(e);if(g===1){e.hit=1;return'held'}if(g){e.hit=1;return g}return 0}e.hit=1;return hurtPlayer(e.def.dmg,e)?'guard':1}
 /* one that hunts as part of a group: the ones that come up to him (a flyer and a spitter keep their own distance) */
 function protoPacks(e){const ok=(e.def.pack||'round')==='round'&&!e.pin&&!e.studio&&e.st!=='die'&&e.st!=='lurk'&&!/^(fly|shoot|still)$/.test(e.def.beh)&&Math.hypot(P.x-e.x,P.y-e.y)<PACK.SEE;if(!ok){e.pk=null;e.tok=0}return ok}
@@ -136,7 +136,7 @@ function protoUpdate(dt){
       if(h==='held')to('hold');else if(h){e.cd=rnd(1,1.8);to(h==='guard'?'stun':'rec')}else if(w){if(B==='charge'){shake=Math.max(shake,.3);sfx('thud');e.cd=1;to('stun')}else to('rec')}else if(e.k>e.T){e.cd=rnd(.8,1.6);to('rec')}if(B==='fly'&&e.st==='rec')e.tx=null}
     else if(e.st==='air'){const u=Math.min(1,e.k/.45),q=e.hx,ox=e.x,oy=e.y;protoStep(e,(q[0]+(q[2]-q[0])*u-ox)/Math.max(dt,1e-3),(q[1]+(q[3]-q[1])*u-oy)/Math.max(dt,1e-3),dt);e.z=u<1?4*18*u*(1-u):0;if(u>.7&&protoHit(e)==='held'){e.z=0;to('hold');continue}if(u>=1){e.z=0;e.cd=rnd(.35,.9);to('go')}}
     else if(e.pk&&!e.tok&&see){/* in a pack, waiting its turn: round to its place, watching him */packMove(e,dt,(vx,vy)=>protoStep(e,vx,vy,dt));e.h=toP}
-    else if(B==='swarm'){const wv=Math.sin(t*4+e.ph)*.8+(d<2.5?e.sd*.7:0);if(d>e.r+.25)walk(px-py*wv,py+px*wv,V);e.h=d<1.5?toP:e.h;if(e.cd<=0&&protoHit(e,.4))e.cd=.9;e.hit=0}
+    else if(B==='swarm'){const wv=Math.sin(t*4+e.ph)*.8+(d<2.5?e.sd*.7:0);if(d>e.r*.8+PBODY)walk(px-py*wv,py+px*wv,V);e.h=d<1.5?toP:e.h;const h=e.cd<=0&&protoHit(e,.4);if(h)e.cd=.9;e.hit=0;if(h==='held')to('hold')}
     else if(B==='fly'){/* a dart, a hang, another dart */if(e.tx==null||(e.tm-=dt)<=0){const a=toP+Math.PI+rnd(-1.1,1.1),r=rnd(2.4,3.6)+e.r;e.tx=P.x+Math.cos(a)*r;e.ty=P.y+Math.sin(a)*r;e.tm=rnd(.5,1.1)}const ax=e.tx-e.x,ay=e.ty-e.y,l=Math.hypot(ax,ay);if(l>.1)protoStep(e,ax/l*Math.min(V*2,l/dt),ay/l*Math.min(V*2,l/dt),dt);e.h=toP;if(e.cd<=0&&d<4.6+e.r&&see){e.T=.38;to('wind')}}
     else if(B==='shoot'){const w=d<4?-1:d>6.5?1:0;walk(w?px*w-py*.3*e.sd:-py*e.sd,w?py*w+px*.3*e.sd:px*e.sd,V);if(Math.random()<dt*.4)e.sd*=-1;e.h=toP;if(e.cd<=0&&d<9&&see){e.T=.5;to('wind')}}
     else if(B==='hop'){e.h=toP;if(e.cd<=0){e.T=.25;to('wind')}}

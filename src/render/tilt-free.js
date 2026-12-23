@@ -93,7 +93,7 @@ function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=t
   TFL.kk='bugs';if(draw.beetlesFn)for(const b of beetles)if(!b.dead)A(b.x,b.y,()=>draw.beetlesFn(1,b),2,3,1);
   if(draw.miteFn)for(const m of mDieVis())if(!(m.kind==='milli'&&!m.skin&&m.tr))A(m.x,m.y,()=>draw.miteFn(m),2,3,1)/* the death blink */;
   if(draw.miteFn)for(const m of mites){if(m.dead||!SEEN(m.x,m.y,m))continue;if(m.kind==='milli'&&!m.skin&&m.tr){tfMilli(m,A);continue}A(m.x,m.y,()=>draw.miteFn(m),2,3,1)}
-  tfStriders(A);tfAir(A);actCard(A)/* the Action icon over his head */;
+  TFL.kk='striders';tfStriders(A);tfAir(A);TFL.kk='bugs';actCard(A)/* the Action icon over his head */;
   if(typeof rollers!=='undefined')for(const e of rollers)if(SEEN(e.x,e.y,e))A(e.x,e.y+.4,()=>drawRoller(e),2,2.9,.6)/* stood on the ball's bottom (.4 below its spot), or its lower half sank into the ground */;
   /* the grass and weeds stand too, each tuft on its own, rooted where it grows, so he sorts against every blade (gDrawGrass(j,i+1,i-1) draws tile i alone; its draws are caught, not drawn) */
   TFL.kk='grass';{const R=TFL.gR,j0=Math.max(0,Math.floor(P.y-R)),j1=Math.min(H-1,Math.ceil(P.y+R)),sv=ctx,rec=[],x0=X(0),y0=Y(0),tx=X(1)-x0,ty=Y(1)-y0;
@@ -156,8 +156,8 @@ function tfEdgeS(G){if(!G.forest||!G.edgeT||!G.rect)return[];if(G.edgeTS&&G.edge
 function tfSkip(o){return TFL.one?TFL.one!==o:!!(TFL.air&&o.z>0)}
 function tfAir(A){const G=gard;if(!G)return;const u=Math.max(1,Math.round(TS/16)),one=(o,f)=>()=>{TFL.one=o;try{f()}finally{TFL.one=null}},lv=j=>NESA?gDrawLeavesN(j,u):gDrawLeaves(j);
   const card=(o,x,y,z)=>{if(!(z>0)||!gInMap(x,y))return;A(x,y,one(o,()=>lv(Math.floor(y))),.4,z+.5,.3)};
-  if(NESA)for(const d of dust)if(d.x!==-99){const k=Math.floor(d.x)+Math.floor(d.y)*W;if(k>=0&&k<N&&spore[k]>=.05)card(d,d.x,d.y,Math.max(.01,d.z))}
-  for(const L of G.leaves)card(L,L.x,L.y,L.z);for(const p of parts)if(p.gy!==undefined&&p.life>0&&gInMap(p.x,p.gy))A(p.x,p.gy,one(p,()=>{drawPart(p,SPORE.tilt);ctx.globalAlpha=1}),.4,Math.max(0,p.gy-p.y)+.5,.3)/* the plants' spore puffs: up in the air round him, bigger so they read */;for(const a of G.air||[])card(a,a.x,a.y,Math.max(.01,a.z));
+  TFL.kk='air';if(NESA)for(const d of dust)if(d.x!==-99){d._lk=1;const k=Math.floor(d.x)+Math.floor(d.y)*W;if(k>=0&&k<N&&spore[k]>=.05)card(d,d.x,d.y,Math.max(.01,d.z))}
+  for(const L of G.leaves){L._lk=3;card(L,L.x,L.y,L.z)}for(const p of parts)if(p.gy!==undefined&&p.life>0&&gInMap(p.x,p.gy))A(p.x,p.gy,one(p,()=>{drawPart(p,SPORE.tilt);ctx.globalAlpha=1}),.4,Math.max(0,p.gy-p.y)+.5,.3)/* the plants' spore puffs: up in the air round him, bigger so they read */;for(const a of G.air||[]){a._lk=2;card(a,a.x,a.y,Math.max(.01,a.z))}
   if(NESA)for(const m of mites)if(!m.dead&&m.kind==='moth'&&SEEN(m.x,m.y,m))A(m.x,m.y,one(m,()=>nesMoths(()=>true,0)),.5,1,.3,{top:1})/* moths fly over everything */}
 
 /* one tuft on its card: a black edge round its foot, so it parts from the tufts behind it (the NES trick), and the torch's warm rim down the
