@@ -1,0 +1,19 @@
+{
+  "_notes": [
+    "a plain room for the studio (Board wall): the abandoned house's inside wall over a plank floor. Not a map of the game"
+  ],
+  "W": 26,
+  "H": 22,
+  "start": [13, 13.5],
+  "supply": [13, 13.5],
+  "walls": "boards",
+  "regions": [
+    {"id": "house", "name": "House", "kind": "room", "grade": "chamber", "role": "quiet", "wing": "household", "rot": 0, "floor": "plank", "rects": [[6, 8, 14, 9]]}
+  ],
+  "ground": [],
+  "doors": [],
+  "stairs": [],
+  "drop": [],
+  "piles": [],
+  "grand": {"plat": [], "ledge": [], "up": [], "side": [], "front": [], "mass": [], "banister": [], "wells": [], "drop": 0, "foot": 0}
+}
