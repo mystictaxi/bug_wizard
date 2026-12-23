@@ -41,4 +41,9 @@ function pmGroundCells(G){const T=G.pm.assets&&G.pm.assets.tex||[],g=G.pL&&G.pL.
     for(const[x,y]of pmSamples(Ln.p))for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const xx=Math.floor(x+a),yy=Math.floor(y+b);if(xx<0||yy<0||xx>=W||yy>=H)continue;const k=xx+yy*W;if(G.path[k]){A[k]=ti+1;any=1}}}
   return any?{A,TX}:null}
 function pmGroundDraw(i0,i1,j0,j1){const G=gard;if(!G||!G.pm||G.txN===0)return;if(!G.txC){const q=G.txQ||(G.txQ=pmGroundCells(G)||0);if(!q){G.txN=0;return}G.txC=pmTexBake(W,H,q.A,q.TX,(G.pm.seed||1)%997);if(!G.txC)return}
-  ctx.save();ctx.imageSmoothingEnabled=false;const S=16,x0=Math.max(0,i0),y0=Math.max(0,j0),x1=Math.min(W-1,i1),y1=Math.min(H-1,j1);if(x1>=x0&&y1>=y0)ctx.drawImage(G.txC,x0*S,y0*S,(x1-x0+1)*S,(y1-y0+1)*S,X(x0),Y(y0),(x1-x0+1)*TS,(y1-y0+1)*TS);ctx.restore()}
+  pmSheetDraw(G.txC,i0,i1,j0,j1)}
+/* a sheet laid over a stretch of the floor */
+function pmSheetDraw(c,i0,i1,j0,j1){ctx.save();ctx.imageSmoothingEnabled=false;const S=16,x0=Math.max(0,i0),y0=Math.max(0,j0),x1=Math.min(W-1,i1),y1=Math.min(H-1,j1);if(x1>=x0&&y1>=y0)ctx.drawImage(c,x0*S,y0*S,(x1-x0+1)*S,(y1-y0+1)*S,X(x0),Y(y0),(x1-x0+1)*TS,(y1-y0+1)*TS);ctx.restore()}
+// a level indoors whose whole floor is one ground texture (L1.tex: a texture as paint.assets.tex has them), over its paving, tile by tile up to the walls
+function pmFloorDraw(i0,i1,j0,j1){const T=L1&&L1.tex;if(!T||gard)return;const F=pmFloorDraw;if(F.T!==T||F.n!==N){F.T=T;F.n=N;F.c=null}if(!F.c&&!(F.c=pmTexBake(W,H,new Uint8Array(N).fill(1),[T],7)))return;
+  for(let j=Math.max(0,j0);j<=Math.min(H-1,j1);j++)for(let i=Math.max(0,i0);i<=i1&&i<W;i++){if(solid[i+j*W]===1)continue;let e=i;while(e<i1&&e<W-1&&solid[e+1+j*W]!==1)e++;pmSheetDraw(F.c,i,e,j,j);i=e}}

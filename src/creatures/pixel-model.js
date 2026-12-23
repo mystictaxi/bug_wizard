@@ -22,7 +22,12 @@ function pmBlot(x,y,s){const v=Math.sin(x*.9+s*3.1)*Math.sin(y*1.3-s*1.7)+Math.s
 /* cx: the middle the far side darkens from; {c,band} spreads that step over band px in an ordered dither (big creatures: no hard line down the body) */const PM_BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 /* a creature's torch rim only when its body is black (Gage, Dec 23): the commonest material's lit step is near black */
 function pmBlackBody(G,ramp){const n={};let b='',bn=0;for(const m of G.M){if(!m||m==='K'||!ramp[m])continue;n[m]=(n[m]||0)+1;if(n[m]>bn){bn=n[m];b=m}}if(!b)return false;const h=ramp[b][2];return Math.max(parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16))<=0x40}
-function pmLit(G,ramp,base,rx,ry,warm,cx,keep,dith,mir){const rimOn=pmBlackBody(G,ramp);let band=0;if(cx&&typeof cx==='object'){band=cx.band||0;cx=cx.c}const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W];
+/* a creature keeps its own colour as the light goes: every step of a ramp is its lit step's hue, only darker (or lighter), so it goes from lit to its
+   shadow to black and never to another colour. A step written in another hue is given the lit one's, as bright as it was written */
+const PM_RAMPS=new WeakMap(),pmRgb=h=>[1,3,5].map(q=>parseInt(h.slice(q,q+2),16)),pmLum=c=>c[0]*.3+c[1]*.59+c[2]*.11;
+function pmShade(h,of){const c=pmRgb(h),o=pmRgb(of),l=pmLum(c),lo=pmLum(o);if(lo<1||l<1)return h;const k=Math.min(l/lo,255/Math.max(...o)),d=o.map(v=>Math.round(v*k));return Math.hypot(d[0]-c[0],d[1]-c[1],d[2]-c[2])<=10+l*.12?h:'#'+d.map(v=>v.toString(16).padStart(2,'0')).join('')}
+function pmRamp(R){let q=PM_RAMPS.get(R);if(!q){q={};for(const m in R)q[m]=R[m].map(h=>pmShade(h,R[m][2]));PM_RAMPS.set(R,q)}return q}
+function pmLit(G,ramp0,base,rx,ry,warm,cx,keep,dith,mir){const ramp=pmRamp(ramp0),rimOn=pmBlackBody(G,ramp);let band=0;if(cx&&typeof cx==='object'){band=cx.band||0;cx=cx.c}const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W];
   for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const m=G.M[x+y*G.W];if(!m)continue;let col;
     if(keep&&keep[m])col=keep[m];
     else if(m==='K'){col='#000000';if(rimOn&&base>-9&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=warm?'#d06a50':'#806bb8'}
