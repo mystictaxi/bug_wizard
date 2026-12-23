@@ -34,11 +34,11 @@ const gShroomy=T=>!T.lo&&T.lx==null&&((Math.imul((T.x*73856093)^(T.y*19349663),0
 // Sizes mixed, young (about 1 tile through) to old (2.5); two in each eight are odd: a dead snag broken off 3-5 tiles up (splintered, its top a
 // ring-marked disc at real depth round a rotten hollow, a stub or two of limb) and a trunk forking in two. Bare limbs only from 3.5 tiles up,
 // well above the wizard, forking once and fading out with the trunk.
-function gTreeSimple(T){if(T.pine)return bogPine(T);const key='s'+(T.ck||T.sd)+(T.lo?'l'+T.lo:'')+(T.dt?'d':'')+(gShroomy(T)?'m'+T.x+','+T.y:'');if(GTREE_S.has(key))return T.art=GTREE_S.get(key);
+function gTreeSimple(T){if(T.pine)return bogPine(T);const key='s'+(T.ck||T.sd)+(T.cut?'c'+T.cut:'')+(T.lo?'l'+T.lo:'')+(T.dt?'d':'')+(gShroomy(T)?'m'+T.x+','+T.y:'');if(GTREE_S.has(key))return T.art=GTREE_S.get(key);
   const rn=gRng(T.sd^0x5bd1),W0=16*8,tH=16*9,rD=16*2+4,H0=tH+rD,cx=W0/2,ay=tH,N=W0*H0,c=document.createElement('canvas');c.width=W0;c.height=H0;
   const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,Z=new Float32Array(N).fill(-1e9),V=new Float32Array(N),K=new Uint8Array(N),MS=new Uint8Array(N);
   const RT=new Uint8Array(N);let inRoot=0;/* which pixels are root: no torch rim on them (owner, Dec 9) */const put=(x,y,dep,v,k,ms)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const q=x+y*W0;if(dep<=Z[q])return;Z[q]=dep;V[q]=v;K[q]=k;MS[q]=ms?1:0;RT[q]=inRoot};
-  const vi=(T.v!=null?T.v:Math.floor(rn()*16))&15,kind=T.lo?'snag':T.dt?(((T.sd>>>3)&1)?'snag':'dtop'):vi%8===3?'snag':vi%8===6?'fork':'tree',dead=kind==='snag';
+  const vi=(T.v!=null?T.v:Math.floor(rn()*16))&15,kind=T.cut?'cut'/* a stump to sit on (src/outdoors/seats.js): the trunk sawn off T.cut px up */:T.lo?'snag':T.dt?(((T.sd>>>3)&1)?'snag':'dtop'):vi%8===3?'snag':vi%8===6?'fork':'tree',dead=kind==='snag';
   /* T.dt (owner, Dec 9: "dead trees at the top with a few branches, can look broken at the top"; the fade didn't read in the dark): the wood's own trees
      end deliberately, half broken off high up (a tall snag, splintered), half tapering to a dead point with a few bare limbs, some snapped short; no fade */
   const Lx=-.38,Lz=.72,r0=[18,10,14,13,20,8,15,12][vi%8]+rn()*2,tw=(rn()<.5?-1:1)*(.6+rn()*.4),ph=rn()*6,lob=5+Math.floor(rn()*2);
@@ -51,7 +51,7 @@ function gTreeSimple(T){if(T.pine)return bogPine(T);const key='s'+(T.ck||T.sd)+(
   const marks=()=>{const kn=[],sc=[];for(let i=0,n=2+Math.floor(rn()*3);i<n;i++)kn.push({u:(rn()-.5)*2.4,h:14+rn()*80,s:1.4+rn()*1.4});
     if(rn()<.6||dead)sc.push({u:(rn()-.5)*1.6,h1:6+rn()*20,h2:34+rn()*40,w:.18+rn()*.12});return{kn,sc}};
   const stems=[],Hs=T.lo?T.lo+rn()*6:T.dt?74+rn()*36:52+rn()*28,Ht=88+rn()*30/* dtop: where the dead point ends */,/* T.lo: a stump broken off low, the forest's south wall (owner, Dec 9) */hf=26+rn()*16;
-  stems.push({h0:0,top:kind==='snag'?(u=>Hs+Math.pow(Math.max(0,Math.sin(u*2.6+ph)),3)*14+Math.max(0,Math.sin(u*7+pL))*4):kind==='fork'?()=>hf+8:kind==='dtop'?(u=>Ht-Math.abs(u)*2):()=>1e9,
+  stems.push({h0:0,top:kind==='snag'?(u=>Hs+Math.pow(Math.max(0,Math.sin(u*2.6+ph)),3)*14+Math.max(0,Math.sin(u*7+pL))*4):kind==='fork'?()=>hf+8:kind==='dtop'?(u=>Ht-Math.abs(u)*2):kind==='cut'?()=>T.cut:()=>1e9,
     c:mainC,rl:h=>mainR(h)*(1+wob(h,pL))+burl(h,-1),rr:h=>mainR(h)*(1+wob(h,pR))+burl(h,1),zd:0,...marks()});
   if(kind==='fork'){const c0=mainC(hf),rf=mainR(hf)*.7;for(const d of[-1,1]){const sp=13+rn()*7,ld=ln*.5+(rn()-.5)*4;
     stems.push({h0:hf-4,top:()=>1e9,c:h=>c0+d*sp*(1-Math.exp(-Math.max(0,h-hf)/22))+ld*Math.max(0,h-hf)/ay,rl:h=>rf*(1-.25*Math.max(0,h-hf)/ay)*(1+wob(h,pL+d)),rr:h=>rf*(1-.25*Math.max(0,h-hf)/ay)*(1+wob(h,pR+d)),zd:d*3,d,kn:[],sc:[]})}}
@@ -71,6 +71,8 @@ function gTreeSimple(T){if(T.pine)return bogPine(T);const key='s'+(T.ck||T.sd)+(
         put(px,y,fy+S.zd,v,k,!dead&&k===1&&nz>.35&&nx<.1&&Math.sin(hgt*.21+u*4+ph)>.82&&hgt>12)}}}
   // a snag's broken top: NO cut disc, NO hollow (owner, Dec 9: "I don't want holes in the tops of trees"): the jagged splintered silhouette alone,
   // pale torn wood along it, and a crack running down the trunk from the break (in the trunk loop above)
+  if(kind==='cut'){/* the sawn top: the pale wood's flat round, rings round its heart, the bark standing as a dark rim */const S=stems[0],h=T.cut,rl=S.rl(h),rr=S.rr(h),ccx=cx+S.c(h);for(let dy=-rr-rl;dy<=rr+rl;dy+=.5)for(let dx=-rl;dx<=rr;dx+=.5){const l=Math.hypot(dx,dy)||1,d=l/((rl+rr)/2+(rr-rl)/2*dx/l);if(d>1)continue;
+    const w=d+.05*Math.sin(Math.atan2(dy,dx)*3+ph);put(ccx+dx,ay-h+dy,ay+dy+.6,d>.87?.22:.62-(((w*3.6)%1)<.3?.24:0)-(d<.12?.2:0)+(dx+dy<0?.06:0),d>.87?1:3,0)}}
   if(0){const rs=mainR(Hs),ccx=cx+mainC(Hs),cy=ay-Hs;for(let dy=-rs;dy<=rs;dy+=.5)for(let dx=-rs;dx<=rs;dx+=.5){const d=Math.hypot(dx,dy)/rs;if(d>1)continue;
     const v=d<.42?-1:.58-((d*4.5)%1<.28?.2:0)-(1-d)*.08+(dx<0&&dy<0?.06:0);put(ccx+dx,cy+dy,ay+dy,v,3,0)}}
   // limbs: bare, from the top third only (snags: a stub or two, lower), reaching up and out, tapering, forking once
@@ -80,7 +82,7 @@ function gTreeSimple(T){if(T.pine)return bogPine(T);const key='s'+(T.ck||T.sd)+(
       if(i===fi)limb(x,h,zd,fa,len*(1-t)*.75,w*.8,false);x+=Math.sin(a)*.5;h+=Math.cos(a)*.5;a*=.993}};
   if(kind==='dtop'){/* a few bare limbs high up, reaching out and up; one or two snapped short */const n=3+Math.floor(rn()*2);let s=rn()<.5?-1:1;for(let i=0;i<n;i++,s=-s){const h=Ht*(.5+.4*(i+rn()*.5)/n),sn=rn()<.35;limb(mainC(h)+s*mainR(h)*.4,h,(rn()-.5)*r0,s*(.45+rn()*.5),sn?4+rn()*4:16+rn()*14,Math.min(3.5,1.2+mainR(h)*.3),!sn)}}
   else if(dead){for(let i=0,n=T.dt?2:1+Math.floor(rn()*2);i<n;i++){const h=T.dt?Hs*(.55+.3*i)-rn()*8:26+rn()*(Hs-36),s=i%2?-1:1,lg=T.dt&&i===0;limb(mainC(h)+s*mainR(h)*.5,h,(rn()-.5)*r0,s*(lg?.6+rn()*.4:.9+rn()*.4),lg?12+rn()*8:4+rn()*5,2.2+rn()*1.2,lg)}}/* broken dead trees (T.dt): one real limb, forking, and a snapped stub */
-  else for(const S of stems.slice(kind==='fork'?1:0)){const n=kind==='fork'?2:r0<11?2:3+Math.floor(rn()*2);let s=S.d||(rn()<.5?-1:1);
+  else if(kind!=='cut')for(const S of stems.slice(kind==='fork'?1:0)){const n=kind==='fork'?2:r0<11?2:3+Math.floor(rn()*2);let s=S.d||(rn()<.5?-1:1);
     for(let i=0;i<n;i++,s=-s){const h=Math.max(S.h0+16,ay*(.42+.36*(i+rn()*.6)/n)),rw=s<0?S.rl(h):S.rr(h);limb(S.c(h)+s*rw*.3,h,(rn()-.5)*rw*1.4,s*(.5+rn()*.45),22+rn()*18,Math.min(4.5,1.5+rw*.3),true)}}
   // buttress roots: tapering ridges running out over the ground, the front ones toward you, each lit on its top and the moon's side
   inRoot=1;for(let q=0;q<lob;q++){const a=-.4+q/(lob-1)*(Math.PI+.8)+(rn()-.5)*.35,L=r0*(.9+rn()*.8),ca=Math.cos(a),sa=Math.sin(a);
@@ -89,7 +91,7 @@ function gTreeSimple(T){if(T.pine)return bogPine(T);const key='s'+(T.ck||T.sd)+(
   // shelf fungus (owner, Dec 9: "orange mushrooms growing on the sides of tree trunks", the wood is toxic): on about a quarter of the wood's own trunks, one
   // sprite (GSHROOM: three brackets stacked, each a shelf out of the bark, its top at real depth with a paler lip, a dark gill line under it), on one
   // side only, mirrored for the left. In the nests' muted umber-to-orange ramp, never fire bright; lit and rimmed with the trunk (gProp)
-  if(gShroomy(T)&&kind!=='dtop'){const fr=gRng((T.x*7919+T.y*104729)^0x3f1a7),sd=fr()<.5?-1:1,h=8+fr()*20,S=stems[0];
+  if(gShroomy(T)&&kind!=='dtop'&&kind!=='cut'){const fr=gRng((T.x*7919+T.y*104729)^0x3f1a7),sd=fr()<.5?-1:1,h=8+fr()*20,S=stems[0];
     if(h+GSHROOM.length<S.top(sd*1.4)-2){const y0=ay-h-GSHROOM.length;/* one cluster, one side only (owner, Dec 9) */
       GSHROOM.forEach((row,r)=>{const hr=h+GSHROOM.length-1-r,yy=Math.round(y0+r),c0=Math.round(cx+S.c(hr));let vx=c0;for(let x=c0;x>=0&&x<W0;x+=sd){const q=x+yy*W0;if(K[q]&&V[q]>=.12)vx=x;else if(!K[q])break}const ex=vx-sd*(sd>0?5:2);/* each row set against the bark you can see (sunk deeper on the shadowed east side) at its own height (the side away from the moon is black, so the true edge would leave it floating) */for(let c=0;c<row.length;c++){const v=GSHV[row[c]];if(v!=null)put(ex+sd*c,y0+r,ay+60,v,4,0)}})}}
   // colour: bark by light (stepped, a few specks of wear), exposed wood a step paler, moss in the green family; grime near the ground

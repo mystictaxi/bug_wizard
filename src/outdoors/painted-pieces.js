@@ -27,7 +27,7 @@ function pcWide(Q){if(Q.kind==='landmark')return true;return Q.kind!=='plant'&&Q
 function pcFillSwap(G){const L=G.pm&&G.pm.assets&&G.pm.assets.pieces||[];if(!L.length)return;const RK=PM_ROCKS(),h=(x,y,s)=>{let v=Math.imul(x*374761393+y*668265263+s,1274126177)>>>0;v^=v>>>15;return v};
   const pick=(kind,look,x,y,hand)=>{const rep=L.find(q=>q.kind===kind&&q.rep===look);if(rep||hand)return rep||null;const F=L.filter(q=>q.kind===kind&&q.fill);if(!F.length)return null;const nb=kind==='tree'?5:RK.length,r=h(x,y,77)%(nb+F.length);return r>=nb?F[r-nb]:null};
   for(const T of G.trees){const q=pick('tree','t'+pmTreeLook(G,T),T.x,T.y,T.pmAdd!=null);if(q)T.cust=q}
-  for(const R of G.rocks){if(R.crag||R.stump||R.hut||R.ruin)continue;const v=Math.max(0,RK.findIndex(r=>r[3]===R.sd)),q=pick('rock','r'+v,R.x,R.y,R.pmAdd!=null);if(q)R.cust=q}}
+  for(const R of G.rocks){if(R.crag||R.stump||R.hut||R.ruin||R.seat)continue;const v=Math.max(0,RK.findIndex(r=>r[3]===R.sd)),q=pick('rock','r'+v,R.x,R.y,R.pmAdd!=null);if(q)R.cust=q}}
 // ---- lights put down by hand: paint.items {k:'light', kind 'fire'|'glow'|'plain', x, y (its tile)}
 const PC_LIGHT={fire:[5.2,.85,'255,140,50'],glow:[3.2,.5,'120,230,200'],plain:[3,.45,'255,190,120']};/* a campfire throws a warm pool about five tiles out, strong enough to read beside his torch */
 function pcLights(add){const G=gard;if(!G||!G.pm)return;for(const it of G.pm.items||[]){if(it.k!=='light')continue;const L=PC_LIGHT[it.kind]||PC_LIGHT.plain,f=it.kind==='fire'?.9+.07*Math.sin(t*9+it.x)+.04*Math.sin(t*23+it.y)+Math.random()*.03:1;add(it.x+.5,it.y+.5-(it.kind==='fire'?.3:0),L[0]*(it.r||1)*f,L[1],L[2])}}

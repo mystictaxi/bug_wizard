@@ -24,7 +24,6 @@ Coordinates are tiles, `x` east and `y` south, from the map's top-left corner. R
 
 - `W`, `H`: the map's size in tiles.
 - `start`: where the player starts `[x, y]`; `supply`: where the supply camp stands.
-- `shelter` (optional): boxes `[[x, y, w, h], ...]` where he can sit and smoke his pipe, the cure for exhaustion (`src/player/pipe.js`).
 - `regions`: one entry per room (indoors) or area (outdoors): `{id, name, kind, grade, role, wing, rot, out, floor, rects}`
   - `id` a short name used everywhere (messages, the inspect card); `name` what it's called on screen
   - `kind` `room` or `hall`; `grade` the wall height (`chamber`, `bridge`, `arena`, `outer`)

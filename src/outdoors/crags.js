@@ -140,7 +140,7 @@ piece('waterfall',{kind:'terrain',label:'Waterfall (toxic; old crags, no map pla
 // split by a ridge into a lit west face and a shadowed east face, banded by the rock's layers (a dark crack, a pale edge under it), notched
 // along its sides, crusted with orange lichen in patches, thickest on the lit faces. Drawn flat in the NES tones with a black outline, so it
 // needs no flattening; lit like the boulders (gProp: propTone and rimLight, half the flame warmth, the forest's moon rim on top).
-function gCragArt(R){if(R.hl){const A=hlArt(R);if(A)return A}if(R.stump)return gStumpArt(R);if(R.hut)return gHutArt(R);if(R.ruin)return gRuinArt(R);if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.d*16,hm=R.ht||28,W0=fw+12,H0=fd+hm+12,cx=W0/2,gy0=H0-4-fd;
+function gCragArt(R){if(R.hl){const A=hlArt(R);if(A)return A}if(R.stump)return(R.seat?gSeatStump:gStumpArt)(R);if(R.hut)return gHutArt(R);if(R.ruin)return gRuinArt(R);if(R.cart)return R.cart;const rn=gRng(R.sd),fw=R.w*16,fd=R.d*16,hm=R.ht||28,W0=fw+12,H0=fd+hm+12,cx=W0/2,gy0=H0-4-fd;
   const c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,O=new Uint8Array(W0*H0),T=new Int8Array(W0*H0).fill(-1);
   const hs=(x,y,s)=>{const v=Math.sin(x*12.9898+y*78.233+(R.sd%997)+s*3.1)*43758.5453;return v-Math.floor(v)};
   // the slabs: spread across the footprint, back rows first, the tallest toward the middle and back
@@ -164,7 +164,7 @@ function gCragArt(R){if(R.hl){const A=hlArt(R);if(A)return A}if(R.stump)return g
   g.putImageData(id,0,0);return R.cart={c,W0,H0,ay:gy0+fd/2,hz:hm+2}}
 const CRG_SIZES=[[2,2],[3,2],[2,1],[3,1],[4,2]];
 function gDrawCrag(Rk){if(Rk.hl)return hlDrawCrag(Rk);const A=gCragArt(Rk),u=Math.max(1,Math.round(TS/16)),wx=Rk.x+Rk.w/2,wc=Rk.y+Rk.d/2,wy=Rk.y+Rk.d,dx=X(wx)-A.W0/2*u,dy=Y(wc)-A.ay*u;{const[s0,s1]=gArtSpan(A,wx);gTarget(s0,s1,wy-A.H0/16,wy,1)}
-  gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,!!Rk.stump/* bleached wood takes the cold cast, stone doesn't */,.6,undefined,Rk.stump?undefined:.5);gMoonDraw(gMoonRim(A.c,{top:1}),dx,dy,u,wx-A.W0/32,wc-A.ay/16,wy-.3)}
+  gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,!!Rk.stump&&!Rk.seat/* bleached wood takes the cold cast, stone and a tree's own bark don't */,.6,undefined,Rk.stump?undefined:.5);gMoonDraw(gMoonRim(A.c,{top:1}),dx,dy,u,wx-A.W0/32,wc-A.ay/16,wy-.3)}
 piece('crag',{kind:'prop',label:'Crag (old crags, no map places it now)',studio:['crag'],art:gCragArt,drawnBy:'gDrawCrag (src/outdoors/crags.js); laid out by crgRocks (clusters) and crgEdge (the edge), gard.crags lists them'});
 // ---- a gnarled dead tree (owner, Dec 11: "the gnarly trees should be huge big obstacle set pieces, we only need a few"; reference: a bleached
 // stump on gnarly roots). A landmark four times the player's height: a mass of thick roots heaving up out of the ground and twisting off over it

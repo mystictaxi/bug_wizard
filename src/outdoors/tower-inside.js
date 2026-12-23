@@ -5,7 +5,7 @@
 let TWKEEP=null,TWIN={chest:null};
 /* on entering: the chest on the second floor (the wading boots, unless you have them) */
 /* the bog tower's chest, set down with the map (before the floor's terrain is built) */
-function twInChestPut(){if(!TWM||!L1.chest)return;const[x,y]=L1.chest;for(let a=0;a<2;a++){const k=x+a+y*W;solid[k]=2;furn[k]=FT.CHEST;fdir[k]=1}}
+function twInChestPut(){if(!TWM||!L1.chest)return;if(L1.chair){/* a chair to rest on (src/player/pipe.js) */const k=L1.chair[0]+L1.chair[1]*W;solid[k]=2;furn[k]=FT.CHAIR;fdir[k]=2}const[x,y]=L1.chest;for(let a=0;a<2;a++){const k=x+a+y*W;solid[k]=2;furn[k]=FT.CHEST;fdir[k]=1}}
 const TWB={BACK:25/* s till a taken pair comes back */};
 function twBombPut(b){drops.push({x:b.x,y:b.y,kind:'bombs',v:2,life:1e9,twb:1})}
 function twBombTick(dt){for(const b of TWIN.bombs||[]){if(drops.some(d=>d.kind==='bombs'&&Math.hypot(d.x-b.x,d.y-b.y)<.6)){b.t=0;continue}b.t+=dt;if(b.t>=TWB.BACK&&Math.hypot(P.x-b.x,P.y-b.y)>4){b.t=0;twBombPut(b)}}}

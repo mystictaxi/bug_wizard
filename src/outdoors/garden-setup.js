@@ -185,7 +185,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   // or slumped against a boulder's foot; the turf round each cut short and the weeds cleared so the grass doesn't bury them. Drawn in the row pass
   // and lit like the rocks (gDrawSkel)
   gFeather(G,rx,ry,rw,rh);ftnCobGrass(G);if(G.streams&&G.streams.length)strmClearBanks(G);/* every edge of the grass and weeds thins out gradually, never a straight line (src: gFeather below) */
-  if(G.crag){bogPlants(G,rn);G.crags=G.rocks.filter(R=>R.crag);G.stumps=G.rocks.filter(R=>R.stump);G.huts=G.rocks.filter(R=>R.hut)}/* the crags' edge and plants; their pieces listed for inspect */
+  if(G.crag){bogPlants(G,rn);G.crags=G.rocks.filter(R=>R.crag);G.stumps=G.rocks.filter(R=>R.stump&&!R.seat);G.huts=G.rocks.filter(R=>R.hut)}/* the crags' edge and plants; their pieces listed for inspect */
   gReedClump(G);/* a tall reed never stands alone: short weeds round it, or it goes */if(G.strmId)for(let k=0;k<N;k++)if(G.strmId[k]&&G.weed)G.weed[k]=0;/* and nothing grows in a stream */
   G.skel=[];if(G.forest&&!G.crag/* no bodies in the crags */&&!G.road){const clr=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-2;a<=2;a++){const k=x+a+(y+b)*W;if(k<0||k>=N||solid[k])continue;G.grass[k]=Math.abs(a)<2&&b===0?0:Math.min(G.grass[k],1);if(G.weed)G.weed[k]=0}},
       near=(x,y)=>G.skel.some(b=>Math.hypot(b.x-x,b.y-y)<10),bad=k=>solid[k]||G.path[k]||(G.wet&&G.wet[k])||(CRY&&CRY.d[k])||(LDG&&LDG.F[k]),
@@ -193,7 +193,9 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     const RK=G.rocks.slice().sort(()=>rn()-.5);let nr=0;for(const R of RK){if(nr>=Math.round(2*G.fs))break;const x=R.x+Math.floor(R.w/2),y=R.y+R.d;if(x<rx+1||!fine(x,y,0)||near(x+.5,y))continue;G.skel.push({x:x+.5,y:y+.3,p:'slump',ch:1,fx:rn()<.5?1:-1});clr(x,y);nr++}
     const PS=['sprawl','prone','curl'];for(let q=0,tr=0;q<Math.max(3,Math.round(rw*rh/900))&&tr<2000;tr++){const x=rx+3+Math.floor(rn()*(rw-6)),y=ry+3+Math.floor(rn()*(rh-6));if(!fine(x,y,-1)||near(x+.5,y+.5))continue;G.skel.push({x:x+.5,y:y+.5,p:PS[q%3],ch:1,fx:rn()<.5?1:-1});clr(x,y);q++}}
   gLooseBones(G);/* no lying skeletons: each one is a skull and a couple of loose bones you can kick about (the abbey's own, crypt-flotsam.js) */
+  if(!G.pz)seatsLay(G);/* stumps and low rocks to rest on (src/outdoors/seats.js) */
   if(G.pz){pmPlants(G);pmWallBare(G);pmShoreClear(G);pmDeepField(G);pmEdits(G);pcFillSwap(G);pmLinesAfter(G);pmBreath(G)}/* a painted map's hand edits: trees and rocks taken out, moved or added (src/outdoors/painted.js) */
+  seatLists(G);
   // moon shadows: the high north wall throws a long band, the west wall a narrow one; trees, statues and columns throw theirs toward you
   const stamp=(x0,y0,ax,ay,a)=>{for(let y=Math.floor(y0-ay);y<=y0+ay;y++)for(let x=Math.floor(x0-ax);x<=x0+ax;x++){if(x<0||y<0||x>=W||y>=H)continue;const d=Math.hypot((x+.5-x0)/ax,(y+.5-y0)/ay);if(d<1){const k=x+y*W;G.sh[k]=Math.max(G.sh[k],a*Math.min(1,(1-d)*1.6))}}};
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const dN=y-ry+.5,dW=x-rx+.5;G.sh[x+y*W]=Math.max(dN<4?Math.pow(1-dN/4,.7):0,dW<1.8?1-dW/1.8:0)*.9}

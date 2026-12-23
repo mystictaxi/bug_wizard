@@ -135,5 +135,6 @@ function pmEdits(G){const E=G.pm&&G.pm.edits;if(!E)return;const del=new Set((E.d
   (E.add||[]).forEach((A,i)=>{const x=Math.round(A.x),y=Math.round(A.y);if(x<1||y<1||x>=W-1||y>=H-1)return;
     if(A.k==='t'){const t=pmTreeOf(G,x,y,A.v||0);t.pmAdd=i;G.trees.push(t);pmTrunk(G,t,1);for(let b=-3;b<=5;b++)for(let a=-4;a<=5;a++){const k=x+a+(y+b)*W;if(k>=0&&k<N&&Math.hypot(a,b)<1.2&&!solid[k])G.grass[k]=0}}
     else if(A.k==='r'){const RD=RK[(A.v||0)%RK.length],R={x,y,w:RD[1],d:RD[2],type:RD[0],sd:RD[3],pmAdd:i};for(let b=0;b<R.d;b++)for(let a=0;a<R.w;a++){const k=x+a+(y+b)*W;if(k<N){solid[k]=11;G.grass[k]=0;if(G.weed)G.weed[k]=0}}G.rocks.push(R)}
+    else if(A.k==='s')seatPut(G,seatOf(x,y,A.v||0,{pmAdd:i}))/* a stump or low rock to rest on (seats.js) */;
     else if(A.k==='b'){const w=(A.v||0)>=2?2:1;G.bushes.push({x,y,w,sd:((x*7919+y*104729+(A.v||0)*31)>>>0)+1,pmAdd:i});for(let a=0;a<w;a++){const k=x+a+y*W;solid[k]=11;G.grass[k]=0;if(G.weed)G.weed[k]=0}}
     else if(A.k==='c'){const Q=pcFind(G,A.id);if(Q)pcPlace(G,Q,x,y,{pmAdd:i})}})}

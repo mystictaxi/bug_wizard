@@ -6,7 +6,6 @@
 //   ev     {k:'entry'}     a named arrival spot (and his facing there)   {k:'door'}  walk onto it: to another map (to), at its arrival spot (at); lock
 //          {k:'exit',w,h}  a box he walks into: to another map             {k:'trig',w,h,act}  a box that, entered, does one thing from a fixed list:
 //                          text (a line, as a banner), pan (the view looks at a spot a moment), wave (n of a kind come in from its edges), lock / unlock a door
-//          {k:'shelter',w,h}  a box he can sit down in and smoke his pipe (src/player/pipe.js)
 //   npcs   {x,y,name,look,lines}  someone standing; come close and they say their lines in turn, a bubble over them
 //   swarm  {x,y,z}       a bug nest that sends formations down at him, its back to a north wall, tree line or cliff (src/outdoors/painted-nest.js)
 //   dz     poison mist: still puffs of the head's gas cloud (skull-burp.js) over it; it stings and tires him unless he wears the veil ring
