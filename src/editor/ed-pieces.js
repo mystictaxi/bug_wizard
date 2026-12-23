@@ -3,6 +3,9 @@
 // loading back, the plant brushes (J) and placed lights. Codes: 't3' tree look, 'r2' rock, 'b1' bush, 'c:<id>' his own picture, 'L:fire' a light.
 ED.pick={tree:'t-1',rock:'r-1',bush:'b0',prop:null,plant:null,light:'L:fire'};ED.pcTab='tree';ED.plK='pg';ED.plD=3;ED.plR=0;ED.th=new Map();
 ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['piece','Prop','K'],['plant','Plants','J']);ED_SIDEB.push(['pcs','Props']);
+/* Gage: picking Tree, Rock or Plants on the left opens straight to its own pictures (no second pick of the kind in the panel); Prop holds the rest (bushes, objects, lights) */
+const ED_PCOWN={tree:'tree',rock:'rock',plant:'plant'};Object.assign(ED_TOOLPANEL,{tree:'pcs',rock:'pcs'});
+{const t0=edTool;edTool=function(t){const was=ED.tool;if(ED_PCOWN[t])ED.pcTab=ED_PCOWN[t];else if(t==='piece'&&Object.values(ED_PCOWN).includes(ED.pcTab))ED.pcTab='bush';t0(t);if(t!==was&&ED.side==='pcs'&&(ED_PCOWN[t]||t==='piece'||ED_PCOWN[was]||was==='piece'))edSideDraw()}}
 const ED_PCK=[['tree','Trees'],['rock','Rocks'],['bush','Bushes'],['prop','Objects'],['plant','Plants'],['light','Lights']],
   ED_LIGHTS=[['fire','Campfire'],['glow','Glow caps']],ED_PLK=[['pg','Grass'],['pr','Reeds'],['pf','Flowers, weeds'],['pm','Broad leaves']];
 const edPcs=()=>edAssets().pieces||(edAssets().pieces=[]),edPc=id=>edPcs().find(q=>q.id===id)||null;
@@ -62,9 +65,10 @@ ED_DRAW.push((g,X,Y,z,d,RV)=>{const F=ED.fill&&ED.fill.W===d.W?ED.fill:null;
   for(const p of F.lights){if(RV&&!ED.peek&&p!==ED.sel)continue;g.fillStyle=p.it.kind==='glow'?'#3ad0b0':'#f08828';g.strokeStyle=p===ED.sel?'#ffcf5a':'#000';g.lineWidth=2;g.beginPath();g.arc(X(p.x+.5),Y(p.y+.5),Math.max(4,z*.35),0,7);g.fill();g.stroke()}});ED_DRAW[ED_DRAW.length-1].live=1;
 // ---- the panel
 ED_PANELS.pcs={title:'Props',html(){if(ED.up)return edUpHtml();const kind=ED.pcTab,cur=ED.pick[kind],Q=cur&&cur.startsWith('c:')&&edPc(cur.slice(2)),sw=ED.tool==='select'&&ED.sel;
-  return`<div class="row">${ED_PCK.map(([k,n])=>`<button data-x="tab" data-k="${k}"${k===kind?' class="on" style="border-color:#c9a14a"':''}>${n}</button>`).join('')}</div>
+  const tabs=ED_PCOWN[ED.tool]?[]:ED.tool==='piece'?ED_PCK.filter(([k])=>!Object.values(ED_PCOWN).includes(k)):ED_PCK;
+  return`<div class="row">${tabs.map(([k,n])=>`<button data-x="tab" data-k="${k}"${k===kind?' class="on" style="border-color:#c9a14a"':''}>${n}</button>`).join('')}</div>
   ${kind==='plant'?edPlantHtml():''}
-  <p class="note">${sw?'Click one to swap the selected prop for it.':kind==='tree'?'G puts the picked tree down, K whatever this tab has picked.':kind==='rock'?'B puts the picked rock down.':kind==='light'?'K puts a light down. Select it to move it; Delete removes it.':'K puts the picked prop down.'}</p>
+  <p class="note">${sw?'Click one to swap the selected prop for it.':kind==='tree'?'G puts the picked tree down.':kind==='rock'?'B puts the picked rock down.':kind==='light'?'K puts a light down. Select it to move it; Delete removes it.':'K puts the picked prop down.'}</p>
   <div class="grid">${edPal(kind).map(([c,n])=>`<button data-x="pick" data-c="${c}"${c===cur?' class="on"':''} title="${edEsc(n)}"><canvas data-th="${c}" width="52" height="52"></canvas><span>${edEsc(n)}</span></button>`).join('')}</div>
   ${kind==='light'?'':`<div class="row"><button data-x="load">Load your own PNG…</button>${cur&&!/^[tr]-1$/.test(cur)&&!Q?`<button data-x="exp">Export picked</button>`:''}</div>`}
   ${Q?edPcHtml(Q):''}`},
