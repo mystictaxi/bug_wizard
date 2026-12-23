@@ -1,5 +1,5 @@
 // PAINTED MAP PLAY (the editor's Play tools, src/editor/ed-play.js): paint.play = {nests, picks, ev, npcs, face, wild} and the danger layer dz.
-//   nests  {x,y,k,n,r,tm}  n creatures of kind k round x,y, each with a territory r tiles (src/creatures/territory.js) and a temper:
+//   nests  {x,y,k,n,r,tm,re,rt}  n creatures (re: hatch again forever, rt seconds after one is gone) of kind k round x,y, each with a territory r tiles (src/creatures/territory.js) and a temper:
 //          hostile (as they are), calm (leaves him be till it's hurt: m.calm), harmless (never hurts him: e.harmless, read by hurtPlayer)
 //   picks  {x,y,k,in}      a thing lying to take: oil (mana), bombs, tonic (drops[]), any gear (GEAR_IT id, into the bag: gearGive), or a chest
 //                          (the abbey's stone chest, furniture CHEST) holding one of those; walk into it and it opens
@@ -22,7 +22,12 @@ function pmFreeNear(x,y,r){for(let i=0;i<24;i++){const a=Math.random()*6.283,d=i
 function pmTemper(e,tm,r,x,y){e.terr={x,y,r};const bug=mites.includes(e);if(bug)e.scout=true;
   if(tm==='calm'){if(bug)e.calm=e.hp||1/* any hurt wakes it (creatures-update.js) */;e.harmless=2/* no calm of its own: harmless till hurt (hurtBogFoe) */}
   if(tm==='harmless'){e.harmless=1;if(bug)e.calm=-1/* never woken */}}
-function pmNestsPlace(){const P=pmPlay();if(!P)return;for(const q of P.nests||[])for(let i=0;i<(q.n||1);i++){const[x,y]=pmFreeNear(q.x,q.y,Math.min(2.5,q.r*.4));for(const e of pmMake(q,q.k,x,y))pmTemper(e,q.tm,q.r||6,q.x,q.y)}}
+function pmNestsPlace(){const P=pmPlay();PMN.length=0;if(!P)return;for(const q of P.nests||[]){const N={q,live:[],t:0};PMN.push(N);for(let i=0;i<(q.n||1);i++)pmNestOne(N)}}
+function pmNestOne(N){const q=N.q,[x,y]=pmFreeNear(q.x,q.y,Math.min(2.5,q.r*.4));for(const e of pmMake(q,q.k,x,y)){pmTemper(e,q.tm,q.r||6,q.x,q.y);N.live.push(e)}}
+/* a nest set to come back forever: once one of its creatures is gone, another hatches q.rt seconds later, while he is not standing on the nest */
+const PMN=[];
+function pmNestTick(dt){if(!PMN.some(N=>N.q.re))return;pmNestTick.c=(pmNestTick.c||0)+dt;if(pmNestTick.c<.5)return;const st=pmNestTick.c;pmNestTick.c=0;const F=new Set(pmFoesNow());
+  for(const N of PMN){if(!N.q.re)continue;N.live=N.live.filter(e=>F.has(e)&&!(e.hp<=0)&&!e.dead);if(N.live.length>=(N.q.n||1)){N.t=0;continue}N.t+=st;if(N.t>=(N.q.rt??20)&&Math.hypot(P.x-N.q.x,P.y-N.q.y)>4){N.t=0;pmNestOne(N)}}}
 // pickups: oil, bombs and kits are drops; gear lies as its own icon (d.gear); a chest is the stone chest, its thing hidden in it
 const PMP_DROP={mana:{kind:'mana',v:40},bombs:{kind:'bombs',v:2},kit:{kind:'kit'}};
 function pmDropOf(k,x,y){if(PMP_DROP[k])return{...PMP_DROP[k],x,y,life:1e9};if(GEAR_IT[k])return{kind:'gear',gear:k,x,y,life:1e9};return null}
@@ -75,4 +80,4 @@ function pmGoMap(name,at){if(pmGoMap.busy)return;pmGoMap.busy=1;const keep={hp:P
     playPainted(d);P.hp=keep.hp;P.mana=keep.mana;charges=keep.charges;P.kits=keep.kits;P.tired=keep.tired;Object.assign(GEAR,keep.G);updBtns&&updBtns()})}
 // at the map's build (reset) and again after a death (death-reset): his facing, the nests, the things, the people, the mist
 function pmPlayReset(){if(!gard||!gard.pm||STUDIO)return;PMCAM=null;const P_=pmPlay();if(P_&&P_.face!=null)P.d8=P_.face;for(const q of(P_&&P_.ev)||[])q._s=null;pmNestsPlace();pmPicksPlace();pmNpcsPlace();pmDangerGas()}
-function pmPlayTick(dt){if(!gard||!gard.pm)return;pmChestTick(dt);pmNpcTick(dt);pmEvTick(dt)}
+function pmPlayTick(dt){if(!gard||!gard.pm)return;pmChestTick(dt);pmNpcTick(dt);pmNestTick(dt);pmEvTick(dt)}
