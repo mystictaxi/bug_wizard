@@ -22,7 +22,7 @@ function limbRead(L){if(!Array.isArray(L))return[];const n=(v,a,b,f)=>isFinite(+
 const LIMB_ARM={still:[[0,.6,-.8],[.4,.05,-.9]],fore:[[.15,.45,-.9],[.55,-.15,-.75]],back:[[-.5,.4,-.75],[.15,.05,-1]],wind:[[-.3,.75,.6],[.15,.3,.95]],strike:[[.9,.4,.1],[1,-.2,-.1]],hold:[[.75,.65,0],[.7,-.75,-.1]]};
 const LIMB_STEP=[0,1,0,-1];/* the walk's four beats */
 /* the pose a creature is in: [the legs' step -1, 0, 1, or in the air its wings' beat; the arms' pose ('' as the legs step); 1 in the air] */
-function limbPose(e){return[e.air?Math.floor(t*7+(e.ph||0))&2?-1:1:e.mv||e.st==='rush'?LIMB_STEP[Math.floor(e.fr||0)&3]:0,e.st==='wind'?'wind':e.st==='rush'||e.st==='air'?'strike':e.st==='hold'?'hold':'',e.air?1:0]}
+function limbPose(e){return[e.air?Math.floor(t*7+(e.ph||0))&2?-1:1:e.mv||e.st==='rush'?LIMB_STEP[Math.floor(e.fr||0)&3]:0,e.st==='wind'?'wind':e.st==='rush'||e.def&&e.def.snake&&e.sT>t/* a snake spits with a bite: its jaws stay open as it goes */||e.st==='air'?'strike':e.st==='hold'?'hold':'',e.air?1:0]}
 /* legs keep up with the body: on one taller than LIMB_TALL art px they are drawn longer in proportion, and a little stouter, so a tall creature isn't
    left shuffling on a short one's feet. From LIMB_LONG up a pair walks with a knee (limbStride) */
 const LIMB_TALL=22,LIMB_LONG=7;
@@ -64,7 +64,7 @@ const handR=l=>(l.hs||l.thick)/2,clawWide=r=>Math.max(1,Math.round(r*.36));
 /* how far out to its side a limb sits on a body drawn from the side */const limbOut=(l,F)=>l.w==null?Math.min(F.W*.25,5*(l.big||1)):l.w*F.W/2;
 /* the creature whole: its body's drawing for this facing (v 0-4: S to N) with its limbs behind and in front of it. The grid is wider and taller than the
    body by the limbs' reach, sp.foot rows of it below the ground line */
-function limbGrid(sp,v,step,arm,air){if(sp.sheet)return sp.sheet[v*sp.sheetN+mshCol(step,arm,air,sp.sheetN)];const key=v+'|'+step+'|'+arm+'|'+(air||0),beat=step;if(air)step=0;/* its legs hang while it flies */let G=sp.LG.get(key);if(G)return G;const bow=sp.bow&&(arm==='strike'||arm==='hold')?sp.bow:null,B=sp.G[v],Bd=bow?bowGrid(sp,v):B,L=sp.limbs,ang=sp.side[v]?0:PM_ANG[v],ca=Math.cos(ang),sa=Math.sin(ang),
+function limbGrid(sp,v,step,arm,air){if(sp.sheet)return sp.sheet[v*sp.sheetN+mshCol(step,arm,air,sp.sheetN)];const key=v+'|'+step+'|'+arm+'|'+(air||0),beat=step;if(air)step=0;/* its legs hang while it flies */let G=sp.LG.get(key);if(G)return G;const bow=sp.bow&&(arm==='strike'||arm==='hold')?sp.bow:null,B=(arm&&sp.GO||sp.G)[v],Bd=bow?bowGrid(sp,v):B,L=sp.limbs,ang=sp.side[v]?0:PM_ANG[v],ca=Math.cos(ang),sa=Math.sin(ang),
     legs=L.filter(l=>l.k==='legs'),up=legs.length?Math.max(...legs.map(l=>l.len)):0,mg=Math.ceil(Math.max(0,...L.map(limbFar))+Math.max(0,sp.G[sp.front].W-B.W)/2)+(bow?Math.ceil(B.H*Math.sin(bow.a)):0),foot=sp.foot,
     Wd=B.W+mg*2,gr=mg+B.H-1+up/* the ground's row */,Hd=gr+1+foot,n=Wd*Hd,cx=mg+(B.W-1)/2,dip=bow&&bow.c?bow.c:step&&up>=11?1:0/* on long legs it sinks a pixel into each step; no more than that, or it bounces */,M=new Array(n).fill(''),S=new Uint8Array(n);
   /* a limb on its own, before it is laid down: its cells, tones (the underside in shadow) and where it joins the body */

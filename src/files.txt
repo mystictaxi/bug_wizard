@@ -244,6 +244,7 @@ creatures/limbs.js
 creatures/balls.js
 creatures/spit.js
 creatures/snake.js
+creatures/snake-head.js
 creatures/attacks.js
 creatures/monster-sheet.js
 creatures/pack.js

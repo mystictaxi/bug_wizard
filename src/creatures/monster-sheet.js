@@ -13,7 +13,7 @@ const mshNames=d=>{const w=protoWay(d),L=MSH.nm.slice();if(w==='fly'){L[1]='wing
 function mshKey(ramps){const K={'#000000':['K',0]},R={},add=(m,r)=>{let on=0;for(const s of[2,1])if(!K[r[s]]){K[r[s]]=[m,s];on=1}if(on)R[m]=r};let i=0;for(const q of ramps)for(const m in q)add('m'+i++,pmRamp(q)[m]);
   for(const[p]of PR_PAL)add('p'+p.slice(1),['#0a0a14',pmDim(p),p,p]);return{K,R}}
 /* its drawings for a facing: with limbs, a grid a pose; without any it only has the one */
-const mshGrid=(sp,v,[step,arm,air])=>sp.limbs.length||sp.sheet?limbGrid(sp,v,step,arm,air):sp.G[v];
+const mshGrid=(sp,v,c)=>protoGrid(sp,v,c);
 function mshCanvas(d){const sp=protoSprite(d);if(!sp)return null;const sw=monSwap(d.col),cols=mshCols(d),G=PR_ROWS.map((_,v)=>cols.map(c=>mshGrid(sp,v,c))),all=G.flat(),{K,R}=mshKey([...new Set(all.map(g=>g.ramp))].map(r=>monRamp(r,sw))),
     [hw,up,dn]=all.reduce(([a,b,c],g)=>{for(let k=0;k<g.M.length;k++)if(g.M[k]){const x=k%g.W-(g.W>>1),y=(k/g.W|0)-(g.H-sp.foot);a=Math.max(a,x+1,-x);b=Math.max(b,-y);c=Math.max(c,y+1)}return[a,b,c]},[23,0,0])/* how far it reaches to a side, above the ground and below it */,cw=2*(hw+1),ch=8*Math.ceil(Math.max((up+1)/7,dn+1,6)),foot=ch/8,c=document.createElement('canvas');c.width=cw*cols.length;c.height=ch*5+MSH.strip;const g=c.getContext('2d');
   G.forEach((L,v)=>L.forEach((q,i)=>{const ramp=pmRamp(monRamp(q.ramp,sw)),ox=i*cw+cw/2-(q.W>>1),oy=(v+1)*ch-foot-(q.H-sp.foot);for(let y=0;y<q.H;y++)for(let x=0;x<q.W;x++){const m=q.M[x+y*q.W];if(!m)continue;g.fillStyle=m==='K'?'#000000':ramp[m][Math.max(1,Math.min(2,q.S[x+y*q.W]))];g.fillRect(ox+x,oy+y,1,1)}}));
