@@ -2631,7 +2631,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'ce3fb7af',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'06f03bf1',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -11705,8 +11705,10 @@ function gBushArt(Bu){if(Bu.art)return Bu.art;const rn=gRng(Bu.sd),W0=Bu.w*16+10
   return Bu.art={fr,W0,H0}}
 // tall weeds: a few long stalks standing out of the grass, seed heads and ragged leaves; one sprite per bend, like the grass
 let GWS=null;
+/* each plant's heights, entry by entry (the same shape grown shorter or taller) */const GPH=[1,.8,1.2,.9,1.1];
+const gKindSeed=k=>[...k].reduce((h,c)=>(h*31+c.charCodeAt(0))%9973,7);
 function gWeedSpr(){if(GWS)return GWS;const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
-  GWS=[];for(let v=0;v<5;v++){const rn=gRng(v*7919+31),n=3+Math.floor(rn()*3),st=[];for(let q=0;q<n;q++){const sx=Math.round((rn()-.5)*10);st.push({x:sx,dy:Math.round(rn()*4*(1-Math.abs(sx)/6)),h:(15+rn()*10)*.62,l:(rn()-.5)*.4,c:rn(),head:v<3?(rn()<.7?1:2):0,lf:1+Math.floor(rn()*3)})}
+  GWS=[];for(let v=0;v<5;v++){const rn=gRng(31)/* one plant, one shape (Gage, Dec 22): the five differ only in height */,hs=GPH[v%GPH.length],n=3+Math.floor(rn()*3),st=[];for(let q=0;q<n;q++){const sx=Math.round((rn()-.5)*10);st.push({x:sx,dy:Math.round(rn()*4*(1-Math.abs(sx)/6)),h:(15+rn()*10)*.62*hs,l:(rn()-.5)*.4,c:rn(),head:rn()<.7?1:2,lf:1+Math.floor(rn()*3)})}
     const row=[];for(let b=-4;b<=4;b++){const a=b/4*.9,c=document.createElement('canvas');c.width=40;c.height=30;const g=c.getContext('2d'),P=(x,y,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),1,1)};
       for(const S of st){let x=20+S.x,y=29-S.dy;const L=Math.round(S.h);for(let s=0;s<L;s++){const f=s/L,ang=S.l*f+a*Math.pow(f,1.6)*(.8+S.c*.4);P(x,y,s<3?'#0a1410':f>.85?'#2a4434':'#1a2c26');
           if(s>3&&s<L-4&&s%Math.round(L/(S.lf+1))===0){const sd=(s>>2)%2?1:-1;P(x+sd,y,'#1e3a2e');P(x+sd*2,y+1,'#1e3a2e');P(x+sd*3,y+2,'#163026')}// a ragged leaf
@@ -11726,7 +11728,7 @@ function gPlantSpr(){if(GPS)return GPS;const tint=(c,col)=>{const d=document.cre
   const W5=gWeedSpr();GPS=[];
   const ST='#132620',SB='#1a2e27',LF='#1c3a30',LT='#28503e',DK='#0b1814';
   for(let v=0;v<GPK.length;v++){const[kind,fcn]=GPK[v].split(':'),FL=fcn&&GFLW[fcn];if(kind==='weed'){GPS.push({row:W5[v],w:40,h:30,ax:20,ay:29});continue}
-    const rn=gRng(v*104729+17),dim={fern:[40,20],reed:[30,48],fox:[26,42],thistle:[26,28],dock:[34,22],sprig:[16,10],umbel:[34,54],bell:[30,36],clover:[26,10],burdock:[56,34],butterbur:[56,40],thrift:[20,18],bane:[22,24]}[kind],rsc=kind==='reed'&&v>=27?[.72,.48,1.32,.6][GPK.slice(27,v).filter(k=>k==='reed').length]||1:1/* reeds: young shoots to tall old stands (owner, Dec 9: more heights) */,w=dim[0],h=Math.round(dim[1]*(rsc>1?rsc:1)),ax=w>>1,ay=h-1-({burdock:12,dock:8,fox:3,umbel:3,bell:2,butterbur:3}[kind]||0);// room below the root for what lies toward you
+    const rn=gRng(gKindSeed(kind)*104729+17)/* one plant, one shape (Gage, Dec 22): every entry of a kind grows the same, its colour and height apart */,hs=kind==='reed'?1:GPH[GPK.slice(0,v).filter(k=>k.split(':')[0]===kind).length%GPH.length],dim={fern:[40,20],reed:[30,48],fox:[26,42],thistle:[26,28],dock:[34,22],sprig:[16,10],umbel:[34,54],bell:[30,36],clover:[26,10],burdock:[56,34],butterbur:[56,40],thrift:[20,18],bane:[22,24]}[kind],rsc=kind==='reed'&&v>=27?[.72,.48,1.32,.6][GPK.slice(27,v).filter(k=>k==='reed').length]||1:1/* reeds: young shoots to tall old stands (owner, Dec 9: more heights) */,w=dim[0],h=Math.round(dim[1]*Math.max(1,rsc,hs)),ax=w>>1,ay=h-1-({burdock:12,dock:8,fox:3,umbel:3,bell:2,butterbur:3}[kind]||0);// room below the root for what lies toward you
     // the plant's parts, fixed per variant; the bend only leans them
     const parts=[];if(kind==='fern')for(let q=0;q<6+Math.floor(rn()*3);q++)parts.push({a:-1.35+q/(5.5)*2.7+(rn()-.5)*.2,l:9+rn()*6,dr:.5+rn()*.4});
     else if(kind==='reed')for(let q=0;q<7+Math.floor(rn()*4);q++)parts.push(v<27?{x:Math.round((rn()-.5)*12),l:(26+rn()*20)*.6,lean:(rn()-.5)*.25,head:q<2&&rn()<.8}:{x:Math.round((rn()-.5)*12),l:(26+rn()*20)*.6*rsc*(.7+rn()*.3),lean:(rn()-.5)*.25,head:q<2&&rn()<(rsc<.6?.2:.8)});
@@ -11741,6 +11743,7 @@ function gPlantSpr(){if(GPS)return GPS;const tint=(c,col)=>{const d=document.cre
     else if(kind==='bane')for(let q=0;q<1+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*8),l:12+rn()*7,lean:(q%2?1:-1)*(.2+rn()*.3)});// bane: a stiff stalk hung with sickly yellow-green bells, purple-spotted
     else if(kind==='clover')for(let q=0;q<5+Math.floor(rn()*3);q++)parts.push({x:Math.round((rn()-.5)*18),y:Math.floor(rn()*4),f:rn()<.3});// clover: low trefoils, a few round heads
     else for(let q=0;q<3+Math.floor(rn()*2);q++)parts.push({x:Math.round((rn()-.5)*8),l:4+rn()*4,lean:(rn()-.5)*.6});
+    if(hs!==1)for(const p of parts)if(p.l)p.l*=hs;/* its height */
     for(const p of parts)if(p.x!==undefined&&p.dy===undefined)p.dy=Math.round(rn()*5*Math.max(0,1-Math.abs(p.x)/(w*.4)));// stems rise from a patch of ground, not a line
     const row=[];for(let b=-4;b<=4;b++){const A=b/4*(kind==='reed'?.9:.7),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),P=(x,y,col)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=w||y>=h)return;g.fillStyle=col;g.fillRect(x,y,1,1)};
       const FC=(x,y,col)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=w||y>=h)return;g.clearRect(x,y,1,1)/* over a drawn pixel it would blend to opaque and lose its flower mark */;g.fillStyle=col.startsWith('#')?'rgba('+parseInt(col.substr(1,2),16)+','+parseInt(col.substr(3,2),16)+','+parseInt(col.substr(5,2),16)+',.996)':col.replace('rgb(','rgba(').replace(')',',.996)');g.fillRect(x,y,1,1)},
