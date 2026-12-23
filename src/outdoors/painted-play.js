@@ -13,9 +13,9 @@
 const PMP={talkR:2.4,talkT:3.4,pan:[.7,1.6]/* s: the view's swing out, its hold */,gasGap:1.3/* tiles between mist puffs */,chunk:6/* tiles: the mist is drawn in pieces this size (each its own cloud) */};
 // the nest kinds: the creatures in the game, made the way the monster arena makes them (ARN_KINDS, arenaPut: src/modes/arena.js), and the
 // creatures Gage made from a picture (src/creatures/proto.js), each nest carrying its whole def (they live in his browser): [kind, label]
-function pmNestKinds(){const L=ARN_KINDS[0][1].map(k=>[k[0],k[1]]);for(const d of(typeof PRL!=='undefined'&&PRL)||[])L.push(['@'+d.id,d.name||'my creature']);return L}
+function pmNestKinds(){const L=ARN_KINDS[0][1].map(k=>[k[0],k[1]]);for(const d of(typeof PRL!=='undefined'&&PRL)||[])L.push(['@'+d.id,d.name||'my creature']);for(const v of MON.vars)L.push(['~'+v.id,v.name]);return L}
 /* everything that fights, to tell the new ones from the old */const pmFoesNow=()=>[...mites,...ghouls,...bogFoes()];
-function pmMake(q,k,x,y){const was=new Set(pmFoesNow());if(k[0]==='@'&&q.def)protoSpawn(q.def,x,y);else arenaPut(k,[x,y]);return pmFoesNow().filter(e=>!was.has(e))}
+function pmMake(q,k,x,y){const was=new Set(pmFoesNow());if(k[0]==='@'&&q.def)protoSpawn(q.def,x,y);else if(k[0]==='~'){const v=monReadVar(q.mon)||MON.vars.find(v=>v.id===k.slice(1));if(v)arenaPut(v.base,[x,y]);return pmFoesNow().filter(e=>!was.has(e)&&(monDress(e,v),1))}else arenaPut(k,[x,y]);return pmFoesNow().filter(e=>!was.has(e)&&(monDress(e),1))}
 /* the map's own data: a painted wood's, or an interior's */const pmDoc=()=>gard&&gard.pm||INM&&L1.paint||null,pmPlay=()=>{const D=pmDoc();return D&&D.play||null};
 const pmWild=()=>{const P=pmPlay();return!P||(P.wild??(P.nests&&P.nests.length?0:1))};
 // free ground near a spot, for a creature or a thing (not in a wall, a rock or a pond)
