@@ -170,7 +170,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/sconces-decor-art.js` | 34 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
 | `levels/l1-build.js` | 176 | genL1, genL10, l1Spores, l1Tick |
 | `world/stairs-rails.js` | 39 | FLIGHT_RISE, l1Lift, drawRail, drawRail0, drawL1Flights |
-| `fx/flame-stream.js` | 104 | FJ, FIRE4, fjHash, fjN, nozCarry, fjReset, fjStep, FJ_ME, fjRender, torchFire, fjDraw, FJ_CARD |
+| `fx/flame-stream.js` | 111 | FJ, FIRE4, fjHash, fjN, nozCarry, fjReset, fjStep, FJ_ME, fjRender, WZF, wizFlame, torchFire, fjDraw, FJ_CARD |
 | `fx/kill-pop.js` | 9 | KPOP, killPop, foeKillCheck |
 | `fx/flame-hit.js` | 14 | FH_HOLD, flameLit, fhTint |
 | `fx/flame-splash.js` | 18 | FLS, flSplash, flSplashQueue, drawFlSplash, flSplashOne |
