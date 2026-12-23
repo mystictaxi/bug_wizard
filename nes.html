@@ -1246,7 +1246,7 @@ function apRails(){const a=abFront();if(!a)return AP_RAILS;if(apRails.c&&apRails
   t.sort((p,q)=>p[1]-q[1]||p[0]-q[0]);const L=t.length?[t.shift()]:[];while(t.length){const[lx,ly]=L[L.length-1],i=t.findIndex(([x,y])=>Math.abs(x-lx)+Math.abs(y-ly)===1);if(i<0)break;L.push(t.splice(i,1)[0])}
   const m=2*a.cx-1;apRails.L=L1;return apRails.c=[L,L.map(([x,y])=>[m-x,y])]}
 /* the swarm test room: one bare hall, a nest in the middle, nothing else */
-const L1SW=levelIn({"W":78,"H":72,"start":[39.5,60.5],"supply":[10.5,60.5],"regions":[{"id":"arena","name":"Swarm room","kind":"room","grade":"arena","role":"quiet","wing":"center","rot":1,"rects":[[6,8,66,56]]}],"ground":[],"doors":[],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0}});
+const L1SW=levelIn({"W":42,"H":38,"start":[21.5,28.5],"supply":[8.5,28.5],"regions":[{"id":"arena","name":"Swarm room","kind":"room","grade":"arena","role":"quiet","wing":"center","rot":1,"rects":[[6,8,30,24]]}],"ground":[],"doors":[],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0}});
 const L1UP=levelIn({"W":62,"H":26,"start":[23,19.5],"supply":[23,19.5],"regions":[{"id":"upgrades","name":"Upgrade room","kind":"room","grade":"arena","role":"quiet","wing":"center","rot":1,"rects":[[6,8,34,14]]},{"id":"storew","name":"Store","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"rects":[[6,1,10,6]]},{"id":"storee","name":"Store","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"rects":[[30,1,10,6]]},{"id":"hidden","name":"Hidden cell","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"rects":[[21,2,6,5]]},{"id":"loft","name":"Loft","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"rects":[[48,6,12,11]]}],"ground":[],"doors":[[7,7,2,1,"wood",null,{"flat":1,"low":1}],[12,7,3,1,"wood"],[31,7,3,1,"locked",null,{"low":1}],[37,7,2,1,"iron"]],"crumble":[{"at":[23,7],"w":2,"kind":"wall"},{"at":[11,16],"w":2,"h":1,"kind":"heap"}],"ladders":[{"at":[19,8],"to":[53,11]}],"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0}});const L1TW=levelIn({"W":40,"H":24,"start":[11,16.55],"supply":[11,16.55],"regions":[{"id":"tw_ground","name":"Tower","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"floor":"flag","rects":[[7,8,8,1],[6,9,10,1],[5,10,12,4],[6,14,10,1],[7,15,8,1],[10,16,2,1]]},{"id":"tw_upper","name":"Tower, second floor","kind":"room","grade":"chamber","role":"quiet","wing":"center","rot":1,"floor":"plank","rects":[[25,8,8,1],[24,9,10,1],[23,10,12,4],[24,14,10,1],[25,15,8,1]]}],"ground":[],"doors":[],"ladders":[{"at":[10,8],"dx":0.5,"to":[28,14]},{"at":[28,8],"dx":0.5,"out":"bog"}],"chest":[28,11],"leave":{"rect":[10,16,2,1],"to":"bog"},"stairs":[],"drop":[],"piles":[],"grand":{"plat":[],"ledge":[],"up":[],"side":[],"front":[],"mass":[],"banister":[],"wells":[],"drop":0,"foot":0},"bombs":[[13,14],[31,13]],"milli":[7,9,8,6,6],"slits":[[8,8],[13,8],[26,8],[31,8]],"diag":1});let TWM=false,QTM=false;/* inside the bog's old tower *//* the upgrade test room (src/modes/upgrade-room.js) */
 let L1=L1MAIN,SWR=false,UPGM=false,APM=false,apBar=null;
 const apIn=(x,y)=>!APM||!L1.bar||(x>L1.bar.x0+.5&&x<L1.bar.x1-.5&&y<L1.bar.y1-.5);// inside the approach's fence
@@ -1760,7 +1760,7 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
     for(const d of doors)for(let q=0;q<d.w;q++){const x=d.horiz?d.x+q:d.x,y=d.horiz?d.y:d.y+q;dm[x+y*W]=1;if(d.horiz)dhH[x+y*W]=wallH[(d.x-1)+d.y*W]||4;for(let p=-2;p<=2;p++)d.horiz?setc(x,y+p):setc(x+p,y)}
     for(const hh of hearths)for(let b=1;b<=2;b++)for(let a=0;a<(hh.wide||2);a++)setc(hh.tx+a,hh.ty+b);
     for(const[px,py]of keep)for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)setc(Math.floor(px)+a,Math.floor(py)+b);
-    for(const q of(CARTM?NEST_KEEP:[])){const R=q.R+1.5;for(let b=-Math.ceil(R);b<=R;b++)for(let a=-Math.ceil(R);a<=R;a++)if(a*a+b*b<=R*R)setc(q.x+a,q.y+b)}
+    for(const q of(CARTM?NEST_KEEP:[])){for(let y=q.y-3;y<=q.y1+1;y++)for(let x=Math.floor(q.x-q.hw)-1;x<=q.x+q.hw+1;x++)setc(x,y)}
     const STY=r=>r.id==='yard'?'cobble':r.wing==='guard'?'masonry':r.kind==='hall'?'pilaster':r.id==='great'?'fluted':r.id==='hub'?'pier':r.wing==='chapel'?'clustered':r.wing==='kitchen'||r.wing==='household'?'timber':'pier';
     const fits=(x,y,s,h,ri)=>{for(let b=-1;b<=s;b++)for(let a=-1;a<=s;a++){const xx=x+a,yy=y+b;if(xx<1||yy<1||xx>=W-1||yy>=H-1)return false;const k=xx+yy*W,v=solid[k];
         if(a>=0&&b>=0&&a<s&&b<s){if(v||room[k]!==ri||lvl[k]||stair[k]||dc[k])return false}else if(!(v===1||v===12||(!v&&!lvl[k]&&!stair[k])))return false}
@@ -2062,9 +2062,11 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   // barricades: furniture wedged against the doors; it doesn't burn, blow or let anything through
   {const PILE=[FT.CRATE,FT.TABLE,FT.BARREL,FT.CHAIR,FT.SHELF,FT.CRATE,FT.PEW,FT.BED];
    for(const[dx,dy,rows]of L1.piles){const bi=doors.find(d=>d.x===dx&&d.y===dy).bi;for(const[x,y,len]of rows)for(let q=0;q<len;q++){const k=x+q+y*W;if(solid[k]||room[k]<0)continue;if((q===0||q===len-1)&&Math.random()<.5)continue;solid[k]=11;furn[k]=PILE[Math.floor(Math.random()*PILE.length)];fdir[k]=Math.floor(Math.random()*4);blockOf[k]=bi}}}
-  // a hearth in the north wall of most rooms
+  /* nests: three of the four rooms that can hold one, picked before the hearths and furniture: each takes the middle of its room's north wall and the floor before it (nest-lane.js) */
+  NESTR=SWR?['arena']:QTM?[]:window.NESTFORCE||shuffle(['kitchen','guard','nave','servants']).slice(0,3);NEST_KEEP=[];if(CARTM)for(const id of NESTR){const r=L1R.find(q=>q.id===id),s=r&&nestSpotN(r);if(s)NEST_KEEP.push(nestKeep(r,s))}
+  // a hearth in the north wall of most rooms (beside the nest, where there is one)
   hearths=[];for(const r of L1R){if(!/^(kitchen|servants|guard|captain|pub)$/.test(r.id))continue;/* fireplaces only where people cooked, ate, kept watch or lived */const[rx,ry,rw]=r.rects[0],wy=ry-1,segs=[];let s0=-1;
-    for(let x=rx-1;x<=rx+rw;x++){const good=x>=rx&&x<rx+rw&&solid[x+wy*W]===1&&wallH[x+wy*W]>2&&!solid[x+ry*W]&&!lvl[x+ry*W];if(good&&s0<0)s0=x;if(!good&&s0>=0){segs.push([s0,x-1]);s0=-1}}
+    for(let x=rx-1;x<=rx+rw;x++){const good=x>=rx&&x<rx+rw&&solid[x+wy*W]===1&&wallH[x+wy*W]>2&&!solid[x+ry*W]&&!lvl[x+ry*W]&&!NEST_KEEP.some(q=>q.id===r.id&&Math.abs(x-q.x)<=4);if(good&&s0<0)s0=x;if(!good&&s0>=0){segs.push([s0,x-1]);s0=-1}}
     segs.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));
     const NW=r.id==='kitchen'?6:2;for(const[sa,sb]of segs){const len=sb-sa+1;if(len<NW+4)continue;const wx=sa+Math.floor((len-NW)/2);for(let q=0;q<NW;q++)solid[wx+q+wy*W]=6;hearths.push({tx:wx,ty:wy,ax:1,ay:0,side:0,x:wx+NW/2,y:ry+.5,lit:false,heat:0,wide:NW,kitchen:NW>2});break}}
   if(INM){inHearths();inStairs()}SCX=L1.start[0];SCY=L1.start[1];if(CRM&&window.MAZESTART){/* the title's maze button: start at the foot of the maze, just past the long hall, facing north */const r=L1.regions.find(q=>q.id==='ab_north');if(r){const[x,y,w]=r.rects[0];SCX=x+w/2;SCY=y-2.5}}L1SX=L1.supply[0];L1SY=L1.supply[1];SC=0;OTHERC=[];role=[];cellDist=[];
@@ -2117,8 +2119,6 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    if(PUBM)pubKit(put,block,run);
    const MR0=Math.random;if(CGM)Math.random=gRng(BOG_SEED)/* the bog's layout is fixed for now (one seed), so it plays the same every time */;
    if(INM)inThings(room);if(CYM)gardenLayout(L1R);else gard=null;
-   /* nests: three of the four rooms that can hold one, picked now so no column stands in a nest's clearing */
-   NESTR=SWR?['arena']:QTM?[]:window.NESTFORCE||shuffle(['kitchen','guard','nave','servants']).slice(0,3);NEST_KEEP=[];if(CARTM)for(const id of NESTR){const r=L1R.find(q=>q.id===id);if(!r)continue;const[rx,ry,rw,rh]=r.rects[0];NEST_KEEP.push({id,x:rx+Math.floor(rw/2),y:ry+Math.floor(rh/2)+1,R:Math.max(NEST_CLEAR,Math.min(rw,rh)/2-3)/* furniture goes back to the walls: the floor is the swarm's */})}
    if(INM)inCols(room);if(!SWR&&!PUBM&&!QTM)placeSupports(L1R.filter(r=>r.role!=='forest'&&!(r.role==='abbey'&&!/^ab_(gatep|slype|night)$/.test(r.id)))/* no columns in a forest, nor in the abbey's furnished rooms (the cloister and the nave have their own piers) */,room,[[SCX,SCY],[L1SX,L1SY]]);
    if(gard)gardenProps();Math.random=MR0;
    /* ground painted in the level file (an editor's floor brush): its floor pattern over the region's, patch by patch, last one on top, after the auto-dress so what you paint wins; nothing grows through litter, mud or water */
@@ -2637,7 +2637,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'07495e0b',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'d817114f',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4095,12 +4095,12 @@ function updLegs(f,dt){if(!f.legs)initLegs(f);let stepping=f.legs.filter(l=>l.st
 function zoneRoom(n){if(!L1M||!n)return null;if(n.zr!==undefined)return n.zr;let r=roomAt(n.fx,n.fy);for(let q=0;!r&&q<12;q++){const a=q/12*6.283;r=roomAt(n.fx+Math.cos(a)*1.2,n.fy+Math.sin(a)*1.2)}return n.zr=r}
 function inZone(n,x,y,R){const r=zoneRoom(n);if(r)return r.has(Math.floor(x),Math.floor(y));return Math.hypot(x-n.fx,y-n.fy)<=R||!!(n.cells&&n.cells.includes(cellOf[Math.floor(x)+Math.floor(y)*W]))}
 function flankPos(n){for(let k=0;k<24;k++){const a=Math.random()*6.283,d=rnd(7,11),tx=Math.floor(P.x+Math.cos(a)*d),ty=Math.floor(P.y+Math.sin(a)*d);if(isSolid(tx,ty)||n&&!inZone(n,tx+.5,ty+.5,1e9))continue;const f=fieldP[tx+ty*W];if(f>20)continue;return[tx+.5,ty+.5]}return null}
-/* no hiding in a corner (or flat against a wall) in a nest fight: stay pressed to the walls for ~2.5 s and the stone at your back cracks and bugs shove out of its foot all round you; hold on another 1.2 s and a mass of them heaves up at your back and throws you out toward the nest (a ram's knock, little damage) */
-const HUG_T=2.5,HUG_EVERY=.3,HUG_HEAVE=1.2;
+/* no hiding beside the nest, up against its wall where nothing comes down on you: stay there LANE.side s and the stone at your back cracks and bugs shove out of its foot; hold on another 1.2 s and a mass of them heaves up and throws you out down the room (a ram's knock, little damage) */
+const HUG_EVERY=.3,HUG_HEAVE=1.2;
 function wallsBy(){const o=[];for(const[ux,uy]of[[1,0],[-1,0],[0,1],[0,-1]]){for(let d=.5;d<=2.6;d+=.5)if(isWall(Math.floor(P.x+ux*d),Math.floor(P.y+uy*d))){o.push([ux,uy,d]);break}}return o}
-function cornerTick(dt){if(STUDIO)return;const n=nests.find(q=>NESTB(q)&&q.state==='active'&&q.wakeAt!=null&&inRoom(q,P.x,P.y));if(!n){P.hugT=0;return}const w=wallsBy(),hug=w.length>=2||w.some(q=>q[2]<=1.2);
+function cornerTick(dt){if(STUDIO)return;const n=nests.find(q=>NESTB(q)&&q.state==='active'&&q.wakeAt!=null&&inRoom(q,P.x,P.y));if(!n){P.hugT=0;return}const hug=P.y<nestTop(n)+.4&&Math.abs(P.x-n.fx)>2.5,w=hug?wallsBy().filter(q=>q[1]<=0):[],HUG_T=LANE.side;if(hug&&!w.length)w.push([0,-1,3]);
   P.hugT=hug?(P.hugT||0)+dt:Math.max(0,(P.hugT||0)-dt*2);if(P.hugT<HUG_T)return;if(P.hugT-dt<HUG_T){n.hugN=0;sfx('crack');shake=Math.max(shake,.3)}
-  if(P.hugT>=HUG_T+HUG_HEAVE&&w.length){/* the heave: a mass of them shoves up out of the wall foot at your back and throws you out toward the nest */const dx=n.fx-P.x,dy=n.fy-P.y,d=Math.hypot(dx,dy)||1;for(const[ux,uy]of w){const bx=P.x+ux*.6,by=P.y+uy*.6;burst(bx,by,14,'#5a5070',4);for(let q=0;q<3;q++){const before=mites.length;spawnSmall(pickMix(n.th),P.x+ux*.5+rnd(-.4,.4),P.y+uy*.5+rnd(-.4,.4),n);const m=mites[before];if(m){m.vx=-ux*4;m.vy=-uy*4}}}ramHit({ux:dx/d,uy:dy/d});P.hugT=0;return}
+  if(P.hugT>=HUG_T+HUG_HEAVE&&w.length){/* the heave: a mass of them shoves up out of the wall foot at your back and throws you out down the room */for(const[ux,uy]of w){const bx=P.x+ux*.6,by=P.y+uy*.6;burst(bx,by,14,'#5a5070',4);for(let q=0;q<3;q++){const before=mites.length;spawnSmall(pickMix(n.th),P.x+ux*.5+rnd(-.4,.4),P.y+uy*.5+rnd(-.4,.4),n);const m=mites[before];if(m){m.vx=-ux*4;m.vy=-uy*4}}}ramHit({ux:0,uy:1});P.hugT=0;return}
   P.hugAcc=(P.hugAcc||0)+dt;if(P.hugAcc<HUG_EVERY)return;P.hugAcc=0;if(!w.length)return;
   const[ux,uy]=w[Math.floor(Math.random()*w.length)],o=rnd(-1.6,1.6);let px=P.x+uy*o,py=P.y+ux*o;if(isSolid(Math.floor(px),Math.floor(py))){px=P.x;py=P.y}for(let d=0;d<=3;d+=.25){const x=px+ux*d,y=py+uy*d;if(isWall(Math.floor(x),Math.floor(y))||isSolid(Math.floor(x),Math.floor(y)))break;px=x;py=y}
   if(!inRoom(n,px,py))return;const kind=pickMix(n.th),before=mites.length;spawnSmall(kind,px,py,n);const m=mites[before];if(!m)return;m.x=px;m.y=py;m.vx=-ux*3.5;m.vy=-uy*3.5;m.h=Math.atan2(-uy,-ux);
@@ -4114,19 +4114,19 @@ function spawnPack(n,count){const p=flankPos(n);if(!p){for(let i=0;i<count;i++)s
   for(let i=0;i<count;i++){const before=mites.length;spawnSmall(waveKind(n),p[0],p[1],n);const m=mites[before];if(!m||STUDIO)continue;/* the pack climbs out of one hole, one after another, fanning out toward you */const oa=Math.atan2(P.y-p[1],P.x-p[0])+rnd(-1.1,1.1);m.x=p[0]+Math.cos(oa)*.7;m.y=p[1]+Math.sin(oa)*.7;spreadSpawn(m);digOut(m,p[0],p[1])}}
 const NEST_SINK=1.4,NB_SINK=(x,y)=>{const n=nestAtTile(x,y);return !!n&&NESTB(n)};
 function nestAtTile(x,y){return nests.find(n=>n.state!=='dead'&&((n.tx===x&&n.ty===y)||(NESTB(n)&&NEST_FOOT.some(([a,b])=>n.tx+a===x&&n.ty+b===y))))}
-// nests (level 1): a big mound standing in the clear middle of its room. Dormant it lets out a trickle, and guards come out as you close in; set it alight and the swarm comes to defend it.
+// nests (level 1): a big mound against the north wall of its room, the floor before it clear. Dormant it lets out a trickle, and guards come out as you close in; set it alight and the swarm comes to defend it.
 // It has a life bar; flame wears it down, and it slowly grows back while you ease off. When it burns through, the zone is over.
-// the clearing: every piece of furniture (whole, never cut) and every cover object touching the circle is shoved out toward the walls, as if the bugs swept
-// the floor to build: pushed straight out from the nest to the first spot it fits, chairs knocked over. A piece with nowhere to go is dragged off.
-function nestClear(q,ri){const R=q.R,inC=(x,y)=>(x+.5-q.x-.5)**2+(y+.5-q.y-.5)**2<=(R+.5)**2,seen=new Uint8Array(N),pieces=[];
+// the clearing: every piece of furniture (whole, never cut) and every cover object touching the nest's lane (nestKeeps) is shoved out to its sides, as if the
+// bugs swept the floor: pushed sideways to the first spot it fits, chairs knocked over. A piece with nowhere to go is dragged off.
+function nestClear(q,ri){const inC=(x,y)=>nestKeeps(q,x,y),x0=Math.floor(q.x-q.hw),x1=Math.ceil(q.x+q.hw),seen=new Uint8Array(N),pieces=[];
   const take=(tiles,cv)=>{const pc={tiles:tiles.map(k=>({k,f:furn[k],d:fdir[k],s:solid[k]})),cv};for(const k of tiles){if(solid[k]===2||solid[k]===3||solid[k]===10)solid[k]=0;furn[k]=0;fdir[k]=0;if(coverOf)coverOf[k]=-1}pieces.push(pc)};
   for(const c of covers){if(c.gone||!c.tiles.some(k=>inC(k%W,Math.floor(k/W))))continue;for(const k of c.tiles)seen[k]=1;take(c.tiles.slice(),c)}
-  for(let y=q.y-Math.ceil(R)-1;y<=q.y+R+1;y++)for(let x=q.x-Math.ceil(R)-1;x<=q.x+R+1;x++){const k=x+y*W;if(!inC(x,y)||cellOf[k]!==ri||seen[k]||!furn[k])continue;const f=furn[k],st=[k],got=[k];seen[k]=1;
+  for(let y=q.y-2;y<=q.y1;y++)for(let x=x0;x<=x1;x++){const k=x+y*W;if(!inC(x,y)||cellOf[k]!==ri||seen[k]||!furn[k])continue;const f=furn[k],st=[k],got=[k];seen[k]=1;
     while(st.length){const kk=st.pop();for(const d of[1,-1,W,-W]){const k2=kk+d;if(!seen[k2]&&furn[k2]===f){seen[k2]=1;st.push(k2);got.push(k2)}}}take(got,null)}
   const nearDoor=(x,y)=>doors.some(d=>{for(let w=0;w<(d.w||1);w++){const dx=d.horiz?d.x+w:d.x,dy=d.horiz?d.y:d.y+w;if(Math.abs(dx-x)<=2&&Math.abs(dy-y)<=2)return true}return false});
   const fits=(pc,ox,oy)=>pc.tiles.every(({k})=>{const x=k%W+ox,y=Math.floor(k/W)+oy,k2=x+y*W;return x>0&&y>0&&x<W-1&&y<H-1&&cellOf[k2]===ri&&!solid[k2]&&!furn[k2]&&!inC(x,y)&&!nearDoor(x,y)&&!(stair&&stair[k2])&&!(runAt&&runAt[k2]>=0&&false)});
-  for(const pc of pieces){let cx=0,cy=0;for(const{k}of pc.tiles){cx+=k%W+.5;cy+=Math.floor(k/W)+.5}cx/=pc.tiles.length;cy/=pc.tiles.length;let ax=cx-q.x-.5,ay=cy-q.y-.5;const L=Math.hypot(ax,ay)||1;if(L<.5){const a=Math.random()*6.283;ax=Math.cos(a);ay=Math.sin(a)}else{ax/=L;ay/=L}
-    let ok=null;for(let st=1;st<=14&&!ok;st++)for(const sp of[0,.35,-.35,.7,-.7]){const ca=Math.cos(sp),sa=Math.sin(sp),dx=ax*ca-ay*sa,dy=ax*sa+ay*ca,ox=Math.round(dx*st),oy=Math.round(dy*st);if(fits(pc,ox,oy)){ok=[ox,oy];break}}
+  for(const pc of pieces){let cx=0,cy=0;for(const{k}of pc.tiles){cx+=k%W+.5;cy+=Math.floor(k/W)+.5}cx/=pc.tiles.length;cy/=pc.tiles.length;const ax=cx<q.x+.5?-1:1;
+    let ok=null;for(let st=1;st<=16&&!ok;st++)for(const sp of[0,.35,-.35,.7,-.7]){const ox=Math.round(ax*Math.cos(sp)*st),oy=Math.round(Math.sin(sp)*st);if(fits(pc,ox,oy)){ok=[ox,oy];break}}
     if(!ok){if(pc.cv){pc.cv.gone=true;pc.cv.tiles=[]}continue}const[ox,oy]=ok,nt=[];
     for(const o of pc.tiles){const k2=o.k+ox+oy*W;furn[k2]=o.f;solid[k2]=o.s||2;fdir[k2]=o.f===FT.CHAIR?(4|(o.d&3)):o.d;nt.push(k2)}
     if(pc.cv){pc.cv.tiles=nt;pc.cv.x+=ox;pc.cv.y+=oy;for(const k of nt)coverOf[k]=pc.cv.id}}
@@ -4190,7 +4190,7 @@ function drawLintel(c){const u=Math.max(1,Math.round(TS/16)),k=c.gap,i=k%W,j=(k/
 function chokeOver(){for(const c of chokes){if(c.kind!=='duck'||c.st!=='choke')continue;const k=c.gap,gx=k%W+.5,gy=((k/W)|0)+.5;if(Math.abs(P.x-gx)<1.4&&P.y>gy-1.6&&P.y<gy+.6)drawLintel(c)}}
 function nestWebsBurn(n){if(!webT)return;const ri=n.cells[0];for(let k=0;k<N;k++)if(webT[k]>.05&&cellOf[k]===ri&&webB[k]<=0){webB[k]=rnd(.25,.9);webH[k]=0;if(webN)webN[k]=0}sfx('whoosh')}
 let NESTR=[],NEST_KEEP=[],CHOKE=null,chokes=[];/* the ground a nest stands on, as tiles off its own (x, y): its whole heap, so you can't walk into it */const NEST_FOOT=[];for(let b=-2;b<=0;b++)for(let a=(b<-1?-2:-3);a<=(b<-1?2:3);a++)NEST_FOOT.push([a,b]);const CHASE_NEAR=1.6,CHASE_LIFE=[5,8,7,10];/* chase life: secs [min,max] loose bugs, [min,max] helm/ram */
-const NEST_CLEAR=7.5,NESTB=n=>!!(n&&CARTM&&n.kind==='floor'&&!n.bossOnly&&!n.isQueen),NEST_LIFE=210,NEST_REGEN=.003,NEST_EASE=3.5,NEST_GUARD_R=9;
+const NESTB=n=>!!(n&&CARTM&&n.kind==='floor'&&!n.bossOnly&&!n.isQueen),NEST_LIFE=210,NEST_REGEN=.003,NEST_EASE=3.5,NEST_GUARD_R=9;
 const nestHpPh=n=>{const f=n.hp/n.max;return f>.75?0:f>.5?1:f>.25?2:3};
 function nestBurn(n){const A=n.arc;if(A){A.done=1;A.emit=[]}n.queue=0;for(const m of mites)if(!m.dead&&m.nest===n){m.dead=true;burst(m.x,m.y,5,'#ff8a3a',3)}for(const f of foes)if(!f.dead&&f.nest===n){f.dead=true;burst(f.x,f.y,10,'#ff8a3a',4)}
   /* its rhino beetles burn with it (no drop of their own), and a burned nest always leaves a rainbow bug (a full heal) where it stood (Dec 5) */for(const b of beetles)if(!b.dead&&b.nest===n){b.dead=true;splatter(b.x,b.y,2.4,null);burst(b.x,b.y,40,'#ff8a3a',7);burst(b.x,b.y,20,'#2a1c14',4)}if(NESTB(n))rainbows.push({x:n.fx+rnd(-.6,.6),y:n.fy+1.6,life:30,fa:Math.random()*6.283,ph:rnd(0,6)});
@@ -5240,14 +5240,14 @@ updFurn(dt);updEvents(dt);updWallBugs(dt);updChasms(dt);updDust(dt);updScouts(dt
       // the finale ends a normal zone's script: refills stop, then kill what's left
       if(n.arc){if(n.arc.done){n.waveN=zoneW(n);n.queue=0}}else if(!n.isQueen&&n.bi>=n.script.length&&n.zt>=n.script.length*BEAT-2){n.waveN=zoneW(n);n.queue=0}
       // minimum swarm that keeps topping up while you're here (grows with zone time)
-      else if(pNear&&!n.bossOnly){const want=CARTM&&n.wk?Math.round(Math.min(n.cap,Math.round((45+n.zt*1.3)*n.wk))*arcWantK(n)):Math.min(240,Math.round((45+n.zt*1.3)*(1+cleared*.15)*(.75+(n.tier||0)*.7))),alive=mites.reduce((a,m)=>a+(!m.dead&&m.nest===n?1:0),0);if(alive<want&&n.queue<want-alive){n.queue=want-alive;n.qrate=Math.max(n.qrate||0,18);n.near=true}}
+      else if(pNear&&!n.bossOnly){const want=CARTM&&n.wk?Math.round(Math.min(n.cap,Math.round((45+n.zt*1.3)*n.wk))*arcWantK(n)):Math.min(240,Math.round((45+n.zt*1.3)*(1+cleared*.15)*(.75+(n.tier||0)*.7))),alive=mites.reduce((a,m)=>a+(!m.dead&&m.nest===n?1:0),0);if(alive<want&&n.queue<want-alive){n.queue=want-alive;n.qrate=NESTB(n)?LANE.trickle:Math.max(n.qrate||0,18);n.near=true}}
       if(n.isQueen&&n.qt>=n.bigT&&!n.centDone&&!n.brew){n.brew=BREW;showBanner('SOMETHING BIG IS COMING…','get away from the crack','#ff3a3a');sfx('rumble');shake=Math.max(shake,.35)}
       if(n.isQueen&&n.bi>=n.script.length&&n.zt>=n.script.length*BEAT){n.bi=1;n.zt=BEAT}}
     if(n.ev&&n.ev.length){n.evT=(n.evT||0);const pIn2=n.cells?n.cells.includes(cellOf[Math.floor(P.x)+Math.floor(P.y)*W]):Math.hypot(P.x-n.fx,P.y-n.fy)<ZONE_R+5;if(pIn2){n.evT+=dt;n.ev=n.ev.filter(e=>{if(e.at<=n.evT){EVNEST=n;e.f();EVNEST=null;return false}return true})}}
     if(n.brew>0){const was=n.brew;n.brew-=dt;const k=1-n.brew/BREW;shake=Math.max(shake,.12+k*.3);redA=Math.max(redA,.08+k*.2*(.5+.5*Math.sin(t*18)));if(Math.random()<dt*(14+k*50))burst(n.fx+rnd(-2,2)*k,n.fy+rnd(-2,2)*k,3,'#5a4532',3+k*4);
       if(Math.floor(was/.9)!==Math.floor(n.brew/.9))sfx('rumble');
       if(n.brew<=0){n.brew=0;n.centDone=true;spawnBoss(n,'queen');sfx('roar');shake=Math.max(shake,.9);hitstop=.3;redA=.55;burst(n.fx,n.fy,40,'#5a4532',8);for(const m of mites)if(!m.dead&&Math.hypot(m.x-n.fx,m.y-n.fy)<2.5)killMite(m)}}
-    if(n.queue>0){n.qacc+=dt*n.qrate;while(n.qacc>=1&&n.queue>0){n.qacc--;n.queue--;if(n.near&&Math.random()<.75){let ok=Math.random()<.7&&wallSpawn(n,waveKind(n));for(let tr=0;tr<6&&!ok;tr++){const a=Math.random()*6.283,d=rnd(7,10),x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d,tx=Math.floor(x),ty=Math.floor(y);if(tx<1||ty<1||tx>=W-1||ty>=H-1||isSolid(tx,ty)||!inZone(n,x,y,ZONE_R+2))continue;spawnSmall(waveKind(n),x,y,n);ok=true}if(!ok)spawnSmall(waveKind(n),n.fx,n.fy,n)}else if(Math.random()<.35)spawnSmall(waveKind(n),n.fx,n.fy,n);else if(++n.flankBuf>=4){spawnPack(n,n.flankBuf);n.flankBuf=0}}}}
+    if(n.queue>0){n.qacc+=dt*n.qrate;while(n.qacc>=1&&n.queue>0){n.qacc--;n.queue--;if(NESTB(n))pourBug(n,waveKind(n));else if(n.near&&Math.random()<.75){let ok=Math.random()<.7&&wallSpawn(n,waveKind(n));for(let tr=0;tr<6&&!ok;tr++){const a=Math.random()*6.283,d=rnd(7,10),x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d,tx=Math.floor(x),ty=Math.floor(y);if(tx<1||ty<1||tx>=W-1||ty>=H-1||isSolid(tx,ty)||!inZone(n,x,y,ZONE_R+2))continue;spawnSmall(waveKind(n),x,y,n);ok=true}if(!ok)spawnSmall(waveKind(n),n.fx,n.fy,n)}else if(Math.random()<.35)spawnSmall(waveKind(n),n.fx,n.fy,n);else if(++n.flankBuf>=4){spawnPack(n,n.flankBuf);n.flankBuf=0}}}}
   if(winT>0){winT-=dt;if(winT<=0)win()}}
 
 // ---------- actions ----------
@@ -5919,37 +5919,24 @@ function cartStudioPin(S){const c=CART;if(!c)return;const d=cartD8(S.ang*Math.PI
 // the swarm ramps by zones cleared, not by wing or time: the first zone you open is about a third of the old swarm, the fourth about triple it,
 // spread over more and bigger beats; the on-screen cap rises only a little
 const RAMP_=0;
-// ===== zone arc (design bible: Infestation zones): each zone opens in a messy flood of every kind of bug, then the swarm
-// forms up wave by wave (loose clumps and ragged lines, then rings, spirals and pulses) until the last part is a dance on the drum:
-// gaps to slip into, rhythmic lunges. Formation bugs hold still for a beat where they come up, so the shape reads before it moves.
+// ===== zone arc (design bible: Infestation zones): each zone opens in a messy flood of bugs out of the nest, then the swarm
+// forms up wave by wave until the last part is a dance on the drum. Every shape comes out of the nest and down the room (nest-lane.js):
+// gaps to slip into, divers on the beat. A shape holds for a beat on its row, so it reads before it moves.
 /* a nest's waves: each one the drum is faster, the bugs quicker and more of them (millipedes, mostly) */
 /* the combat music speeds up with the nest's waves, like its drum */const MUS_K=[1,1.1,1.22,1.36],musK=()=>{const n=nests.find(q=>NESTB(q)&&q.state==='active'&&q.arc&&!q.arc.done);return n&&t-(n.wakeAt??-1e9)>=FLOOD_T?MUS_K[Math.min(3,n.arc.ph)]:1};
 const NEST_PER=[.6,.5,.4,.31],NEST_SPD=[.9,1,1.1,1.2],NEST_CNT=[.75,.85,.95,1.05],nestK=(n,T)=>n&&n.arc&&NESTB(n)?T[Math.min(3,n.arc.ph)]:1;
-const ARC_PER=[.75,.66,.6,.5],ARC_WANT=[1,.5,.25,.12],ARC_NAME=['','THEY ARE FORMING UP','THE SWARM HOLDS ITS SHAPE','FINAL SWARM'];
-function arcInit(n,z){const L=[36,36,44+6*z,36+6*z];n.arc={z,L,st:[0,L[0],L[0]+L[1],L[0]+L[1]+L[2]],end:L[0]+L[1]+L[2]+L[3],beat:-1,nb:0,ph:0,emit:[],gapA:Math.random()*6.283,per:ARC_PER[0]}}
-const arcPhase=(A,b)=>b>=A.end?4:b>=A.st[3]?3:b>=A.st[2]?2:b>=A.st[1]?1:0;
+const ARC_WANT=[1,.5,.25,.12];
+function arcInit(n,z){n.arc={z,beat:-1,nb:0,ph:0,emit:[]/* streams (arcSpray) */,due:[]/* bugs still to come out (laneSend) */,gapA:Math.random()*6.283,per:NEST_PER[0]}}
 const arcWantK=n=>n.arc?ARC_WANT[Math.min(3,n.arc.ph)]:1;
-function arcTick(n,dt){const A=n.arc;
-  if(NESTB(n)){/* the nest's life drives the arc: chaos, forming, patterns, then the dance as it burns down (never back) */while(n.zt>=A.nb&&!A.done){A.beat++;const hp=t-(n.wakeAt??-1e9)<FLOOD_T?0:Math.max(1,nestHpPh(n));if(hp>A.ph||A.pst==null){A.ph=Math.max(A.ph,hp);A.pst=A.beat}const ph=A.ph;A.per=NEST_PER[ph]*(1-.04*A.z);A.nb+=A.per;A.bt=t;EVNEST=n;arcBeat(n,A,A.beat-A.pst,ph);EVNEST=null}}
-  else while(n.zt>=A.nb&&A.beat<A.end){A.beat++;const ph=arcPhase(A,A.beat);A.ph=ph;A.per=ARC_PER[Math.min(3,ph)]*(1-.04*A.z);A.nb+=A.per;A.bt=t;if(ph<4){EVNEST=n;arcBeat(n,A,A.beat-A.st[ph],ph);EVNEST=null}}
-  if(!NESTB(n)&&A.beat>=A.end&&!A.done){A.done=1;n.waveN=zoneW(n);n.queue=0;A.emit=[];for(const m of mites)if(!m.dead&&m.form&&m.nest===n)burrow(m)}
-  for(const e of A.emit){e.acc+=dt;while(e.acc>=e.every&&e.left>0){e.acc-=e.every;e.left--;const th=e.a0+e.w*(t-e.t0);for(let k=0;k<e.arms;k++){const a=th+k*6.283/e.arms;formBug(n,e.kind,{type:'ray',cx:n.fx,cy:n.fy,a,v:e.v,R:15,t0:t,hold:0},n.fx+Math.cos(a)*.8,n.fy+Math.sin(a)*.8)}}}
-  A.emit=A.emit.filter(e=>e.left>0)}
-function arcBeat(n,A,lb,ph){const wk=n.wk||1,z=A.z,bigN=Math.max(.8,wk);
-  // the drum: a slow heartbeat through the chaos, every other beat while they form up, every beat after; the dance adds an off-beat tick
-  if(ph===0?lb%4===0||NESTB(n)&&lb%2===0:ph===1?lb%2===0||NESTB(n):true)sfx(lb%4===0?'drum':'drum2');if(ph===3&&lb%2===1)sfx('tick');
-  if(lb===0&&ph===3)sfx('rumble')
-  if(NESTB(n)){/* a nest under fire keeps you moving: rings close on you from the first stage, pulses burst from the heap, lunges cut across; more of it as its life goes */
-    if(ph===0)return;/* the flood: no shapes yet, just the swarm pouring in (nestFlood) */
-    if(lb===0&&!n.regrouped){n.regrouped=1;nestRegroup(n)}
-    /* each nest has its own signature shapes: nest 1 rings and pulses (below), nest 2 spirals and sweeps, nest 3 lunges and the spiral dance with the rhino beetle */
-    /* each nest is half new: wave 1 is mostly the last nest's shapes with a little new, wave 2 half and half, the last wave all new. Nest 1 (below): rings, pulses, orbits, sweeps, spirals, lunges, no rammers or hoppers. Nest 2 adds rammers, hoppers, pincers, snakes, turnstiles and boxes. Nest 3 adds the clock hand, vortex, eruption grid, marching lines and the rhino beetle */
-    nestProc(n,A,lb,ph,bigN);
-    return}
-  if(ph===0){if(lb>0&&lb%6===0)for(let q=0;q<2+z;q++)spawnPack(n,Math.max(3,Math.round(5*wk)))}
-  else if(ph===1){const c=lb%12;if(c===0)formOrbit(n,bigN);if(c===6)formSweep(n,bigN,1.1,lb%24===6?1:0);if(lb===(NESTB(n)?10:A.L[1]-10))spawnBoss(n,'beetle')}
-  else if(ph===2){const c=lb%20;if(c===0)formRing(n,bigN,A.per);if(c===10)arcSpiral(n,3,.9*(lb%40<20?1:-1),8*A.per,A.per/2.5);if(c===5||c===7||c===9||c===15||c===17)formPulse(n,bigN,A);if(z>=1&&c===13)formSweep(n,bigN,0,Math.floor(lb/20)%2)}
-  else if(ph===3){if(lb===0){arcSpiral(n,2,.7,(NESTB(n)?400:A.L[3])*A.per,A.per/2);if(z>=1)spawnBoss(n,'beetle')}if(lb%4===0)formPulse(n,bigN,A);if(lb%4===2)formLunge(n,2+z,A.per)}}
+function arcTick(n,dt){const A=n.arc;/* the nest's life drives the arc: chaos, forming, patterns, then the dance as it burns down (never back) */
+  while(n.zt>=A.nb&&!A.done){A.beat++;const hp=t-(n.wakeAt??-1e9)<FLOOD_T?0:Math.max(1,nestHpPh(n));if(hp>A.ph||A.pst==null){A.ph=Math.max(A.ph,hp);A.pst=A.beat}const ph=A.ph;A.per=NEST_PER[ph]*(1-.04*A.z);A.nb+=A.per;A.bt=t;EVNEST=n;arcBeat(n,A,A.beat-A.pst,ph);EVNEST=null}
+  laneTick(n,A,dt)}
+function arcBeat(n,A,lb,ph){
+  // the drum: a slow heartbeat through the chaos, every beat after; the dance adds an off-beat tick
+  if(ph===0?lb%2===0:true)sfx(lb%4===0?'drum':'drum2');if(ph===3&&lb%2===1)sfx('tick');if(lb===0&&ph===3)sfx('rumble');
+  if(ph===0)return;/* the flood: no shapes yet, just the swarm pouring out (nestFlood) */
+  if(lb===0&&!n.regrouped){n.regrouped=1;nestRegroup(n)}
+  nestProc(n,A,lb,ph,Math.max(.8,n.wk||1))}
 /* ---- procedural nests (Dec 5) ----
    Each level has its own nest setup (NP_LEVELS: its shapes by tier, its nest-1 beat template, packs, wave-3 dances, rhino beetles); every level then runs the same formula over it. Within a level every nest runs one script: nest 1's, ramped. Nest 1's three waves are beat templates (NPL().tpl: cycle length, shape slots, pack slots) with nest 1's own shapes in the slots.
    Nest z starts from nest z-1's slots and swaps a share of them (NP_NEW, per wave) for shapes of tier z, the tier it unlocks (NPL().shapes .t); past the last tier it draws from every tier.
@@ -5957,26 +5944,25 @@ function arcBeat(n,A,lb,ph){const wk=n.wk||1,z=A.z,bigN=Math.max(.8,wk);
    Room-filling shapes (.area) never overlap: one due while another is out becomes a closing shape of the highest tier open instead.
    Ramps with z: tempo (A.per in arcInit), pack sizes and kinds (NPL().packs), the wave-3 opening dance (NPL().dance), rhino beetles (.beetle). New nests just add a tier of shapes or bump these. */
 const NP_LEVELS={1:{/* level 1, the castle ground floor */
- shapes:{
-  ring:{t:0,go:(n,k,A)=>{formRing(n,k,A.per);fleaRing(n,A.ph>1?3:2,A.per)}},
-  pulse:{t:0,go:(n,k,A)=>formPulse(n,k,A)},
-  orbit:{t:0,go:(n,k,A)=>formOrbit(n,k)},
-  sweep:{t:0,go:(n,k,A,cy)=>formSweep(n,k,A.ph===1?1.1:0,cy%2)},
-  spiral:{t:0,go:(n,k,A,cy)=>arcSpiral(n,3,.9*(cy%2?-1:1),6*A.per,A.per/2.5)},
-  lunge:{t:0,go:(n,k,A)=>formLunge(n,2,A.per)},/* aimed dashes: 2 bugs in every nest (more is a wall of hits) */
+ shapes:{/* all of them come out of the nest and down the room (src/zones/nest-lane.js) */
+  row:{t:0,go:(n,k,A)=>formRow(n,k)},
+  fan:{t:0,go:(n,k,A)=>formFan(n,k,A)},
+  clump:{t:0,go:(n,k,A)=>formClump(n,k)},
+  spray:{t:0,go:(n,k,A,cy)=>arcSpray(n,2,1.5*(cy%2?-1:1),6*A.per,A.per/2.5)},
+  dive:{t:0,go:(n,k,A)=>formDive(n,2,A.per)},/* aimed dashes: 2 bugs in every nest (more is a wall of hits) */
+  snake:{t:1,go:(n,k,A,cy)=>formSnake(n,k,cy%2?-1:1)},
   pincer:{t:1,go:(n,k,A)=>formPincer(n,k,A.per)},
-  snake:{t:1,go:(n,k,A)=>formSnake(n,k,A.per)},
-  box:{t:1,go:(n,k,A,cy)=>formBox(n,k,A.per,A.z>=2&&cy%2===0?'helm':undefined)},
-  turn:{t:1,go:(n,k,A)=>formTurn(n,k,A.per)},
-  vortex:{t:2,area:1,go:(n,k,A)=>formVortex(n,k,A.per)},
-  erupt:{t:2,area:1,go:(n,k,A)=>formErupt(n,k,A.per)},
-  march:{t:2,area:1,go:(n,k,A)=>formMarch(n,k,A.per,A.ph>=3?4:3)},
-  clock:{t:2,area:1,go:(n,k,A)=>formClock(n,k,A.per)}},
-tpl:{1:{L:12,s:{0:'ring',3:'pulse',6:'orbit',9:'pulse',10:'sweep'},p:{5:1}},
-          2:{L:16,s:{0:'ring',2:'pulse',4:'spiral',8:'ring',10:'pulse',12:'lunge',14:'lunge'},p:{6:2}},
-          3:{L:8,s:{0:'ring',2:'pulse',3:'lunge',6:'pulse'},p:{5:1},pEvery:3}},
+  vee:{t:1,go:(n,k,A)=>formVee(n,k)},
+  slant:{t:1,go:(n,k,A,cy)=>formSlant(n,k,cy%2?-1:1)},
+  march:{t:2,area:1,go:(n,k,A)=>formMarch(n,k,A.ph>=3?5:4)},
+  wiper:{t:2,area:1,go:(n,k,A,cy)=>formWiper(n,k,A.per,cy%2?-1:1)},
+  shields:{t:2,area:1,go:(n,k,A)=>formShields(n)},
+  checker:{t:2,area:1,go:(n,k,A)=>formChecker(n,k,A.ph>=3?4:3)}},
+tpl:{1:{L:12,s:{0:'row',3:'fan',6:'clump',9:'fan',10:'row'},p:{5:1}},
+          2:{L:16,s:{0:'row',2:'fan',4:'spray',8:'row',10:'fan',12:'dive',14:'dive'},p:{6:2}},
+          3:{L:8,s:{0:'row',2:'fan',3:'dive',6:'fan'},p:{5:1},pEvery:3}},
 packs:[['ram'],['ram'],['ram','helm']],/* pack kinds by tier (nest 1's rammers come out as millipedes: spawnSmall) */
- dance:[(n,A)=>arcSpiral(n,2,.7,400*A.per,A.per/1.4),(n,A)=>formTurn(n,1,A.per,400*A.per)],
+ dance:[(n,A)=>arcSpray(n,2,1.3,400*A.per,A.per/1.4),(n,A)=>arcSpray(n,3,1.1,400*A.per,A.per/1.4)],
  beetle:z=>z>=2?(z>=4?2:1):0}},
  NP_RAINBOW=1/3,/* chance of a rainbow bug halfway through a nest fight */NP_NEW=[0,.25,.5,.5],NP_LIVE=4,NP_HEAVY=z=>2+Math.ceil(z/2);/* the formula, the same for every level: share of each wave swapped for the new tier; a shape counts as out while NP_LIVE+ of its bugs are left; busy (tier 1+) shapes out at once: 3 in nests 2 and 3, 4 in 4 and 5 */
 const npLevel=()=>1,/* the level being played (only level 1 so far) */NPL=()=>NP_LEVELS[npLevel()],NP_TIERS=()=>1+Math.max(...Object.values(NPL().shapes).map(q=>q.t));
@@ -5997,14 +5983,13 @@ function nestProc(n,A,lb,ph,k){const z=A.z,T=NPL().tpl[ph];if(!T)return;const c=
   if(Sh.t>0){/* what's out: room-filling shapes, busy shapes (tier 1+); one room-filler at a time and NP_HEAVY busy ones, anything past that is a rest beat (it doesn't come) */const F=new Map();for(const m of mites)if(!m.dead&&m.form&&m.nest===n&&m.form.np)F.set(m.form,(F.get(m.form)||0)+1);let area=0,heavy=0;for(const[f,v]of F)if(v>=NP_LIVE){if(f.np==='area')area++;else heavy++}
     if(Sh.area&&area>0){/* a room-filler already out: a busy shape instead if there's room */const al=Object.keys(NPL().shapes).filter(q=>NPL().shapes[q].t>0&&!NPL().shapes[q].area&&NPL().shapes[q].t<=z);key=heavy<NP_HEAVY(z)&&al.length?al[(cy+c)%al.length]:null}
     else if(!Sh.area&&heavy>=NP_HEAVY(z))key=null;else if(Sh.area&&heavy>=NP_HEAVY(z)+1)key=null;if(!key)return}
-  if(key==='box'&&mites.some(m=>!m.dead&&m.form&&m.nest===n&&m.form.type==='box'))return;/* one box at a time: a second box due while one is closing is a rest beat */
   const before=mites.length;NPL().shapes[key].go(n,k,A,cy);const cls=NPL().shapes[key].area?'area':NPL().shapes[key].t>0?'heavy':0;if(cls)for(let q=before;q<mites.length;q++){const m=mites[q];if(m.form)m.form.np=cls}}
 /* the ram bug: closes in, rears for RAM_WIND s (a lane shows where it will go), then butts straight through: little damage, but it knocks you RAM_KNOCK/8 tiles; a short rest after */
 const RAM_MAX=2,RAM_R=5.5,RAM_WIND=.5,RAM_V=13,RAM_LEN=7.5,RAM_REST=1.1,RAM_KNOCK=28,RAM_DMG=.5;
 function ramClear(x,y,ux,uy,L){for(let d=.5;d<=L;d+=.5)if(isSolid(Math.floor(x+ux*d),Math.floor(y+uy*d)))return false;return true}
 /* the helm bug: a heavy iron-dark helm over its head and shoulders that flame can't get through. It turns to keep the helm on you (HELM_TURN rad/s), so you circle it and burn it from the side or behind */
 const HELM_TURN=1.7,HELM_FRONT=.35,HELM_LOOSE=3;/* at most this many loose (not in a formation) helm bugs alive: a pack tops up to it, never past */
-function helmPack(n,k){if(NESTB(n)&&!(n.rampZ>=2))return;const N=Math.min(Math.max(1,Math.round(k*nestK(n,NEST_CNT))),HELM_LOOSE-mites.filter(q=>!q.dead&&q.kind==='helm'&&!q.form).length);for(let i=0;i<N;i++){const p=flankPos(n);if(!p)return;const before=mites.length;spawnSmall('helm',p[0],p[1],n);const m=mites[before];if(m){m.x=p[0];m.y=p[1];spreadSpawn(m);m.h=Math.atan2(P.y-m.y,P.x-m.x);emerge(p[0],p[1],m)}}}
+function helmPack(n,k){if(NESTB(n)&&!(n.rampZ>=2))return;const N=Math.min(Math.max(1,Math.round(k*nestK(n,NEST_CNT))),HELM_LOOSE-mites.filter(q=>!q.dead&&q.kind==='helm'&&!q.form).length);for(let i=0;i<N;i++){const m=mouthBug(n,'helm');if(m){spreadSpawn(m);m.h=Math.atan2(P.y-m.y,P.x-m.x)}}}
 function helmBlock(m,j){const jl=Math.hypot(j.vx,j.vy)||1,f=-(j.vx*Math.cos(m.h)+j.vy*Math.sin(m.h))/jl;if(f<=HELM_FRONT)return false;/* the stream hits the helm: sparks glance off, nothing burns */
   if(Math.random()<.35){const a=m.h+rnd(-1,1),x=m.x+Math.cos(m.h)*m.r,y=m.y+Math.sin(m.h)*m.r;parts.push({x,y,vx:Math.cos(a)*rnd(2,4),vy:Math.sin(a)*rnd(2,4),life:.25,c:Math.random()<.5?'#ffe0a0':'#ff9a3a',s:.05})}m.tink=t;sfx('tink');return true}
 function helmStep(m,dt){if(STUDIO)return false;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy)||1;
@@ -6027,7 +6012,7 @@ function ramStep(m,dt){if(STUDIO)return false;const dx=P.x-m.x,dy=P.y-m.y,d=Math
   if(m.rs==='rest'){m.spd=0;if(m.rT<=0){m.rs='stalk';m.rT=rnd(.6,1.4)}return true}
   return false}
 function ramHit(m){if(state!=='play'||introT>0||P.grabbed||P.shield>0)return;P.ramCd=t+.6;P.webbed=0;P.vx=m.ux*RAM_KNOCK;P.vy=m.uy*RAM_KNOCK;P.stagger=.45;P.hop=Math.max(P.hop||0,.22);hurtPlayer(RAM_DMG,m);shake=Math.max(shake,.5);sfx('thud');burst(P.x,P.y,10,'#9a90a8',3);m.rs='rest';m.rT=RAM_REST}
-/* the hopper (a flea): crouches, then leaps up to FLEA_JUMP tiles at you in one high arc, over anything in the way (a ring of bugs included), and bites where it lands */
+/* the hopper (a flea): crouches, then leaps up to FLEA_JUMP tiles at you in one high arc, over anything in the way , and bites where it lands */
 const FLEA_JUMP=4.4;
 function fleaStep(m,dt){if(STUDIO){m.hz=STUDIO.anim==='walk'?Math.max(0,Math.sin(t*3.5)):0;m.spd=0;return true}
   if(m.hop){const H=m.hop;H.t+=dt;const k=Math.min(1,H.t/H.dur);m.x=H.x0+(H.x1-H.x0)*k;m.y=H.y0+(H.y1-H.y0)*k;m.hz=Math.sin(k*Math.PI);m.air=k>.08&&k<.92;m.spd=0;
@@ -6038,31 +6023,21 @@ function fleaStep(m,dt){if(STUDIO){m.hz=STUDIO.anim==='walk'?Math.max(0,Math.sin
     for(;L>.8;L-=.5){const x=m.x+Math.cos(a)*L,y=m.y+Math.sin(a)*L;if(!isSolid(Math.floor(x),Math.floor(y))&&(!m.nest||inRoom(m.nest,x,y))){x1=x;y1=y;break}}
     if(x1===m.x&&y1===m.y){m.hopT=.4;return true}m.hop={x0:m.x,y0:m.y,x1,y1,t:0,dur:.34+L*.05};m.h=a;if(Math.random()<.4)sfx('skit')}
   return true}
-// a few hoppers come up just outside a ring and leap in over it as it closes
-function fleaRing(n,k,per){if(NESTB(n)&&!(n.rampZ>=1))return;const[rx,ry,rw,rh]=zoneRect(n),R0=Math.max(4,Math.min(7,Math.max(rw,rh)/2))+2.4,N=Math.round(k*nestK(n,NEST_CNT));for(let i=0;i<N;i++){for(let tr=0;tr<10;tr++){const a=Math.random()*6.283,x=P.x+Math.cos(a)*R0,y=P.y+Math.sin(a)*R0;if(!inRoom(n,x,y)||isSolid(Math.floor(x),Math.floor(y)))continue;const before=mites.length;spawnSmall('flea',x,y,n);const m=mites[before];if(m){m.x=x;m.y=y;m.hopT=per*1.5+i*.18;emerge(x,y,m)}break}}}
-// ram bugs come up at the edge of the fight
-function ramPack(n,k){if(NESTB(n)&&!(n.rampZ>=1))return;const N=Math.max(1,Math.round(k*nestK(n,NEST_CNT)));for(let i=0;i<N;i++){const p=flankPos(n);if(!p)return;const before=mites.length;spawnSmall('ram',p[0],p[1],n);const m=mites[before];if(m){m.x=p[0];m.y=p[1];spreadSpawn(m);emerge(p[0],p[1],m)}}}
-/* a nest set alight: for FLOOD_T seconds the swarm pours in from every side (up through the floor all round you, out of the walls, out of the heap) and runs straight at you; then it pulls back to the heap and forms up */
+// ram bugs run out of the nest at you
+function ramPack(n,k){if(NESTB(n)&&!(n.rampZ>=1))return;const N=Math.max(1,Math.round(k*nestK(n,NEST_CNT)));for(let i=0;i<N;i++){const m=mouthBug(n,'ram');if(m)spreadSpawn(m)}}
+/* a nest set alight: for FLOOD_T seconds the swarm pours out of it and down the room at you (pourBug); then it forms up */
 const FLOOD_T=12,FLOOD_K=1.7;
 function nestFlood(n,dt){const e=t-n.wakeAt,rate=e<3?18:e<7?10:5;n.bacc=(n.bacc||0)+dt*rate;if(Math.random()<dt*7)sfx('skit');shake=Math.max(shake,e<4?.22:.1);
-  while(n.bacc>=1&&n.burst>0){n.bacc--;n.burst--;const kind=Math.random()<.05&&n.rampZ>=1?'ram':pickMix(n.th),u=Math.random();
-    if(u<.25&&wallSpawn(n,kind))continue;
-    if(u<.85){let ok=false;for(let tr=0;tr<10&&!ok;tr++){const a=Math.random()*6.283,d=rnd(5,9.5),x=P.x+Math.cos(a)*d,y=P.y+Math.sin(a)*d,tx=Math.floor(x),ty=Math.floor(y);if(!inRoom(n,x,y)||isSolid(tx,ty)||fire[tx+ty*W]>0)continue;const before=mites.length;spawnSmall(kind,x,y,n);const m=mites[before];if(!m)break;m.x=x;m.y=y;const ux=P.x-x,uy=P.y-y,ud=Math.hypot(ux,uy)||1;m.vx=ux/ud*3.5;m.vy=uy/ud*3.5;m.h=Math.atan2(uy,ux);{/* most of the flood pours from a few holes */const oh=burrows.filter(h=>t<h.t1-.8&&inRoom(n,h.x,h.y)&&Math.hypot(h.x-P.x,h.y-P.y)>4.5&&Math.hypot(h.x-P.x,h.y-P.y)<10.5);if(oh.length&&Math.random()<.7){const h=oh[Math.floor(Math.random()*oh.length)];digOut(m,h.x,h.y)}else digFrom(m)}ok=true}if(ok)continue}
-    const a=rnd(-1,1),x=n.fx+a*1.3,y=n.fy+rnd(-.35,.35),before=mites.length;spawnSmall(kind,x,y,n);const m=mites[before];if(m){const oa=Math.atan2(P.y-y,P.x-x)+rnd(-.8,.8);m.vx=Math.cos(oa)*3.5;m.vy=Math.sin(oa)*3.5}}}
+  while(n.bacc>=1&&n.burst>0){n.bacc--;n.burst--;pourBug(n,Math.random()<.05&&n.rampZ>=1?'ram':pickMix(n.th))}}
 /* the flood ends: most of the loose ones back off from you and dig down into the floor where they are, a few at a time over ~1.5 s (never a rush into the heap) */
 function nestRegroup(n){const F={type:'regroup',t0:t,hold:0};let k=0;for(const m of mites)if(!m.dead&&m.nest===n&&!m.form&&m.kind!=='ram'&&m.kind!=='flea'&&Math.random()<.7){m.form=F;m.born=t;m.rgA=Math.atan2(m.y-P.y,m.x-P.x)+rnd(-.7,.7);m.rgEnd=t+rnd(.3,1.6);k++}if(k)sfx('skit')}
-function arcSpiral(n,arms,w,dur,every){n.arc.emit.push({arms,w,a0:Math.random()*6.283,t0:t,acc:0,every,left:Math.round(dur/every),v:3.4*nestK(n,NEST_SPD),kind:'slick'})}
-const FORM_KINDS=['slick','big','sticky'];
-/* nest rings mix their bugs (millipedes still the most); every other shape is millipedes */
 /* look only: some formation millipedes are drawn as other bugs (mites, big mites, acid, sticky) for variety; their stats and behaviour stay the millipede's */
 const SKIN_P=.45,SKINS=['slick'],SKIN_R={slick:.2,big:.3,acid:.2,sticky:.26};
 function skinView(m){const v=Object.assign(m._sv||(m._sv={}),m);v._sv=null;v.kind=m.skin==='big'?'slick':m.skin;v.r=SKIN_R[m.skin];return v}
-const RING_MIX=['milli','milli','milli','big','big','slick','slick','sticky'];
-/* formation bugs die in one hit so you can plow through; helm (shield), ram, flea and pill keep their own rules */const ONEHIT_SKIP=new Set(['helm','ram','flea','pill']),oneHit=m=>!!m.form&&!ONEHIT_SKIP.has(m.kind);function formBug(n,kind,F,x,y){if(mites.length>=MAXM||!inRoom(n,x,y))return null;if(NESTB(n))kind=F&&F.kind?F.kind:F&&F.type==='ring'?RING_MIX[Math.floor(Math.random()*RING_MIX.length)]:'milli';const before=mites.length;spawnSmall(kind,x,y,n);const m=mites[before];if(!m)return null;if(m.kind==='milli'&&NESTB(n)&&Math.random()<SKIN_P){m.skin=SKINS[Math.floor(Math.random()*SKINS.length)]}m.x=x;m.y=y;m.form=F;m.born=t;m.orbit=0;if(m.tr){/* a millipede is drawn along its trail: give it a short straight tail now, so it shows while it holds still */m.h=Math.atan2(P.y-y,P.x-x);const k=(m.segN||7)*3;m.tr=[];for(let q=k;q>=1;q--)m.tr.push([x-Math.cos(m.h)*q*.05,y-Math.sin(m.h)*q*.05])}return m}
+/* formation bugs die in one hit so you can plow through; helm (shield), ram, flea and pill keep their own rules */const ONEHIT_SKIP=new Set(['helm','ram','flea','pill']),oneHit=m=>!!m.form&&!ONEHIT_SKIP.has(m.kind);function formBug(n,kind,F,x,y){if(mites.length>=MAXM||!inRoom(n,x,y))return null;if(F.kind)kind=F.kind;const before=mites.length;spawnSmall(kind,x,y,n);const m=mites[before];if(!m)return null;if(m.kind==='milli'&&Math.random()<SKIN_P){m.skin=SKINS[Math.floor(Math.random()*SKINS.length)]}m.x=x;m.y=y;m.form=F;m.born=t;m.orbit=0;if(m.tr){/* a millipede is drawn along its trail: give it a short straight tail now, so it shows while it holds still */m.h=Math.atan2(P.y-y,P.x-x);const k=(m.segN||7)*3;m.tr=[];for(let q=k;q>=1;q--)m.tr.push([x-Math.cos(m.h)*q*.05,y-Math.sin(m.h)*q*.05])}return m}
 // formation movement lays the millipede's trail like walking does (its body is drawn along it)
 function trailStep(m){if(!m.tr)return;const lp=m.tr[m.tr.length-1];if(!lp||Math.hypot(lp[0]-m.x,lp[1]-m.y)>.04){m.tr.push([m.x,m.y]);if(m.tr.length>70)m.tr.shift()}}
 function burrow(m){m.dead=true;burst(m.x,m.y,4,'#5a4532',2)}
-function formDone(m){/* a shape that has played out goes back down into the floor: no loose heap left trailing you */m.form=null;holeAt(m.x,m.y,.35);burrow(m);return true}
 /* bugs never pop in on open floor: the floor breaks open into a hole (holeAt) and each bug climbs out of it (digOut), several from one hole in a queue. While it climbs it does nothing; the part still in the hole is clipped out when it is drawn */
 const DIG_OPEN=.35,DIG_V=1.5,HOLE_LIFE=2.6,HOLE_SHUT=.9;
 function holeAt(x,y,r){let h=burrows.find(h=>t<h.t1-.6&&Math.hypot(h.x-x,h.y-y)<.75);if(h){h.r=Math.max(h.r,r);h.t1=Math.max(h.t1,t+HOLE_LIFE);return h}
@@ -6071,7 +6046,6 @@ function digOut(m,hx,hy){if(!m)return;const fx=m.x,fy=m.y;let ux=fx-hx,uy=fy-hy,
   const hr=Math.max(.3,m.r*1.5),D=Math.max(d,hr+m.r+.05),ex=hx+ux*D,ey=hy+uy*D,h=holeAt(hx,hy,hr),t0=Math.max(t,h.next);h.next=t0+rnd(.18,.32);
   m.x=h.x;m.y=h.y;m.h=Math.atan2(uy,ux);m.vx=m.vy=0;m.dig={x0:h.x,y0:h.y,x1:h.x+ux*D,y1:h.y+uy*D,t0,t1:t0+D/DIG_V};m.hole=h;if(m.form)m.born=Math.max(m.born,m.dig.t1-.2);
   if(m.tr){const k=(m.segN||7)*3;m.tr=[];for(let q=0;q<k;q++)m.tr.push([h.x,h.y])}h.t1=Math.max(h.t1,m.dig.t1+1.2)}
-const digFrom=m=>{if(!m)return;const ux=P.x-m.x,uy=P.y-m.y,d=Math.hypot(ux,uy)||1,D=Math.max(.3,m.r*1.5)+m.r+.05;let hx=m.x-ux/d*D,hy=m.y-uy/d*D;if(isSolid(Math.floor(hx),Math.floor(hy))||(m.nest&&!inRoom(m.nest,hx,hy))){hx=m.x;hy=m.y}digOut(m,hx,hy)};
 function digStep(m,dt){const g=m.dig;if(t<g.t0){m.spd=0;return true}const k=(t-g.t0)/(g.t1-g.t0);if(k>=1){m.x=g.x1;m.y=g.y1;m.dig=null;return false}
   m.x=g.x0+(g.x1-g.x0)*k;m.y=g.y0+(g.y1-g.y0)*k;m.spd=DIG_V;m.step+=dt*14;if(m.tr){const lp=m.tr[m.tr.length-1];if(Math.hypot(lp[0]-m.x,lp[1]-m.y)>.04){m.tr.push([m.x,m.y]);if(m.tr.length>70)m.tr.shift()}}return true}
 /* the hole: a round break in the floor (round, TOP_DEPTH), drawn on the floor under the shared light veil, so flames light its lip like the flagstones. Dark earth throat with the far (north) inner wall showing, a ragged lip of broken stone and turned dirt, loose crumbs round it. It opens fast, holds while bugs climb out, then fills in with loose dirt and fades */
@@ -6087,77 +6061,10 @@ const HSPR=new Map();function holeSprite(R,L,seed){const key=R*1e4+L*1e3+seed;le
   HSPR.set(key,c);return c}
 function drawHole(h){const r=holeR(h),shut=t>h.t1,R=Math.round(r*16),L=Math.max(1,Math.round(h.r*16*.45)),sp=holeSprite(shut?0:R,L,h.seed%7),u=TS/16,w=sp.width*u;
   ctx.save();ctx.imageSmoothingEnabled=false;if(shut){/* filling in: the throat is gone under loose earth, and the spoil fades into the floor */ctx.globalAlpha=Math.max(0,1-(t-h.t1)/HOLE_SHUT);ctx.drawImage(holeSprite(R,L,h.seed%7),Math.round(X(h.x)-w/2),Math.round(Y(h.y)-w/2),w,w)}else ctx.drawImage(sp,Math.round(X(h.x)-w/2),Math.round(Y(h.y)-w/2),w,w);ctx.restore()}
-const emerge=(x,y,m)=>{if(m&&!STUDIO)digFrom(m);else burst(x,y,3,'#5a4532',2)};
-// a ring around you with two gaps, closing in over two bars
-function formRing(n,k,per){const[rx,ry,rw,rh]=zoneRect(n),F={type:'ring',cx:P.x,cy:P.y,R0:Math.max(4,Math.min(7,Math.max(rw,rh)/2)),dur:per*8,w:(Math.random()<.5?1:-1)*.35,t0:t+per,hold:per},N=Math.round((EVNEST&&NESTB(EVNEST)?40:30)*Math.min(1.6,k)*nestK(n,NEST_CNT)),g0=Math.random()*6.283;
-  for(let i=0;i<N;i++){const a=g0+i/N*6.283,d1=Math.abs(((a-g0)%6.283)-1.2),d2=Math.abs(((a-g0)%6.283)-4.3);if(d1<.42||d2<.42)continue;const x=F.cx+Math.cos(a)*F.R0,y=F.cy+Math.sin(a)*F.R0,m=formBug(n,'big',F,x,y);if(m){m.fa0=a;emerge(x,y,m)}}sfx('skit')}
-// a ring bursting out of the crack, one gap in it; each pulse turns the gap on
-function formPulse(n,k,A){A.gapA+=2.4;const F={type:'pulse',cx:n.fx,cy:n.fy,v:(3+.3*A.z)*nestK(n,NEST_SPD),R:15,t0:t+.15,hold:.15},N=Math.round((NESTB(n)?32:26)*Math.min(1.5,k)*nestK(n,NEST_CNT));
-  for(let i=0;i<N;i++){const a=i/N*6.283;let d=Math.abs(a-(A.gapA%6.283));d=Math.min(d,6.283-d);if(d<.55)continue;const m=formBug(n,'slick',F,n.fx+Math.cos(a)*.8,n.fy+Math.sin(a)*.8);if(m)m.fa0=a}rings.push({x:n.fx,y:n.fy,r:.2,life:.4,c:'255,90,74'})}
-// a line across the room with gaps, marching through; loose ones waver and drift
+const BEETLE_HP_DROP=3;/* a rhino beetle's small health orbs */
+// a nest's room, as its first rectangle
 const zoneRect=n=>{const r=n.cells&&L1R&&L1R.find(q=>q.i===n.cells[0]);return r?r.rects[0]:[n.fx-8,n.fy-8,16,16]};
-function formSweep(n,k,loose,cross){const[rx,ry,rw,rh]=zoneRect(n),vert=cross?rw>=rh:rh>rw,ux=vert?0:Math.random()<.5?1:-1,uy=vert?(Math.random()<.5?1:-1):0,F={type:'sweep',cx:rx+rw/2,cy:ry+rh/2,ux,uy,px:-uy,py:ux,R:(vert?rh:rw)/2+.5,v:2.4*nestK(n,NEST_SPD),loose,t0:t+.6,hold:.6},L=(vert?rw:rh)/2-.6,sp=loose?.9:.6;
-  const gaps=L>5?[rnd(-L+1,-1.5),rnd(1.5,L-1)]:[rnd(-L+1,L-1)];for(let o=-L;o<=L;o+=sp){if(gaps.some(g=>Math.abs(o-g)<1.1))continue;const oo=o+(loose?rnd(-.3,.3):0),x=F.cx-ux*F.R+F.px*oo,y=F.cy-uy*F.R+F.py*oo,m=formBug(n,loose?FORM_KINDS[Math.floor(Math.random()*3)]:'slick',F,x,y);if(m){m.fo=oo;emerge(x,y,m)}}}
-// loose clumps that wheel round you, then break and come at you
-function formOrbit(n,k){for(let c=0;c<3;c++){const F={type:'orbit',cx:P.x,cy:P.y,R:5.5,a0:c*2.094+Math.random(),w:.5,dur:6,t0:t+.6,hold:.6},N=Math.round(7*k);for(let i=0;i<N;i++){const a=Math.random()*6.283,r=rnd(.4,1.3),ca=F.a0,x=F.cx+Math.cos(ca)*F.R+Math.cos(a)*r,y=F.cy+Math.sin(ca)*F.R+Math.sin(a)*r,m=formBug(n,FORM_KINDS[Math.floor(Math.random()*3)],F,x,y);if(m){m.fa0=a;m.fr=r;if(!STUDIO)digOut(m,F.cx+Math.cos(ca)*F.R,F.cy+Math.sin(ca)*F.R);else emerge(x,y)}}}}
-// on the beat a few come up at the edge of the room, crouch for a beat aimed at you, then dash straight through where you stood
-function formLunge(n,cnt,per){for(let q=0;q<cnt;q++){const a=Math.random()*6.283,sx=P.x+Math.cos(a)*8,sy=P.y+Math.sin(a)*8,ex=P.x-sx,ey=P.y-sy,e=Math.hypot(ex,ey)||1,F={type:'lunge',sx,sy,ux:ex/e,uy:ey/e,v:11*nestK(n,NEST_SPD),R:17,wait:per,t0:t,hold:0};const m=formBug(n,'big',F,sx,sy);if(m){m.h=Math.atan2(ey,ex);emerge(sx,sy,m)}}}
-/* ---- nest 2's new shapes ---- */
-// pincer: two arcs on opposite sides of you close in, turning against each other: one gap shuts, the other opens
-function formPincer(n,k,per){const F={type:'pincer',cx:P.x,cy:P.y,R0:6.5,dur:per*8,w:.45,t0:t+per,hold:per},g=Math.random()*6.283,N=Math.round(15*Math.min(1.6,k)*nestK(n,NEST_CNT));
-  for(const sd of[1,-1])for(let i=0;i<N;i++){const a=g+(sd<0?Math.PI:0)+(i/(N-1)-.5)*2.1,x=F.cx+Math.cos(a)*F.R0,y=F.cy+Math.sin(a)*F.R0,m=formBug(n,'milli',F,x,y);if(m){m.fa0=a;m.side=sd;emerge(x,y,m)}}sfx('skit')}
-// snake: one long single file that hunts you; the body follows the head's path
-/* single-file lines (snake, turnstile) are mites, not millipedes, spaced so each bug reads on its own (they never touch) */
-const LINE_KIND='slick',LINE_GAP=1.25,LINE_GAP_PTS=10;
-function formSnake(n,k,per){const p=flankPos(n);if(!p)return;const F={type:'snake',bugs:[],path:[[p[0],p[1]]],hx:p[0],hy:p[1],hh:Math.atan2(P.y-p[1],P.x-p[0]),v:3.1*nestK(n,NEST_SPD),dur:per*16,t0:t,hold:0,kind:LINE_KIND},N=Math.round(10*Math.min(1.5,k));
-  for(let i=0;i<N;i++){const m=formBug(n,'milli',F,p[0],p[1]);if(!m)break;F.bugs.push(m);if(!STUDIO)digOut(m,p[0],p[1])}sfx('skit')}
-// turnstile: four arms reach out of the nest and turn across the room; each arm has one gap
-function formTurn(n,k,per,dur){const[rx,ry,rw,rh]=zoneRect(n),L=Math.min(9,Math.max(rw,rh)/2),F={type:'turn',cx:n.fx,cy:n.fy,w:(Math.random()<.5?1:-1)*.5*nestK(n,NEST_SPD),dur:dur||per*14,t0:t+per,hold:per,kind:LINE_KIND},a0=Math.random()*6.283;
-  for(let q=0;q<4;q++){const g=rnd(2.5,L-1);for(let r=1.3;r<=L;r+=LINE_GAP){if(Math.abs(r-g)<1.1)continue;const a=a0+q*Math.PI/2,x=F.cx+Math.cos(a)*r,y=F.cy+Math.sin(a)*r,m=formBug(n,'milli',F,x,y);if(m){m.fa0=a;m.fr=r;emerge(x,y,m)}}}rings.push({x:n.fx,y:n.fy,r:.2,life:.4,c:'255,90,74'})}
-// box: a square round you that shrinks; a gap in the middle of one side
-const BEETLE_HP_DROP=3,HBOX_N=4,HBOX_GAP=.25,BOX_T=3.2,HBOX_T=4.5;/* a box never closes faster than BOX_T s (helm box HBOX_T s), however fast the nest's beat */
-function formBox(n,k,per,kind){/* nest 3's box is a wall of helm bugs, shields turned in: get out through the gap and burn their backs */const H=kind==='helm',F={type:'box',cx:P.x,cy:P.y,S0:6,dur:Math.max(per*(H?11:8),H?HBOX_T:BOX_T),t0:t+per,hold:per,kind,Smin:H?1.8:.6},gs=Math.floor(Math.random()*4),N=H?HBOX_N:Math.round(10*Math.min(1.5,k)*nestK(n,NEST_CNT));
-  /* the helm box is beatable: few bugs, two wide gaps on opposite sides, a slow close that stops short of crushing you: step out through a gap and burn their backs */
-  for(let sd=0;sd<4;sd++)for(let i=0;i<N;i++){const f=(i+.5)/N;if(H?(sd%2===gs%2&&Math.abs(f-.5)<HBOX_GAP):(sd===gs&&Math.abs(f-.5)<.17))continue;const m0={fs:sd+f},[x,y]=boxPt(F,m0.fs,F.S0+(F.Smin??.6)),m=formBug(n,'milli',F,x,y);if(m){m.fs=m0.fs;emerge(x,y,m)}}sfx('skit')}
-const boxPt=(F,fs,s)=>{const sd=Math.floor(fs)%4,f=fs-Math.floor(fs);return sd===0?[F.cx-s+2*s*f,F.cy-s]:sd===1?[F.cx+s,F.cy-s+2*s*f]:sd===2?[F.cx+s-2*s*f,F.cy+s]:[F.cx-s,F.cy+s-2*s*f]};
-/* ---- nest 3's new shapes ---- */
-// clock hand: one long bar pivoting on the nest sweeps the whole room once; one gap in it
-function formClock(n,k,per){const[rx,ry,rw,rh]=zoneRect(n),L=Math.min(11,Math.hypot(rw,rh)/2),dir=Math.random()<.5?1:-1,w=.5*dir*nestK(n,NEST_SPD),F={type:'clock',cx:n.fx,cy:n.fy,a0:Math.atan2(P.y-n.fy,P.x-n.fx)-dir*1.4,w,dur:6.283/Math.abs(w),t0:t+per*2,hold:per*2},g=rnd(2.5,Math.min(7,L-1));
-  for(let r=1.3;r<=L;r+=.5){if(Math.abs(r-g)<.8)continue;const x=F.cx+Math.cos(F.a0)*r,y=F.cy+Math.sin(F.a0)*r,m=formBug(n,'milli',F,x,y);if(m){m.fr=r;emerge(x,y,m)}}sfx('rumble')}
-// vortex: two rings round you turning opposite ways, their gaps out of line, slowly tightening
-function formVortex(n,k,per){const F={type:'vortex',cx:P.x,cy:P.y,dur:per*10,t0:t+per,hold:per};for(const[R0,w]of[[3.4,.9],[5.6,-.7]]){const N=Math.round(R0*5*Math.min(1.4,k)*nestK(n,NEST_CNT)),g0=Math.random()*6.283;
-  for(let i=0;i<N;i++){const a=g0+i/N*6.283,d=((a-g0)%3.1416);if(d<.5)continue;const x=F.cx+Math.cos(a)*R0,y=F.cy+Math.sin(a)*R0,m=formBug(n,'milli',F,x,y);if(m){m.fa0=a;m.fr=R0;m.fw=w*nestK(n,NEST_SPD);emerge(x,y,m)}}}sfx('skit')}
-// eruption grid: holes break open in a checker round you a beat early, then bugs burst out of each in four directions
-function formErupt(n,k,per){let c=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){if((i+j)&1||(!i&&!j))continue;const x=P.x+i*2.2,y=P.y+j*2.2;if(!inRoom(n,x,y)||isSolid(Math.floor(x),Math.floor(y)))continue;holeAt(x,y,.42);c++;
-  const F={type:'pulse',cx:x,cy:y,v:3.4*nestK(n,NEST_SPD),R:2.9,t0:t+per*1.5,hold:per*1.5},o=(i+j)%4?Math.PI/4:0;for(let q=0;q<4;q++){const m=formBug(n,'milli',F,x,y);if(m)m.fa0=o+q*Math.PI/2}}if(c)sfx('skit')}
-// marching lines: parallel lines cross the room one after another, each with its gap somewhere else
-function formMarch(n,k,per,lines){const[rx,ry,rw,rh]=zoneRect(n),vert=rh>rw,ux=vert?0:Math.random()<.5?1:-1,uy=vert?(Math.random()<.5?1:-1):0,v=2.6*nestK(n,NEST_SPD),L=(vert?rw:rh)/2-.6;
-  for(let li=0;li<(lines||4);li++){const dl=.6+li*2.6/v,F={type:'sweep',cx:rx+rw/2,cy:ry+rh/2,ux,uy,px:-uy,py:ux,R:(vert?rh:rw)/2+.5,v,loose:0,t0:t+dl,hold:dl},g=rnd(-L+1.2,L-1.2);
-    for(let o=-L;o<=L;o+=.6){if(Math.abs(o-g)<1.1)continue;const x=F.cx-ux*F.R+F.px*o,y=F.cy-uy*F.R+F.py*o,m=formBug(n,'milli',F,x,y);if(m){m.fo=o;if(li===0)emerge(x,y,m)}}}}
 const inRoom=(n,x,y)=>{if(!n||!n.cells)return!isWall(Math.floor(x),Math.floor(y));const k=Math.floor(x)+Math.floor(y)*W;return n.cells.includes(cellOf[k])&&!isWall(Math.floor(x),Math.floor(y))};
-function formStep(m,dt){const F=m.form,tau=t-F.t0;let tx,ty,bullet=true,done=false;
-  if(t-m.born<F.hold){m.spd=0;return true}
-  if(F.type==='ring'){const k=Math.min(1,Math.max(0,tau)/F.dur),r=F.R0*(1-k)+.4,a=m.fa0+F.w*Math.max(0,tau);tx=F.cx+Math.cos(a)*r;ty=F.cy+Math.sin(a)*r;bullet=false;if(k>=1){return formDone(m)}}
-  else if(F.type==='ray'||F.type==='pulse'){const r=.8+F.v*Math.max(0,tau),a=F.type==='ray'?F.a:m.fa0;tx=F.cx+Math.cos(a)*r;ty=F.cy+Math.sin(a)*r;done=r>F.R}
-  else if(F.type==='sweep'){const d=-F.R+F.v*Math.max(0,tau),w=F.loose?Math.sin(t*2.6+m.ph)*.5*F.loose:0,dd=d+(F.loose?Math.cos(t*2.1+m.ph)*.5*F.loose:0);tx=F.cx+F.ux*dd+F.px*(m.fo+w);ty=F.cy+F.uy*dd+F.py*(m.fo+w);done=d>F.R}
-  else if(F.type==='orbit'){if(tau>F.dur){return formDone(m)}const ca=F.a0+F.w*Math.max(0,tau),a=m.fa0+tau*2.2;tx=F.cx+Math.cos(ca)*F.R+Math.cos(a)*m.fr+Math.sin(t*3+m.ph)*.3;ty=F.cy+Math.sin(ca)*F.R+Math.sin(a)*m.fr+Math.cos(t*2.7+m.ph)*.3;bullet=false}
-  else if(F.type==='regroup'){/* backing off, then down into the floor */if(t>=m.rgEnd){burrow(m);return true}const v=2.6*dt;tx=m.x+Math.cos(m.rgA)*v;ty=m.y+Math.sin(m.rgA)*v;bullet=false;if(!inRoom(m.nest,tx,ty)||isSolid(Math.floor(tx),Math.floor(ty))){m.rgA+=Math.PI*.5;tx=m.x;ty=m.y}}
-  else if(F.type==='pincer'){const k=Math.min(1,Math.max(0,tau)/F.dur),r=F.R0*(1-k)+.5,a=m.fa0+m.side*F.w*Math.max(0,tau);tx=F.cx+Math.cos(a)*r;ty=F.cy+Math.sin(a)*r;bullet=false;if(k>=1){return formDone(m)}}
-  else if(F.type==='snake'){if(tau>F.dur){return formDone(m)}bullet=false;const alive=F.bugs.filter(b=>!b.dead&&b.form===F),idx=alive.indexOf(m);
-    if(idx===0){if(F.lt!==t){F.lt=t;const want=Math.atan2(P.y-F.hy,P.x-F.hx);let d=want-F.hh;d=Math.atan2(Math.sin(d),Math.cos(d));F.hh+=clamp(d,-2.4*dt,2.4*dt)+Math.sin(t*3)*.6*dt;let nx=F.hx+Math.cos(F.hh)*F.v*dt,ny=F.hy+Math.sin(F.hh)*F.v*dt;if(!inRoom(m.nest,nx,ny)||isSolid(Math.floor(nx),Math.floor(ny))){F.hh+=1.8*dt*8;nx=F.hx;ny=F.hy}F.hx=nx;F.hy=ny;const lp=F.path[F.path.length-1];if(Math.hypot(lp[0]-nx,lp[1]-ny)>.12){F.path.push([nx,ny]);if(F.path.length>400)F.path.shift()}}tx=F.hx;ty=F.hy}
-    else{const p=F.path[Math.max(0,F.path.length-1-idx*LINE_GAP_PTS)];tx=p[0];ty=p[1]}}
-  else if(F.type==='turn'){if(tau>F.dur){burrow(m);return true}const a=m.fa0+F.w*Math.max(0,tau);tx=F.cx+Math.cos(a)*m.fr;ty=F.cy+Math.sin(a)*m.fr;bullet=false}
-  else if(F.type==='box'){const k=Math.min(1,Math.max(0,tau)/F.dur);[tx,ty]=boxPt(F,m.fs,F.S0*(1-k)+(F.Smin??.6));bullet=false;if(k>=1){return formDone(m)}if(m.kind==='helm'){/* the shield faces into the box */const H=[1.571,3.1416,-1.571,0][Math.floor(m.fs)%4];const ex=tx-m.x,ey=ty-m.y,e=Math.hypot(ex,ey),mv=Math.min(e,9*nestK(m.nest,NEST_SPD)*dt);if(e>.001){m.x+=ex/e*mv;m.y+=ey/e*mv}m.h=H;m.spd=mv/dt;m.step+=mv*10;m.vx=m.vy=0;return true}}
-  else if(F.type==='clock'){if(tau>F.dur){burrow(m);return true}const a=F.a0+F.w*Math.max(0,tau);tx=F.cx+Math.cos(a)*m.fr;ty=F.cy+Math.sin(a)*m.fr;bullet=false}
-  else if(F.type==='vortex'){const k=Math.min(1,Math.max(0,tau)/F.dur),r=m.fr*(1-.35*k),a=m.fa0+m.fw*Math.max(0,tau);tx=F.cx+Math.cos(a)*r;ty=F.cy+Math.sin(a)*r;bullet=false;if(k>=1){return formDone(m)}}
-  else if(F.type==='lunge'){if(tau<F.wait){m.spd=0;m.x+=Math.sin(t*40)*.01;return true}const d=(tau-F.wait)*F.v;tx=F.sx+F.ux*d;ty=F.sy+F.uy*d;done=d>F.R}
-  if(done){burrow(m);return true}
-  if(!inRoom(m.nest,tx,ty)){if(bullet&&F.type!=='sweep'){burrow(m);return true}/* a shape that runs into the room's walls flattens against them */const k=.5;let bx=m.x,by=m.y;for(let q=1;q<=4;q++){const x=m.x+(tx-m.x)*q/4,y=m.y+(ty-m.y)*q/4;if(inRoom(m.nest,x,y)){bx=x;by=y}else break}if(!inRoom(m.nest,tx,m.y)){tx=bx}if(!inRoom(m.nest,m.x,ty)){ty=by}if(!inRoom(m.nest,tx,ty)){tx=bx;ty=by}}
-  const ex=tx-m.x,ey=ty-m.y,e=Math.hypot(ex,ey),mv=Math.min(e,(F.type==='lunge'?14:9)*nestK(m.nest,NEST_SPD)*dt);if(e>.001){m.x+=ex/e*mv;m.y+=ey/e*mv;m.h=Math.atan2(ey,ex)}trailStep(m);m.vx=ex/Math.max(dt,1e-3);m.vy=ey/Math.max(dt,1e-3);m.spd=mv/Math.max(dt,1e-3);m.step+=mv*12;
-  {const fi=fidx(m.x,m.y);if(fi>=0&&fire[fi]>0){killMite(m);return true}}
-  if(F.type!=='regroup'&&Math.hypot(P.x-m.x,P.y-m.y)<m.r+.3&&P.inv<=0&&introT<=0){if(bullet){hurtPlayer(1,m);burst(m.x,m.y,5,'#3a3028',2);m.dead=true}else{chip(m,dt*3.5);if(m.biteT==null||t-m.biteT>1.2){m.biteT=t;hurtPlayer(1,m)}}}
-  return true}
-
 const RAMP=[{b:18,k:.62,cap:120},{b:22,k:1.2,cap:180},{b:27,k:1.7,cap:250}];/* three zones before the boss; long fights (3 to 4.5 min of beats), each zone longer than the last, so a kill streak can build *//* later zones grow mostly through more beats */
 function rampScript(n,MT){/* the swarm test fights the nest you picked (SWARMZ: 0, 1 or 2) */const z=Math.min(RAMP.length-1,SWR&&window.SWARMZ!=null?+window.SWARMZ:nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length),r=RAMP[z],mid=[];while(mid.length<r.b-2){const pool=MT.slice().sort(()=>Math.random()-.5);for(const m of pool)if(mid.length<r.b-2&&mid[mid.length-1]!==m)mid.push(m)}
   n.script=['arc'];n.wk=r.k;n.cap=r.cap;n.rampZ=z;arcInit(n,z)}
@@ -6165,6 +6072,100 @@ const zoneW=n=>n.arc?1:CARTM&&n.wk&&n.script?n.script.length-3:ZONE_WAVES;// the
 function cartOff(){CART=null;GATE=null;cartMenuOn=false;const m=document.getElementById('cartMenu');if(m)m.hidden=true;const b=document.getElementById('cartBtn');if(b)b.hidden=true;cartTick.nb=false}
 const FHEAT=()=>CARTM&&UP.dmg?1.5:1;
 function keyDrop(x,y){drops.push({x,y,kind:'key',v:1,life:1e9,mat:1,ph:0})}
+// THE NEST'S LANE: a nest stands against the north wall of its room and everything it sends comes out of its mouth and down the room at you,
+// like a shoot 'em up. No shape forms round you and nothing climbs out of the floor: threats come from the north, you dodge through the gaps,
+// push up between waves and burn the nest. Whatever gets past you runs on and is gone at the bottom (laneLeave, lanePast); it never turns back.
+//   nestSpotN  where a nest stands in a room: the clear stretch of north wall nearest its middle      nestKeep  the floor kept clear before it
+//   nestLane   the strip the shapes use now: LANE.W wide each way (a screen), leaning toward you, and the row they form up on (y0)
+//   shapes     bugs run from the mouth to their places on y0, hold a beat (F.t0), then come down:
+//     row (two gaps), march (rows, the gap winding), vee, slant, checker, shields (helm bugs, wide gaps), clump   F.type 'row'
+//     fan (a burst with a gap that turns), spray (a stream swung side to side: A.emit)                            'ray'
+//     snake (a single file weaving down)  pincer (two files down the sides, then in across the room)  wiper (an arm swung under the nest)
+//     dive (perch on the row, then dash at you)  pour (the loose swarm, running down)
+// Speeds are tiles a second, before the wave's own quickening (NEST_SPD).
+const LANE={W:9.5/* half the lane: about a screen */,back:8.5/* shapes form up this far north of you, or at the nest if you're closer */,lean:.7/* how far the lane follows you sideways */,
+  mouth:2.3/* half the nest's mouth */,run:9/* the run from the mouth to their places */,v:2.5/* the march down */,gap:1.15/* half a gap */,sp:.75/* between the bugs of a row */,form:.9/* s to form up */,past:9/* tiles below you where they're gone */,
+  fan:1.2/* how far a fan opens each way, radians off south */,pour:[3.2,4.6],trickle:4/* loose bugs a second between the shapes */,side:1.4/* s beside the nest before the wall gives */};
+const nestTop=n=>n.ty+1.6;/* the first open floor before the heap */
+function nestLane(n){const[rx,ry,rw,rh]=zoneRect(n),hw=Math.min(LANE.W,rw/2-.6),top=nestTop(n),bot=ry+rh-.35;
+  return{hw,cx:clamp(n.fx+(P.x-n.fx)*LANE.lean,rx+.6+hw,rx+rw-.6-hw),top,bot,y0:clamp(P.y-LANE.back,top+.6,bot-6)}}
+/* the clear stretch of a room's north wall nearest its middle, wide enough for the heap (no door, hearth or raised floor), or null */
+function nestSpotN(r){const[rx,ry,rw]=r.rects[0],mid=rx+Math.floor(rw/2),ok=x=>{for(let a=-4;a<=4;a++){const k=x+a+(ry-1)*W;if(x+a<rx||x+a>=rx+rw||!isWall(x+a,ry-1)||solid[k]===6)return false;for(let b=0;b<6;b++)if(isWall(x+a,ry+b)||lvl[k+(b+1)*W]||stair[k+(b+1)*W])return false}return true};
+  for(let d=0;d<rw/2;d++)for(const x of[mid-d,mid+d])if(ok(x))return{x,y:ry+2};return null}
+/* the floor kept clear for the fight: the lane, from the wall down to a couple of rows short of the south wall */
+const nestKeep=(r,s)=>{const[,ry,rw,rh]=r.rects[0];return{id:r.id,x:s.x,y:s.y,hw:Math.min(LANE.W,rw/2-3),y1:ry+rh-3}},
+  nestKeeps=(q,x,y,m=0)=>Math.abs(x-q.x)<=q.hw+m&&y>=q.y-2&&y<=q.y1+m;
+
+// ---- sending bugs out
+/* a bug at the nest's mouth, toward x; it is in the shape F, or loose */
+function mouthBug(n,kind,F,x){const mx=n.fx+(x==null?rnd(-LANE.mouth,LANE.mouth):clamp((x-n.fx)*.35,-LANE.mouth,LANE.mouth)),y=nestTop(n);if(F)return formBug(n,kind,F,mx,y);
+  const b=mites.length;spawnSmall(kind,mx,y,n);const m=mites[b];if(m){m.x=mx;m.y=y}return m}
+/* one to come out dl seconds from now */
+function laneSend(n,dl,fn){if(dl<=0)fn();else n.arc.due.push({at:t+dl,fn})}
+function laneTick(n,A,dt){if(A.done){A.due.length=A.emit.length=0;return}
+  if(A.due.length){const go=A.due.filter(q=>q.at<=t);if(go.length){A.due=A.due.filter(q=>q.at>t);for(const q of go)q.fn()}}
+  for(const e of A.emit){e.acc+=dt;while(e.acc>=e.every&&e.left>0){e.acc-=e.every;e.left--;for(let k=0;k<e.arms;k++)rayBug(n,1.571+LANE.fan*Math.sin(e.w*(t-e.t0)+k*6.283/e.arms),e.v,'slick')}}
+  A.emit=A.emit.filter(e=>e.left>0)}
+const laneV=n=>LANE.v*nestK(n,NEST_SPD);
+/* two gaps in a row: one within your reach, one anywhere */
+function laneGaps(L,two=1){const lim=L.hw-1.3,g=[clamp(P.x-L.cx+rnd(-4,4),-lim,lim)];if(two)g.push(rnd(-lim,lim));return g}
+/* a row of the lane: S = [[x off the lane's middle, tiles ahead of the row], ...] */
+function rowBugs(n,L,S,o={}){const F=Object.assign({type:'row',cx:L.cx,y0:L.y0,bot:L.bot,v:laneV(n),t0:t+LANE.form,hold:0,loose:0},o);for(const[fo,fd]of S){const m=mouthBug(n,'milli',F,F.cx+fo);if(m){m.fo=fo;m.fd=fd||0}}return F}
+function rowSlots(L,sp,gaps,g=LANE.gap){const S=[];for(let o=-L.hw+.2;o<=L.hw-.2;o+=sp)if(!gaps.some(q=>Math.abs(o-q)<g))S.push(o);return S}
+const mouthPuff=n=>{rings.push({x:n.fx,y:nestTop(n)-.4,r:.2,life:.4,c:'255,90,74'});burst(n.fx,nestTop(n),6,'#5a4532',3)};
+
+// ---- the shapes
+function formRow(n,k){const L=nestLane(n);rowBugs(n,L,rowSlots(L,LANE.sp/Math.min(1.15,k),laneGaps(L)).map(o=>[o,0]));mouthPuff(n);sfx('skit')}
+/* rows one after another; the gap winds from one to the next, never further than you can walk */
+function formMarch(n,k,rows){const L=nestLane(n),v=laneV(n),lim=L.hw-1.3;let g=laneGaps(L,0)[0];for(let q=0;q<rows;q++){const gq=g;laneSend(n,q*3/v,()=>rowBugs(n,L,rowSlots(L,LANE.sp,[gq],LANE.gap*1.15).map(o=>[o,0])));g=clamp(g+rnd(1.6,3)*(Math.random()<.5?-1:1),-lim,lim)}sfx('rumble')}
+/* a wedge, point first, aimed where you stand */
+function formVee(n,k){const L=nestLane(n),c=clamp(P.x-L.cx,-L.hw+5,L.hw-5),S=[];for(let q=0;q<=7;q++)for(const s of q?[-1,1]:[1])S.push([c+s*q*.7,3.2-q*.5]);rowBugs(n,L,S,{v:laneV(n)*1.25});mouthPuff(n);sfx('skit')}
+/* a slanting row: one end comes first, with a gap to slip through */
+function formSlant(n,k,dir){const L=nestLane(n);rowBugs(n,L,rowSlots(L,LANE.sp,laneGaps(L)).map(o=>[o,(1+dir*o/L.hw)*2]));sfx('skit')}
+/* staggered rows with a clear step between every bug: weave down through it */
+function formChecker(n,k,rows){const L=nestLane(n),v=laneV(n)*.9,sp=2.3;for(let q=0;q<rows;q++)laneSend(n,q*2.3/v,()=>{const S=[];for(let o=-L.hw+.3+(q%2)*sp/2;o<=L.hw-.3;o+=sp)S.push([o,0]);rowBugs(n,L,S,{v})});sfx('skit')}
+/* a wall of helm bugs, helms to the front: flame glances off, so go round by the gaps and burn their backs as they pass */
+function formShields(n){const L=nestLane(n);rowBugs(n,L,rowSlots(L,1.25,laneGaps(L),1.7).map(o=>[o,0]),{kind:'helm',v:laneV(n)*.75});sfx('rumble')}
+/* three loose knots that wander as they come */
+function formClump(n,k){const L=nestLane(n),N=Math.round(7*k);[-.6,.6,0].forEach((c,q)=>laneSend(n,q*.7,()=>{const S=[];for(let i=0;i<N;i++){const a=rnd(0,6.283),r=rnd(.3,1.3);S.push([c*L.hw+Math.cos(a)*r,Math.sin(a)*r+1.3])}rowBugs(n,L,S,{loose:1})}));sfx('skit')}
+function rayBug(n,a,v,kind){const x=n.fx+Math.cos(a)*.8,y=n.ty+.8+Math.sin(a)*.8,F={type:'ray',cx:n.fx,cy:n.ty+.8,a,v,t0:t,hold:0};return formBug(n,kind,F,x,y)}
+/* a burst out of the mouth, one gap in it; each burst turns the gap on */
+function formFan(n,k,A){A.gapA+=1.1;const v=(3+.3*A.z)*nestK(n,NEST_SPD),N=Math.round(18*Math.min(1.4,k)*nestK(n,NEST_CNT)),g=Math.sin(A.gapA)*LANE.fan*.8;for(let i=0;i<N;i++){const o=(i/(N-1)-.5)*2*LANE.fan;if(Math.abs(o-g)>.24)rayBug(n,1.571+o,v,'milli')}mouthPuff(n)}
+function arcSpray(n,arms,w,dur,every){n.arc.emit.push({arms,w,t0:t,acc:0,left:Math.round(dur/every),every,v:3.4*nestK(n,NEST_SPD)})}
+/* a single file weaving down the lane; mites, spaced so each reads on its own */
+function formSnake(n,k,dir){const L=nestLane(n),v=laneV(n)*1.25,F={type:'snake',kind:'slick',cx:L.cx,x0:n.fx,top:L.top,bot:L.bot,amp:Math.min(6,L.hw-1),dir,v,t0:t,hold:0},N=Math.round(12*Math.min(1.5,k));
+  for(let i=0;i<N;i++)laneSend(n,i*.42/v,()=>{const m=mouthBug(n,'slick',F,n.fx);if(m)m.fb=t});sfx('skit')}
+const snakeAt=(F,s)=>{const k=Math.min(1,s/4),x=F.x0+(F.cx-F.x0)*k+F.dir*F.amp*k*Math.sin(s*.62);return[x,F.top+s]};
+/* two files run down the sides, hold a beat level with you, then come in across the room; the same gap in both to stand in */
+function formPincer(n,k,per){const L=nestLane(n),cy=clamp(P.y,L.top+4.5,L.bot-4.2),F={type:'pincer',cx:L.cx,hw:L.hw-.2,top:L.top,v:laneV(n),tin:t+Math.max(2.4,(cy-L.top+L.hw)/LANE.run+per*2),t0:t,hold:0},g=rnd(-2.6,2.6);
+  for(const sd of[-1,1])for(let o=-4.2;o<=4;o+=LANE.sp){if(Math.abs(o-g)<LANE.gap*1.1)continue;const m=mouthBug(n,'milli',F,L.cx+sd*L.hw);if(m){m.side=sd;m.fy=cy+o}}mouthPuff(n);sfx('skit')}
+/* an arm hanging from the nest swings once across the room under it, one gap in it; then it breaks and pours down */
+function formWiper(n,k,per,dir){const L=nestLane(n),len=Math.min(11,L.bot-L.top),w=.55*nestK(n,NEST_SPD),F={type:'wiper',kind:'slick',cx:n.fx,cy:n.ty+.8,dir,w,t0:t+per*2,dur:2.6/w,hold:0},g=clamp(Math.hypot(P.x-n.fx,P.y-F.cy)+rnd(-2,2),2.6,len-1.4);
+  for(let r=1.1;r<=len;r+=.8){if(Math.abs(r-g)<LANE.gap)continue;const m=mouthBug(n,'slick',F,n.fx-dir*r);if(m)m.fr=r}sfx('rumble')}
+/* a pair take a perch on the row, crouch a beat, then dash at where you stand */
+function formDive(n,cnt,per){const L=nestLane(n);for(let q=0;q<cnt;q++){const x=clamp(P.x+rnd(2,6)*(q%2?-1:1),L.cx-L.hw,L.cx+L.hw),F={type:'dive',sx:x,sy:L.y0,v:11*nestK(n,NEST_SPD),t0:t+.5+per,hold:0};mouthBug(n,'big',F,x)}}
+/* the loose swarm: out of the mouth and down, spreading over the lane, leaning toward you as it comes; it can't turn back */
+function pourBug(n,kind){const L=nestLane(n),x=L.cx+rnd(-L.hw,L.hw),m=mouthBug(n,kind,{type:'pour',v:rnd(...LANE.pour)*nestK(n,NEST_SPD),t0:t,hold:0},x);if(m)m.px=x;return m}
+function lanePour(m){m.form={type:'pour',v:rnd(...LANE.pour)*nestK(m.nest,NEST_SPD),t0:t,hold:0};m.px=m.x+rnd(-1,1)}
+
+// ---- moving them
+function laneLeave(m){burrow(m);return true}
+/* a loose bug of a woken nest (a guard, a ram or helm bug) that you've got past: it runs on down the room with the rest */
+function lanePast(m){const n=m.nest;if(!n||n.state!=='active'||!NESTB(n)||m.fly||m.rs==='dash'||m.rs==='wind'||m.y<P.y+1.4)return false;lanePour(m);return true}
+function formStep(m,dt){const F=m.form,n=m.nest,tau=t-F.t0;let tx=m.x,ty=m.y,cap=LANE.run*nestK(n,NEST_SPD),face=null;
+  if(F.type==='regroup'){/* backing off, then down into the floor */if(t>=m.rgEnd){burrow(m);return true}const v=2.6*dt;tx=m.x+Math.cos(m.rgA)*v;ty=m.y+Math.sin(m.rgA)*v;if(!inRoom(n,tx,ty)||isSolid(Math.floor(tx),Math.floor(ty))){m.rgA+=Math.PI*.5;tx=m.x;ty=m.y}}
+  else if(F.type==='row'){const w=F.loose*Math.sin(t*2.6+m.ph)*.5,d=F.loose*Math.cos(t*2.1+m.ph)*.4;tx=F.cx+m.fo+w;ty=F.y0+m.fd+d+F.v*Math.max(0,tau);if(F.kind==='helm')face=1.571}
+  else if(F.type==='ray'){const r=.8+F.v*tau;tx=F.cx+Math.cos(F.a)*r;ty=F.cy+Math.sin(F.a)*r}
+  else if(F.type==='snake')[tx,ty]=snakeAt(F,F.v*(t-m.fb));
+  else if(F.type==='pincer'){/* out to the side, down it, then in and across */const sx=F.cx+m.side*F.hw;if(t<F.tin){if(Math.abs(m.x-sx)>.5&&m.y<F.top+2){tx=sx;ty=F.top+1}else{tx=sx;ty=m.fy}}else{tx=sx-m.side*F.v*(t-F.tin);ty=m.fy;if(Math.abs(tx-F.cx)>F.hw+.1)return laneLeave(m)}}
+  else if(F.type==='wiper'){const k=Math.max(0,tau)/F.dur;if(k>=1){lanePour(m);return true}const a=1.571+F.dir*(1.3-2.6*k);tx=F.cx+Math.cos(a)*m.fr;ty=F.cy+Math.sin(a)*m.fr}
+  else if(F.type==='dive'){if(tau<0){tx=F.sx;ty=F.sy;if(Math.hypot(tx-m.x,ty-m.y)<.2){tx=m.x+Math.sin(t*40)*.01;face=Math.atan2(P.y-m.y,P.x-m.x)}}else{if(F.ux==null){const ex=P.x-m.x,ey=P.y-m.y,e=Math.hypot(ex,ey)||1;F.ux=ex/e;F.uy=ey/e;F.sx=m.x;F.sy=m.y}tx=F.sx+F.ux*tau*F.v;ty=F.sy+F.uy*tau*F.v;cap=14*nestK(n,NEST_SPD);if(tau*F.v>17)return laneLeave(m)}}
+  else if(F.type==='pour'){if(m.y<P.y-1)m.px+=clamp(P.x-m.px,-1,1)*.9*dt;tx=m.x+clamp(m.px+Math.sin(t*2.4+m.ph)*.5-m.x,-1,1)*F.v*.9*dt;ty=m.y+F.v*dt}
+  if(F.type!=='regroup'&&(m.y>P.y+LANE.past||!inRoom(n,tx,ty)))return laneLeave(m);
+  const ex=tx-m.x,ey=ty-m.y,e=Math.hypot(ex,ey),mv=Math.min(e,cap*dt),v=mv/Math.max(dt,1e-3);if(e>.001){m.x+=ex/e*mv;m.y+=ey/e*mv;m.h=Math.atan2(ey,ex)}if(face!=null)m.h=face;trailStep(m);m.vx=ex/Math.max(dt,1e-3);m.vy=ey/Math.max(dt,1e-3);m.spd=v;m.step+=mv*12;
+  {const fi=fidx(m.x,m.y);if(fi>=0&&fire[fi]>0){killMite(m);return true}}
+  if(F.type!=='regroup'&&Math.hypot(P.x-m.x,P.y-m.y)<m.r+.3&&P.inv<=0&&introT<=0){hurtPlayer(1,m);burst(m.x,m.y,5,'#3a3028',2);m.dead=true}
+  return true}
 // a cleared zone pays: a big guaranteed haul of upgrade materials (enough to push you past your carry limit), a mask part, and whatever the thieves stashed by this crack
 function zoneHaul(n){const sp=(k,v)=>{for(let q=0;q<v;q+=CART_STACK){const a=Math.random()*6.283,r=rnd(.7,1.9);matDrop(n.fx+Math.cos(a)*r,n.fy+Math.sin(a)*r,k,Math.min(CART_STACK,v-q))}};
   sp('chitin',27);sp('salvage',24);lt('haul',27);lt('haulS',24);/* three zones pay what four did */if(n.stash){sp('chitin',n.stash.c);sp('salvage',n.stash.s);n.stash=null}n.dlost=0;
@@ -6680,7 +6681,7 @@ function updMites(dt,sr,litH,NFIGHT,SEPC,SEPG){for(let i=0;i<mites.length;i++){c
     if(NFIGHT&&!m.form&&!m.guard&&!m.scur&&!m.fly&&m.kind!=='moth'&&m.kind!=='locust'){if(Math.hypot(P.x-m.x,P.y-m.y)>CHASE_NEAR)m.cT=(m.cT||0)+dt;else m.cT=Math.max(0,(m.cT||0)-dt*2);
       if(m.cL==null)m.cL=(m.kind==='helm'||m.kind==='ram')?rnd(CHASE_LIFE[2],CHASE_LIFE[3]):rnd(CHASE_LIFE[0],CHASE_LIFE[1]);
       if(m.cT>m.cL){holeAt(m.x,m.y,.35);burrow(m);continue}}
-    if(m.form&&formStep(m,dt))continue;
+    if(NFIGHT&&!m.form)lanePast(m);if(m.form&&formStep(m,dt))continue;
     if(m.kind==='ram'&&ramStep(m,dt))continue;if(m.kind==='helm'&&helmStep(m,dt))continue;if(m.kind==='flea'&&fleaStep(m,dt))continue;if(m.giant&&gmilliStep(m,dt)){const fi=fidx(m.x,m.y);if(fi>=0&&fire[fi]>0){m.hp-=6*dt;if(m.hp<=0)killMite(m)}continue}
     if(m.loc){m.life-=dt;{const ex=P.x-m.x,ey=P.y-m.y,e=Math.hypot(ex,ey);if(e<7&&e>.3){const dot=(m.vx*ex+m.vy*ey)/(m.sp*e);if(dot>.2){m.vx+=(ex/e*m.sp-m.vx)*dt*1.8;m.vy+=(ey/e*m.sp-m.vy)*dt*1.8}}}const wob=Math.sin(t*7+m.ph)*.9;m.x+=(m.vx-m.vy/m.sp*wob)*dt;m.y+=(m.vy+m.vx/m.sp*wob)*dt;m.step+=dt*30;const fi=fidx(m.x,m.y);if(fi>=0&&fire[fi]>0){killMite(m);continue}if(m.life<=0){m.dead=true;continue}if(Math.hypot(P.x-m.x,P.y-m.y)<m.r+PTOUCH&&P.inv<=0&&introT<=0){hurtPlayer(1,m);P.vx+=m.vx*1.1;P.vy+=m.vy*1.1;shake=Math.max(shake,.2)}continue}
     if(m.ring){const R=m.ring,k=Math.min(1,R.t/R.dur);{const rr=k<1?(R.R0||7.5)*(1-k)+.7:.95+.65*Math.sin(t*1.9+m.ph),a=m.ra+R.t*(.75+k*.5)*(R.dir||1)+Math.sin(t*3+m.ph)*.15,tx2=R.cx+Math.cos(a)*rr,ty2=R.cy+Math.sin(a)*rr,ex=tx2-m.x,ey=ty2-m.y,e=Math.hypot(ex,ey);const sp=Math.min(e*3.2,4.2);if(e>.05){m.vx=ex/e*sp;m.vy=ey/e*sp}else{m.vx=m.vy=0}m.x+=m.vx*dt;m.y+=m.vy*dt;m.spd=sp;m.step+=dt*sp*12;m.h=e>.05?Math.atan2(ey,ex):Math.atan2(R.cy-m.y,R.cx-m.x);if(Math.hypot(P.x-m.x,P.y-m.y)<m.r+PTOUCH){chip(m,dt*3.5);if(m.biteT==null||t-m.biteT>1.2){m.biteT=t;hurtPlayer(1,m)}}continue}}
@@ -6972,7 +6973,7 @@ function drawFloorTex(i0,i1,j0,j1){if(!FLOORT)buildFloor();const fl=(i,j)=>{if(i
 // ===== swarm view (V, or #schem): the game seen from above with nothing on top, to work on the swarm alone. Walls are lines, things in the
 // rooms are grey blocks, bugs are dots coloured by what they're doing (grey: free swarm; colours: a formation; hollow: holding still before it moves)
 let SCHEM=/(^|[#&])schem\b/.test(location.hash),SCHZ=.5;
-const SCH_COL={ring:'#ff5050',pulse:'#ffc83c',ray:'#ff8c28',sweep:'#50c8ff',orbit:'#a0ff78',lunge:'#ff50ff'};
+const SCH_COL={row:'#50c8ff',ray:'#ff8c28',snake:'#a0ff78',pincer:'#ff5050',wiper:'#ffc83c',dive:'#ff50ff'};
 // debug (O in the swarm view): empty the woken zone's room of everything standing in it (furniture, columns), to try the swarm in an open room
 function schOpen(){const n=nests.find(q=>q.state==='active')||nests.filter(q=>q.state!=='dead'&&!q.bossOnly).sort((a,b)=>Math.hypot(a.fx-P.x,a.fy-P.y)-Math.hypot(b.fx-P.x,b.fy-P.y))[0];if(!n||!n.cells)return;let c=0;
   for(let k=0;k<N;k++){if(!n.cells.includes(cellOf[k]))continue;const v=solid[k];if(v===1||v===6||v===12||v===9||v===11)continue;if(v||furn[k]){solid[k]=0;furn[k]=0;c++}}fieldDirty=true;txt(P.x,P.y-1,'room emptied ('+c+' tiles)','#9fe6e0',16)}
