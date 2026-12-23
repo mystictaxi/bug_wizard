@@ -60,6 +60,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `banner` | wall banner | Banner | `props/wall/banner.js` | `banner` |
 | `shield` | wall shield | Shield (wall) | `props/wall/shield.js` | `shield` |
 | `crypt_wall` | terrain | Monastery wall (aged; algae up from the water) | `props/wall/crypt_wall.js` | `crypt_wall` |
+| `board_wall` | edge | Board wall (the abandoned house, inside) | `props/wall/board_wall.js` | `board_wall` |
 | `door_arch` | door [arch] | Doorway (arch) | `props/doors/door_arch.js` | — |
 | `door_barricade` | door [barricade] | Door (barricaded) | `props/doors/door_barricade.js` | `door_barricade` |
 | `door_barred` | door [barred,front] | Door (barred / front door) | `props/doors/door_barred.js` | `door_barred`, `door_front` |
@@ -297,6 +298,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/wall/banner.js` | 18 | — |
 | `props/wall/shield.js` | 19 | — |
 | `props/wall/crypt_wall.js` | 70 | CRYWT, buildCryptWallTex, cryWallTex, CRY_ALG, cryAlgaeRun, AB_ALG, abbeyAlgae, CRY_STAMP, cryStamp, cryptFoot, CRY_GRIME, cryptMazeWall, cryptGrime, cryGrimeArt |
+| `props/wall/board_wall.js` | 29 | WALL_KIND, wallKind, WOODK, woodKeep, BOARDT, boardWallTex |
 | `props/doors/door_arch.js` | 9 | — |
 | `props/doors/door_barricade.js` | 14 | — |
 | `props/doors/door_barred.js` | 11 | — |
@@ -407,7 +409,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/conversation.js` | 153 | pWallFor, pEnter, pSay, pPh, pCanAtk, pMood, pRest, pAttack, pSparks, pParry, pJSwing, pGuardOdds, pJResolve, pDeck, pCards, pOutcome, pAfterOutcome, pAfter, pChoose, pThreat, pPortEnd, pToRoom, pubEnd, pAct, pubAct, pTick, JFC, pDrawCards, pubMove, pubTick, pubStudioQueue, pubQueue, pubSmoke |
 | `pub/talk-overlay.js` | 68 | TKC, pubCanvas, pubSkip, pubPhone, pubTopH, pubBoxH, pubBoxOn, pDrawPort, pDrawJoryn, pDrawBox, pubDraw, PUBKEY |
 | `pub/cart-ride.js` | 192 | RIDE_TALK, RIDE_CRAWL, RIDE_CRAWL_COL, RIDE_STOP, RIDE_WHO, RIDE_K, RIDE, rideStart, rideInit, rideSeat, rideBars, rideCamX, rideCamY, rideSay, rideLine, rideAdvance, rideCrawlEnd, rideLogoEnd, rideOn, rideSkip, rideEnd, rideClop, rideZoom, rideTick, RIDEP, RIDE_W, rideArt, rideOutline, rideBack, rideDriver, rideSnail, rideFrontArt, RIDE_LAMP, rideLampDraw, rideLights, rideBlit, rideDraw1, rideQueue, rideFront, rideCanvas, rideDraw, rideCrawlDraw, RIDE_LOGO, rideLogoDraw |
-| `studio/studio.js` | 115 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioAsP, studioPre, studioPin, studioLights, studioStart, studioInit |
+| `studio/studio.js` | 116 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioAsP, studioPre, studioPin, studioLights, studioStart, studioInit |
 | `ui/play-maps.js` | 7 | PLAYMAPS, playPainted |
 | `editor/editor.js` | 222 | ED_KEY, ED_COL, ED_TOOLS, ED, edNew, edLoad, edSave, ED_SNAPK, edSnap, edPush, edRestore, edUndo, edChanged, edFill, edPieces, edHit, edEdits, edOwn, edDelete, ED_GROUPS, edToolGroups, ED_TIP, edTipSet, edUI, edFileName, edBox, edMsg, edTool, edToolPanel, edOnly, edBrush, edFit, edTile, edInside, edZv, ED_LTOOLS, edIsBrush, edSet, edPaintAt, edStamp, edSnap8, edLineEnd, edNearLine, edDown, edMove, edUp, edPlaying, edKey, edDraw, edOpen, edClose, edPlay, edBack, edReal, edBakeOn, edBakeOff, edBakeGrab, edBake, edBakeHim, edWipeLay, edEraseAt, edBldMove |
 | `editor/ed-store.js` | 40 | EDS, edsOpen, edsTx, edsGet, edsAll, edsId, edsLoadCur, edsSave, edsCanDir, edsDirPick, edsFile, edsB64, edsUrl, edsImgs, edsDirSave, edsDirLoad, edsWatch |

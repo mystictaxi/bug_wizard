@@ -14,6 +14,7 @@ This is the format the level editor will read and write (`levelIn` in `src/level
 | `crypt.json` | the flooded crypt test: a maze of narrow flooded passages, new for each seed (`#crypt`; `cryptLayout` carves its area and writes the regions back) | `L1CR` |
 | `level1-swarm.json` | the swarm test room | `L1SW` |
 | `pub.json` | the pub, the opening scene (`#pub`) | `L1PUB` |
+| `studio-boards.json` | a plain room the studio stands the board wall in (`STUDIO_ROOMS`); not a map of the game | `STUDIO_ROOMS` |
 | `edges.json` | what stands at a floor's edge (wall, later treeline, bank) and how tall, by what it touches; any level | `EDGES` |
 | `layout-rules.json` | hall lengths and wall dressing for every builder (design bible: Level layout rules) | `LAYOUT` |
 
@@ -47,6 +48,7 @@ Coordinates are tiles, `x` east and `y` south, from the map's top-left corner. R
 - `piles`: furniture piled against a door: `[door x, door y, [[x, y, length], ...]]`.
 - `drop`: drops to a floor far below (none today).
 - `grow`, `edge` (level 1): how nest-room candidates grow for the swarm: `[id, wider, taller]`, or `[id, side, tiles]` for a wall moved out.
+- `walls` (optional): the map's kind of inside wall, a key of `WALL_KIND` (`src/props/wall/board_wall.js`): `boards`, an old wooden house's; left out, the castle's stone.
 - `bar`, `frontH` (approach): an invisible fence keeping you to the middle, and the height of the castle's front wall.
 
 - `paint` (maps made in the map editor, `#editor`): the forest is laid out from painted areas instead of one rectangle (`src/outdoors/painted.js`):
