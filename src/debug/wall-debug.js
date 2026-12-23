@@ -1,5 +1,6 @@
 // WALL DEBUG (J, in play; or #walldbg in the address): the collision drawn over the finished frame, to check it against what is drawn.
 //   red squares: painted-wall tiles that are solid   orange squares: other solid tiles (trunks, rocks, buildings, fences, deep water)
+//   where he stands (tile x, y) shows in the right panel's corner while it is on (hudCorner), for screenshots (Gage)
 //   yellow dots: the wall's smooth edge he is held at (wallPush)   cyan dots: the deep water's edge (deepPush)   faint grid: every tile
 // Drawn after the palette pass, through tiltPt, so it sits right on the ground in the tilted view (and flat when tilt is off).
 let WALLDBG=/(^|[#&])walldbg\b/.test(location.hash);
@@ -15,6 +16,6 @@ function wallDbgDraw(){const G=typeof gard!=='undefined'&&gard;if(!WALLDBG||!G||
     for(let q=0;q<8;q++)for(let p=0;p<8;p++){const wx=i+(p+.5)*st,wy=j+(q+.5)*st;
       if(ed){const a=pmF(wx,wy)-PM_WE;if(a*(pmF(wx+st,wy)-PM_WE)<=0||a*(pmF(wx,wy+st)-PM_WE)<=0){const s=sp(wx,wy);ctx.fillStyle='#f8d040';ctx.fillRect(Math.round(s[0]-dt/2),Math.round(s[1]-dt/2),dt,dt)}}
       if(dp){const a=deepAt(wx,wy)-PMWD.wade;if(a*(deepAt(wx+st,wy)-PMWD.wade)<=0||a*(deepAt(wx,wy+st)-PMWD.wade)<=0){const s=sp(wx,wy);ctx.fillStyle='#40e0f0';ctx.fillRect(Math.round(s[0]-dt/2),Math.round(s[1]-dt/2),dt,dt)}}}}
-  ctx.font=Math.max(6,Math.round(12*dpr))+'px ui-monospace,Menlo,Consolas,monospace';ctx.fillStyle='#f8d040';ctx.fillText('WALL DEBUG (J)  red: wall tiles solid  orange: other solid  yellow: wall edge he stops at  cyan: deep water edge',8*dpr,(VH-12)*dpr);
+  /* where he stands, for screenshots (Gage): tile x, y top left, the key along the bottom */
   ctx.restore()}
 addEventListener('keydown',e=>{if(state!=='play'||STUDIO||(e.target&&e.target.closest&&e.target.closest('input,select,textarea')))return;if(e.key.toLowerCase()==='j'&&!e.ctrlKey&&!e.metaKey){WALLDBG=!WALLDBG;e.stopImmediatePropagation();e.preventDefault()}},true);
