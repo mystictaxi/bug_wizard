@@ -6,6 +6,7 @@
 //   a definition (def): {id, name, view 'front'|'side', img:{S,SE,E,NE,N: data URLs}, flip:{S:1..}, cut (background, 0-1), tall (art px),
 //                        beh (PRB), hp, dmg, sp (tiles a second), n (how many come at once), limbs: legs and arms put onto it (creatures/limbs.js),
 //                        balls: a body of stacked balls in place of the picture (creatures/balls.js),
+//                        spit: what a spitter throws (creatures/spit.js),
 //                        pack 'round' (a group surrounds him and takes turns: creatures/pack.js) | 'rush' (each comes straight at him),
 //                        col: its colours worn as others (creatures/monster-edits.js)}
 //   protoAll() the saved ones · protoSave(def), protoDel(id) · protoSpawn(def,x,y) puts one in the map · protoSprite(def) its five facings
@@ -22,7 +23,7 @@ const PRB={
   fly:{nm:'Flyer',d:'hangs off you, darts about, dives',z:12},
   swarm:{nm:'Swarmer',d:'quick and weaving, bites as it touches you'},
   lurk:{nm:'Lurker',d:'lies still until you are close, then pounces'},
-  shoot:{nm:'Spitter',d:'keeps its distance and spits'},
+  shoot:{nm:'Spitter',d:'keeps its distance and spits: pick what, below'},
   hop:{nm:'Hopper',d:'crouches, then leaps on you'},
   still:{nm:'Stands still',d:'a target: turns to face you, never attacks'}};
 const protoNew=()=>({id:'p'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:'New monster',view:'front',img:{},flip:{},limbs:[],pack:'round',cut:.35,tall:30,beh:'walk',hp:30,dmg:1,sp:2.2,n:1});
@@ -102,8 +103,6 @@ function drawProto(e){const sp=protoSprite(e.def);if(!sp)return;const rad=(Math.
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),f=pmFacing(e.h),c=protoArt(sp,f,Math.cos(e.h-pmYaw())<-.05?-1:Math.cos(e.h-pmYaw())>.05?1:e.sx||1,pmLight(e),limbPose(e)),foot=sp.foot/* rows of it below the ground line */,sh=e.st==='wind'&&!sp.arm?(Math.floor(e.k*24)%2?1:-1):0,bob=e.mv&&!sp.up&&!(e.z>0)?Math.floor((e.fr||0))%2:0,z=Math.round(e.z||0)+bob;
   const px=gx0+Math.round((X(e.x)-gx0)/u)*u+sh*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u;ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */ctx.drawImage(c,px-(c.width>>1)*u,fy-(c.height-1-foot+z)*u,c.width*u,c.height*u);ctx.restore();
   if(e.hp<e.max&&e.st!=='die')(draw.fbars||(draw.fbars=[])).push([px,fy-(sp.G[0].H+sp.up+3+z)*u,Math.max(0,e.hp/e.max)])}
-/* its spit: a small dark ball with a lit top */
-function drawPrShot(s){if(NESA&&!drawPrShot.k){drawPrShot.k=1;try{nesKeep(()=>drawPrShot(s))}finally{drawPrShot.k=0}return}const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(s.x)/u)*u,y=Math.round(Y(s.y)/u)*u-8*u,R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a*u,y+b*u,w*u,h*u)};R(-2,-3,4,6,'#000');R(-3,-2,6,4,'#000');R(-2,-2,4,4,s.c[1]);R(-2,-2,3,2,s.c[2])}
 function protoQueue(vis){for(const e of protos)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e)){const sp=protoSprite(e.def);if(!sp)continue;const w=Math.max(...sp.G.map(g=>g.W))+sp.out*2;draw.dq.push([depthRow(e.x,e.y)+(e.z>0?.5:0),()=>drawProto(e),e.x,e.y,[w/32+.3,(sp.G[0].H+sp.up+(sp.arm?sp.out:0)+(e.z||0))/16+.8,.8]])}
   for(const s of prShots)if(vis(s.x,s.y))draw.dq.push([depthRow(s.x,s.y),()=>drawPrShot(s),s.x,s.y,[.5,1.2,.4]])}
 // ---- in the map
@@ -111,7 +110,7 @@ function protoSpawn(d,x,y){const sp=protoSprite(d),e={kind:'proto',def:d,x,y,h:M
 function hurtProto(e,d,bomb){if(e.st==='die')return;if(bomb&&e.st==='hold'){grabLetGo(e);e.st='rec';e.k=0;e.cd=1.6}e.hp-=d;e.flash=.1;if(e.st==='lurk'){e.st='go';e.k=0;e.cd=.3}
   if(e.hp<=0){if(e.st==='hold')grabLetGo(e);e.st='die';e.k=0;bigKills++;manaKillDrop(e.x,e.y);sfx(e.r>.55?'agony':'squeal');const sp=protoSprite(e.def),R=sp&&Object.values(sp.G[0].ramp)[0];splatter(e.x,e.y,Math.min(2,e.r*2),null);burst(e.x,e.y,Math.round(8+e.r*16),R?R[2]:'#7c3a5a',4)}}
 /* a step along (vx, vy) tiles a second; true if a wall stopped it */
-function protoStep(e,vx,vy,dt){const x=e.x+vx*dt,y=e.y+vy*dt;e.x=x;e.y=y;pushSolid(e,Math.min(e.r,.9));pushWater(e,Math.min(e.r,.9));e.x=clamp(e.x,1,W-1);e.y=clamp(e.y,1,H-1);e.mv=1;e.fr+=Math.hypot(vx,vy)*dt*3;if(Math.abs(vx)>.2)e.sx=Math.sign(vx);return Math.hypot(e.x-x,e.y-y)>Math.hypot(vx,vy)*dt*.6}
+function protoStep(e,vx,vy,dt){const x=e.x+vx*dt,y=e.y+vy*dt;e.x=x;e.y=y;pushSolid(e,Math.min(e.r,.9));pushWater(e,Math.min(e.r,.9));e.x=clamp(e.x,1,W-1);e.y=clamp(e.y,1,H-1);e.mv=1;{const sp=protoSprite(e.def);e.fr+=Math.hypot(vx,vy)*dt*3*(sp&&sp.beat||1)};if(Math.abs(vx)>.2)e.sx=Math.sign(vx);return Math.hypot(e.x-x,e.y-y)>Math.hypot(vx,vy)*dt*.6}
 /* the room its limbs take beside its body, tiles */
 function protoReach(e){const sp=protoSprite(e.def);return sp?sp.out/64:0}
 /* it reaches you: the blow, once an attack; true if it landed or was stopped on the shield ('guard'). With arms it takes hold instead ('held') */
@@ -124,8 +123,7 @@ function protoAwake(e,d,see){const T=e.terr;if(!T)return true;if(e.harmless||ter
 /* until then it potters about its ground: a short toddle, a stand, another way */
 function protoPotter(e,dt,walk,V){if((e.pt=(e.pt||0)-dt)<=0){e.pw=!e.pw;e.pt=e.pw?rnd(.8,2):rnd(.8,2.6);if(e.pw)e.pa=Math.random()*6.283}if(!e.pw)return;e.pa=terrFar(e)>1?Math.atan2(e.terr.y-e.y,e.terr.x-e.x):terrWander(e,e.pa||0,dt);if(walk(Math.cos(e.pa),Math.sin(e.pa),V*.4))e.pa+=2.2}
 function protoUpdate(dt){
-  for(const s of prShots){s.k+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.k>2.5||isSolid(Math.floor(s.x),Math.floor(s.y))){s.gone=1;burst(s.x,s.y,4,s.c[2],2);continue}if(Math.hypot(P.x-s.x,P.y-s.y)<.45&&P.hp>0){s.gone=1;hurtPlayer(s.dmg,{x:s.x-s.vx*.05,y:s.y-s.vy*.05,beam:1});burst(s.x,s.y,6,s.c[2],3)}}
-  if(prShots.length)prShots=prShots.filter(s=>!s.gone);if(!protos.length)return;
+  spitTick(dt);if(!protos.length)return;
   packTick(protos.filter(protoPacks),dt);
   for(const e of protos){if(e.studio)continue;e.flash-=dt;e.k+=dt;e.mv=0;if(e.pin)continue;if(e.st==='die'){if(e.k>.6)e.gone=1;continue}const D=e.def,B=PRB[D.beh]?D.beh:'walk';{const sp=protoSprite(D);if(sp)e.r=sp.r}
     const fi=fidx(e.x,e.y);if(fi>=0&&fire[fi]>0&&!(e.z>6))hurtProto(e,3*dt);if(e.st==='die')continue;
@@ -138,7 +136,7 @@ function protoUpdate(dt){
     if(B==='still'){e.h=toP;continue}
     if(e.st==='rec'||e.st==='stun'){if(e.k>(e.st==='stun'?1.2:.55))to('go')}
     else if(e.st==='lurk'){if(d<3.4&&see&&awake){sfx('skit');lunge(Math.max(8,V*2.5),toP);e.h=toP;to('rush');e.T=.4}}
-    else if(e.st==='wind'){/* the tell: it stops dead, shivering, facing you */e.h=toP;if(e.k>=e.T){if(B==='shoot'){const sp=protoSprite(D),R=sp&&Object.values(sp.G[0].ramp)[0]||['','#3f263f','#7c3a5a'];prShots.push({x:e.x+Math.cos(toP)*e.r,y:e.y+Math.sin(toP)*e.r,vx:Math.cos(toP)*7,vy:Math.sin(toP)*7,k:0,dmg:D.dmg,c:R});sfx('whoosh');e.cd=rnd(1.4,2.2);to('rec')}
+    else if(e.st==='wind'){/* the tell: it stops dead, shivering, facing you */e.h=toP;if(e.k>=e.T){if(B==='shoot'){spitThrow(e,toP);sfx('whoosh');e.cd=rnd(1.4,2.2);to('rec')}
         else if(B==='hop'){const l=Math.min(d,1.5+V);e.hx=[e.x,e.y,e.x+Math.cos(toP)*l,e.y+Math.sin(toP)*l];to('air');sfx('skit')}
         else{lunge(B==='charge'?Math.max(6,V*3):B==='fly'?Math.max(9,V*3.2):Math.max(5,V*2.6),toP);e.T=B==='charge'?1.5:B==='fly'?.5:.26;to('rush');sfx(B==='charge'?'rumble':'whoosh')}}}
     else if(e.st==='rush'){/* the lunge, the charge, the dive: straight, along the line it took */const w=protoStep(e,e.ux,e.uy,dt),h=protoHit(e);

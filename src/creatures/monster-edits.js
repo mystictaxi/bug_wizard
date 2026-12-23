@@ -38,7 +38,7 @@ function monCol(o){const c={};if(o&&typeof o==='object')for(const a in o)if(/^#[
 function monRead(o,id){const B=monOwn(id),n=(v,[a,b],f)=>v!=null&&isFinite(+v)?clamp(+v,a,b):f;return{hp:n(o.hp,MON_HP,B.hp),dmg:n(o.dmg,MON_DMG,B.dmg),sp:n(o.sp,MON_SP,1),col:monCol(o.col)}}
 function monReadVar(o){return o&&Object.hasOwn(MONK,o.base)&&/^[a-z0-9]+$/.test(o.id)?{...monRead(o,o.base),id:o.id,base:o.base,name:String(o.name||'Variant').slice(0,40)}:null}
 /* the homunculus as it was made, and what of it an edit may change */
-const HOMUN0=JSON.parse(JSON.stringify(HOMUN)),HOMUN_ED=['hp','dmg','sp','tall','beh','pack','limbs','balls','col'];
+const HOMUN0=JSON.parse(JSON.stringify(HOMUN)),HOMUN_ED=['hp','dmg','sp','tall','beh','pack','limbs','balls','spit','col'];
 function monHomun(o){const q=o&&arenaRead({...HOMUN0,...o,img:HOMUN0.img}),d=q||HOMUN0;for(const k of HOMUN_ED)HOMUN[k]=d[k]}
 function monTake(o){if(!o||typeof o!=='object')return;MON.at=+o.at||0;MON.edits={};for(const id in o.edits||{})if(id==='homun')MON.edits.homun=o.edits.homun;else if(Object.hasOwn(MONK,id))MON.edits[id]=monRead(o.edits[id],id);
   MON.vars=(Array.isArray(o.vars)?o.vars:[]).map(monReadVar).filter(Boolean);monHomun(MON.edits.homun)}

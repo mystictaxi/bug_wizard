@@ -11,9 +11,10 @@
 const TIRE={walk:.007,area:{forest:1,abbey:1.3,bog:1.6},cast:.12,swing:.06,hit:1,block:[.4,4,8],held:1.5,gas:1,mask:.5,wade:{bog:.15,moat:.4,abbey:.05,stream:1.2},boots:.25,
   slow:.35,tonic:25,told:40,kits:3,scat:.8,gap:24,start:16};
 function tireOn(){return typeof cndOn==='function'&&(cndOn()||TWM)&&!STUDIO}
-function tireAdd(n){if(n>0&&tireOn()&&state==='play'&&!P.smoke&&!(deathT>0))P.tired=Math.min(100,(P.tired||0)+n)}
+/* any: from a creature's own attack, which tires him in the monster arena too, where nothing else does */
+function tireAdd(n,any){if(n>0&&(tireOn()||any&&ARENA())&&state==='play'&&!P.smoke&&!(deathT>0))P.tired=Math.min(100,(P.tired||0)+n)}
 /* his pace, as a share of a rested man's (updFloor) */
-function tirePace(){return tireOn()&&!mountRider()?1-TIRE.slow*(P.tired||0)/100:1}
+function tirePace(){return(P.slowT>0?SPIT.pace:1)*((tireOn()||ARENA())&&!mountRider()?1-TIRE.slow*(P.tired||0)/100:1)}
 // where he is: which map's ground, and what he's wading
 function tireArea(){return CRM||INM?'abbey':CGM||TWM?'bog':'forest'}
 function tireWade(){if(P.fly||P.drop||P.z>.3)return null;const k=Math.floor(P.x)+Math.floor(P.y)*W;
