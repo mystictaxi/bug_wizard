@@ -2631,7 +2631,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'fe3adc45',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'fe711936',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -7419,7 +7419,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   if(redA>0){const g=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.25,VW/2,VH/2,Math.max(VW,VH)*.75);g.addColorStop(0,'rgba(120,0,0,0)');g.addColorStop(1,`rgba(140,0,0,${Math.min(.85,redA*1.6)})`);ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)}
   const wctx=ctx;ctx=hctx;ctx.setTransform(hdpr,0,0,hdpr,0,0);ctx.clearRect(0,0,VW,VH);viewPanels(ctx);bfBar();drawBossBars()/* a read-out across the foot of the view, on the HUD like the boss fight's own bar: the world canvas goes through the tilt and the palette pass */;
   ctx.save();{const zs=ZOOM.s||1;ctx.translate(VW/2,VH/2);ctx.scale(zs,zs);ctx.translate(-VW/2,-VH/2)}/* the frame under it is scaled about its middle: the words over the world follow */ctx.translate(shx,shy);
-  pmNpcSays();deepNote();for(const f of folk){if(!f.say||f.sayT<=0||f.state==='dead'||f.state==='saved')continue;const fx=X(f.x),a=Math.min(1,f.sayT*2);ctx.save();ctx.globalAlpha=a;npcSay(f.say,fx,Y(f.y));ctx.restore()}
+  pmNpcSays();for(const f of folk){if(!f.say||f.sayT<=0||f.state==='dead'||f.state==='saved')continue;const fx=X(f.x),a=Math.min(1,f.sayT*2);ctx.save();ctx.globalAlpha=a;npcSay(f.say,fx,Y(f.y));ctx.restore()}
   actTick();
   ctx.textAlign='center';for(const x of texts){ctx.globalAlpha=Math.min(1,x.life*2);ctx.font=`900 ${x.size}px Cinzel,serif`;ctx.lineWidth=4;ctx.strokeStyle='#14110f';ctx.strokeText(x.s,X(x.x),Y(x.y));ctx.fillStyle=x.c;ctx.fillText(x.s,X(x.x),Y(x.y))}ctx.globalAlpha=1;
   ctx.restore();evtDraw(ctx);
@@ -11181,15 +11181,6 @@ function pmPlayTick(dt){if(!gard||!gard.pm)return;pmChestTick(dt);pmNpcTick(dt);
 function pmPortrait(o,x,y,S){const c=ctx;c.save();c.beginPath();c.rect(x,y,S,S);c.clip();c.imageSmoothingEnabled=false;
   if(o.kind==='worb'&&typeof worbArt==='function'){const V=WORB.v[0],a=worbArt(0,0,0,0,0,-1),k=Math.max(1,Math.floor(S/24))/* 24 art px fill the frame */;c.drawImage(a,Math.round(x+S/2-V.cx*k),y+2*k,a.width*k,a.height*k)}
   c.restore()}
-/* at the edge of the water you can wade (a lake's, the sea's, a deep channel's: wet and held like a low wall), a little note at the foot of the play view
-   says so, until you walk away from it (Gage) */
-const DEEPN={r:.7/* tiles from the deep water it shows */,txt:'Water is too deep'};
-function deepNear(){const G=gard;if(!G||!G.wet||state!=='play'||STUDIO)return false;if(G.deepF&&deepAt(P.x,P.y)>PMWD.wade-.35)return true;const x0=Math.floor(P.x),y0=Math.floor(P.y);
-  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=x0+a,y=y0+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;if(solid[k]!==11||!G.wet[k])continue;
-    const dx=Math.max(x-P.x,0,P.x-(x+1)),dy=Math.max(y-P.y,0,P.y-(y+1));if(Math.hypot(dx,dy)<DEEPN.r)return true}return false}
-function deepNote(){if(PMT.o||!deepNear())return;const U=PHN()?2:3,zs=(!STUDIO&&ZOOM.s)||1,vx0=VIEW.on?VW/2+(VIEW.x-VW/2)/zs:0,vw=VIEW.on?VIEW.w/zs:VW,vy0=VIEW.on?VIEW.y:0,vh=VIEW.on?VIEW.h:VH,
-    pw=3*U,w=tBigW(DEEPN.txt,U)+2*pw,h=7*U+2*pw,bx=Math.round(vx0+(vw-w)/2),by=Math.round(vy0+vh-h-6*U),c=ctx;
-  c.save();c.fillStyle='#1b2050';c.fillRect(bx,by,w,h);c.fillStyle='#000';c.fillRect(bx+U,by+U,w-2*U,h-2*U);tBigA(c,DEEPN.txt,bx+pw,by+pw,U,'#fcfcfc',null,'left');c.restore()}
 // ---------- OUTDOORS (any outdoor room: the courtyard test today, the gardens later). A walled garden open to the night sky:
 // tall grass that sways in travelling gusts and parts round you (and the bugs), old cobbled paths with stones gone to grass, gnarled trees whose
 // leaves stream and fall in the wind, boulders, weathered statues of hooded figures, snapped columns (placed by placeSupports). Everything stands
