@@ -183,7 +183,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `world/movement-fields.js` | 41 | PBODY, canStep, heightBlock, heightBlock0, buildFieldH, steerH, buildField, steer, pushRect, pushHalf, pushSolidM, pushWater, pushSolid, gInMap, EDGE_S, pushForestEdge |
 | `core/reset.js` | 39 | reset, swordR, updBtns |
 | `world/floor-hazards.js` | 34 | SLICK_ONLY, BURST_RATE, POPD, puff, paint, flow, boil, ignite, webCount, burnWeb, updateFloor, hazard |
-| `creatures/small-bugs-spawn.js` | 25 | waveKind, specialKind, pickMix, bugStat, spreadSpawn, spawnSmall, addSplat, splatter |
+| `creatures/small-bugs-spawn.js` | 28 | waveKind, specialKind, pickMix, mBody, bugStat, spreadSpawn, spawnSmall, addSplat, splatter |
 | `debug/fps-meter.js` | 13 | PFM, pfm, pfmBox, pfmShow |
 | `debug/perf-report.js` | 24 | PR, prState, prSecond, prSend, prDb |
 | `debug/bot-hook.js` | 1020 | st, log, D, stepOK, field, bfs, BFS_TOX, bogW, footLine, BW_D, bwStep, boardPt, BOG_MUD, bfsTox, goTo, reach, pd, swd, canHit, pathLen, threats, bugs, HGAS, sporeAt, flameClear, walkable, wallGap, steer, fight, nestBox, isNest, nestApproach, gasOut, dodge, aimAt, burnNear, folkInLine, bombRule, pickWeapon, INWAY_BOSS, inWay, engage, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, footStep, bushSpot, bushDo, bossReady, ears, cueStep, bellStep, wallStep, headStep, doorStep, crumStep, hordeMask, kmap, look, slitStep, towerStep, vis, sawT, kd, spot, known, hallFound, frontier, exploreStep, patrolStep, rainbowStep, pickStep, CNDB, cndBoss, cndStep, BR, brainMap, BR_BLK, brPlaces, BR_HIDE, brAt, brHidden, brRim, brPiece, brOpen, brLeft, brHold, holdTick, brTick, brCands, BR_EXIT, brSpot, brUrgent, BR_WAIT, brStill, brChoose, brName, brSet, brFolk, brTalk, brEscort, brDo, chestStep, brMeet, brPass, brStep, want0, sealOpen, sealStand, pathLen, explore |
@@ -232,7 +232,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/update.js` | 131 | update |
 | `core/update-player.js` | 22 | updFloor, updGait |
 | `creatures/creatures-update.js` | 95 | updMites, updFoes, updCents |
-| `creatures/crowd.js` | 17 | CROWD, crowdBodies, crowdApart |
+| `creatures/crowd.js` | 20 | CROWD, crowdBodies, crowdApart |
 | `fx/flame-jets.js` | 18 | JET_CARRY |
 | `render/draw-helpers.js` | 20 | X, legs, drawFireOverWalls, wadeRing, ringY, wadeCut, pWaterY |
 | `render/cam-zoom.js` | 43 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, HUD_W, viewRect, viewPanels, zoomOut |
@@ -338,7 +338,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/garden-art.js` | 333 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, ROCK_OFF_FOREST, ROCK_TWIN, gRockArt, gBushArt, GWS, gWeedSpr, GPS, GFLW, gPlantSpr, GPI, gBedArt, gDrawBeds |
 | `outdoors/grass.js` | 113 | GRS, nesBig, NGR, NGR_DEAD, nesTuftDraw, nesLv, nesBake, nesFlowerKeep, gOutline, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gArtSpan, gBB, gMoonRim, gMoonDraw, bbJoin, gBlit, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
 | `render/nes-flat-art.js` | 103 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, NES_GMO, waterMaskOf, waterKeep, nesEyeKeep, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock, fbarDraw, BAR_RED |
-| `outdoors/garden-draw.js` | 154 | IVC, gIvyArt, gDrawIvy, gDrawBush, gB5, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, NLEAF, gDrawLeavesN, BAY4, gDrawSkel, drawGardenRow, gMistIn, gDrawMist, NES_EARTH, nesPebble, nesTex, drawGardenFloor, SPECK_R, gardenOcc, gardenDrips |
+| `outdoors/garden-draw.js` | 158 | IVC, gIvyArt, gDrawIvy, gDrawBush, gB5, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, NLEAF, gDrawLeavesN, gDustDot, gAirDot, gLeafDot, BAY4, gDrawSkel, drawGardenRow, gMistIn, gDrawMist, NES_EARTH, nesPebble, nesTex, drawGardenFloor, SPECK_R, gardenOcc, gardenDrips |
 | `render/wind-sway.js` | 45 | WIND_SWAY, swayOff, swaySpr, swayBend, swayTip, swaySet, swayRow, leafFlutter, leafSet, leafBeat |
 | `debug/sway-test.js` | 26 | SWAYTEST, SWT_PL, swtWind, swtTip, swayTestDraw, swayTestPin |
 | `outdoors/forest-canopy.js` | 50 | FCAN_PAD, fCanopyBake, fCanopy, fCanopyDraw |
@@ -391,7 +391,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/beetle-mount.js` | 111 | mounts, MT, MT_RAMP, MT_WALK, mtParts, MT_COLS, mtGrid, mtArt, mountAt, mountSpot, drawMount, mountQueue, mountUnder, mountBack, mountWith, mountReins, mountRider, mountOver, mountNoGo, mountTileAt, mountKeepDry, MT_HOP, mountHop, mountPlace, mountAct, mountOn, mountOff, mountFoes, mountTick, mountCrush |
 | `creatures/eye-roller.js` | 118 | rollers, RL, RL_RAMP, RL_SPK, RL_TILT, rolParts, RL_W, RL_COLS, rolGrid, rolArt, drawRoller, rollerQueue, rolFree, rollerLive, rolWatched, hurtRoller, rollerPlace, rolMove, rolRing, rolBored, rolGo, rolStudio, rollerUpdate |
 | `creatures/limbs.js` | 56 | LIMB, LIMB_MAX, limbNew, limbHas, limbRead, LIMB_ARM, LIMB_STEP, limbPose, limbJoints, limbGrid, limbSetup, HOMUN |
-| `creatures/proto.js` | 140 | protos, PR_ROWS, PRB, protoNew, PRL, protoAll, protoKeep, protoSave, protoDel, PR_MAX, protoPix, protoFit, protoFile, protoCut, PR_PAL, protoNear, PR_MATS, protoCells, protoBack, protoTurn, protoLine, PR_G, protoSprite, protoArt, drawProto, drawPrShot, protoQueue, protoSpawn, hurtProto, protoStep, protoHit, protoUpdate |
+| `creatures/pack.js` | 27 | PACK, PKS, packLeave, packTick, packMove |
+| `creatures/proto.js` | 147 | protos, PR_ROWS, PRB, protoNew, PRL, protoAll, protoKeep, protoSave, protoDel, PR_MAX, protoPix, protoFit, protoFile, protoCut, PR_PAL, protoNear, PR_MATS, protoCells, protoBack, protoTurn, protoLine, PR_G, protoSprite, protoArt, drawProto, drawPrShot, protoQueue, protoSpawn, hurtProto, protoStep, protoReach, protoHit, protoPacks, protoUpdate |
 | `creatures/undead/skull-chain.js` | 495 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullOoze, skullFlat, skullArt, drawSkullHead, skullTongueBack, skullFront, skullFlameOver, skullFlameRow, skullGone, skullFlameHit, skullQueue, SK_FIGHT, SK_HP, SK_START_D, skullPlace, SK_SPOT, skullSpots, SK_BODY, SK_CONE, skullInCone, skullConeLa, skullFling, skullBrood, skCine, skCineTick, skullWakes, skullFree, skullBlocker, skullStep, skullMouthScr, skullMouth, SK_EYES, skullEyes, skullTongueSeg, skullWeakHit, skullTongueHurt, skullBlindTo, skullTellFx, SK_STELL, skullGhouls, hurtSkull, SK_BACK, skullOpenYaw, skullShove, skullDeath, skullLetGo, skullUpdate, skullStudio, SKT_ROT, skullTongueOut, skullTongueTip, skullTongueDraw, skBugs, skBugPlace, skBugUpdate, skBugQueue, skBugDraw, skullSurfaceSpot, SK_HUNT, skRoomP, skullHuntSpot, skullHunt, SK_FLEE, skullFlee, skullSmash, skRubQ, skullRubble, skullRubbleTick, skullSpawnLarva, skullLarvaTick, drawLarva |
 | `creatures/undead/skull-burp.js` | 48 | SK_BURP, skGas, SKG_COL, skGasA, skGasR, skGasIn, skullBurp, skullBurpTell, skGasTick, skGasQueue, top0, skGasPut, skGasDraw |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
@@ -431,6 +432,6 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `editor/ed-play.js` | 76 | edPlayD, ED_TM, ED_EVK, ED_ACT, ED_FACE, edPickK, edPlL, edPlAt, edPlMove, edPlUp, edProtoDef, edPlSelQ |
 | `editor/ed-swarm.js` | 28 | ED_SWZ, edSwarms, edSwGround, edSwAt, edSwSnap |
 | `editor/ed-check.js` | 13 | edCheckRun, edLook |
-| `modes/arena.js` | 116 | L1AR, ARENA, ARN, ARN_KINDS, ARN_HOW, arenaSpot, arenaPut, arenaAdd, arenaLive, arenaClear, arenaRound, arenaStart, arenaTick, arenaDeath, arenaHeld, ARN_CSS, arenaUI, arenaOpen, arenaDraw, arenaFight, arenaMine, arenaSlot0, ARN_SL, arenaMake, arenaPrev, arenaLimbs, arenaPins, arenaPin, arenaKeep, arenaMsg, arenaPick, arenaPic, arenaSel, arenaClick, arenaRead, arenaInput |
+| `modes/arena.js` | 118 | L1AR, ARENA, ARN, ARN_KINDS, ARN_HOW, arenaSpot, arenaPut, arenaAdd, arenaLive, arenaClear, arenaRound, arenaStart, arenaTick, arenaDeath, arenaHeld, ARN_CSS, arenaUI, arenaOpen, arenaDraw, arenaFight, arenaMine, arenaSlot0, ARN_SL, arenaMake, arenaPrev, arenaLimbs, arenaPins, arenaPin, arenaKeep, arenaMsg, arenaPick, arenaPic, arenaSel, arenaClick, arenaRead, arenaInput |
 | `debug/frame-guard.js` | 7 | errShow |
 | `core/boot.js` | 5 | — |

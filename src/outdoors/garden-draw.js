@@ -62,14 +62,18 @@ function gDrawLeaves(j){const u=Math.max(1,Math.round(TS/16));if(NESA){gDrawLeav
 const NLEAF=[[[1,0,1],[2,0,1],[3,0,0],[0,1,0],[1,1,1],[2,1,0]],[[0,0,1],[1,0,0],[1,1,1],[2,1,1],[3,1,0]]];/* face on: a 4-px blade with its dark underside; turned over: thin, edge on */
 function gDrawLeavesN(j,u){/* the fungus's spores (the castle's drifting motes, updDust, where the spore map holds up round a fungus trunk): whole art pixels on the
   ground's grid, pale blue-lilac, never green (bright green is the bugs' eyes), the big ones two wide; row by row so the grass doesn't bury them */
-  {const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr;for(const d of dust){if(d.x===-99||Math.floor(d.y)!==j||tfSkip(d))continue;const k=Math.floor(d.x)+j*W;if(k<0||k>=N||spore[k]<.05||!gInMap(d.x,d.y))continue;
-    ctx.fillStyle=d.big?'#9582d1':'#3a5e83';const x=ox+Math.round((X(d.x)-ox)/u)*u,y=oy+Math.round((Y(d.y)-d.z*TS-oy)/u)*u;ctx.fillRect(x,y,u,u);if(d.big&&d.a>.3)ctx.fillRect(x+u,y,u,u)}}
+  if(TFL.one){/* one thing's own card (tfAir): draw just it, not every mote and leaf in the row */const o=TFL.one;if(o._lk===1)gDustDot(o,u);else if(o._lk===2)gAirDot(o,u);else if(o._lk===3)gLeafDot(o,u);return}
+  for(const d of dust){if(d.x===-99||Math.floor(d.y)!==j||tfSkip(d))continue;gDustDot(d,u)}
 if(bogRainOn(gard)&&!TFL.one)bogRainDraw(j,u);/* the bog's rain (src/outdoors/bog.js) */
-if(gard.crag){const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr;for(const A of gard.air||[]){if(Math.floor(A.y)!==j||tfSkip(A))continue;/* the crags: spores blown across on the wind (gard.air), in the motes' colours */
-    const tw=Math.sin(t*(2+A.s*3)+A.ph);if(tw<-.6||!gInMap(A.x,A.y))continue;const x=ox+Math.round((X(A.x)-ox)/u)*u,y=oy+Math.round((Y(A.y)-A.z*TS-oy)/u)*u;ctx.fillStyle=A.s>.6?'#9582d1':'#3a5e83';ctx.fillRect(x,y,u,u);if(A.s>.9)ctx.fillRect(x+u,y,u,u)}}
-for(const L of gard.leaves){if(Math.floor(L.y)!==j||tfSkip(L))continue;const gr=L.z<=0,fd=gr?Math.min(1,L.life/1.6):1;/* landed: lies flat, then fades out in an ordered dither over its last 1.6 s */const i=Math.floor(L.x);if(i<0||i>=W)continue;
-  const lv=nesLv(L.x,L.y,i+j*W),C=['#1c4124','#336b37'],S=NLEAF[gr?0:Math.floor(t*(2.5+L.sp*2.5)+L.ph*3)&1];
-  const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr,x=ox+Math.round((X(L.x)-ox)/u)*u,y=oy+Math.round((Y(L.y)-L.z*TS-oy)/u)*u;/* on the ground's art-pixel grid, so the screen filter never drops a pixel */for(const[a,b,c]of S){if(fd<1&&BAY4[(((x/u+a)&3)+((y/u+b)&3)*4)&15]>=fd*16)continue;ctx.fillStyle=C[c];ctx.fillRect(x+a*u,y+b*u,u,u)}}}
+if(gard.crag)for(const A of gard.air||[]){if(Math.floor(A.y)!==j||tfSkip(A))continue;gAirDot(A,u)}
+for(const L of gard.leaves){if(Math.floor(L.y)!==j||tfSkip(L))continue;gLeafDot(L,u)}}
+/* one mote, one blown spore, one leaf: on the ground's art-pixel grid, so the screen filter never drops a pixel */
+function gDustDot(d,u){const j=Math.floor(d.y),k=Math.floor(d.x)+j*W;if(k<0||k>=N||spore[k]<.05||!gInMap(d.x,d.y))return;const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr;
+  ctx.fillStyle=d.big?'#9582d1':'#3a5e83';const x=ox+Math.round((X(d.x)-ox)/u)*u,y=oy+Math.round((Y(d.y)-d.z*TS-oy)/u)*u;ctx.fillRect(x,y,u,u);if(d.big&&d.a>.3)ctx.fillRect(x+u,y,u,u)}
+function gAirDot(A,u){/* the crags: spores blown across on the wind (gard.air), in the motes' colours */const tw=Math.sin(t*(2+A.s*3)+A.ph);if(tw<-.6||!gInMap(A.x,A.y))return;const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr,x=ox+Math.round((X(A.x)-ox)/u)*u,y=oy+Math.round((Y(A.y)-A.z*TS-oy)/u)*u;ctx.fillStyle=A.s>.6?'#9582d1':'#3a5e83';ctx.fillRect(x,y,u,u);if(A.s>.9)ctx.fillRect(x+u,y,u,u)}
+function gLeafDot(L,u){const gr=L.z<=0,fd=gr?Math.min(1,L.life/1.6):1;/* landed: lies flat, then fades out in an ordered dither over its last 1.6 s */const i=Math.floor(L.x);if(i<0||i>=W)return;
+  const C=['#1c4124','#336b37'],S=NLEAF[gr?0:Math.floor(t*(2.5+L.sp*2.5)+L.ph*3)&1];
+  const ox=Math.round(X(0)*dpr)/dpr,oy=Math.round(Y(0)*dpr)/dpr,x=ox+Math.round((X(L.x)-ox)/u)*u,y=oy+Math.round((Y(L.y)-L.z*TS-oy)/u)*u;for(const[a,b,c]of S){if(fd<1&&BAY4[(((x/u+a)&3)+((y/u+b)&3)*4)&15]>=fd*16)continue;ctx.fillStyle=C[c];ctx.fillRect(x+a*u,y+b*u,u,u)}}
 const BAY4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 // a skeleton in the forest: the monastery's skeletons (boneSprite, big skull and outline) baked once to an art-px sprite, then lit like the rocks (propTone, rim)
 function gDrawSkel(S){if(!S.art){S.big=S.ch=S.sc=S.ol=1;/* the same skeletons as the monastery's: big skull, his proportions, a black outline */const px=boneSprite(S),C=[0,'#767b93','#a2a7bf','#2c2f42','rgba(4,4,12,.5)','#5c6079','#08070a','#4a4e64'];let x0=0,y0=0,x1=0,y1=0;for(const[x,y]of px){const a=S.fx>0?x:-x-1;x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,y);y1=Math.max(y1,y)}
