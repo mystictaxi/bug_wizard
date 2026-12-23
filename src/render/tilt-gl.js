@@ -186,6 +186,7 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
     if(TGL.lo&&gpu&&k>.99){/* pixel perfect at any zoom: drawn at the whole size below (one of his art pixels = n0 canvas pixels, the view on a small screen of those), blown up evenly to the canvas, then the CRT pass's own zoom takes it the rest of the way, the same as the top-down view's 3x drawn shown at 3.5x */
       const n0=Math.max(1,Math.floor(sa+1e-4));fz=f*n0/sa;G.zx=nn/n0;lw=Math.ceil(w/n0);lh=Math.ceil(H0/n0);Wp=lw*n0;Hp=lh*n0;const fx=ox+fz*dot(xc,fv)/wv,fy=oy-fz*dot(yc,fv)/wv;ox+=Math.round(fx/n0)*n0-fx;oy+=Math.round(fy/n0)*n0-fy}
     else{const fx=ox+fz*dot(xc,fv)/wv,fy=oy-fz*dot(yc,fv)/wv;ox+=(Math.round(fx)-fx)*k;oy+=(Math.round(fy)-fy)*k}}
+  G.proj={xc,yc,wc,ox,oy,fz,SH,zx:G.zx}/* world (tiles) to the output's pixels, for overlays drawn over the finished view (the wall debug view, src/debug/wall-debug.js) */;
   tglTargets(lw,lh);if(G.bad)return tfEnd();
   const n=.15,FF=dist*4+80,A=(FF+n)/(FF-n),B=2*FF*n/(FF-n),xcl=add([2*ox/Wp-1,wc],[2*fz/Wp,xc]),ycl=add([1-2*oy/Hp,wc],[2*fz/Hp,yc]),zcl=add([A,wc],[-B,[0,0,0,1]]);
   const Mx=new Float32Array(16);for(let i=0;i<4;i++){Mx[i*4]=xcl[i];Mx[i*4+1]=ycl[i];Mx[i*4+2]=zcl[i];Mx[i*4+3]=wc[i]}
