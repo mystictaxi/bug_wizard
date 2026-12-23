@@ -263,7 +263,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   if(redA>0){const g=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.25,VW/2,VH/2,Math.max(VW,VH)*.75);g.addColorStop(0,'rgba(120,0,0,0)');g.addColorStop(1,`rgba(140,0,0,${Math.min(.85,redA*1.6)})`);ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)}
   const wctx=ctx;ctx=hctx;ctx.setTransform(hdpr,0,0,hdpr,0,0);ctx.clearRect(0,0,VW,VH);viewPanels(ctx);bfBar();drawBossBars()/* a read-out across the foot of the view, on the HUD like the boss fight's own bar: the world canvas goes through the tilt and the palette pass */;
   ctx.save();{const zs=ZOOM.s||1;ctx.translate(VW/2,VH/2);ctx.scale(zs,zs);ctx.translate(-VW/2,-VH/2)}/* the frame under it is scaled about its middle: the words over the world follow */ctx.translate(shx,shy);
-  pmNpcSays();for(const f of folk){if(!f.say||f.sayT<=0||f.state==='dead'||f.state==='saved')continue;const fx=X(f.x),a=Math.min(1,f.sayT*2);ctx.save();ctx.globalAlpha=a;npcSay(f.say,fx,Y(f.y));ctx.restore()}
+  pmNpcSays();deepNote();for(const f of folk){if(!f.say||f.sayT<=0||f.state==='dead'||f.state==='saved')continue;const fx=X(f.x),a=Math.min(1,f.sayT*2);ctx.save();ctx.globalAlpha=a;npcSay(f.say,fx,Y(f.y));ctx.restore()}
   actTick();
   ctx.textAlign='center';for(const x of texts){ctx.globalAlpha=Math.min(1,x.life*2);ctx.font=`900 ${x.size}px Cinzel,serif`;ctx.lineWidth=4;ctx.strokeStyle='#14110f';ctx.strokeText(x.s,X(x.x),Y(x.y));ctx.fillStyle=x.c;ctx.fillText(x.s,X(x.x),Y(x.y))}ctx.globalAlpha=1;
   ctx.restore();evtDraw(ctx);

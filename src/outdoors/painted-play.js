@@ -89,3 +89,12 @@ function pmPlayTick(dt){if(!gard||!gard.pm)return;pmChestTick(dt);pmNpcTick(dt);
 function pmPortrait(o,x,y,S){const c=ctx;c.save();c.beginPath();c.rect(x,y,S,S);c.clip();c.imageSmoothingEnabled=false;
   if(o.kind==='worb'&&typeof worbArt==='function'){const V=WORB.v[0],a=worbArt(0,0,0,0,0,-1),k=Math.max(1,Math.floor(S/24))/* 24 art px fill the frame */;c.drawImage(a,Math.round(x+S/2-V.cx*k),y+2*k,a.width*k,a.height*k)}
   c.restore()}
+/* at the edge of the water you can wade (a lake's, the sea's, a deep channel's: wet and held like a low wall), a little note at the foot of the play view
+   says so, until you walk away from it (Gage) */
+const DEEPN={r:.7/* tiles from the deep water it shows */,txt:'Water is too deep'};
+function deepNear(){const G=gard;if(!G||!G.wet||state!=='play'||STUDIO)return false;const x0=Math.floor(P.x),y0=Math.floor(P.y);
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const x=x0+a,y=y0+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;if(solid[k]!==11||!G.wet[k])continue;
+    const dx=Math.max(x-P.x,0,P.x-(x+1)),dy=Math.max(y-P.y,0,P.y-(y+1));if(Math.hypot(dx,dy)<DEEPN.r)return true}return false}
+function deepNote(){if(PMT.o||!deepNear())return;const U=PHN()?2:3,zs=(!STUDIO&&ZOOM.s)||1,vx0=VIEW.on?VW/2+(VIEW.x-VW/2)/zs:0,vw=VIEW.on?VIEW.w/zs:VW,vy0=VIEW.on?VIEW.y:0,vh=VIEW.on?VIEW.h:VH,
+    pw=3*U,w=tBigW(DEEPN.txt,U)+2*pw,h=7*U+2*pw,bx=Math.round(vx0+(vw-w)/2),by=Math.round(vy0+vh-h-6*U),c=ctx;
+  c.save();c.fillStyle='#1b2050';c.fillRect(bx,by,w,h);c.fillStyle='#000';c.fillRect(bx+U,by+U,w-2*U,h-2*U);tBigA(c,DEEPN.txt,bx+pw,by+pw,U,'#fcfcfc',null,'left');c.restore()}
