@@ -394,7 +394,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/eye-roller.js` | 118 | rollers, RL, RL_RAMP, RL_SPK, RL_TILT, rolParts, RL_W, RL_COLS, rolGrid, rolArt, drawRoller, rollerQueue, rolFree, rollerLive, rolWatched, hurtRoller, rollerPlace, rolMove, rolRing, rolBored, rolGo, rolStudio, rollerUpdate |
 | `creatures/limbs.js` | 88 | LIMB, LIMB_MAX, limbNew, limbLegs, limbName, limbHas, limbRead, LIMB_ARM, LIMB_STEP, limbPose, LIMB_TALL, limbGrow, LIMB_FORE, limbReach, limbStride, GRAB_AT, limbBow, limbDown, bowAt, bowGrid, limbJoints, limbGrid, limbSetup, HOMUN |
 | `creatures/balls.js` | 31 | BALL, ballsNew, ballsRead, ballFace, ballsBig, ballStack, ballsTall, ballGrids |
-| `creatures/spit.js` | 35 | SPIT_G, SPIT_FX, SPIT_T, spitNew, spitRead, spitThrow, spitTick, spitHit, spitArt, drawPrShot |
+| `creatures/spit.js` | 52 | SPIT_G, SPIT_FX, SPIT_T, spitNew, spitRead, spitMouth, spitFrom, spitThrow, spitZ, spitTick, spitHit, spitArt, drawPrShot |
 | `creatures/monster-sheet.js` | 40 | MSH, mshCol, mshKey, mshGrid, mshCanvas, mshShrink, mshFits, mshHex, mshNear, mshRead, mshTake, mshPix, MSH_G, mshGrids, mshBody |
 | `creatures/pack.js` | 27 | PACK, PKS, packLeave, packTick, packMove |
 | `creatures/proto.js` | 161 | protos, PR_ROWS, PRB, protoNew, PRL, protoAll, protoKeep, protoSave, protoDel, PR_MAX, protoPix, protoFit, protoFile, protoCut, PR_PAL, protoNear, PR_MATS, protoCells, protoBack, protoTurn, protoLine, PR_BIG, protoBigger, PR_HIGH, PR_G, protoSprite, protoDone, protoArt, drawProto, protoQueue, protoSpawn, hurtProto, protoStep, protoReach, protoHit, protoPacks, protoAwake, protoPotter, protoUpdate |
