@@ -2649,7 +2649,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'40bd3327',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'81c42dd8',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -15692,11 +15692,11 @@ function ghoulPackSteer(g){const pk=g.pk;let s=null;
   for(const o of ghouls){if(o===g||o.st==='sunk'||o.st==='wait'||o.st==='die'||o.st==='rise')continue;const dx=o.x-g.x,dy=o.y-g.y,e=Math.hypot(dx,dy);if(e>GPACK.AHEAD||e<.01)continue;
     const fw=(dx*hx+dy*hy)/e;if(fw<.8)continue;const sd=dx*-hy+dy*hx/* >0: it is off to our left */,w=GPACK.SIDE*(1-e/GPACK.AHEAD)*(fw-.8)/.2,k=sd>0?-1:1;sx+=-hy*k*w;sy+=hx*k*w}
   const l=Math.hypot(sx,sy)||1;return[sx/l,sy/l]}
-// BLACK SHADING, a test (off unless switched on): every creature's shadow, painted or on the side away from the light, is black instead of a darker
-// tone of its colour; its lit parts keep their steps. H in play, or the box in the monster arena's Fight tab; the choice is kept in this browser.
-// Read by pmLit (pixel-model.js), ghoulArt and ghopTone, so every creature lit by them follows it.
-const SHB={on:0};try{SHB.on=localStorage.getItem('bw_blackshade')==='1'?1:0}catch(e){}
-function shadeBlack(v){SHB.on=v?1:0;try{localStorage.setItem('bw_blackshade',SHB.on?'1':'0')}catch(e){}/* anything already lit is lit again */for(const S of[RL,SL,DF,EB,DFB,MT,GHOUL])S.c.clear();for(const sp of PR_G.values())sp.c.clear()}
+// BLACK SHADING, the way every creature is shaded: its shadow, painted or on the side away from the light, is black, not a darker tone of its colour;
+// its lit parts keep their steps. H in play, or the box in the monster arena's Fight tab, goes back to colour shading to compare; the choice is kept in
+// this browser. Read by pmLit (pixel-model.js), ghoulArt, ghopTone and the monastery head with its tongue and larvae (skull-chain.js); the small bugs are solid black already.
+const SHB={on:1};try{SHB.on=localStorage.getItem('bw_colorshade')==='1'?0:1}catch(e){}
+function shadeBlack(v){SHB.on=v?1:0;try{localStorage.setItem('bw_colorshade',SHB.on?'0':'1')}catch(e){}/* anything already lit is lit again */for(const S of[RL,SL,DF,EB,DFB,MT,GHOUL,SKH])S.c.clear();for(const sp of PR_G.values())sp.c.clear()}
 addEventListener('keydown',e=>{if(state!=='play'||STUDIO||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.key.toLowerCase()!=='h'||e.target&&e.target.closest&&e.target.closest('input[type=text],textarea,select')||arenaHeld())return;shadeBlack(!SHB.on);showBanner(SHB.on?'BLACK SHADING':'COLOR SHADING','H to switch','#e8dcc0')});
 // A creature built from rounded parts in its own body space (x forward, y to its right, z up, in art px), laid flat into a pixel grid at
 // one of the five drawn facings (S, SE, E, NE, N; SW, W and NW are those turned round), in the 3/4 view's 1:1 oblique (a point at height z
@@ -15731,7 +15731,7 @@ function pmLit(G,ramp0,base,rx,ry,warm,cx,keep,dith,mir){const ramp=pmRamp(ramp0
   for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const m=G.M[x+y*G.W];if(!m)continue;let col;
     if(keep&&keep[m])col=keep[m];
     else if(m==='K'){col='#000000';if(rimOn&&base>-9&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=warm?'#d06a50':'#806bb8'}
-    else{const R=ramp[m];if(!R)continue;if(dith&&dith[m]&&(x+y)%2){if(dith[m]===2)continue/* see-through: the ground shows between */;col='#000000'}else{let s=G.S[x+y*G.W]+base;const away=rx&&(x-cx)*rx<-off-(band?band*(PM_BAY[(x&3)+(y&3)*4]+.5)/16:0);if(away)s-=1;col=SHB.on&&(away||G.S[x+y*G.W]<2)?'#000000'/* shade-test.js */:s<0?R[0]:R[Math.min(3,s)]}}
+    else{const R=ramp[m];if(!R)continue;if(dith&&dith[m]&&(x+y)%2){if(dith[m]===2)continue/* see-through: the ground shows between */;col='#000000'}else{let s=G.S[x+y*G.W]+base;const away=rx&&(x-cx)*rx<-off-(band?band*(PM_BAY[(x&3)+(y&3)*4]+.5)/16:0);if(away)s-=1;col=SHB.on&&(away||G.S[x+y*G.W]<2)?'#000000'/* shading.js */:s<0?R[0]:R[Math.min(3,s)]}}
     if(warm===2&&col!=='#000000')col='#ff3a3a'/* the hit: the whole body flashes red, outline stays black (warm 2 = hurt, part of every cache key) */;g.fillStyle=col;g.fillRect(mir?G.W-1-x:x,y,1,1)}
   return c}
 /* the facing: 0 S, 1 SE, 2 E, 3 NE, 4 N, and -1 SW, -2 W, -3 NW (drawn as SE, E, NE turned round) */
@@ -17183,7 +17183,7 @@ function drawPrShot(s){if(NESA&&!drawPrShot.k){drawPrShot.k=1;try{nesKeep(()=>dr
 //                rear       how high it holds its head up off the ground, art px       rise   1: only to attack       hood   1: a cobra's, spread while it is up
 //                band       1: dark rings along it}
 // Tilted, it is cut into short lengths, each a card at its own spot on the ground, so he sorts in front of or behind each part of it.
-const SNK={len:[16,260],w:[4,30],wave:[0,12],rear:[0,40],fps:12,cut:2/* points a card */};
+const SNK={len:[16,260],w:[4,30],wave:[0,12],rear:[0,40],fps:15,cut:2/* points a card */,lap:.6/* of a point: how far each card runs on under the next, a round joint, so no gap can open between them */};
 const snakeNew=()=>({len:170,w:12,wave:4,rear:0,band:1});
 function snakeRead(o){if(!o||typeof o!=='object')return null;const q=snakeNew();for(const k of['len','w','wave','rear'])if(o[k]!=null&&isFinite(+o[k]))q[k]=clamp(Math.round(+o[k]),...SNK[k]);q.band=o.band?1:0;if(o.rise)q.rise=1;if(o.hood)q.hood=1;return q}
 /* its sizes at the size the creature is */
@@ -17194,7 +17194,7 @@ function snakeRise(e){const s=e.def.snake,R=(s.rear||0)*protoScale(e.def),low=e.
 /* a cobra's hood is out while its head is well up */
 const snakeHooded=(S,rear)=>!!S.hood&&rear>=S.w*1.1;
 /* half its thickness at f (0 the neck, 1 the tip of its tail), art px */
-const snakeRad=(S,f)=>Math.max(1,S.w/2*(f<.12?.82+f*1.5:f<.5?1:1-(f-.5)/.5*.9));
+const snakeRad=(S,f)=>Math.max(1,S.w/2*(f<.12?.82+f*1.5:f<.5?1:1-(f-.5)/.5*.9)*(S.hood?1+.5*Math.sin(clamp(f*S.len/S.w/3.4,0,1)*Math.PI)/* a cobra's neck is broad with its hood folded */:1));
 // ---- its tail whip (creatures/attacks.js): a long one lies still and only the end of it swings; one too short for that is a tail, and spins with the creature
 const SNW={end:.35/* of its length */,min:1.5,max:6/* tiles */,arc:1.15/* how far to each side of him it goes, radians */,lag:.35};
 const snakeLong=e=>!!e.def.snake&&snakeOf(e.def).len/16>e.r*2+3;
@@ -17237,14 +17237,14 @@ const snakeNeck=(sp,S)=>Math.max(0,(sp.hz||sp.G[0].H*.5)-S.w*.42-snakeRad(S,0)*.
 // ---- drawn: points [x, y] (art px, any origin), their radii, from i0 to i1 -> a grid and where the origin sits in it
 function snakeGrid(S,P,i0,i1){const n=P.length,a0=Math.max(0,i0-2),a1=Math.min(n-1,i1+2),C=[],CR=(a,b,c,d,q)=>.5*(2*b+(c-a)*q+(2*a-5*b+4*c-d)*q*q+(3*b-a-3*c+d)*q*q*q);
   for(let i=a0;i<a1;i++){const p=P[Math.max(0,i-1)],q=P[i],r=P[i+1],s=P[Math.min(n-1,i+2)],m=Math.max(1,Math.ceil(Math.hypot(r[0]-q[0],r[1]-q[1])));for(let k=0;k<m;k++){const f=k/m;C.push([CR(p[0],q[0],r[0],s[0],f),CR(p[1],q[1],r[1],s[1],f),i+f])}}C.push([P[a1][0],P[a1][1],a1]);
-  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const c of C){c[3]=snakeRad(S,c[2]/(n-1));if(c[2]<i0-.3||c[2]>i1+.3)continue;const r=c[3]+2;x0=Math.min(x0,c[0]-r);x1=Math.max(x1,c[0]+r);y0=Math.min(y0,c[1]-r);y1=Math.max(y1,c[1]+r)}x0=Math.floor(x0);y0=Math.floor(y0);
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const c of C){c[3]=snakeRad(S,c[2]/(n-1));if(c[2]<i0-SNK.lap-.3||c[2]>i1+SNK.lap+.3)continue;const r=c[3]+2;x0=Math.min(x0,c[0]-r);x1=Math.max(x1,c[0]+r);y0=Math.min(y0,c[1]-r);y1=Math.max(y1,c[1]+r)}x0=Math.floor(x0);y0=Math.floor(y0);
   const W0=Math.ceil(x1)-x0+1,H0=Math.ceil(y1)-y0+1,M=new Array(W0*H0).fill(''),T=new Uint8Array(W0*H0),D=new Float32Array(W0*H0).fill(9),A=new Int16Array(W0*H0);
   C.forEach(([cx,cy,f,r],k)=>{for(let y=Math.max(0,Math.floor(cy-r-1-y0));y<=Math.min(H0-1,Math.ceil(cy+r+1-y0));y++)for(let x=Math.max(0,Math.floor(cx-r-1-x0));x<=Math.min(W0-1,Math.ceil(cx+r+1-x0));x++){const d=Math.hypot(x+x0-cx,y+y0-cy);if(d>r+1)continue;const q=d>r?1+(d-r)*.01:d/r,o=x+y*W0;if(q<D[o]){D[o]=q;A[o]=k}}});
-  for(let o=0;o<M.length;o++){if(D[o]>8)continue;const[cx,cy,f,r]=C[A[o]];if(f<i0-.05&&i0>0||f>i1+.05&&i1<n-1)continue;if(D[o]>1){M[o]='K';continue}const a=C[Math.max(0,A[o]-1)],b=C[Math.min(C.length-1,A[o]+1)];let nx=-(b[1]-a[1]),ny=b[0]-a[0];const l=Math.hypot(nx,ny)||1;if(ny>0||ny===0&&nx>0){nx=-nx;ny=-ny}
-    const up=((o%W0+x0-cx)*nx+((o/W0|0)+y0-cy)*ny)/l/r;M[o]='b';T[o]=up<-.42||S.band&&r>2&&up>-.15&&((f*S.gap/S.k+1e3)%16)<4.5?1:2}
+  for(let o=0;o<M.length;o++){if(D[o]>8)continue;const[cx,cy,f,r]=C[A[o]];if(i0>0&&f<i0&&Math.hypot(o%W0+x0-P[i0][0],(o/W0|0)+y0-P[i0][1])>(D[o]>1?0:snakeRad(S,i0/(n-1))-.4)||i1<n-1&&f>i1&&Math.hypot(o%W0+x0-P[i1][0],(o/W0|0)+y0-P[i1][1])>(D[o]>1?0:snakeRad(S,i1/(n-1))-.4))continue;if(D[o]>1){M[o]='K';continue}const a=C[Math.max(0,A[o]-1)],b=C[Math.min(C.length-1,A[o]+1)];let nx=-(b[1]-a[1]),ny=b[0]-a[0];const l=Math.hypot(nx,ny)||1;if(ny>0||ny===0&&nx>0){nx=-nx;ny=-ny}
+    const up=((o%W0+x0-cx)*nx+((o/W0|0)+y0-cy)*ny)/l/r;const bl=S.hood&&r>2&&up<-.5;/* a cobra's pale belly */M[o]=bl?'y':'b';T[o]=bl?((f*S.gap/S.k+1e3)%4)<1.2?1:2:up<-.42||S.band&&r>2&&up>-.15&&((f*S.gap/S.k+1e3)%16)<4.5?1:2}
   return{M,S:T,W:W0,H:H0,x:-x0,y:-y0}}
 /* its colour: the head's commonest */
-function snakeRamp(sp,d){const G=sp.sheet?sp.sheet[0]:sp.G[sp.front];if(sp.snR&&sp.snR.g===G)return sp.snR.r;const c={};let m=null;for(const q of G.M)if(q&&q!=='K'){c[q]=(c[q]||0)+1;if(!m||c[q]>c[m])m=q}const r={b:m?G.ramp[m]:['#0a0a14','#3f263f','#7c533e','#7c533e']};sp.snR={g:G,r};return r}
+function snakeRamp(sp,d){const G=sp.sheet?sp.sheet[0]:sp.G[sp.front];if(sp.snR&&sp.snR.g===G)return sp.snR.r;const c={};let m=null;for(const q of G.M)if(q&&q!=='K'){c[q]=(c[q]||0)+1;if(!m||c[q]>c[m])m=q}const r={y:SNH_Y,b:m?G.ramp[m]:['#0a0a14','#3f263f','#7c533e','#7c533e']};sp.snR={g:G,r};return r}
 /* the ground's rows pressed together where it lies, as the tilted view shows it: 1 from straight above */
 function snakePress(x,y){const p=TILT.p;if(!tiltCards()||!p||!p.M)return 1;const dx=p.M.a*X(x)+p.M.e-p.px,dy=p.M.d*Y(y)+p.M.f-p.py,z=p.D-(-dx*p.sn+dy*p.cs)*p.s;return Math.round(clamp(p.c*p.D/Math.max(1,z),.25,1)*20)/20}
 function snakeQueue(e,sp){if(!e.sp)return;const S=snakeOf(e.def),rear=snakeRear(e),P=snakeStand(S,e.sp,rear),n=P.length,nk=snakeNeck(sp,S),yaw=tiltCards()?tfYaw():0,ca=Math.cos(yaw),sa=Math.sin(yaw),Q=e.sc&&e.sc.v===e.snV?e.sc:e.sc={v:e.snV,m:new Map()};
@@ -17255,7 +17255,7 @@ function snakeQueue(e,sp){if(!e.sp)return;const S=snakeOf(e.def),rear=snakeRear(
       l.x=m[0];l.y=m[1];l.flash=e.flash;const A=pmLight(l),k=A.base+'|'+A.rx+'|'+A.ry+'|'+A.warm+(A.sw?A.sw.k:'')+SHB.on;let c=G.c.get(k);if(!c){c=pmLit(G,monRamp(snakeRamp(sp,e.def),A.sw),A.base,A.rx,A.ry,A.warm,{c:0,off:1e4});G.c.set(k,c)}
       const gx=X(0),gy=Y(0);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,gx+Math.round((X(m[0])-gx)/u)*u-G.x*u,gy+Math.round((Y(m[1])+u*4-gy)/u)*u-G.y*u,c.width*u,c.height*u);ctx.restore()}}}
 /* its head, with the neck behind it, as one: in the place of the head's own drawing (drawProto). [picture, across and down to the ground under the head] */
-function snakeHeadArt(e,sp,f,sx,A,pose,z){const S=snakeOf(e.def),rear=snakeRear(e),P=snakeStand(S,e.sp,rear),nk=snakeNeck(sp,S),v=Math.abs(f),mir=f<0||(v===0||v===4)&&sp.side[v]&&sx<0,yaw=tiltCards()?tfYaw():0,ca=Math.cos(yaw),sa=Math.sin(yaw),K=snakePress(e.x,e.y),tg=snakeTongue(e),key=e.snV+'|'+tg+'|'+f+mir+pose+'|'+z+'|'+K+'|'+Math.round(yaw*20);let q=e.nk;
+function snakeHeadArt(e,sp,f,sx,A,pose,z){const S=snakeOf(e.def),rear=snakeRear(e),P=snakeStand(S,e.sp,rear),nk=snakeNeck(sp,S),v=Math.abs(f),mir=f<0||(v===0||v===4)&&sp.side[v]&&sx<0,yaw=tiltCards()?tfYaw():0,ca=Math.cos(yaw),sa=Math.sin(yaw),K=snakePress(P[0][0],P[0][1]),tg=snakeTongue(e),key=e.snV+'|'+tg+'|'+f+mir+pose+'|'+z+'|'+K+'|'+Math.round(yaw*20);let q=e.nk;
   if(!q||q.key!==key||q.sp!==sp){const j=snakeTop(S,rear,P.length),G=snakeWhole(sp,e.def,S,protoGrid(sp,v,pose),v,mir,sp.foot,z,P.map(([x,y,h],i)=>{const dx=(x-P[0][0])*16,dy=(y-P[0][1])*16;return[dx*ca+dy*sa,(dy*ca-dx*sa)*K-Math.max(0,h)-snakeLift(S,i,rear,nk)-snakeRad(S,i/(P.length-1))*.8]}),j,snakeHooded(S,rear),tg);q=e.nk={key,sp,G,c:new Map()}}
   const k=A.base+'|'+A.rx+'|'+A.ry+'|'+A.warm+(A.sw?A.sw.k:'')+SHB.on;let c=q.c.get(k);if(!c){c=pmLit(q.G,monRamp(q.G.ramp,A.sw),A.base,A.rx,A.ry,A.warm,{c:0,off:1e4});q.c.set(k,c)}return[c,q.G.x,q.G.y]}
 /* the point of it nearest him, its head included: where a blow lands */
@@ -17296,9 +17296,9 @@ function snakeLay(C,L){for(const[x,y,m,s,ln]of L){const k=(x+4096)*8192+y+4096,o
 /* a grid's cells about its foot, (0, 0) the ground under its middle; ln: part of the line round the outside */
 function snakeCells(G,ox,oy,mir,ren){const{M,S,W:w,H:h}=G,L=[],bl=(x,y)=>x<0||y<0||x>=w||y>=h||!M[x+y*w];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const m=M[x+y*w];if(!m)continue;const ln=m==='K'&&(bl(x-1,y)||bl(x+1,y)||bl(x,y-1)||bl(x,y+1));L.push([(mir?w-1-x:x)-ox,y-oy,m==='b'&&ren||m,S[x+y*w],ln])}return L}
 /* a cobra's hood, spread below the head at height z while it is reared: its pale barred front, or the mark on its back */
-function snakeHood(S,v,mir,z,P){/* down the line of the neck */const nx=y=>{for(let i=1;i<P.length&&P[i][1]>P[i-1][1];i++)if(P[i][1]>=y)return P[i-1][0]+(P[i][0]-P[i-1][0])*clamp((y-P[i-1][1])/(P[i][1]-P[i-1][1]||1),0,1);return 0};const ca=Math.cos(PM_ANG[v]),sa=Math.sin(PM_ANG[v]),Hh=S.w*2.1,Hw=S.w*1.3,R=Math.hypot(Hw*sa,S.w*.6*ca),n=sa>.3?Math.round(z-S.w*.35)/* its pale front runs on down to the ground */:Math.round(Math.min(Hh,z-S.w*.7)),nw=S.w*.36,L=[],on=(x,i)=>i>=0&&i<n&&Math.abs(x+.5)<=Math.max(nw,i<Hh?R*Math.pow(Math.sin(Math.min(1,.1+Math.pow((i+.5)/Hh,.75))*Math.PI),.6):0),mid=ca*R*.35;
+function snakeHood(S,v,mir,z,P){/* down the line of the neck */const nx=y=>{for(let i=1;i<P.length&&P[i][1]>P[i-1][1];i++)if(P[i][1]>=y)return P[i-1][0]+(P[i][0]-P[i-1][0])*clamp((y-P[i-1][1])/(P[i][1]-P[i-1][1]||1),0,1);return 0};const ca=Math.cos(PM_ANG[v]),sa=Math.sin(PM_ANG[v]),Hh=S.w*2.1,Hw=S.w*1.3,R=Math.max(Math.hypot(Hw*sa,S.w*.6*ca),S.w*.98)/* never edge on: from the side it still stands out behind and before the neck */,n=sa>-.3?Math.round(z-S.w*.35)/* its pale front runs on down to the ground */:Math.round(Math.min(Hh,z-S.w*.7)),nw=S.w*.36,L=[],on=(x,i)=>i>=0&&i<n&&Math.abs(x+.5)<=Math.max(nw,i<Hh?R*Math.pow(Math.sin(Math.min(1,.1+Math.pow((i+.5)/Hh,.75))*Math.PI),.6):0),mid=ca*R*.35;
   for(let i=-1;i<=n;i++)for(let x=-Math.ceil(R)-1;x<=Math.ceil(R)+1;x++){const Y0=-Math.round(z)+i,X0=(mir?-1-x:x)+Math.round(nx(Y0));if(!on(x,i)){if(on(x-1,i)||on(x+1,i)||on(x,i-1)||on(x,i+1))L.push([X0,Y0,'K',0,true]);continue}
-    const q=(x+.5-mid*(i<Hh?1:.4))/R,f=i/Hh;let m='sk',s=Math.abs((x+.5)/R)>.8||f>.8&&f<1?1:2;if(sa>.3&&Math.abs(q)<(f<.7?.42:.26)){m='y';s=i%Math.max(3,Math.round(S.w/4))===0?1:2}else if(sa<-.3){const d=Math.hypot(Math.abs((x+.5)/R)-.36,(f-.34)*Hh/R);if(d<.24&&d>.09||Math.abs((x+.5)/R)<.2&&Math.abs(f-.46)<.05)m='y'}L.push([X0,Y0,m,s,false])}return L}
+    const q=(x+.5-mid*(i<Hh?1:.4))/R,f=i/Hh;let m='sk',s=Math.abs((x+.5)/R)>.8||f>.8&&f<1?1:2;if(Math.abs(sa)<.3&&(x+.5)/R>(f<.8?.42:.2)||sa>.3&&Math.abs(q)<(f<.7?.42:.26)){m='y';s=i%Math.max(3,Math.round(S.w/4))===0?1:2}else if(sa<-.3){const d=Math.hypot(Math.abs((x+.5)/R)-.36,(f-.34)*Hh/R);if(d<.24&&d>.09||Math.abs((x+.5)/R)<.2&&Math.abs(f-.46)<.05)m='y'}L.push([X0,Y0,m,s,false])}return L}
 /* head: its grid (v 0-4, mir), rows of it under the ground foot, held up by z; P the points of the body about the ground under the head, those from 0 to i1 drawn */
 function snakeWhole(sp,d,S,G,v,mir,foot,z,P,i1,hood,tg=0){const tn=snakeTongueCells(sp,d,v,mir,z,tg);const C=new Map(),N=snakeGrid(S,P,0,i1),nk=snakeCells(N,N.x,N.y,false,'sk'),hd=snakeCells(G,mir?G.W-1-(G.W>>1):G.W>>1,G.H-1-foot+z,mir),hz=z+(sp.hz||G.H*.5),ho=hood?snakeHood(S,v,mir,hz,P):[];
   for(const L of v<3?[nk,ho,hd,tn]:[tn,hd,nk,ho])snakeLay(C,L);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[x,y]of C.values()){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
@@ -17532,12 +17532,14 @@ function protoDone(G,d,sh){const g0=G.G[2]||G.G[0];G.r=Math.max(.25,Math.min(d.k
 const protoPosed=sp=>!!(sp.limbs.length||sp.sheet||sp.GO),protoGrid=(sp,v,pose)=>protoPosed(sp)?limbGrid(sp,v,...pose):sp.G[v];
 function protoArt(sp,f,sx,L,pose=[0,'']){const v=Math.abs(f),mir=f<0||(v===0||v===4)&&sp.side[v]&&sx<0,k=v+'|'+mir+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(L.sw?'|'+L.sw.k:'')+(protoPosed(sp)?'|'+pose:'');let c=sp.c.get(k);if(c)return c;if(sp.c.size>200)sp.c.clear();const G=protoGrid(sp,v,pose);
   c=pmLit(G,monRamp(G.ramp,L.sw),L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:G.W/2,band:Math.max(4,sp.G[v].W*.15),off:Math.max(4,sp.G[v].W*.22)},null,null,mir);sp.c.set(k,c);return c}
-function drawProto(e){const sp=protoSprite(e.def);if(!sp)return;const rad=(Math.max(sp.G[2].W,sp.G[0].W)+sp.out)/32*TS+TS*.2;if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawProto(e),rad,Math.max(1.6,(protoTall(e.def)+sp.up+(e.z||0))/16*TS/rad+.2));if(NESA&&!drawProto.k){drawProto.k=1;try{nesKeep(()=>drawProto(e))}finally{drawProto.k=0}return}
+/* where it is drawn: a snake moves on in steps, head and body together (creatures/snake.js), so its head never leaves its neck */
+const protoAt=e=>e.def.snake&&e.sp?e.sp[0]:[e.x,e.y,e.z||0];
+function drawProto(e){const sp=protoSprite(e.def),[ex,ey,ez]=protoAt(e);if(!sp)return;const rad=(Math.max(sp.G[2].W,sp.G[0].W)+sp.out)/32*TS+TS*.2;if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawProto(e),rad,Math.max(1.6,(protoTall(e.def)+sp.up+(e.z||0))/16*TS/rad+.2));if(NESA&&!drawProto.k){drawProto.k=1;try{nesKeep(()=>drawProto(e))}finally{drawProto.k=0}return}
   if(e.st==='die'&&Math.floor(e.k*16)%2)return;/* dying: it blinks out */
-  const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),f=pmFacing(e.h),sx=Math.cos(e.h-pmYaw())<-.05?-1:Math.cos(e.h-pmYaw())>.05?1:e.sx||1,sn=e.def.snake&&e.sp,c=sn?null:protoArt(sp,f,sx,pmLight(e),limbPose(e)),foot=sp.foot/* rows of it below the ground line */,sh=e.st==='wind'&&!sp.arm?(Math.floor(e.k*24)%2?1:-1):0,bob=e.mv&&!sp.up&&!sp.sheet&&!(e.z>0)&&!e.def.snake?Math.floor((e.fr||0))%2:0,z=Math.round(e.z||0)+bob+snakeRear(e);
-  const px=gx0+Math.round((X(e.x)-gx0)/u)*u+sh*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u;ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */if(sn){const[c,ox,oy]=snakeHeadArt(e,sp,f,sx,pmLight(e),limbPose(e),z);ctx.drawImage(c,px-ox*u,fy-oy*u,c.width*u,c.height*u)}else ctx.drawImage(c,px-(c.width>>1)*u,fy-(c.height-1-foot+z)*u,c.width*u,c.height*u);ctx.restore();
+  const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),f=pmFacing(e.h),sx=Math.cos(e.h-pmYaw())<-.05?-1:Math.cos(e.h-pmYaw())>.05?1:e.sx||1,sn=e.def.snake&&e.sp,c=sn?null:protoArt(sp,f,sx,pmLight(e),limbPose(e)),foot=sp.foot/* rows of it below the ground line */,sh=e.st==='wind'&&!sp.arm&&!sn?(Math.floor(e.k*24)%2?1:-1):0,bob=e.mv&&!sp.up&&!sp.sheet&&!(e.z>0)&&!e.def.snake?Math.floor((e.fr||0))%2:0,z=Math.round(ez)+bob+snakeRear(e);
+  const px=gx0+Math.round((X(ex)-gx0)/u)*u+sh*u,fy=gy0+Math.round((Y(ey)+u*4-gy0)/u)*u;ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */if(sn){const[c,ox,oy]=snakeHeadArt(e,sp,f,sx,pmLight(e),limbPose(e),z);ctx.drawImage(c,px-ox*u,fy-oy*u,c.width*u,c.height*u)}else ctx.drawImage(c,px-(c.width>>1)*u,fy-(c.height-1-foot+z)*u,c.width*u,c.height*u);ctx.restore();
   if(e.hp<e.max&&e.st!=='die')(draw.fbars||(draw.fbars=[])).push([px,fy-(sp.G[0].H+sp.up+3+z)*u,Math.max(0,e.hp/e.max)])}
-function protoQueue(vis){for(const e of protos)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e)){const sp=protoSprite(e.def);if(!sp)continue;if(e.def.snake)snakeQueue(e,sp);const w=Math.max(...sp.G.map(g=>g.W))+sp.out*2+(sp.bow&&/^(rush|air|hold)$/.test(e.st)?sp.G[2].H*2*Math.sin(sp.bow.a):0);draw.dq.push([e.def.snake&&e.cP?snakeRow(e,e.x,e.y,e.z+4,1):depthRow(e.x,e.y)+(e.z>0?.5:0),()=>drawProto(e),e.x,e.y,[w/32+.3,(sp.G[0].H+sp.up+(sp.arm||limbHas(e.def,'wings')?sp.out:0)+(e.z||0)+snakeRear(e))/16+.8,.8]])}
+function protoQueue(vis){for(const e of protos)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e)){const sp=protoSprite(e.def);if(!sp)continue;if(e.def.snake)snakeQueue(e,sp);const w=Math.max(...sp.G.map(g=>g.W))+sp.out*2+(sp.bow&&/^(rush|air|hold)$/.test(e.st)?sp.G[2].H*2*Math.sin(sp.bow.a):0);const[ex,ey,ez]=protoAt(e);draw.dq.push([e.def.snake&&e.cP?snakeRow(e,ex,ey,ez+4,1):depthRow(ex,ey)+(ez>0?.5:0),()=>drawProto(e),ex,ey,[w/32+.3,(sp.G[0].H+sp.up+(sp.arm||limbHas(e.def,'wings')?sp.out:0)+(e.z||0)+snakeRear(e))/16+.8,.8]])}
   for(const s of prShots)if(vis(s.x,s.y))draw.dq.push([depthRow(s.x,s.y),()=>drawPrShot(s),s.x,s.y,[.5,Math.max(1.2,spitZ(s)/16+.7),.4]])}
 // ---- in the map
 function protoSpawn(d,x,y){const sp=protoSprite(d),e={kind:'proto',def:d,x,y,h:Math.atan2(P.y-y,P.x-x),st:'go',k:0,hp:d.hp,max:d.hp,flash:0,cd:rnd(.6,1.4),r:sp?sp.r:.5,z:0,air:protoWay(d)==='fly'?1:0,fr:0,sx:1,tm:0,sd:Math.random()<.5?1:-1,ph:rnd(0,6.28)};if(d.beh==='lurk')e.st='lurk';else if(e.air)e.z=PR_AIR.z;protos.push(e);return e}
@@ -17755,12 +17757,12 @@ function skullFlat(G){const Hd=G.length,Wd=G[0].length,o=G.map(r=>[...r]),sk=c=>
     for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if(a||b){const q=G[y+b][x+a];if(sk(q))n[q]++}
     let m=c;for(const k in n)if(n[k]>n[m])m=k;o[y][x]=m}
   return o.map(r=>r.join(''))}
-function skullArt(k,lift,sw,base,rx,ry,warm,gz=[0,0],lt=null,bl=0){const key=k+'|'+lift+'|'+sw+'|'+base+'|'+rx+'|'+ry+'|'+warm+'|'+gz+'|'+(lt?lt.join(';'):'')+'|'+bl;let cv=SKH.c.get(key);if(cv)return cv;if(SKH.c.size>600)SKH.c.clear();
+function skullArt(k,lift,sw,base,rx,ry,warm,gz=[0,0],lt=null,bl=0){const key=k+'|'+lift+'|'+sw+'|'+base+'|'+rx+'|'+ry+'|'+warm+'|'+gz+'|'+(lt?lt.join(';'):'')+'|'+bl+SHB.on;let cv=SKH.c.get(key);if(cv)return cv;if(SKH.c.size>600)SKH.c.clear();
   let G=skullGrid(Math.abs(k),lift,sw,k<0?[-gz[0],gz[1]]:gz,k<0?((bl&1)<<1|(bl>>1&1)|(bl&4)):bl/* mirrored, its eyes swap sides */);if(k<0)G=G.map(r=>[...r].reverse().join(''));G=skullFlat(skullOoze(G,sw));const Hd=G.length,Wd=G[0].length,at=(x,y)=>x<0||y<0||x>=Wd||y>=Hd?'.':G[y][x];
   cv=document.createElement('canvas');cv.width=Wd;cv.height=Hd;const g=cv.getContext('2d');
   for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){const ch=G[y][x];if(ch==='.')continue;let c;
     if(ch==='K'){c='#000000'/* no rim: bone, not black (Gage, Dec 23) */}
-    else{const[m,st]=SKH.key[ch];const bp=lt?skullShade(lt,x,y):base,s=st+bp;c=s<0||bp<=-9?'#000000':SKH.ramp[m][Math.min(3,s)]}
+    else{const[m,st]=SKH.key[ch];const bp=lt?skullShade(lt,x,y):base,s=st+bp;c=s<0||bp<=-9||SHB.on&&st<2/* shading.js */?'#000000':SKH.ramp[m][Math.min(3,s)]}
     g.fillStyle=c;g.fillRect(x,y,1,1)}
   SKH.c.set(key,cv);return cv}
 function drawSkullHead(e){/* no flame-hit tint on it: its hurt shows on the life bar */if(e.st==='under')return;if(NESA&&!drawSkullHead.k){drawSkullHead.k=1;try{nesKeep(()=>drawSkullHead(e))}finally{drawSkullHead.k=0}return}
@@ -18040,7 +18042,7 @@ function skullTongueDraw(e){if(!skullTongueOut(e))return;const limp=e.st==='dead
       if(f>.06&&g.dr<.92){/* speckled and foul: pale bumps, dark pits and sickly yellow-green blotches all over it, fixed to its skin */const a=Math.floor(g.i/3),b=Math.round(o*3),h=((a*73856093)^(b*19349663)^(a*b*83492791))>>>0,hv=(h%1000)/1000;
         if(hv<.16)c=o>-.2?'#6a7eaa':'#40568a';else if(hv<.27)c='#06080e';else if(hv<.36&&o>-.6)c=SKT_ROT[(h>>10)&1]}
       if(o>.45&&o<.75&&f>.1&&((g.i+Math.floor(t*20))%23===0))c='#8a9cc4'/* a wet glint sliding along it */;
-      if(f<.12){const i2=TRi[c],dk=f<0?Math.round(2+(-f/.2)*4):1;c=TR[Math.max(0,i2-dk)]}/* back in the mouth: into the dark of the throat */c=lc(c,f)}
+      if(f<.12){const i2=TRi[c],dk=f<0?Math.round(2+(-f/.2)*4):1;c=TR[Math.max(0,i2-dk)]}/* back in the mouth: into the dark of the throat */c=SHB.on&&c==='#141c30'/* its underside and groove: shading.js */?'#000000':lc(c,f)}
     if(RIM&&g.dr<=1&&g.dr>.74&&g.f>.04&&c!=='#000000'){/* the warm rim: the edge that faces your flame catches it, like the head's own rim */const ql=Math.hypot(g.qx,g.qy)||1,lx=RIM[0]-g.ix*u,ly=RIM[1]-g.iy*u,ll=Math.hypot(lx,ly)||1,dt2=(g.qx*lx+g.qy*ly)/(ql*ll);
       if(dt2>.45)c=RIM[2]>.3&&dt2>.75?'#d08a52':'#8a4e30'}
     ctx.fillStyle=c;ctx.fillRect(g.ix*u,g.iy*u,u,u)}
@@ -18128,7 +18130,7 @@ function skullLarvaTick(dt){for(const m of mites){if(!m.larva||m.dead||!m.spr)co
   if(f>=1){m.spr=null;m.z=0;if(CRY&&CRY.dr)CRY.dr.push({x:m.x,y:m.y,b:t});if(Math.random()<.3)sfx('squish')}}}
 /* a larva: a segmented grub, its head end fattest, wriggling as it swims; lit like the ghouls (dark past your torch) */
 function drawLarva(m){if(NESA&&!drawLarva.k){drawLarva.k=1;try{nesKeep(()=>drawLarva(m))}finally{drawLarva.k=0}return}/* nes: kept as drawn, the ghouls' lavender, like the head */const u=Math.max(1,Math.round(TS/16)),S=v=>Math.round(v/u)*u,dT=Math.hypot(LX-m.x,LY-m.y),tc=sightClr(P.x,P.y,m.x,m.y)?Math.max(0,1-dT/9.5)*.5:0,lw=(typeof worbLight==='function'?worbLight(m.x,m.y,m):null),I=Math.max(tc,lw&&lw.base>-9?.1:0),
-    b=UNLIT?0:I>.22?0:I>.09?-1:I>.025?-2:-9,RP=['#4a4a52','#b4b4bc','#f4f4f8','#ffffff']/* white grubs: they read against the dark water */,col=st=>{const s=st+b;return s<0||b<=-9?'#000000':RP[Math.min(3,s)]},a=m.h||0,ca=Math.cos(a),sa=Math.sin(a),z=(m.z||0)*TS,ph=t*14+(m.ph||0),x0=X(m.x),y0=Y(m.y)-z;
+    b=UNLIT?0:I>.22?0:I>.09?-1:I>.025?-2:-9,RP=['#4a4a52','#b4b4bc','#f4f4f8','#ffffff']/* white grubs: they read against the dark water */,col=st=>{const s=st+b;return s<0||b<=-9||SHB.on&&!st?'#000000':RP[Math.min(3,s)]},a=m.h||0,ca=Math.cos(a),sa=Math.sin(a),z=(m.z||0)*TS,ph=t*14+(m.ph||0),x0=X(m.x),y0=Y(m.y)-z;
   if(!m.spr){/* a ring on the water where it swims */ctx.fillStyle='rgba(150,170,190,.18)';ctx.fillRect(S(x0-5*u),S(y0+2*u),S(10*u),u)}
   const seg=[[0,3.4],[3.4,3.1],[6.4,2.6],[8.9,2],[10.7,1.3]];/* about half his width, a third of his height long *//* along the body from the head (px back), radius */
   /* each segment a round bump: rows of pixels, an outline, the top lit, the underside dark, a crease between bumps */
@@ -20634,7 +20636,7 @@ function arenaFight(){const w=ARN.wave.map(([id,n])=>n+' × '+arenaName(id)).joi
   return`<div class="row"><span>How many</span>${[1,3,5,10,20].map(n=>`<button data-a="n" data-v="${n}" class="${ARN.n===n?'on':''}">${n}</button>`).join('')}</div>
   <p class="note">Click a monster to put it in, then Play. Edit changes its stats and colors (* = you changed it). Esc while playing opens your gear: every ring and stone is in the bag.</p>
   <div class="row"><span class="grow"><b class="h">In the arena:</b> ${edEsc(w||'nothing')}</span></div><div class="row"><button data-a="round">Restart fight</button><button data-a="clear">Clear</button></div>
-  <label><input type="checkbox" data-c="again"${ARN.again?' checked':''}> Bring them back when the fight ends</label><label><input type="checkbox" data-c="safe"${ARN.safe?' checked':''}> I can't die</label><label><input type="checkbox" data-c="dark"${ARN.dark?' checked':''}> Dark: only my torch</label><label><input type="checkbox" data-c="shade"${SHB.on?' checked':''}> Black shading on monsters (test; H while playing)</label>
+  <label><input type="checkbox" data-c="again"${ARN.again?' checked':''}> Bring them back when the fight ends</label><label><input type="checkbox" data-c="safe"${ARN.safe?' checked':''}> I can't die</label><label><input type="checkbox" data-c="dark"${ARN.dark?' checked':''}> Dark: only my torch</label><label><input type="checkbox" data-c="shade"${SHB.on?' checked':''}> Black shading on monsters (H while playing)</label>
   ${arenaFloors()}
   <b class="h">Yours</b><div class="grid">${(PRL||[]).map(d=>btn('@'+d.id,d.name)).join('')}${MON.vars.map(v=>btn('~'+v.id,v.name)).join('')}<button data-a="new">+ Make one</button></div>
   ${ARN_KINDS.map(([h,L])=>`<b class="h">${h}</b><div class="grid">${L.map(k=>btn(k[0],k[1])).join('')}</div>`).join('')}`}
