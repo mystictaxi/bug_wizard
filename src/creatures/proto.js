@@ -125,8 +125,8 @@ function protoQueue(vis){for(const e of protos)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e))
   for(const s of prShots)if(vis(s.x,s.y))draw.dq.push([depthRow(s.x,s.y),()=>drawPrShot(s),s.x,s.y,[.5,Math.max(1.2,spitZ(s)/16+.7),.4]])}
 // ---- in the map
 function protoSpawn(d,x,y){const sp=protoSprite(d),e={kind:'proto',def:d,x,y,h:Math.atan2(P.y-y,P.x-x),st:'go',k:0,hp:d.hp,max:d.hp,flash:0,cd:rnd(.6,1.4),r:sp?sp.r:.5,z:0,air:protoWay(d)==='fly'?1:0,fr:0,sx:1,tm:0,sd:Math.random()<.5?1:-1,ph:rnd(0,6.28)};if(d.beh==='lurk')e.st='lurk';else if(e.air)e.z=PR_AIR.z;protos.push(e);return e}
-function hurtProto(e,d,bomb){if(e.st==='die')return;if(bomb&&e.st==='hold'){grabLetGo(e);e.st='rec';e.k=0;e.cd=1.6}e.hp-=d;e.flash=.1;if(e.st==='lurk'){e.st='go';e.k=0;e.cd=.3}
-  if(e.hp<=0){if(e.st==='hold')grabLetGo(e);e.st='die';e.k=0;bigKills++;manaKillDrop(e.x,e.y);sfx(e.r>.55?'agony':'squeal');const sp=protoSprite(e.def),R=sp&&Object.values(sp.G[0].ramp)[0];splatter(e.x,e.y,Math.min(2,e.r*2),null);burst(e.x,e.y,Math.round(8+e.r*16),R?R[2]:'#7c3a5a',4)}}
+function hurtProto(e,d,bomb){if(e.st==='die')return;if(bomb&&e.st==='hold'){grabLetGo(e);e.st='rec';e.k=0;e.cd=1.6}e.hp-=d;e.flash=.1;if(e.hp>0&&!(t-e.huT<1))protoSay(e,'hurt');e.huT=t/* once as an attack starts: held flame doesn't set it off over and over */;if(e.st==='lurk'){e.st='go';e.k=0;e.cd=.3}
+  if(e.hp<=0){if(e.st==='hold')grabLetGo(e);e.st='die';e.k=0;bigKills++;manaKillDrop(e.x,e.y);protoSay(e,'die',e.r>.55?'agony':'squeal');const sp=protoSprite(e.def),R=sp&&Object.values(sp.G[0].ramp)[0];splatter(e.x,e.y,Math.min(2,e.r*2),null);burst(e.x,e.y,Math.round(8+e.r*16),R?R[2]:'#7c3a5a',4)}}
 /* a step along (vx, vy) tiles a second; true if a wall stopped it */
 function protoStep(e,vx,vy,dt){const x=e.x+vx*dt,y=e.y+vy*dt;e.x=x;e.y=y;pushSolid(e,Math.min(e.r,.9));pushWater(e,Math.min(e.r,.9));e.x=clamp(e.x,1,W-1);e.y=clamp(e.y,1,H-1);e.mv=1;{const sp=protoSprite(e.def);e.fr+=Math.hypot(vx,vy)*dt*3*(sp&&sp.beat||1)};if(Math.abs(vx)>.2)e.sx=Math.sign(vx);return Math.hypot(e.x-x,e.y-y)>Math.hypot(vx,vy)*dt*.6}
 /* the room its limbs take beside its body, tiles */
@@ -154,12 +154,12 @@ function protoUpdate(dt){
     if(B==='still'&&(!K||e.st==='go'&&(e.cd>0||!see||!awake))){e.h=toP;continue}
     if(e.st==='rec'||e.st==='stun'){if(e.k>(e.st==='stun'?1.2:.55)){to('go');e.at=null}}
     else if(e.st==='whip'||e.st==='slam')atkTick(e,dt,to);
-    else if(e.st==='lurk'){if(d<3.4&&see&&awake){sfx('skit');lunge(Math.max(8,V*2.5),toP);e.h=toP;to('rush');e.T=.4}}
-    else if(e.st==='wind'){/* the tell: it stops dead, shivering, facing you */const cg=snakeGathers(e);if(cg)snakeGather(e,dt,toP);else e.h=toP;if(e.k>=e.T){if(e.at)atkGo(e,cg?e.h:toP,d,V,to,lunge);else if(B==='shoot'){spitThrow(e,toP);sfx('whoosh');e.cd=rnd(1.4,2.2);to('rec')}
-        else if(B==='hop'){const l=Math.min(d,1.5+V);e.hx=[e.x,e.y,e.x+Math.cos(toP)*l,e.y+Math.sin(toP)*l];to('air');sfx('skit')}
-        else{lunge(B==='charge'?Math.max(6,V*3):B==='fly'?Math.max(9,V*3.2):Math.max(5,V*2.6),toP);e.T=B==='charge'?1.5:B==='fly'?.5:.26;to('rush');sfx(B==='charge'?'rumble':'whoosh')}}}
+    else if(e.st==='lurk'){if(d<3.4&&see&&awake){protoSay(e,'strike','skit');lunge(Math.max(8,V*2.5),toP);e.h=toP;to('rush');e.T=.4}}
+    else if(e.st==='wind'){/* the tell: it stops dead, shivering, facing you */const cg=snakeGathers(e);if(cg)snakeGather(e,dt,toP);else e.h=toP;if(e.k>=e.T){if(e.at)atkGo(e,cg?e.h:toP,d,V,to,lunge);else if(B==='shoot'){spitThrow(e,toP);protoSay(e,'spit','whoosh');e.cd=rnd(1.4,2.2);to('rec')}
+        else if(B==='hop'){const l=Math.min(d,1.5+V);e.hx=[e.x,e.y,e.x+Math.cos(toP)*l,e.y+Math.sin(toP)*l];to('air');protoSay(e,'strike','skit')}
+        else{lunge(B==='charge'?Math.max(6,V*3):B==='fly'?Math.max(9,V*3.2):Math.max(5,V*2.6),toP);e.T=B==='charge'?1.5:B==='fly'?.5:.26;to('rush');protoSay(e,'strike',B==='charge'?'rumble':'whoosh')}}}
     else if(e.st==='rush'){/* the lunge, the charge, the dive: straight, along the line it took */const w=protoStep(e,e.ux,e.uy,dt),h=protoHit(e);
-      if(h==='held')to('hold');else if(h){e.cd=rnd(1,1.8);to(h==='guard'?'stun':'rec')}else if(w){if(e.at?e.at==='charge':B==='charge'){shake=Math.max(shake,.3);sfx('thud');e.cd=1;to('stun')}else to('rec')}else if(e.k>e.T){e.cd=rnd(.8,1.6);to('rec')}if(B==='fly'&&e.st==='rec')e.tx=null}
+      if(h==='held'){to('hold');protoSay(e,'bite')}else if(h){if(h!=='guard')protoSay(e,'bite');e.cd=rnd(1,1.8);to(h==='guard'?'stun':'rec')}else if(w){if(e.at?e.at==='charge':B==='charge'){shake=Math.max(shake,.3);sfx('thud');e.cd=1;to('stun')}else to('rec')}else if(e.k>e.T){e.cd=rnd(.8,1.6);to('rec')}if(B==='fly'&&e.st==='rec')e.tx=null}
     else if(e.st==='air'){const u=Math.min(1,e.k/.45),q=e.hx,ox=e.x,oy=e.y;protoStep(e,(q[0]+(q[2]-q[0])*u-ox)/Math.max(dt,1e-3),(q[1]+(q[3]-q[1])*u-oy)/Math.max(dt,1e-3),dt);{const z0=e.air?PR_AIR.z*(1-u):0;e.z=u<1?z0+4*18*u*(1-u):0}if(u>.7&&protoHit(e)==='held'){e.z=0;to('hold');continue}if(u>=1){e.z=0;e.cd=rnd(.35,.9);to('go')}}
     else if(!awake)protoPotter(e,dt,walk,V);
     else if(e.pk&&!e.tok&&see){/* in a pack, waiting its turn: round to its place, watching him */packMove(e,dt,(vx,vy)=>protoStep(e,vx,vy,dt));e.h=toP}
@@ -172,5 +172,5 @@ function protoUpdate(dt){
     else{/* walker; a lurker once it is up */if(d>e.r+.5)walk(px,py,V);if(e.cd<=0&&d<e.r+1.4&&see){e.T=.36;to('wind')}else if(B==='lurk'&&d>9)to('lurk')}
     /* never inside you, nor inside one another */if(e.st!=='rush'&&e.st!=='air'){const m=e.r+.2;if(d<m){e.x-=dx/d*(m-d);e.y-=dy/d*(m-d);pushSolid(e,Math.min(e.r,.9))}}
     for(const o of protos)if(o!==e&&o.st!=='die'&&!(o.z>0)===!(e.z>0)){const ax=e.x-o.x,ay=e.y-o.y,l=Math.hypot(ax,ay),m=(e.r+o.r)*.95+Math.min(.35,protoReach(e)+protoReach(o));if(l<m&&l>0){e.x+=ax/l*(m-l)*.5;e.y+=ay/l*(m-l)*.5;pushSolid(e,Math.min(e.r,.9))}}}
-  for(const e of protos)if(e.def.snake&&!e.gone)snakeTick(e,dt);
+  for(const e of protos)if(e.def.snake&&!e.gone){snakeTick(e,dt);if(state==='play'&&P.hp>0)snakeVoice(e,dt,(!e.terr||e.on)&&!e.harmless)}
   protos=protos.filter(e=>!e.gone)}

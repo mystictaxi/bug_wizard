@@ -158,7 +158,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/creature-hooks.js` | 47 | CR, CRK, kindP, STP, studioP, CRO, crOrd, foeP, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, bogFoeStrike, foesPlace, bogFoePlace, bogFoeUpdate, bogFoeQueue, CR_LAY, bogFoeJet, bogFoeBomb |
 | `creatures/territory.js` | 9 | TERR_PAD, terrSet, terrWander |
 | `data/piece-files.js` | 2 | PIECE_FILES |
-| `audio/sfx.js` | 167 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, skitterBake, skitter, tone, gvox, GAP, sfxAt, voiceVol, voiceTick, sfx |
+| `audio/sfx.js` | 185 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, hiss, skitterBake, skitter, tone, gvox, GAP, sfxAt, voiceVol, voiceTick, sfx |
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
 | `world/floors-doors.js` | 115 | FLOORK, CBS, cobTex, cobSlabs, cobEdge, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
 | `props/chandeliers.js` | 31 | chands, chandLit, chandInit, chandKill, chandCrash |
@@ -377,7 +377,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/shared.js` | 13 | — |
 | `creatures/npcs/worb.js` | 93 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront, worbPlace |
 | `creatures/npcs/survivor.js` | 28 | SURV, survArt, survDraw |
-| `creatures/grab.js` | 23 | GRAB_MAX, grabHolds, grabTry, grabLetGo, grabLetGoAll, grabOn, grabLift, grabTick |
+| `creatures/grab.js` | 25 | GRAB_MAX, grabSound, grabHolds, grabTry, grabLetGo, grabLetGoAll, grabOn, grabLift, grabTick |
 | `creatures/undead/ghoul.js` | 163 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, GH_GAP, ghoulPlace, ghoulRing, GH_LURE, ghoulLights, ghoulLureFind, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulUpdate, ghoulStudio |
 | `creatures/undead/ghoul-pack.js` | 34 | GPACK, ghoulPackChaser, ghoulPackTick, ghoulWalkClr, ghoulPackSteer |
 | `creatures/shading.js` | 6 | SHB, shadeBlack |
@@ -399,7 +399,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/balls.js` | 41 | BALL, ballsNew, BALL_S, ballHalf, ballsHuman, ballsRead, ballFace, ballW, chestLine, ballsBig, ballStack, ballsTall, ballGrids |
 | `creatures/spit.js` | 53 | SPIT_G, SPIT_FX, SPIT_T, spitNew, spitRead, spitMouth, spitFrom, spitThrow, spitZ, spitTick, spitHit, spitArt, drawPrShot |
 | `creatures/snake.js` | 99 | SNK, snakeNew, snakeRead, snakeOf, snakeRear, snakeRise, snakeHooded, snakeRad, SNW, snakeLong, snakeEnd, snakeSwing, SNC, snakeRing, snakeCoil, snakeRow, snakeGathers, snakeGather, snakeFold, snakeFace, snakeTick, snakeRise0, snakeUp, snakeLift, snakeStand, snakeTop, snakeNeck, snakeGrid, snakeRamp, snakePress, snakeQueue, snakeHeadArt, snakeNear, snakePreview |
-| `creatures/snake-head.js` | 40 | SNH, snhW, snakeHead, SNT, snakeTongue, snakeTongueCells, snakeLay, snakeCells, snakeHood, snakeWhole |
+| `creatures/snake-head.js` | 40 | SNH, snhB, snakeHead, SNT, snakeTongue, snakeTongueCells, snakeLay, snakeCells, snakeHood, snakeWhole |
+| `creatures/snake-sound.js` | 12 | SNV, snakeVoiced, snakeSound, protoSay, snakeVoice |
 | `creatures/attacks.js` | 42 | ATK, ATKS, atkRead, atkHas, atkTail, atkIn, atkRange, atkKids, atkPick, atkSeek, atkGo, atkKid, atkTick |
 | `creatures/monster-sheet.js` | 43 | MSH, mshCol, mshCols, mshNames, mshKey, mshGrid, mshCanvas, mshShrink, mshFits, mshHex, mshNear, mshRead, mshTake, mshPix, MSH_G, mshGrids, mshBody |
 | `creatures/pack.js` | 27 | PACK, PKS, packLeave, packTick, packMove |

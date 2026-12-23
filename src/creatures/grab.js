@@ -2,6 +2,8 @@
 // code; grabTick does the rest for all of them: the bites (g.def.dmg, or 1) and the shaking free. Ghouls and creatures with arms use it.
 /* more than one can have you (don't get pinned in a crowd): the first is P.gheld, the rest hang on in P.gx, each biting */
 const GRAB_MAX=3,GRAB_SHAKE=6;
+/* each bite, or a snake tightening its coils */
+const grabSound=g=>g.def&&snakeWraps(g)?snakeSound(g,'snsqueeze',1.2):sfx('squish');
 function grabHolds(g){return P.gheld===g||!!(P.gx&&P.gx.includes(g))}
 /* it reaches for you: 1 it has you (it goes to st 'hold'), 'guard' it ran onto his shield, 0 no hold to be had */
 function grabTry(g){if(g.harmless||grabHolds(g)||P.fly||P.grabbed||state!=='play')return 0;
@@ -17,7 +19,7 @@ function grabOn(g){return g.st==='hold'&&(g.kind==='proto'?protos:ghouls).includ
 function grabLift(dt){const g=P.gheld,sp=g&&g.def&&g.st==='hold'&&protoSprite(g.def),to=sp?Math.min(3.5,(sp.lift||0)/16):0,v=P.up||0;if(v!==to)P.up=to>v?Math.min(to,v+dt*6):Math.max(to,v-dt*9)}
 function grabTick(dt){grabLift(dt);if(P.gx&&P.gx.length)P.gx=P.gx.filter(grabOn);if(!P.gheld&&P.gx&&P.gx.length)P.gheld=P.gx.shift();const g=P.gheld;if(!g)return;if(state!=='play'||!grabOn(g)){grabLetGo(g);return}P.vx=P.vy=0;
   const dmg=o=>o.def?o.def.dmg:monDmg(o,1);
-  if(P.gx)for(const o of P.gx){o.bite=(o.bite||0)-dt;if(o.bite<=0){o.bite=1.1+rnd(0,.3);o.bk=t;sfx('squish');P.inv=0;hurtPlayer(dmg(o),0)}}/* the others bite too */
+  if(P.gx)for(const o of P.gx){o.bite=(o.bite||0)-dt;if(o.bite<=0){o.bite=1.1+rnd(0,.3);o.bk=t;grabSound(o);P.inv=0;hurtPlayer(dmg(o),0)}}/* the others bite too */
   const ix=P.inx||0,iy=P.iny||0,l=Math.hypot(ix,iy);if(l>.5){const a=Math.atan2(iy,ix);if(P.ghA==null)P.ghA=a;else{let d=Math.abs(a-P.ghA);if(d>Math.PI)d=6.283-d;if(d>2){P.ghA=a;P.ghN=(P.ghN||0)+1;shake=Math.max(shake,.12);burst(P.x,P.y-.3,3,g.def?'#7c533e':'#22501f',2)}else if(d>1.2)P.ghA=a/* a new way to shake from (he was holding down when grabbed, then shakes left-right): count from there */}}
   if((P.ghN||0)>=(snakeWraps(g.def?g:{def:{}})?SNC.shake:GRAB_SHAKE)){/* torn free of all of them at once, the same shaking however many have you: they stumble back */for(const o of grabLetGoAll()){const d=Math.hypot(o.x-P.x,o.y-P.y)||1,nx=o.x+(o.x-P.x)/d,ny=o.y+(o.y-P.y)/d;if(ghoulFree(nx,ny)){o.x=nx;o.y=ny}o.st='rec';o.k=0;o.cd=2.2}P.inv=Math.max(P.inv,1.2);sfx('free');return}
-  g.bite=(g.bite||0)-dt;if(g.bite<=0){g.bite=1.1;g.bk=t;sfx('squish');P.inv=0;hurtPlayer(dmg(g),0);shake=Math.max(shake,.2)}}
+  g.bite=(g.bite||0)-dt;if(g.bite<=0){g.bite=1.1;g.bk=t;grabSound(g);P.inv=0;hurtPlayer(dmg(g),0);shake=Math.max(shake,.2)}}

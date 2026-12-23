@@ -18,16 +18,16 @@ const atkKids=e=>protos.filter(o=>o.mom===e&&o.st!=='die').length;
 function atkPick(e,d){const L=e.def.atk.filter(k=>k!=='summon'||atkKids(e)<ATKS.kids-1),M=L.length>1?L.filter(k=>k!==e.was):L,w=M.map(k=>(atkIn(e,k,d)?1:3)*(k==='summon'?.5:1));let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<M.length;i++)if((r-=w[i])<=0)return M[i];return M[0]||null}
 /* ready: into place for it, then the wind-up */
 function atkSeek(e,dt,d,toP,walk,V,px,py,stay){if(!e.want||(e.wT-=dt)<=0){e.want=atkPick(e,d);e.wT=ATKS.late}if(!e.want){e.cd=.5;return}const o=atkIn(e,e.want,d);
-  if(!o){e.at=e.was=e.want;e.want=null;e.T=ATK[e.at].T;e.st='wind';e.k=0;e.hit=0;if(snakeGathers(e)){e.T=SNC.tell;sfx('gmspot')}if(e.at==='charge'||e.at==='slam')sfx('hgroan');return}
+  if(!o){e.at=e.was=e.want;e.want=null;e.T=ATK[e.at].T;e.st='wind';e.k=0;e.hit=0;if(snakeGathers(e)){e.T=SNC.tell;protoSay(e,'warn','gmspot')}else protoSay(e,e.at==='tail'?'rattle':'wind');if((e.at==='charge'||e.at==='slam')&&!snakeVoiced(e.def))sfx('hgroan');return}
   if(stay){e.want=null;e.cd=.25}else if(e.want==='tail'&&snakeLong(e)){/* round him, so the rest of it comes to lie by him */const q=clamp((d-Math.max(e.r+.8,snakeEnd(e)*.55))*1.2,-1,1);if(walk(px*q-py*e.sd,py*q+px*e.sd,V))e.sd=-e.sd}else if(o>0)walk(px,py,V);else walk(-px-py*.5*e.sd,-py+px*.5*e.sd,V);e.h=toP}
 /* the wind-up is over */
 function atkGo(e,toP,d,V,to,lunge){const A=e.at,rest=()=>{e.cd=rnd(.9,1.7);to('rec')};
-  if(A==='spit'){spitThrow(e,toP);sfx('whoosh');rest()}
-  else if(A==='leap'){const l=Math.min(Math.max(.2,d-e.r*.7-.2)/* onto him, not past his middle */,2+V);e.hx=[e.x,e.y,e.x+Math.cos(toP)*l,e.y+Math.sin(toP)*l];to('air');sfx('skit')}
-  else if(A==='tail'){to('whip');if(!snakeLong(e))e.wa=e.h;e.wd=e.sd;sfx('whoosh')}
+  if(A==='spit'){spitThrow(e,toP);protoSay(e,'spit','whoosh');rest()}
+  else if(A==='leap'){const l=Math.min(Math.max(.2,d-e.r*.7-.2)/* onto him, not past his middle */,2+V);e.hx=[e.x,e.y,e.x+Math.cos(toP)*l,e.y+Math.sin(toP)*l];to('air');protoSay(e,'strike','skit')}
+  else if(A==='tail'){to('whip');if(!snakeLong(e))e.wa=e.h;e.wd=e.sd;protoSay(e,'tail','whoosh')}
   else if(A==='slam')to('slam');
   else if(A==='summon'){for(let i=0;i<2&&atkKids(e)<ATKS.kids;i++)atkKid(e,i);sfx('squeal');rest()}
-  else{lunge(A==='charge'?Math.max(6,V*3):Math.max(6,V*2.6),toP);e.T=A==='charge'?1.5:A==='bite'?.2:.28+(snakeWraps(e)?SNC.back/Math.max(6,V*2.6):0);to('rush');sfx(A==='charge'?'rumble':'whoosh')}}
+  else{lunge(A==='charge'?Math.max(6,V*3):Math.max(6,V*2.6),toP);e.T=A==='charge'?1.5:A==='bite'?.2:.28+(snakeWraps(e)?SNC.back/Math.max(6,V*2.6):0);to('rush');protoSay(e,'strike',A==='charge'?'rumble':'whoosh')}}
 /* a small one of itself: a biter with a fifth of its life, that calls up none of its own */
 function atkKid(e,i){const D=e.def,k={...D,id:D.id+'~k',big:Math.max(.5,(D.big||1)*.5),hp:Math.max(1,Math.round(D.hp/5)),dmg:Math.max(.5,D.dmg/2),sp:D.sp*1.2,beh:'swarm',atk:[]};
   for(let q=0;q<8;q++){const a=e.h+Math.PI/2*(i?1:-1)+rnd(-.5,.5)+q*.8,x=e.x+Math.cos(a)*(e.r+.7),y=e.y+Math.sin(a)*(e.r+.7);if(isSolid(Math.floor(x),Math.floor(y)))continue;const o=protoSpawn(k,x,y);o.mom=e;o.terr=e.terr;o.on=1;o.harmless=e.harmless;burst(x,y,10,'#7c3a5a',3);return o}}

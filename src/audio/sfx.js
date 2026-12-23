@@ -23,6 +23,10 @@ function noise(dur,f,type,vol,q,f2,delay=0){const t0=AC.currentTime+delay,s=AC.c
 function drag(dur,f,vol,q){const t0=AC.currentTime,s=AC.createBufferSource();s.buffer=noiseBuf;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.setValueAtTime(f,t0);fl.Q.value=q||1.6;
   const g=AC.createGain();g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(vol,t0+.05);for(let tt=.07;tt<dur-.06;tt+=.03+Math.random()*.03){g.gain.linearRampToValueAtTime(vol*(.45+Math.random()*.75),t0+tt);fl.frequency.linearRampToValueAtTime(f*(.85+Math.random()*.3),t0+tt)}
   g.gain.linearRampToValueAtTime(.0001,t0+dur);s.connect(fl);fl.connect(g);g.connect(master);wetSend(g);s.start(t0,Math.random()*.4);s.stop(t0+dur+.05)}
+/* hiss: breath that swells in and dies away through a filter sliding from f to f2; rat: how many times a second it flutters (a rattle), or 0 */
+function hiss(dur,f,f2,vol,rat=0,type='highpass',q=.7,delay=0){const t0=AC.currentTime+delay,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;s.loop=true;fl.type=type;fl.Q.value=q;fl.frequency.setValueAtTime(f,t0);fl.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+  g.gain.setValueAtTime(.0001,t0);if(rat){const n=Math.floor(dur*rat);for(let k=0;k<n;k++){const u=(k+.2)/n,v=vol*Math.min(1,u*2.5,(1-u)*4);g.gain.linearRampToValueAtTime(Math.max(.0001,v),t0+(k+.25)/rat);g.gain.linearRampToValueAtTime(Math.max(.0001,v*.15),t0+(k+.85)/rat)}}else{g.gain.linearRampToValueAtTime(vol,t0+dur*.3);g.gain.setValueAtTime(vol,t0+dur*.5)}
+  g.gain.linearRampToValueAtTime(.0001,t0+dur);s.connect(fl);fl.connect(g);g.connect(master);wetSend(g);s.start(t0,Math.random()*.4);s.stop(t0+dur+.05)}
 /* skitter: a burst of 2 to 4 tiny bandpassed ticks. Baked once into 8 short clips (same ticks, same filter, same 20 ms fall) and played as one source, a gain and a pan: building 8 to 16 audio nodes per call, up to 40 calls a second in a nest fight, stalled the game (Dec 5) */
 function skitterBake(){const sr=AC.sampleRate,B=[];for(let v=0;v<8;v++){const len=Math.ceil(sr*.15),buf=AC.createBuffer(1,len,sr),a=buf.getChannelData(0),n=2+Math.floor(Math.random()*3);
     for(let k=0;k<n;k++){const o=Math.floor(sr*k*rnd(.012,.03)),f=rnd(2800,6000),w0=6.2832*f/sr,al=Math.sin(w0)/(2*1.4),a0=1+al,b0=al/a0,b2=-al/a0,a1=-2*Math.cos(w0)/a0,a2=(1-al)/a0,g0=rnd(.6,1),m=Math.min(len-o,Math.floor(sr*.05));let x1=0,x2=0,y1=0,y2=0;
@@ -40,7 +44,7 @@ function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a lit
   for(let i=0;i<2;i++){const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=i?7:5;b.frequency.setValueAtTime(F[i],t0);b.frequency.linearRampToValueAtTime(F2[i],t0+dur);g.gain.value=i?.55:1;mix.connect(b);b.connect(g);g.connect(lp)}
   lp.connect(out);out.gain.setValueAtTime(.0001,t0);out.gain.exponentialRampToValueAtTime(vol,t0+Math.min(.18,dur*.25));out.gain.setValueAtTime(vol,t0+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t0+dur);out.connect(master);wetSend(out);
   for(const n of[o,lf,sh])n.start(t0);src.start(t0,Math.random()*.4);for(const n of[o,lf,sh,src])n.stop(t0+dur+.05)}
-const GAP={kill:.06,killbig:.1,gmhurt:.32,gmspot:.6,gmchirp:.1,gmwarn:.3,gmsnap:.15,gmcrawl:.08,scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,hburp:.6,hgurgle:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,bonetumble:.12,eat:.08,sizzle:.25,curl:.1,place:.05};
+const GAP={snhiss:.5,snslide:.12,snrear:.15,snwarn:.4,snrattle:.4,snstrike:.1,snbite:.1,snwrap:.3,snsqueeze:.3,snhurt:.35,kill:.06,killbig:.1,gmhurt:.32,gmspot:.6,gmchirp:.1,gmwarn:.3,gmsnap:.15,gmcrawl:.08,scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,hburp:.6,hgurgle:.8,tink:.07,cartknock:.05,cartscuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,bonetumble:.12,eat:.08,sizzle:.25,curl:.1,place:.05};
 /* a sound from further off: the same, quieter (v 0..1) */
 function sfxAt(name,v){if(!AC||muted){if(window.BOTEAR)BOTEAR(name,v);return}sfx.v=v;try{const sv=master,g=AC.createGain();g.gain.value=v;g.connect(sv);master=g;try{sfx(name)}finally{master=sv}}finally{sfx.v=null}}
 /* a creature's call: fires name every a..b seconds while on is true, loudest close and still audible out to hear tiles. Any creature can use it (m.vt holds its timer) */
@@ -142,6 +146,20 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'bscrape':{/* a rhino beetle scraping the ground before it charges: a short gritty drag */noise(.09,rnd(500,700),'bandpass',.16,2.5,260);noise(.04,rnd(1800,2300),'bandpass',.05,4,1200,.03);break}
     case'skit':noise(.018,rnd(3500,6500),'highpass',rnd(.02,.05),.8);break;
     case'gmchirp':/* a forest centipede's call: two or three quick rising pips, pitch a little different each time */{const b=rnd(1500,2100),n=rnd(0,1)<.5?2:3;for(let k=0;k<n;k++){tone(b*(1+k*.1),.07,'square',.2,b*(1.5+k*.1),k*.09);tone(b*2.01,.05,'square',.05,0,k*.09)}}break;
+    /* a snake (snakeSay, creatures/snake-sound.js); sfx.p: how high, lower for a big one */
+    case'snhiss':/* its call: a long soft breath, now and then a second */{const p=sfx.p||1,d=rnd(.6,.95);hiss(d,4200*p,rnd(5200,6200)*p,.09);if(Math.random()<.35)hiss(.3,4800*p,3800*p,.07,0,'highpass',.7,d+.06);break}
+    case'snslide':/* scales drawn over stone */{const p=sfx.p||1;hiss(rnd(.28,.4),rnd(900,1200)*p,rnd(1500,1900)*p,.2,rnd(20,28),'bandpass',1.6);break}
+    case'snrear':/* about to strike: a short sharp breath in */hiss(.26,3000*(sfx.p||1),6500*(sfx.p||1),.13);break;
+    case'snwarn':/* gathering itself to wrap round him: a long hiss that climbs, with a rattle under it */{const p=sfx.p||1;hiss(.95,2600*p,7000*p,.15);hiss(.95,1500*p,2300*p,.14,24,'bandpass',2.2);tone(62*p,.8,'triangle',.1,96*p);break}
+    case'snrattle':/* the end of its tail, shaken before it swings */hiss(.42,3400*(sfx.p||1),4200*(sfx.p||1),.42,34,'bandpass',2.4);break;
+    case'snstrike':/* the lunge: spat out hard */{const p=sfx.p||1;noise(.2,6500*p,'highpass',.2,.7,2600*p);noise(.16,700*p,'bandpass',.24,1.2,2800*p);break}
+    case'snbite':/* jaws shut, fangs in */noise(.035,2400,'bandpass',.42,2.2);tone(165*(sfx.p||1),.09,'square',.12,70);noise(.1,900,'lowpass',.3,2,300,.02);break;
+    case'snspit':/* a wet cough and the spray of it */{const p=sfx.p||1;noise(.07,1000*p,'bandpass',.36,1.6,420);noise(.26,3600*p,'bandpass',.18,1.1,1500*p,.03);break}
+    case'sntail':/* the tail across, and the crack at the end of it */noise(.26,380*(sfx.p||1),'bandpass',.3,1.3,2400);noise(.05,3000,'highpass',.34,.7,0,.2);tone(120,.1,'sine',.18,50,.2);break;
+    case'snwrap':/* winding on: coil over coil */{const p=sfx.p||1;for(let k=0;k<3;k++){hiss(.3,800*p,1700*p,.15,22,'bandpass',1.5,k*.22);tone(80*p,.14,'sine',.16,52*p,k*.22+.12)}break}
+    case'snsqueeze':/* it tightens: a leathery creak, and something giving inside */{const p=sfx.p||1;drag(.38,rnd(260,330)*p,.32,5);tone(68*p,.3,'triangle',.2,44*p);noise(.035,1500,'bandpass',.3,2.6,600,.2);noise(.03,1100,'bandpass',.24,2.6,500,.27);break}
+    case'snhurt':/* a hiss cut short */{const p=sfx.p||1;noise(.2,6800*p,'highpass',.17,.8,3000*p);noise(.1,1700*p,'bandpass',.2,3,900*p);break}
+    case'sndie':/* the breath going out of it, and the length of it dropping */{const p=sfx.p||1;hiss(1.1,6000*p,1500*p,.17);hiss(.7,2000*p,700*p,.12,16,'bandpass',2,.1);for(const k of[.45,.62,.75])tone(88*p,.12,'sine',.24,42,k);break}
     case'gmspot':/* a forest centipede sees you: a dry rattling hiss, its plates shivering */noise(.55,5200,'highpass',.07,.7,2600);for(let k=0;k<9;k++)noise(.025,rnd(1500,2300),'bandpass',.11*(1-k/12),3,0,k*.045);break;
     case'gmwarn':/* rearing: a rising chitter of its pincers, then the hiss */for(let k=0;k<6;k++)tone(rnd(420,520)*(1+k*.12),.03,'square',.05,0,k*.05);noise(.4,3800,'highpass',.09,.8,6200,.08);break;
     case'gmsnap':/* the lunge: pincers snapping shut */noise(.03,2600,'bandpass',.22,2.5);tone(180,.07,'square',.09,90);break;
