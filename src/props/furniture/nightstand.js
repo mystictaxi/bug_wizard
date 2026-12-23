@@ -10,5 +10,5 @@ if(f===FT.NSTAND){const K='#000000',WD=['#5c4838','#4a3628','#3a2a20','#2a1e18']
     TBLI=1;try{const bk=hs%3!==0,cx=bk?3:6;
       if(bk){/* a closed book lying flat */R2(8,-2,6,5,K);R2(9,-1,4,3,'#5a2c24');R2(9,1,4,1,'#8a7e64')}
       R2(cx-1,0,7,3,K);R2(cx,1,5,1,'#2a2a34')/* the iron dish */}finally{TBLI=0}
-    {const cx=hs%3!==0?3:6,c=()=>{R2(cx,-9,5,10,K);R2(cx+1,-8,3,9,WX);R2(cx+3,-8,1,9,WS);R2(cx+1,-8,3,1,'#a89660');R2(cx+2,-12-fl,1,3+fl,FI);R2(cx+2,-10,1,1,FO)};if(typeof nesKeep==='function'&&ctx.getTransform)nesKeep(c);else c()}}
+    {const cx=hs%3!==0?3:6,c=()=>{R2(cx,-9,5,10,K);R2(cx+1,-8,3,9,WX);R2(cx+3,-8,1,9,WS);R2(cx+1,-8,3,1,'#a89660');if(fdir[k]&IN_COLD){R2(cx+2,-10,1,1,'#0c0a10');return}/* unlit */R2(cx+2,-12-fl,1,3+fl,FI);R2(cx+2,-10,1,1,FO)};if(typeof nesKeep==='function'&&ctx.getTransform)nesKeep(c);else c()}}
 }});

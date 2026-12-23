@@ -47,6 +47,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `altar` | furn ALTAR | Altar (chapel) | `props/furniture/altar.js` | `altar` |
 | `door_wood` | furn DOOR | Wooden door (Action opens it; locked ones burn) | `props/furniture/door_wood.js` | `door_wood` |
 | `ladder` | prop | Ladder (Action climbs to the floor above; wood burns) | `world/ladders.js` | `ladder` |
+| `stair_steps` | prop STEPS | Stairs up (interiors: walk on to climb) | `props/furniture/stair_steps.js` | `stair_steps` |
 | `crumble` | prop | Crumbling stone (a bomb breaks it open; fire does nothing) | `world/crumble.js` | `crumble` |
 | `fountain` | furn FOUNT | Fountain | `props/furniture/fountain.js` | `fountain` |
 | `big_bed` | cover BIGBED | Big bed | `props/furniture/big_bed.js` | `big_bed` |
@@ -164,7 +165,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/layout-rules.js` | 81 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
 | `levels/l1-layout-data.js` | 25 | L1CY, L1FO, L1AP, AP_FALLEN, AP_RAILS, abFront, apCX, apRails, L1SW, L1UP, L1, apIn, cellRect |
 | `levels/crypt.js` | 245 | L1CR, CRY_G, cryptLayout, cryptChests, J0start, cryptAbbey, cryptRooms, cryptChapelBug, cryptAbbeyOrbs, cryptChestOrbs, cryptChestTick, CRY_BONES, cryptBones, cryptDress, cryptWalls, CRY_TALLW, cryptWater, cryptCols, cryptHalls, CRY_WAVES, crySwarmTick, wetD, COB, cryptCobwebs, cryptDecorMirror |
-| `levels/crypt-bell.js` | 166 | BELL, cryptHorde, cryptBellAt, cryptBellNear, cryptRing, cryptFieldStep, cryptHordeStep, cryptBellQueue, cryptBellDraw, cryptSecretSet, cryptSecretTick, cryptLiftAt, chCine, cryptChurchTick, cryptChurchWake, cryptInChurch, cryptAltarField, cryptWade, cryptLeash, cryptHordeGround, cryptHordeRefill, MZR, cryptHeadFound, cryptMazeRise, cryptStir, chCineTick, bwCine, cryptWallCine, bwCineTick, cineEye, BTOLL, CHW, cryptSouthTick, cryptInChurchOrDoor, cryptSouthVeil, cryptSouthA, cryptTollTick, cryptAltarQueue |
+| `levels/crypt-bell.js` | 167 | BELL, cryptHorde, cryptBellAt, cryptBellNear, cryptRing, cryptFieldStep, cryptHordeStep, cryptBellQueue, cryptBellDraw, cryptSecretSet, cryptSecretTick, cryptLiftAt, chCine, cryptChurchTick, cryptChurchWake, cryptInChurch, cryptAltarField, cryptWade, cryptLeash, cryptHordeGround, cryptHordeRefill, MZR, cryptHeadFound, cryptMazeRise, cryptStir, chCineTick, bwCine, cryptWallCine, bwCineTick, cineEye, BTOLL, CHW, cryptSouthTick, cryptInChurchOrDoor, cryptSouthVeil, cryptSouthA, cryptTollTick, cryptAltarQueue, cryptAltar1 |
 | `levels/crypt-flotsam.js` | 80 | FLOT, FLOT_K, cryptFlotLay, wetAt, cryptFlotSpill, cryptFlotTick, flotPhys, cryptFlotQueue, cryptFlotDead, cryptFlotDraw |
 | `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
 | `props/wall-decor.js` | 137 | WTORCH, wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco, winGlint |
@@ -285,6 +286,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `world/door-travel.js` | 41 | DTR, DTR_MAP, DTR_MAPS, dtrGo, dtrLeaveNear, dtrLeave, dtrTurn, dtrTick, dtrCam, dtrJump, dtrSwap, dtrOver |
 | `world/world-keep.js` | 24 | WK, WK_SKIP, wkScan, wkDiff, wkKey, wkSave, wkLoad, wkForce, wkPrebuild, wkReset |
 | `world/ladders.js` | 98 | LAD, LADS, ladReset, ladFade, ladFoot, ladHatch, LAD_SAY, ladTarget, ladGo, ladPin, ladDone, ladJet, ladTick, ladLights, ladPal, ladArt, ladDraw, ladFlames, LADP, ladLit, ladHatchArt, ladHatchDraw, ladHole, ladQueue, ladNes |
+| `props/furniture/stair_steps.js` | 15 | STEP, stairArt, stairQueue |
+| `world/interior.js` | 146 | INM, IN_WALLS, INK, IN_CLOTH, inOf, inRects, IN_FLIGHT, inCompile, inRoomAt, inWallOk, inHearths, inStep, inStairs, inThings, inCols, inDecor, inDressed, IN_COLD, candHeat, altarHeat, inWater, inCobwebs, inHs, inWoodF, inFloor, inWallWear, INST, stairTick, stairGo, stairPin, stairArrive, inNewDoc, inDemo, inCheck |
 | `world/crumble.js` | 77 | CRUM, CRUMS, crumReset, crumAdd, crumBomb, crumBreak, crumH, crumTell, crumGrit, crumFace, crumHeapArt, crumHeapDraw, crumFootDraw, crumBitsDraw, crumQueue |
 | `props/furniture/fountain.js` | 26 | — |
 | `props/furniture/big_bed.js` | 19 | — |
@@ -326,7 +329,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/painted-lines.js` | 51 | PML, pmEs, pmVisF, pmLinesLay, pmTiles, pmLinesAfter, pmLinesFloor, pmPlankArt, pmFenceArt, pmFenceDraw |
 | `outdoors/painted-buildings.js` | 161 | BLD, bldRng, bldWallTex, bldRoofTex, bldSrcW, BLD_DEC, BLD_PANES, bldDecArt, bldAuto, bldDecMerge, BLD_TIM, bldFrame, pmBldLay, bldParts, bldArt, pmBldDrawRow, bldGlint, bldDemo |
 | `outdoors/painted-check.js` | 32 | pmCheck |
-| `outdoors/painted-play.js` | 91 | PMP, pmNestKinds, pmMake, pmPlay, pmWild, pmFreeNear, pmTemper, pmNestsPlace, pmNestOne, PMN, pmNestTick, PMP_DROP, pmDropOf, pmPicksPlace, G_CH, pmChestTick, pmGearTake, pmGearDraw, pmNpcsPlace, PMT, pmNpcTick, pmNpcNear, pmNpcTalk, pmNpcSays, pmIn, PMCAM, pmEvTick, pmAct, pmCamTick, pmDangerGas, pmVeil, pmFindMap, pmGoMap, pmPlayReset, pmPlayTick, pmPortrait |
+| `outdoors/painted-play.js` | 91 | PMP, pmNestKinds, pmMake, pmWild, pmFreeNear, pmTemper, pmNestsPlace, pmNestOne, PMN, pmNestTick, PMP_DROP, pmDropOf, pmPicksPlace, G_CH, pmChestTick, pmGearTake, pmGearDraw, pmNpcsPlace, PMT, pmNpcTick, pmNpcNear, pmNpcTalk, pmNpcSays, pmIn, PMCAM, pmEvTick, pmAct, pmCamTick, pmDangerGas, pmVeil, pmFindMap, pmGoMap, pmPlayReset, pmPlayTick, pmPortrait |
 | `outdoors/garden-setup.js` | 277 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, TRAIL_RUN, gardenLayout, gardenProps, REED_MATE, gReedClump, FEATHER, gFeather, gFlowers, SPORE, sporeTick, BONE_MIX, BONES, gLooseBones, gBonesTick, stridPonds, gLookApart |
 | `outdoors/abbey-flood.js` | 38 | ABF, abFloodF, abFloodTile, abFloodLay |
 | `outdoors/garden-art.js` | 333 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, ROCK_OFF_FOREST, ROCK_TWIN, gRockArt, gBushArt, GWS, gWeedSpr, GPS, GFLW, gPlantSpr, GPI, gBedArt, gDrawBeds |
@@ -409,7 +412,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/conversation.js` | 153 | pWallFor, pEnter, pSay, pPh, pCanAtk, pMood, pRest, pAttack, pSparks, pParry, pJSwing, pGuardOdds, pJResolve, pDeck, pCards, pOutcome, pAfterOutcome, pAfter, pChoose, pThreat, pPortEnd, pToRoom, pubEnd, pAct, pubAct, pTick, JFC, pDrawCards, pubMove, pubTick, pubStudioQueue, pubQueue, pubSmoke |
 | `pub/talk-overlay.js` | 68 | TKC, pubCanvas, pubSkip, pubPhone, pubTopH, pubBoxH, pubBoxOn, pDrawPort, pDrawJoryn, pDrawBox, pubDraw, PUBKEY |
 | `pub/cart-ride.js` | 192 | RIDE_TALK, RIDE_CRAWL, RIDE_CRAWL_COL, RIDE_STOP, RIDE_WHO, RIDE_K, RIDE, rideStart, rideInit, rideSeat, rideBars, rideCamX, rideCamY, rideSay, rideLine, rideAdvance, rideCrawlEnd, rideLogoEnd, rideOn, rideSkip, rideEnd, rideClop, rideZoom, rideTick, RIDEP, RIDE_W, rideArt, rideOutline, rideBack, rideDriver, rideSnail, rideFrontArt, RIDE_LAMP, rideLampDraw, rideLights, rideBlit, rideDraw1, rideQueue, rideFront, rideCanvas, rideDraw, rideCrawlDraw, RIDE_LOGO, rideLogoDraw |
-| `studio/studio.js` | 116 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioAsP, studioPre, studioPin, studioLights, studioStart, studioInit |
+| `studio/studio.js` | 117 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioAsP, studioPre, studioPin, studioLights, studioStart, studioInit |
 | `ui/play-maps.js` | 7 | PLAYMAPS, playPainted |
 | `editor/editor.js` | 222 | ED_KEY, ED_COL, ED_TOOLS, ED, edNew, edLoad, edSave, ED_SNAPK, edSnap, edPush, edRestore, edUndo, edChanged, edFill, edPieces, edHit, edEdits, edOwn, edDelete, ED_GROUPS, edToolGroups, ED_TIP, edTipSet, edUI, edFileName, edBox, edMsg, edTool, edToolPanel, edOnly, edBrush, edFit, edTile, edInside, edZv, ED_LTOOLS, edIsBrush, edSet, edPaintAt, edStamp, edSnap8, edLineEnd, edNearLine, edDown, edMove, edUp, edPlaying, edKey, edDraw, edOpen, edClose, edPlay, edBack, edReal, edBakeOn, edBakeOff, edBakeGrab, edBake, edBakeHim, edWipeLay, edEraseAt, edBldMove |
 | `editor/ed-store.js` | 40 | EDS, edsOpen, edsTx, edsGet, edsAll, edsId, edsLoadCur, edsSave, edsCanDir, edsDirPick, edsFile, edsB64, edsUrl, edsImgs, edsDirSave, edsDirLoad, edsWatch |

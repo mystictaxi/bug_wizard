@@ -134,6 +134,8 @@ world/wood-doors.js
 world/door-travel.js
 world/world-keep.js
 world/ladders.js
+props/furniture/stair_steps.js
+world/interior.js
 world/crumble.js
 props/furniture/fountain.js
 props/furniture/big_bed.js

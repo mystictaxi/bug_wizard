@@ -9,7 +9,7 @@
 //   max candles carried   notch respawns a candle   foeR no enemy this close (tiles) to set one down   reach Action takes one up from this close
 const CND={max:1,notch:3,foeR:7,reach:1.2};
 let CNDL=[];/* the candle that's down (one at most): {x,y,n notches left,t set down,ph} */let CNDHOME=null;
-function cndOn(){return(CRM||FOM&&!RDM)&&!STUDIO}
+function cndOn(){return(CRM||INM||FOM&&!RDM)&&!STUDIO}
 function cndReset(){CNDL=[];CNDHOME=null;RS=null;P.candles=cndOn()?Array(CND.max).fill(CND.notch):[]}
 // safe ground: open floor, dry or on the boards, no web, no floor hazard, no stairs, no mud
 function cndGround(x,y){const tx=Math.floor(x),ty=Math.floor(y),k=tx+ty*W;if(k<0||k>=N||solid[k]||furn&&furn[k])return false;

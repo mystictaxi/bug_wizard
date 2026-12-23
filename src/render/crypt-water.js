@@ -21,7 +21,7 @@ function cryChunk(cxk,cyk){const S=16,x0=cxk*CRY_CH,y0=cyk*CRY_CH,W0=CRY_CH*S,H0
   // algae: full passages scummed over (the share eased across a tile so the scum's edge is ragged, not a tile's), every wall fringed
   const alg=[];let s=(x0*131+y0*977+7)|0;const r=()=>(s=(s*16807+11)%2147483647)/2147483647,FU=CRY.fu,fuT=(i,j)=>i<0||j<0||i>=W||j>=H?0:FU[i+j*W],fullAt=(gx,gy)=>{/* the eased scum share, read smoothly between tile centres */const fx=gx/S-.5,fy=gy/S-.5,i=Math.floor(fx),j=Math.floor(fy),a=fx-i,b=fy-j;return(fuT(i,j)*(1-a)+fuT(i+1,j)*a)*(1-b)+(fuT(i,j+1)*(1-a)+fuT(i+1,j+1)*a)*b};
 
-  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(!F[q])continue;const gx=x0*S+x,gy=y0*S+y,e=ed[q],pt=Math.sin(gx*.07+gy*.03)*.5+Math.sin(gx*.19-gy*.11)*.35+Math.sin(gy*.23+gx*.05)*.25,lim=5+Math.max(0,pt+.3)*9;
+  if(!CRY.clean/* clean water: an interior's */)for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;if(!F[q])continue;const gx=x0*S+x,gy=y0*S+y,e=ed[q],pt=Math.sin(gx*.07+gy*.03)*.5+Math.sin(gx*.19-gy*.11)*.35+Math.sin(gy*.23+gx*.05)*.25,lim=5+Math.max(0,pt+.3)*9;
     const fu=F[q]===2?0:fullAt(gx,gy),ramp=Math.max(0,Math.min(1,(fu-.12)/.6)),pf=ramp>=1?.8:ramp>0&&(BAY[(x&3)+(y&3)*4]+.5)/16<ramp?.8:0/* the scum thins out through an ordered dither, never a hard line (owner, Dec 10) */,pe=e<=lim?(e<=4?.85:.6)*(1-e/(lim+1)*.5):0,p=Math.max(pf,pe);if(r()>p)continue;
     alg.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:pe>pf?(e<lim*.5?0:1):(((gx*73856093)^(gy*19349663))>>>0)%5<2?1:0})}/* the two tones mixed pixel by pixel, never in broad streaks: the palette pass split streaks into bright and dark bands under the torch */
   // ripple just inside the walls: the near shore and the sides (pools.js's rim)

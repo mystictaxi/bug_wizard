@@ -16,5 +16,5 @@ art(cv,u,x,y,R2,bp){if(cv.f!==FT.HALTAR)return;
   R2(54,-26,4,10,GL);R2(51,-23,10,3,GL);R2(55,-26,1,10,GD)/* the gold cross worked on the frontal */;
   /* candles crowded on the altar, a short row at the back and taller ones at the ends */for(const[a,h]of[[33,10],[39,7],[45,12],[63,12],[69,7],[75,10]])cand(a,-30,h,a);for(const[a,h]of[[36,5],[72,5]])cand(a,-35,h,a+1);
   /* and down the steps, in clumps either side, some burnt low */for(const[a,b,h]of[[13,-1,9],[19,-1,6],[24,0,4],[86,-1,8],[92,-1,5],[96,0,7],[3,13,6],[8,14,4],[102,13,7],[98,14,4],[48,1,4],[62,1,5]])cand(a,b,h,a+b);
-  {const fl=()=>{for(const[a,b0,h,f]of FL){const b=b0-h;R2(a-1,b-1,6,h+2,K);R2(a,b,4,h,WX);R2(a+3,b,1,h,WS);R2(a,b,4,1,'#a89660');R2(a+1,b-4-f,2,3+f,FI);R2(a+1,b-2,2,1,FO)}};if(typeof nesKeep==='function')nesKeep(fl);else fl()}
+  {const fl=()=>{for(const[a,b0,h,f]of FL){const b=b0-h;R2(a-1,b-1,6,h+2,K);R2(a,b,4,h,WX);R2(a+3,b,1,h,WS);R2(a,b,4,1,'#a89660');if(cv.cold){R2(a+1,b-1,1,1,'#0c0a10');continue}/* put down unlit in an interior */R2(a+1,b-4-f,2,3+f,FI);R2(a+1,b-2,2,1,FO)}};if(typeof nesKeep==='function')nesKeep(fl);else fl()}
   if(bp>0)R2(0,-8,112,40,`rgba(0,0,0,${bp*.4})`)}});

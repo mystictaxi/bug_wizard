@@ -29,7 +29,7 @@ function ladGo(L,dir){if(dir>0&&(L.burn>0||L.burnt)){sayWhy(L.burn>0?LAD_SAY.bur
   if(P.lad.ph!=='drop'){for(const m of mites)if(!m.dead&&!(m.climb>0)&&m.kind!=='moth'&&Math.hypot(m.x-fx,m.y-fy)<LAD.FOLLOW)go(m);
     for(const g of ghouls)if((g.st==='walk'||g.st==='wind'||g.st==='rec')&&Math.hypot(g.x-fx,g.y-fy)<LAD.FOLLOW)go(g)}}
 /* each frame while he's on it: where he is, how high, the fade; called after his move so it pins him */
-function ladPin(dt){const S=P.lad;if(!S)return;if(S.tw)return towerPin(dt);const L=S.L;S.t+=dt;P.inv=Math.max(P.inv,.25);P.d8=6;const e=v=>v*v*(3-2*v);
+function ladPin(dt){const S=P.lad;if(!S)return;if(S.tw)return towerPin(dt);if(S.st)return stairPin(dt);const L=S.L;S.t+=dt;P.inv=Math.max(P.inv,.25);P.d8=6;const e=v=>v*v*(3-2*v);
   if(S.ph==='up'||S.ph==='down'){const CL=L.out?LAD.CLIMB*.65:LAD.CLIMB/* out of the map: the other side is kept ready, so a quicker climb */,FD=L.out?LAD.FADE*.7:LAD.FADE,f=Math.min(1,S.t/CL),k=S.ph==='up'?f:1-f;P.x=L.cx;P.y=L.y+.35;S.z=LAD.RISE*k;P.vx=0;P.vy=-.75/* his stride runs as he climbs */;
     ladFade(S.ph==='up'?clamp((S.t-(CL-FD))/FD,0,1):clamp(1-S.t/FD,0,1));
     if(S.t>=CL){if(S.ph==='up'&&L.out){P.lad=null;ladOut(L);return}if(S.ph==='up'){S.ph='out';S.t=0;P.x=L.hx+1;P.y=L.hy+.5;camX=P.x;camY=P.y-1;sfx('step')}else ladDone(L.cx,L.y+.6)}}
@@ -45,11 +45,11 @@ function ladDone(x,y){P.lad=null;P.x=x;P.y=y;P.vx=P.vy=0;ladFade(0);fieldDirty=t
 function ladJet(j){for(const L of LADS){if(L.burnt||L.burn>0)continue;
     const lo=j.x>L.x+.1&&j.x<L.x+.9&&j.y>L.y-1.05&&j.y<L.y+.6,hi=j.x>L.hx&&j.x<L.hx+2&&j.y>L.hy&&j.y<L.hy+1;if(!lo&&!hi)continue;
     if(!j.lad){j.lad=1;L.heat+=lo?1:LAD.HEAT/LAD.HEAT_UP;if(Math.random()<.4)parts.push({x:j.x,y:j.y,vx:rnd(-.5,.5),vy:-.8,life:.3,c:'#ffd090',s:.05})}if(L.heat>=LAD.HEAT){L.burn=LAD.BURN;sfx('crack');sfx('whoosh')}}}
-function ladTick(dt){if(!LADS.length)return;
+function ladTick(dt){stairTick();if(L1M&&L1.inFl&&L1.inFl.length){for(const m of mites)stairArrive(m);for(const g of ghouls)stairArrive(g)}if(!LADS.length)return;
   for(const L of LADS){if(L.burn>0){L.burn-=dt;if(Math.random()<dt*8){const z=Math.random()*LAD.RISE*1.4;parts.push({x:L.cx+rnd(-.35,.35),y:L.y+.2-z,vx:rnd(-.3,.3),vy:-1.2,life:.6,c:Math.random()<.5?'#ffb040':'#ff7020',s:.06})}
       if(Math.random()<dt*2)sfx('crack');if(L.burn<=0){L.burn=0;L.burnt=1;burst(L.cx,L.y+.3,10,'#2a201a',2)}}else L.heat=Math.max(0,L.heat-dt*.6)}
   /* those following him come out at the other end, if the ladder's still there and he's still on that floor */
-  const arrive=o=>{const S=o.lad;if(!S||t<S.at)return;o.lad=null;const L=S.L;if(L.burn>0||L.burnt)return;const up=S.dir>0,x=up?L.hx+1:L.cx,y=up?L.hy-.5:L.y+.7;
+  const arrive=o=>{const S=o.lad;if(!S||S.st||t<S.at)return;o.lad=null;const L=S.L;if(L.burn>0||L.burnt)return;const up=S.dir>0,x=up?L.hx+1:L.cx,y=up?L.hy-.5:L.y+.7;
     if(Math.hypot(P.x-x,P.y-y)>18)return;o.x=x+rnd(-.2,.2);o.y=y;o.vx=o.vy=0;burst(x,y,5,'#4a4a5a',1.5);skitter(.05,0)};
   for(const m of mites)arrive(m);for(const g of ghouls)arrive(g)}
 function ladLights(add){for(const L of LADS)if(L.burn>0)add(L.cx,L.y-.3,5.5,.75+.15*Math.sin(t*13+L.ph),'255,170,90')}
