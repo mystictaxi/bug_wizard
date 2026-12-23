@@ -315,11 +315,11 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
 | `props/bones.js` | 67 | BSPR, SKM, skmCode, boneSpr, drawBones, boneSprite |
 | `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
-| `outdoors/painted.js` | 118 | PM_CH, PM, pmDecode, pmEncode, PM_RL, pmRle, pmUnrle, pmSamples, pmField, pmF, pmN, pmLayout, pmGrass, pmTreeN, pmTreeOk, PM_WATER, pmPonds, pmShoreClear, pmDeep, pmWaterEdge, pmPondRim, pmStreams, pmStreamCut, PMW, pmWall, pmCanopy, pmPush, PM_TK, PM_ROCKS, pmTreeLook, pmTreeOf, pmTrunk, pmEdits |
+| `outdoors/painted.js` | 119 | PM_CH, PM, pmDecode, pmEncode, PM_RL, pmRle, pmUnrle, pmSamples, pmField, pmF, pmN, pmLayout, pmGrass, pmTreeN, pmTreeOk, PM_WATER, pmPonds, pmShoreClear, pmDeep, pmWaterEdge, pmPondRim, pmStreams, pmStreamCut, PMW, pmWall, pmCanopy, pmPush, PM_TK, PM_ROCKS, pmTreeLook, pmTreeOf, pmTrunk, pmEdits |
 | `outdoors/painted-ground.js` | 44 | PMG, PMG_B, PMG_IMG, pmImg, PMG_BI, pmTexSrc, pmTexBake, pmGroundCells, pmGroundDraw |
 | `outdoors/painted-pieces.js` | 55 | PC_PLANT, pcFind, PC_C, pcCanvas, pcCells, pcPlace, pcDrawAt, pcDraw, pcBox, pcWide, pcFillSwap, PC_LIGHT, pcLights, pcLightDraw, PC_PL, pmPlants |
 | `outdoors/painted-heights.js` | 241 | PMH, PMH_MAX, pmLv, pmBehind, pmBehindLv, pmBehindFix, pmFlatBehind, pmHasH, pmLedges, pmSlopes, pmSlJ, pmSlopeZ, PM_BLD, pmBoulder, pmSlopeArt, pmEdgeDraw, PM_RIMC, pmHash, pmArc, PM_RIMR, pmRimLay, PM_SW, pmNoise, pmSweep, PM_RIMRAMP, pmRimDraw, pmCliffSkin, pmBreath, PMHL, pmHillsLay, pmHillAt, pmHillDraw, pmSideFit, PMBK, pmBK, pmBackOk, pmBackTrack, pmBackDrop, pmGroundLv, pmBackDepth |
-| `outdoors/painted-lines.js` | 49 | PML, pmEs, pmVisF, pmLinesLay, pmTiles, pmLinesAfter, pmLinesFloor, pmPlankArt, pmFenceArt, pmFenceDraw |
+| `outdoors/painted-lines.js` | 51 | PML, pmEs, pmVisF, pmLinesLay, pmTiles, pmLinesAfter, pmLinesFloor, pmPlankArt, pmFenceArt, pmFenceDraw |
 | `outdoors/painted-buildings.js` | 161 | BLD, bldRng, bldWallTex, bldRoofTex, bldSrcW, BLD_DEC, BLD_PANES, bldDecArt, bldAuto, bldDecMerge, BLD_TIM, bldFrame, pmBldLay, bldParts, bldArt, pmBldDrawRow, bldGlint, bldDemo |
 | `outdoors/painted-check.js` | 32 | pmCheck |
 | `outdoors/painted-play.js` | 91 | PMP, pmNestKinds, pmMake, pmPlay, pmWild, pmFreeNear, pmTemper, pmNestsPlace, pmNestOne, PMN, pmNestTick, PMP_DROP, pmDropOf, pmPicksPlace, G_CH, pmChestTick, pmGearTake, pmGearDraw, pmNpcsPlace, PMT, pmNpcTick, pmNpcNear, pmNpcTalk, pmNpcSays, pmIn, PMCAM, pmEvTick, pmAct, pmCamTick, pmDangerGas, pmVeil, pmFindMap, pmGoMap, pmPlayReset, pmPlayTick, pmPortrait |
@@ -333,7 +333,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `debug/sway-test.js` | 26 | SWAYTEST, SWT_PL, swtWind, swtTip, swayTestDraw, swayTestPin |
 | `outdoors/forest-canopy.js` | 50 | FCAN_PAD, fCanopyBake, fCanopy, fCanopyDraw |
 | `outdoors/tile-pieces.js` | 29 | TP, TP_DIR, tpOcto, tpCuts, tpIn, tpArt, tpFill, tpOn |
-| `outdoors/pools.js` | 166 | gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools, gPoolAlg, gPoolRim, PWV, gPoolCham, gPoolDT, gPoolWaves, gPoolTide |
+| `outdoors/pools.js` | 188 | gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools, gPoolAlg, gPoolRim, PWV, gPoolCham, gPoolDT, gPoolWaves, gSeaPat, gPoolTide, PLS, gLakeStones |
 | `outdoors/streams.js` | 214 | STRM, STRM_DS, strmMean, strmForest, strmLay, STRM_FALL, strmFallArt, strmFallDraw, strmNear, strmDH, strmHW, strmHold, strmDeepT, strmOf, strmBakeF, STRM_BK, strmBankPx, strmClearBanks, strmOnStone, strmHop, strmBank, strmRocks, STRM_PURPLE, STRM_FC, strmFlecks, strmStones, STRM_SND, strmNearAll, strmFalls, strmLoop, strmSnd |
 | `render/crypt-water.js` | 96 | CRY_CH, cryChunk, cryStill, cryMoved, cryStill1, cryAlgB, cryWaders, cryptWaterDraw |
 | `creatures/bugs/water_strider.js` | 66 | STRID_BODY, striders, stridDraw, stridDodge, stridHurt, tfStriders |

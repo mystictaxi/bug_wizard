@@ -30,8 +30,10 @@ function pmLinesAfter(G){const V=new Float32Array(N).fill(-9);let any=0;
 function pmLinesFloor(i0,i1,j0,j1){const G=gard;if(!G||!G.pz)return;const u=Math.max(1,Math.round(TS/16)),B=PMG_B;
   for(let j=Math.max(0,j0);j<=Math.min(H-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(W-1,i1);i++){const k=i+j*W,es=pmEs(G,k);let a=0;
     if(es===1&&!G.pz[k]){/* the cliff's top: dark broken rock */const x=X(i),y=Y(j);for(let q=0;q<16;q+=2)for(let p=0;p<16;p+=2){const n=gVN((i*16+p)*.18,(j*16+q)*.18,911);ctx.fillStyle=LDG_GC[n>.62?3:n>.45?2:n>.3?1:0];ctx.fillRect(x+p*u,y+q*u,2*u,2*u)}continue}
-    if((G.strmId&&G.strmId[k]||es===2)&&!G.pz[k])a=Math.max(0,Math.min(1,-pmF(i+.5,j+.5)/PML.fade));if(a<=0)continue;
-    const x=X(i),y=Y(j);ctx.fillStyle='#000';for(let q=0;q<16;q++)for(let p=0;p<16;p++)if(a*16>B[(p&3)+(q&3)*4])ctx.fillRect(x+p*u,y+q*u,u,u)}
+    if(!((G.strmId&&G.strmId[k]||es===2)&&!G.pz[k]))continue;const fa=(px,py)=>Math.max(0,Math.min(1,-pmF(px,py)/PML.fade));
+    /* the darkening worked out across the tile (at its corners, blended between), never one shade a tile: a shore of whole-tile steps showed (Gage, Dec 22) */
+    const a00=fa(i,j),a10=fa(i+1,j),a01=fa(i,j+1),a11=fa(i+1,j+1);if(a00<=0&&a10<=0&&a01<=0&&a11<=0)continue;
+    const x=X(i),y=Y(j);ctx.fillStyle='#000';for(let q=0;q<16;q++){const v=(q+.5)/16,l=a00+(a01-a00)*v,r=a10+(a11-a10)*v;for(let p=0;p<16;p++){a=l+(r-l)*(p+.5)/16;if(a*16>B[(p&3)+(q&3)*4])ctx.fillRect(x+p*u,y+q*u,u,u)}}}
   for(const R of G.brgs||[])for(const[x,y]of R.cells){if(x<i0-1||x>i1+1||y<j0-1||y>j1+1)continue;ctx.drawImage(pmPlankArt(R.ns),X(x),Y(y),16*u,16*u)}}
 // a tile of planks: boards across the way you walk, dark seams, a rope rail's shadow at the sides
 function pmPlankArt(ns){const K='_pl'+(ns?1:0);if(pmPlankArt[K])return pmPlankArt[K];const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d'),C=['#1c120a','#3a2614','#5a3c20','#7a5430'];

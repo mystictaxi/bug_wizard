@@ -56,7 +56,8 @@ function pmPonds(G,mark){const Z=G.pz,M=new Uint8Array(N);for(let k=0;k<N;k++)M[
 function pmShoreClear(G){if(!G.pools)return;const wi=2+FLOORK.indexOf('water'),R=PMWD.clear,Z=G.pz,C=new Uint8Array(N);let any=0;
   for(const Q of G.pools){if(!Q.pt||Q.kind==='pond')continue;const[x0,y0,x1,y1]=Q.b;for(let y=Math.max(0,y0-R-1);y<=Math.min(H-1,y1+R+1);y++)for(let x=Math.max(0,x0-R-1);x<=Math.min(W-1,x1+R+1);x++){const k=x+y*W;if(C[k])continue;
     let d=9;for(let b=-R-1;b<=R+1;b++)for(let a=-R-1;a<=R+1;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const q=xx+yy*W;if(flOv[q]===wi&&(Z[q]===4||Z[q]===5))d=Math.min(d,Math.hypot(a,b))}
-    if(d<R+(gVN(x*.6,y*.6,913)-.5)*1.4){C[k]=1;any=1;G.grass[k]=0;if(G.weed)G.weed[k]=0}}}
+    /* eased into the ground, never cut at a tile's edge (Gage: no stair steps): bare near the water, then a band where the grass thins out tile by tile at random, short before it is full */
+    const e=(d-(R-1.5+(gVN(x*.45,y*.45,913)-.5)*1.6))/3,h=ghs(x,y,917);if(e>=1)continue;if(e<=0||h>e){C[k]=1;any=1;G.grass[k]=0;if(G.weed)G.weed[k]=0}else if(h>e*.5){if(G.grass[k]>1)G.grass[k]=1;if(G.weed&&ghs(x,y,919)>e)G.weed[k]=0}}}
   if(any&&G.cust)G.cust=G.cust.filter(p=>!(p.q&&p.q.kind==='plant'&&C[Math.floor(p.x)+Math.floor(p.y)*W]))}
 /* a lake's or the sea's middle: past PMWD.wade tiles from any shore it is too deep to wade (held like a low wall, as the deep-water edge is) */
 function pmDeep(G){const wi=2+FLOORK.indexOf('water'),D=new Float32Array(N).fill(1e9),q=[];for(let k=0;k<N;k++)if(flOv[k]!==wi){D[k]=0;q.push(k)}
@@ -67,7 +68,7 @@ function pmWaterEdge(G){const[rx,ry,rw,rh]=G.rect,Z=G.pz;let es=G.pL.es;const we
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(Z[k])continue;const out=x<rx||y<ry||x>=rx+rw||y>=ry+rh,cx=Math.max(rx,Math.min(rx+rw-1,x)),cy=Math.max(ry,Math.min(ry+rh-1,y)),edge=Math.min(cx-rx,cy-ry,rx+rw-1-cx,ry+rh-1-cy)<=3;
     if(!(out||edge))continue;if(!wet(cx,cy))continue;if(!es)es=G.pL.es=new Uint8Array(N);if(!es[k])es[k]=2}}
 // a painted pond's muddy rim: a ragged tile or so round its water
-function pmPondRim(G,Q,q){const[x0,y0,x1,y1]=Q.b,wi=2+FLOORK.indexOf('water'),big=Q.kind==='lake'||Q.kind==='sea',mi=2+FLOORK.indexOf(big?'dirt':'mud')/* a lake's and the sea's shore: bare earth, a wide band of it (the sea's beach); a pond's: mud */,R=big?3:2;for(let y=y0-R;y<=y1+R;y++)for(let x=x0-R;x<=x1+R;x++){if(x<1||y<1||x>=W-1||y>=H-1)continue;const k=x+y*W;if(flOv[k]===wi||solid[k]||G.path[k])continue;
+function pmPondRim(G,Q,q){const[x0,y0,x1,y1]=Q.b,wi=2+FLOORK.indexOf('water'),big=Q.kind==='lake'||Q.kind==='sea',mi=2+FLOORK.indexOf('mud')/* bare wet earth round the water, a wider band round a lake or the sea; mud's border is ragged, never a tile's straight edge */,R=big?3:2;for(let y=y0-R;y<=y1+R;y++)for(let x=x0-R;x<=x1+R;x++){if(x<1||y<1||x>=W-1||y>=H-1)continue;const k=x+y*W;if(flOv[k]===wi||solid[k]||G.path[k])continue;
   let d=9;for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const q=k+a+b*W;if(q>=0&&q<N&&flOv[q]===wi)d=Math.min(d,Math.hypot(a,b))}if(d<(big?2.2:1.2)+(gVN(x*.7,y*.7,q*31+11)-.5)*1.2){flOv[k]=mi;G.grass[k]=0}}}
 // the drawn streams: the stream template through the drawn points, run on a few tiles at each end so it goes out under the wood
 function pmStreams(G,rn,mark){for(const Ln of G.pm.lines||[]){if(Ln.k!=='stream'&&Ln.k!=='fall'||!Ln.p||Ln.p.length<2)continue;const fl=Ln.k==='fall'/* the Waterfall tool: a short run of water from a pond on the top to one at the foot, over the face (a fall) or down a slope (a cascade) */;const ext=(a,b)=>{const dx=a[0]-b[0],dy=a[1]-b[1],l=Math.hypot(dx,dy)||1;return[a[0]+dx/l*4,a[1]+dy/l*4]};
@@ -90,7 +91,7 @@ const PMW={gap:3.2/* tiles between wall trees in one band */,gapX:2.2/* ... and 
 function pmWall(G,rn,TS0){const F=G.edgeF,TK=[1,2,5,9,13],C=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const f=F[x+y*W];if(f>-.5||f<-5.2)continue;const[nx,ny]=pmN(x+.5,y+.5,F);if(ny<-.6)continue;
     const band=ny>.6?(f>=-2&&f<=-.6?0:-1):f>=-3.2&&f<=-1.8?1:f>=-5.2&&f<=-3.8?2:-1;if(band>=0)C.push([x,y,band,nx,ny,f])}
   for(let i=C.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[C[i],C[j]]=[C[j],C[i]]}const put=[];
-  for(const[x,y,band,nx,ny,f]of C){if(put.some(q=>Math.hypot(q[0]-x,q[1]-y)<(q[2]===band?PMW.gap:PMW.gapX)))continue;/* never crowded: apart along a band, and apart from the bands behind and in front too (Gage) */put.push([x,y,band]);const s=gLookApart(TS0,TK,Math.floor(rn()*TK.length),G.edgeT,x,y,3.5);
+  for(const[x,y,band,nx,ny,f]of C){if(put.some(q=>Math.hypot(q[0]-x,q[1]-y)<(q[2]===band||q[3]*nx+q[4]*ny<.5?PMW.gap:PMW.gapX)))continue;/* never crowded: apart along a band, and apart from the bands behind and in front too (Gage); where the wall narrows, trees from its other sides keep a band's spacing too (Gage: crammed together) */put.push([x,y,band,nx,ny]);const s=gLookApart(TS0,TK,Math.floor(rn()*TK.length),G.edgeT,x,y,3.5);
     G.edgeT.push({x,y,R:20,sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1,lo:0,lx:x+.5+nx*(1-f),ly:y+.5+ny*(1-f)})}}
 // the canopy round the painted edge: leaf straggle hiding the trunks' tops and gnarled limbs reaching in (none from the north, like the rectangle's)
 function pmCanopy(G,cluster,limb,rn,S,PD){const F=G.edgeF;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=x+y*W;if(F[k]<0||!(F[k-1]<0||F[k+1]<0||F[k-W]<0||F[k+W]<0))continue;
