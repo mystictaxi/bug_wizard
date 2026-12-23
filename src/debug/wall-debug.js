@@ -1,7 +1,8 @@
 // WALL DEBUG (J, in play; or #walldbg in the address): the collision drawn over the finished frame, to check it against what is drawn.
 //   red squares: painted-wall tiles that are solid   orange squares: other solid tiles (trunks, rocks, buildings, fences, deep water)
+//   pink lines: banks and drops he can't step across (streams, ledges), purple: one way   green ring: him   pink rings: creatures
 //   where he stands (tile x, y) shows in the right panel's corner while it is on (hudCorner), for screenshots (Gage)
-//   yellow dots: the wall's smooth edge he is held at (wallPush)   cyan dots: the deep water's edge (deepPush)   faint grid: every tile
+//   yellow dots: the wall's smooth edge he is held at (wallPush)   cyan dots: the deep water's edge (deepPush)   cyan lines: a stream's deep channel (strmHold)   faint grid: every tile
 // Drawn after the palette pass, through tiltPt, so it sits right on the ground in the tilted view (and flat when tilt is off).
 let WALLDBG=/(^|[#&])walldbg\b/.test(location.hash);
 function wallDbgDraw(){const G=typeof gard!=='undefined'&&gard;if(!WALLDBG||!G||state!=='play'||STUDIO)return;
@@ -17,5 +18,16 @@ function wallDbgDraw(){const G=typeof gard!=='undefined'&&gard;if(!WALLDBG||!G||
       if(ed){const a=pmF(wx,wy)-PM_WE;if(a*(pmF(wx+st,wy)-PM_WE)<=0||a*(pmF(wx,wy+st)-PM_WE)<=0){const s=sp(wx,wy);ctx.fillStyle='#f8d040';ctx.fillRect(Math.round(s[0]-dt/2),Math.round(s[1]-dt/2),dt,dt)}}
       if(dp){const a=deepAt(wx,wy)-PMWD.wade;if(a*(deepAt(wx+st,wy)-PMWD.wade)<=0||a*(deepAt(wx,wy+st)-PMWD.wade)<=0){const s=sp(wx,wy);ctx.fillStyle='#40e0f0';ctx.fillRect(Math.round(s[0]-dt/2),Math.round(s[1]-dt/2),dt,dt)}}}}
   /* where he stands, for screenshots (Gage): tile x, y top left, the key along the bottom */
+  /* the banks and drops between tiles (streams, ledges, plateaus): a pink line where he can't step across, purple where it is one way (a drop) */
+  if(typeof canStep==='function'&&(typeof LDG!=='undefined'&&LDG||typeof lvl!=='undefined'&&lvl)){ctx.lineWidth=Math.max(1,dpr*2);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;
+    for(const[di,dj]of[[1,0],[0,1]]){if(i+di>=W||j+dj>=H)continue;const n=k+di+dj*W,f=canStep(k,n),b=canStep(n,k);if(f&&b)continue;const a=sp(i+di,j+dj),c=sp(i+1,j+1);ctx.strokeStyle=!f&&!b?'#f040c0':'#9050f0';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(c[0],c[1]);ctx.stroke()}}}
+  /* a stream's deep channel (strmHold): cyan lines either side of its middle, where he is held */
+  if(G.streams)for(const S of G.streams){const pt=S.pt;if(!pt||!S.dh)continue;for(const sd of[-1,1]){ctx.strokeStyle='#40e0f0';ctx.lineWidth=Math.max(1,dpr*2);ctx.beginPath();let on=0;
+    for(let j=0;j<S.NP;j++){const a=pt[Math.max(0,j-1)],b=pt[Math.min(S.NP-1,j+1)],tx=b[0]-a[0],ty=b[1]-a[1],tl=Math.hypot(tx,ty)||1,h=S.dh[j]+.12,x=pt[j][0]-ty/tl*h*sd,y=pt[j][1]+tx/tl*h*sd;
+      if(S.dh[j]<=0||x<i0-1||x>i1+2||y<j0-1||y>j1+2){on=0;continue}const q=sp(x,y);on?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);on=1}ctx.stroke()}}
+  /* bodies: his (green) and each creature's (pink), the circle the walls and the water push */
+  const ring=(x,y,r,c)=>{ctx.strokeStyle=c;ctx.lineWidth=Math.max(1,dpr*2);ctx.beginPath();for(let q=0;q<=24;q++){const a=q/24*6.283,s=sp(x+Math.cos(a)*r,y+Math.sin(a)*r);q?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])}ctx.stroke()};
+  ring(P.x,P.y,.3,'#40f070');
+  for(const L of[typeof mites!=='undefined'&&mites,typeof beetles!=='undefined'&&beetles,typeof foes!=='undefined'&&foes,typeof ghouls!=='undefined'&&ghouls,typeof protos!=='undefined'&&protos,typeof cents!=='undefined'&&cents])if(L)for(const e of L){if(!e||e.dead||e.x==null||Math.abs(e.x-camX)>VW/TS||Math.abs(e.y-camY)>VH/TS)continue;ring(e.x,e.y,e.r||.35,'#f07090');if(e.segs)for(const g of e.segs)if(g&&g.x!=null)ring(g.x,g.y,g.r||e.r||.35,'#f07090')}
   ctx.restore()}
 addEventListener('keydown',e=>{if(state!=='play'||STUDIO||(e.target&&e.target.closest&&e.target.closest('input,select,textarea')))return;if(e.key.toLowerCase()==='j'&&!e.ctrlKey&&!e.metaKey){WALLDBG=!WALLDBG;e.stopImmediatePropagation();e.preventDefault()}},true);

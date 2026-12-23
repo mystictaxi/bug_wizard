@@ -2634,7 +2634,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'34187652',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'5201d6b5',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -3800,8 +3800,9 @@ for(const ev of['pointerdown','pointermove','pointerup','click','contextmenu'])a
   e.stopImmediatePropagation();if(ev!=='pointermove')e.preventDefault()},true);
 // WALL DEBUG (J, in play; or #walldbg in the address): the collision drawn over the finished frame, to check it against what is drawn.
 //   red squares: painted-wall tiles that are solid   orange squares: other solid tiles (trunks, rocks, buildings, fences, deep water)
+//   pink lines: banks and drops he can't step across (streams, ledges), purple: one way   green ring: him   pink rings: creatures
 //   where he stands (tile x, y) shows in the right panel's corner while it is on (hudCorner), for screenshots (Gage)
-//   yellow dots: the wall's smooth edge he is held at (wallPush)   cyan dots: the deep water's edge (deepPush)   faint grid: every tile
+//   yellow dots: the wall's smooth edge he is held at (wallPush)   cyan dots: the deep water's edge (deepPush)   cyan lines: a stream's deep channel (strmHold)   faint grid: every tile
 // Drawn after the palette pass, through tiltPt, so it sits right on the ground in the tilted view (and flat when tilt is off).
 let WALLDBG=/(^|[#&])walldbg\b/.test(location.hash);
 function wallDbgDraw(){const G=typeof gard!=='undefined'&&gard;if(!WALLDBG||!G||state!=='play'||STUDIO)return;
@@ -3817,6 +3818,17 @@ function wallDbgDraw(){const G=typeof gard!=='undefined'&&gard;if(!WALLDBG||!G||
       if(ed){const a=pmF(wx,wy)-PM_WE;if(a*(pmF(wx+st,wy)-PM_WE)<=0||a*(pmF(wx,wy+st)-PM_WE)<=0){const s=sp(wx,wy);ctx.fillStyle='#f8d040';ctx.fillRect(Math.round(s[0]-dt/2),Math.round(s[1]-dt/2),dt,dt)}}
       if(dp){const a=deepAt(wx,wy)-PMWD.wade;if(a*(deepAt(wx+st,wy)-PMWD.wade)<=0||a*(deepAt(wx,wy+st)-PMWD.wade)<=0){const s=sp(wx,wy);ctx.fillStyle='#40e0f0';ctx.fillRect(Math.round(s[0]-dt/2),Math.round(s[1]-dt/2),dt,dt)}}}}
   /* where he stands, for screenshots (Gage): tile x, y top left, the key along the bottom */
+  /* the banks and drops between tiles (streams, ledges, plateaus): a pink line where he can't step across, purple where it is one way (a drop) */
+  if(typeof canStep==='function'&&(typeof LDG!=='undefined'&&LDG||typeof lvl!=='undefined'&&lvl)){ctx.lineWidth=Math.max(1,dpr*2);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;
+    for(const[di,dj]of[[1,0],[0,1]]){if(i+di>=W||j+dj>=H)continue;const n=k+di+dj*W,f=canStep(k,n),b=canStep(n,k);if(f&&b)continue;const a=sp(i+di,j+dj),c=sp(i+1,j+1);ctx.strokeStyle=!f&&!b?'#f040c0':'#9050f0';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(c[0],c[1]);ctx.stroke()}}}
+  /* a stream's deep channel (strmHold): cyan lines either side of its middle, where he is held */
+  if(G.streams)for(const S of G.streams){const pt=S.pt;if(!pt||!S.dh)continue;for(const sd of[-1,1]){ctx.strokeStyle='#40e0f0';ctx.lineWidth=Math.max(1,dpr*2);ctx.beginPath();let on=0;
+    for(let j=0;j<S.NP;j++){const a=pt[Math.max(0,j-1)],b=pt[Math.min(S.NP-1,j+1)],tx=b[0]-a[0],ty=b[1]-a[1],tl=Math.hypot(tx,ty)||1,h=S.dh[j]+.12,x=pt[j][0]-ty/tl*h*sd,y=pt[j][1]+tx/tl*h*sd;
+      if(S.dh[j]<=0||x<i0-1||x>i1+2||y<j0-1||y>j1+2){on=0;continue}const q=sp(x,y);on?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);on=1}ctx.stroke()}}
+  /* bodies: his (green) and each creature's (pink), the circle the walls and the water push */
+  const ring=(x,y,r,c)=>{ctx.strokeStyle=c;ctx.lineWidth=Math.max(1,dpr*2);ctx.beginPath();for(let q=0;q<=24;q++){const a=q/24*6.283,s=sp(x+Math.cos(a)*r,y+Math.sin(a)*r);q?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])}ctx.stroke()};
+  ring(P.x,P.y,.3,'#40f070');
+  for(const L of[typeof mites!=='undefined'&&mites,typeof beetles!=='undefined'&&beetles,typeof foes!=='undefined'&&foes,typeof ghouls!=='undefined'&&ghouls,typeof protos!=='undefined'&&protos,typeof cents!=='undefined'&&cents])if(L)for(const e of L){if(!e||e.dead||e.x==null||Math.abs(e.x-camX)>VW/TS||Math.abs(e.y-camY)>VH/TS)continue;ring(e.x,e.y,e.r||.35,'#f07090');if(e.segs)for(const g of e.segs)if(g&&g.x!=null)ring(g.x,g.y,g.r||e.r||.35,'#f07090')}
   ctx.restore()}
 addEventListener('keydown',e=>{if(state!=='play'||STUDIO||(e.target&&e.target.closest&&e.target.closest('input,select,textarea')))return;if(e.key.toLowerCase()==='j'&&!e.ctrlKey&&!e.metaKey){WALLDBG=!WALLDBG;e.stopImmediatePropagation();e.preventDefault()}},true);
 function smash(x,y){const k=x+y*W,v=solid[k];if(v!==2&&v!==3)return;solid[k]=0;if(furn){if(v===3)for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)paint(sticky,x+a+.5,y+b+.5,.5,0);furn[k]=0;fburn[k]=0}fieldDirty=true;const cx=x+.5,cy=y+.5;for(let q=0;q<14;q++){const a=Math.random()*6.283,sp=rnd(2,6);debris.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,z:.2,vz:rnd(3,8),life:rnd(.8,1.4),s:rnd(.08,.18),c:Math.random()<.5?'#7a5a34':'#4a331b',spin:rnd(0,6)})}sfx('crack');shake=Math.max(shake,.15);burst(cx,cy,8,'#a07a48',4)}
@@ -10574,10 +10586,10 @@ function pmStreamCut(P,keep){const out=[];if(!LDG||!LDG.runs){out.push(P.map(q=>
     /* the faces this segment crosses: its lip column */for(let s=0;s<=n;s++){const x=a+(c-a)*s/n,y=b+(d-b)*s/n,k=Math.floor(x)+Math.floor(y)*W;if(k<0||k>=N||F[k]!==1||LDG.RP[k])continue;const R=LDG.runs.find(R=>Math.floor(x)>=R.x0&&Math.floor(x)<=R.x1&&R.L[Math.floor(x)-R.x0]===Math.floor(y)-1);if(R&&!cur.falls.some(f=>f.run===R))cur.falls.push({run:R,x:Math.floor(x),l:Math.floor(y)-1,h:R.h,seg:cur.length-1})}
     cur.push([c,d])}
   if(cur.length>=2)out.push(cur);return out.filter(p=>{let L=0;for(let i=0;i+1<p.length;i++)L+=Math.hypot(p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]);return L>=2})}
-// the wood's wall past the painted edge: trunks a tile or two out along the north, two deep along the sides and the south
+// the wood's wall past the painted edge: trunks a tile or two out along the north; along the sides and the south three deep, the first right behind the stop line
 const PMW={gap:3.2/* tiles between wall trees in one band */,gapX:2.2/* ... and from a tree in another band */};
-function pmWall(G,rn,TS0){const F=G.edgeF,TK=[1,2,5,9,13],C=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const f=F[x+y*W];if(f>-.5||f<-5.2)continue;const[nx,ny]=pmN(x+.5,y+.5,F);/* the south side too, two deep like the sides: in the tilted view it stands in front of you, and a wall with no trunks read as open ground (Gage) */
-    const band=ny>.6?(f>=-2&&f<=-.6?0:-1):f>=-3.2&&f<=-1.8?1:f>=-5.2&&f<=-3.8?2:-1;if(band>=0)C.push([x,y,band,nx,ny,f])}
+function pmWall(G,rn,TS0){const F=G.edgeF,TK=[1,2,5,9,13],C=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const f=F[x+y*W];if(f>-.5||f<-6.4)continue;const[nx,ny]=pmN(x+.5,y+.5,F);/* the south side too, two deep like the sides: in the tilted view it stands in front of you, and a wall with no trunks read as open ground (Gage) */
+    const band=ny>.6?(f>=-2&&f<=-.6?0:-1):f>=-2.2&&f<=-.9?1:f>=-4.2&&f<=-3?2:f>=-6.4&&f<=-5.2?3:-1;/* the first trunks stand right behind the line he stops at, so the wall reads where it begins (Gage: open-looking ground that was wall); three deep */if(band>=0)C.push([x,y,band,nx,ny,f])}
   for(let i=C.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[C[i],C[j]]=[C[j],C[i]]}const put=[];
   for(const[x,y,band,nx,ny,f]of C){if(put.some(q=>Math.hypot(q[0]-x,q[1]-y)<(q[2]===band||q[3]*nx+q[4]*ny<.5?PMW.gap:PMW.gapX)))continue;/* never crowded: apart along a band, and apart from the bands behind and in front too (Gage); where the wall narrows, trees from its other sides keep a band's spacing too (Gage: crammed together) */put.push([x,y,band,nx,ny]);const s=gLookApart(TS0,TK,Math.floor(rn()*TK.length),G.edgeT,x,y,3.5);
     G.edgeT.push({x,y,R:20,sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1,lo:0,lx:x+.5+nx*(1-f),ly:y+.5+ny*(1-f)})}}
