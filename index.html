@@ -2631,7 +2631,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'5106c810',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'a0ee0026',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -11110,11 +11110,14 @@ function pmNpcTick(dt){const o=PMT.o;if(!o)return;PMT.r+=dt*PMT.cps;if(!npcs.inc
 function pmNpcNear(){let b=null,bd=PMP.talkR;for(const o of npcs){if(!o.pm||!(o.pm.lines||[]).length)continue;const d=Math.hypot(P.x-o.x,P.y-o.y);if(d<bd){bd=d;b=o}}return b}
 function pmNpcTalk(o){const L=o.pm.lines;if(PMT.o!==o){PMT.o=o;PMT.li=0;PMT.r=0;sfx('voice');return}
   if(PMT.r<String(L[PMT.li]).length){PMT.r=1e9;return}if(++PMT.li>=L.length){PMT.o=null;return}PMT.r=0;sfx('voice')}
-function pmNpcSays(){const o=PMT.o;if(!o)return;const line=String(o.pm.lines[PMT.li]||''),U=PHN()?3:4/* big NES letters (Gage) */,zs=(!STUDIO&&ZOOM.s)||1,vx0=VIEW.on?VW/2+(VIEW.x-VW/2)/zs:0,vw=VIEW.on?VIEW.w/zs:VW,vy0=VIEW.on?VIEW.y:0,vh=VIEW.on?VIEW.h:VH,
-    pw=4*U,w=Math.min(vw-16,7*U*34+2*pw),cols=Math.floor((w-2*pw)/(7*U)),nm=o.pm.name||'',L=tWrap(line,cols),lines=(nm?1:0)+Math.max(2,L.length),h=lines*10*U-3*U+2*pw,
-    bx=Math.round(vx0+(vw-w)/2),by=Math.round(vy0+vh-h-10),c=ctx,WH='#fcfcfc'/* name and text white (Gage) */,BL='#1b2050'/* the HUD boxes' blue edge */;
+/* the box (Gage): big, a portrait framed on the left with the name under it, the words to its right. No portraits drawn yet: the character's own figure, lit, stands in */
+function pmNpcSays(){const o=PMT.o;if(!o)return;const line=String(o.pm.lines[PMT.li]||''),U=PHN()?3:4/* big NES letters (Gage) */,UN=U-1/* the name a size smaller */,zs=(!STUDIO&&ZOOM.s)||1,vx0=VIEW.on?VW/2+(VIEW.x-VW/2)/zs:0,vw=VIEW.on?VIEW.w/zs:VW,vy0=VIEW.on?VIEW.y:0,vh=VIEW.on?VIEW.h:VH,
+    pw=4*U,PF=26*U/* the portrait's frame */,nm=o.pm.name||'',cw=Math.max(PF,tBigW(nm,UN)),w=Math.min(vw-16,Math.max(7*U*34+cw+3*pw,0)),tx=pw+cw+pw,cols=Math.max(8,Math.floor((w-tx-pw)/(7*U))),L=tWrap(line,cols),
+    h=Math.max(PF+(nm?10*UN+2*U:0),Math.max(3,L.length)*10*U-3*U)+2*pw,bx=Math.round(vx0+(vw-w)/2),by=Math.round(vy0+vh-h-10),c=ctx,WH='#fcfcfc'/* name and text white (Gage) */,BL='#1b2050'/* the HUD boxes' blue edge */;
   c.save();/* black, with the blue edge the other HUD boxes have (inv-panel) */c.fillStyle=BL;c.fillRect(bx-U,by-U,w+2*U,h+2*U);c.fillStyle='#000';c.fillRect(bx,by,w,h);
-  let y=by+pw;if(nm){tBigA(c,nm,bx+pw,y,U,WH,null,'left');y+=10*U}let n=Math.floor(PMT.r);for(const l of L){if(n<=0)break;tBigA(c,l.slice(0,n),bx+pw,y,U,WH,null,'left');n-=l.length+1;y+=10*U}
+  const fx=bx+pw+Math.round((cw-PF)/2),fy=by+pw;c.fillStyle=BL;c.fillRect(fx-U,fy-U,PF+2*U,PF+2*U);c.fillStyle='#000';c.fillRect(fx,fy,PF,PF);pmPortrait(o,fx,fy,PF);
+  if(nm)tBigA(c,nm,bx+pw+cw/2,fy+PF+2*U,UN,WH,null,'center');
+  let y=by+pw,n=Math.floor(PMT.r);for(const l of L){if(n<=0)break;tBigA(c,l.slice(0,n),bx+tx,y,U,WH,null,'left');n-=l.length+1;y+=10*U}
   if(PMT.r>=line.length&&(Math.floor(t*2)&1)){/* done: a small blinking arrow, Action for more */const ax=bx+w-pw-5*U,ay=by+h-pw-3*U;c.fillStyle=WH;for(let k=0;k<3;k++)c.fillRect(ax+k*U,ay+k*U,(5-2*k)*U,U)}
   c.restore()}
 // events
@@ -11143,6 +11146,11 @@ function pmGoMap(name,at){if(pmGoMap.busy)return;pmGoMap.busy=1;const keep={hp:P
 // at the map's build (reset) and again after a death (death-reset): his facing, the nests, the things, the people, the mist
 function pmPlayReset(){if(!gard||!gard.pm||STUDIO)return;PMCAM=null;const P_=pmPlay();if(P_&&P_.face!=null)P.d8=P_.face;for(const q of(P_&&P_.ev)||[])q._s=null;pmNestsPlace();pmPicksPlace();pmNpcsPlace();pmDangerGas()}
 function pmPlayTick(dt){if(!gard||!gard.pm)return;pmChestTick(dt);pmNpcTick(dt);pmNestTick(dt);pmEvTick(dt)}
+
+/* a portrait in its frame: until portraits are drawn, the character's head and shoulders, lit, from its own figure */
+function pmPortrait(o,x,y,S){const c=ctx;c.save();c.beginPath();c.rect(x,y,S,S);c.clip();c.imageSmoothingEnabled=false;
+  if(o.kind==='worb'&&typeof worbArt==='function'){const V=WORB.v[0],a=worbArt(0,0,0,0,0,-1),k=Math.max(1,Math.floor(S/24))/* 24 art px fill the frame */;c.drawImage(a,Math.round(x+S/2-V.cx*k),y+2*k,a.width*k,a.height*k)}
+  c.restore()}
 // ---------- OUTDOORS (any outdoor room: the courtyard test today, the gardens later). A walled garden open to the night sky:
 // tall grass that sways in travelling gusts and parts round you (and the bugs), old cobbled paths with stones gone to grass, gnarled trees whose
 // leaves stream and fall in the wind, boulders, weathered statues of hooded figures, snapped columns (placed by placeSupports). Everything stands
