@@ -30,6 +30,10 @@ function bogFoeLive(e){return!e.pin&&!e.studio&&foeP(e).live(e)}/* one held for 
 function bogFoeAt(e){return foeP(e).at(e)}
 function hurtBogFoe(e,d,bomb){const was=bogFoeLive(e);if(e.harmless===2)e.harmless=0/* calm till hurt */;foeP(e).hurt(e,d,bomb);foeKillCheck(e,was)}
 function bogFoeR(e){return foeP(e).r(e)}
+/* a blow of any kind on one: test(x, y, r) says whether it reaches a spot (or how hard: a number). One with a weak spot (foe.weak(e) -> [x, y, r,
+   how many times the damage]) is tried there first. What test gave back, or 0 for a miss */
+function bogFoeStrike(e,D,test){const w=foeP(e).weak&&foeP(e).weak(e),k=w&&test(w[0],w[1],w[2]);if(k){if(!(t-(e.wkT||-9)<.2)){e.wkT=t;burst(w[0],w[1],7,'#b01830',3.2);sfx('squish')}hurtBogFoe(e,D*w[3]*k);return k}
+  const[x,y]=bogFoeAt(e),q=test(x,y,bogFoeR(e));if(q)hurtBogFoe(e,D*q);return q||0}
 function foesPlace(map){for(const p of crOrd())if(p.place&&p.place[map])p.place[map]()}
 function bogFoePlace(){foesPlace('bog')}
 function bogFoeUpdate(dt){for(const p of crOrd())if(p.foe&&p.foe.update)p.foe.update(dt)}
@@ -38,6 +42,6 @@ function bogFoeQueue(vis){crOrd();const Q=draw.dq,n=Q.length;for(const p of CRQ)
 const CR_LAY={lay:1};
 /* the flame's jet: a big one shows the fire splashing where it lands */
 function bogFoeJet(j){
-  for(const e of bogFoes()){if(!bogFoeLive(e))continue;const[x,y]=bogFoeAt(e),r=bogFoeR(e);if(Math.hypot(x-j.x,y-j.y)<r+.2){e._fh=t;const s=foeP(e).splash;if(s){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*s[0],y+Math.sin(a)*s[1],s[2],s[3])}hurtBogFoe(e,.25*FHEAT())}}}
+  for(const e of bogFoes()){if(!bogFoeLive(e))continue;bogFoeStrike(e,.25*FHEAT(),(x,y,r)=>{if(Math.hypot(x-j.x,y-j.y)>=r+.2)return 0;e._fh=t;const s=foeP(e).splash;if(s){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*s[0],y+Math.sin(a)*s[1],s[2],s[3])}return 1})}}
 /* a bomb: 12, as it is for the ghouls; a dragonfly in the blast is gone */
 function bogFoeBomb(tx,ty){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,12,1)}}

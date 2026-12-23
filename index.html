@@ -223,6 +223,10 @@ function bogFoeLive(e){return!e.pin&&!e.studio&&foeP(e).live(e)}/* one held for 
 function bogFoeAt(e){return foeP(e).at(e)}
 function hurtBogFoe(e,d,bomb){const was=bogFoeLive(e);if(e.harmless===2)e.harmless=0/* calm till hurt */;foeP(e).hurt(e,d,bomb);foeKillCheck(e,was)}
 function bogFoeR(e){return foeP(e).r(e)}
+/* a blow of any kind on one: test(x, y, r) says whether it reaches a spot (or how hard: a number). One with a weak spot (foe.weak(e) -> [x, y, r,
+   how many times the damage]) is tried there first. What test gave back, or 0 for a miss */
+function bogFoeStrike(e,D,test){const w=foeP(e).weak&&foeP(e).weak(e),k=w&&test(w[0],w[1],w[2]);if(k){if(!(t-(e.wkT||-9)<.2)){e.wkT=t;burst(w[0],w[1],7,'#b01830',3.2);sfx('squish')}hurtBogFoe(e,D*w[3]*k);return k}
+  const[x,y]=bogFoeAt(e),q=test(x,y,bogFoeR(e));if(q)hurtBogFoe(e,D*q);return q||0}
 function foesPlace(map){for(const p of crOrd())if(p.place&&p.place[map])p.place[map]()}
 function bogFoePlace(){foesPlace('bog')}
 function bogFoeUpdate(dt){for(const p of crOrd())if(p.foe&&p.foe.update)p.foe.update(dt)}
@@ -231,7 +235,7 @@ function bogFoeQueue(vis){crOrd();const Q=draw.dq,n=Q.length;for(const p of CRQ)
 const CR_LAY={lay:1};
 /* the flame's jet: a big one shows the fire splashing where it lands */
 function bogFoeJet(j){
-  for(const e of bogFoes()){if(!bogFoeLive(e))continue;const[x,y]=bogFoeAt(e),r=bogFoeR(e);if(Math.hypot(x-j.x,y-j.y)<r+.2){e._fh=t;const s=foeP(e).splash;if(s){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*s[0],y+Math.sin(a)*s[1],s[2],s[3])}hurtBogFoe(e,.25*FHEAT())}}}
+  for(const e of bogFoes()){if(!bogFoeLive(e))continue;bogFoeStrike(e,.25*FHEAT(),(x,y,r)=>{if(Math.hypot(x-j.x,y-j.y)>=r+.2)return 0;e._fh=t;const s=foeP(e).splash;if(s){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*s[0],y+Math.sin(a)*s[1],s[2],s[3])}return 1})}}
 /* a bomb: 12, as it is for the ghouls; a dragonfly in the blast is gone */
 function bogFoeBomb(tx,ty){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,12,1)}}
 // Territories: every roaming enemy has a home (where it was placed) and a radius from its stats (TERR, data/creatures.json).
@@ -2649,7 +2653,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'81c42dd8',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'f894fa28',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -5375,7 +5379,7 @@ function swordHit(A,SR,arc,D){P.swordT=.24;P.swDur=.24;P.swMode=.75;P.swA=A;P.ai
 function swordBlow(A,SR,arc,D){jets.length=0;FJ.on=0;const inArc=(x,y,rad)=>Math.hypot(x-P.x,y-P.y)-rad<SR&&angDiff(Math.atan2(y-P.y,x-P.x),A)<arc;let hit=false;
   for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig&&inArc(m.x,m.y,m.r)){if(m.kind==='pill'&&curl(m,Math.cos(A),Math.sin(A)))continue;if(m.giant){m.hp-=D;hit=true;burst(m.x,m.y,4,'#5a6e98',2);if(m.hp<=0)killMite(m);continue}/* a forest centipede takes a dozen swings */killMite(m)}
   for(const b of beetles)if(!b.dead&&inArc(b.x,b.y,.55)){hurtBeetle(b,b.state==='stun'||b.state==='rest'?D*2:D);hit=true}
-  for(const f of foes)if(!f.dead&&inArc(f.x,f.y,.35)){hurtFoe(f,D);hit=true}for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&inArc(g.x,g.y,.35)){hurtGhoul(g,D);hit=true}for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=bogFoeAt(e);if(inArc(x,y,bogFoeR(e))){hurtBogFoe(e,D);hit=true}}for(const e of skulls){let wk=false;for(let q=0;q<=6&&!wk;q++){/* the sword's arc over the tongue and eyes first */const sg=skullTongueSeg(e),E=skullEyes(e),pts=[...(sg?[[sg[0]+(sg[2]-sg[0])*q/6,sg[1]+(sg[3]-sg[1])*q/6]]:[]),...(q<2?[E[q]]:[])];for(const[x,y]of pts)if(!wk&&inArc(x,y,.3))wk=skullWeakHit(e,x,y,.2,D)}if(wk){hit=true;continue}if(SK_FIGHT&&e.st!=='dead'&&inArc(e.x,e.y,1.5)){hurtSkull(e,D);hit=true}}
+  for(const f of foes)if(!f.dead&&inArc(f.x,f.y,.35)){hurtFoe(f,D);hit=true}for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&inArc(g.x,g.y,.35)){hurtGhoul(g,D);hit=true}for(const e of bogFoes())if(bogFoeLive(e)&&bogFoeStrike(e,D,(x,y,r)=>inArc(x,y,r)?1:0))hit=true;for(const e of skulls){let wk=false;for(let q=0;q<=6&&!wk;q++){/* the sword's arc over the tongue and eyes first */const sg=skullTongueSeg(e),E=skullEyes(e),pts=[...(sg?[[sg[0]+(sg[2]-sg[0])*q/6,sg[1]+(sg[3]-sg[1])*q/6]]:[]),...(q<2?[E[q]]:[])];for(const[x,y]of pts)if(!wk&&inArc(x,y,.3))wk=skullWeakHit(e,x,y,.2,D)}if(wk){hit=true;continue}if(SK_FIGHT&&e.st!=='dead'&&inArc(e.x,e.y,1.5)){hurtSkull(e,D);hit=true}}
   if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead&&inArc(S.x,S.y,.45)){stridHurt(S,Math.round(D/4));hit=true}
   for(const n of nests)if(n.state==='active'&&inArc(n.fx,n.fy,.4)){hurtNest(n,D*1.2);hit=true}
   for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||sg.sw===P.swId||!inArc(sg.x,sg.y,(SEGR*(c.sz||1))))return;sg.sw=P.swId;hit=true;
@@ -6614,7 +6618,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
       if(!w.hit&&w.t>=.17){w.hit=true;const ca=Math.cos(w.a),sa=Math.sin(w.a);let tipHit=false;
         const ht=(x,y,pad)=>{const dx=x-P.x,dy=y-P.y,al=dx*ca+dy*sa,pe=Math.abs(-dx*sa+dy*ca);if(al<=0||al>WR+pad||pe>.6+pad)return 0;if(al>WR*.7){tipHit=true;return 1.5}return 1};
         for(const m of mites){if(m.dead)continue;const k=ht(m.x,m.y,0);if(!k)continue;if(m.kind==='pill'&&curl(m,ca,sa))continue;killMite(m)}
-        for(const b of beetles){const k=ht(b.x,b.y,.4);if(k)hurtBeetle(b,4*k)}for(const f of foes){const k=ht(f.x,f.y,.4);if(k)hurtFoe(f,4*k)}for(const g of ghouls){const k=ht(g.x,g.y,.4);if(k)hurtGhoul(g,4*k)}for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=bogFoeAt(e),k=ht(x,y,bogFoeR(e));if(k)hurtBogFoe(e,4*k)}for(const e of skulls){let wk=false;const sg=skullTongueSeg(e),E=skullEyes(e);for(let q=0;q<=6&&!wk;q++)for(const pt of[...(sg?[[sg[0]+(sg[2]-sg[0])*q/6,sg[1]+(sg[3]-sg[1])*q/6]]:[]),...(q<2?[E[q]]:[])]){const k=ht(pt[0],pt[1],.2);if(k&&skullWeakHit(e,pt[0],pt[1],.2,4*k)){wk=true;break}}if(!wk){const k=ht(e.x,e.y,1.4);if(k)hurtSkull(e,4*k)}}
+        for(const b of beetles){const k=ht(b.x,b.y,.4);if(k)hurtBeetle(b,4*k)}for(const f of foes){const k=ht(f.x,f.y,.4);if(k)hurtFoe(f,4*k)}for(const g of ghouls){const k=ht(g.x,g.y,.4);if(k)hurtGhoul(g,4*k)}for(const e of bogFoes())if(bogFoeLive(e))bogFoeStrike(e,4,ht);for(const e of skulls){let wk=false;const sg=skullTongueSeg(e),E=skullEyes(e);for(let q=0;q<=6&&!wk;q++)for(const pt of[...(sg?[[sg[0]+(sg[2]-sg[0])*q/6,sg[1]+(sg[3]-sg[1])*q/6]]:[]),...(q<2?[E[q]]:[])]){const k=ht(pt[0],pt[1],.2);if(k&&skullWeakHit(e,pt[0],pt[1],.2,4*k)){wk=true;break}}if(!wk){const k=ht(e.x,e.y,1.4);if(k)hurtSkull(e,4*k)}}
         for(const n of nests)if(n.state==='active'){const k=ht(n.fx,n.fy,.3);if(k)hurtNest(n,5*k)}
         for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden)return;const k=ht(sg.x,sg.y,.8);if(!k)return;c._fh=t;if(i===0){if(!BC(c)||sg.flesh)hurtCent(c,5*k,sg)}else if(sg.flesh){hurtCent(c,4*k,sg);recoil(c)}});
         const tx=P.x+ca*WR,ty=P.y+sa*WR;cracks.push({x:tx,y:ty,life:.22});sfx('crack');burst(tx,ty,14,'#fff6d8',6);rings.push({x:tx,y:ty,r:.1,life:.3,c:'255,246,216'});shake=Math.max(shake,tipHit?.3:.15);if(tipHit){txt(tx,ty-.6,'CRACK!','#fff6d8',16);hitstop=Math.max(hitstop,.06)}}
@@ -15301,10 +15305,10 @@ function ghopSprite(f8,fr,sm){const key=f8*8+fr+(sm?64:0);let c=GHSPR.get(key);i
 /* green, legs and feelers too, red eyes (Gage, Dec 17; was orange, before that black), in light steps like the striders: [shadow, lit, legs] per step,
    full light first; black in the dark, outline kept. Drawn by itself (not through the black-bug pass) and marked in the palette's keep mask */
 const GH_KEEP=1,GH_TONE=[['#3c6a26','#6a9c3a','#5a8c32','#8cc04c'],['#2a4a1a','#46702a','#3c6424','#64923a'],['#1a2c10','#2a4418','#24401a','#3e6026'],null];/* [shadow, lit, legs, feelers] */
-function ghopTone(spr,lv){spr._t=spr._t||[];const tk=lv+(SHB.on?4:0);let c=spr._t[tk];if(c)return c;c=document.createElement('canvas');c.width=spr.width;c.height=spr.height;const g=c.getContext('2d');g.drawImage(spr,0,0);
-  const id=g.getImageData(0,0,c.width,c.height),D=id.data,T=GH_TONE[lv],hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],sh=T?SHB.on?[0,0,0]:hex(T[0]):[4,5,10],li=T?hex(T[1]):[4,5,10],lg=T?hex(T[2]):[4,5,10],an=T?hex(T[3]):[4,5,10],ey=[255,8,48];
+function ghopTone(spr,lv){spr._t=spr._t||[];let c=spr._t[lv];if(c)return c;c=document.createElement('canvas');c.width=spr.width;c.height=spr.height;const g=c.getContext('2d');g.drawImage(spr,0,0);
+  const id=g.getImageData(0,0,c.width,c.height),D=id.data,T=GH_TONE[lv],hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)],sh=T?hex(T[0]):[4,5,10],li=T?hex(T[1]):[4,5,10],lg=T?hex(T[2]):[4,5,10],an=T?hex(T[3]):[4,5,10],ey=[255,8,48];
   for(let q=0;q<D.length;q+=4){if(!D[q+3])continue;const r=D[q],gg=D[q+1],b=D[q+2];let o=null;if(gg>200&&r<100)o=ey;else if(r===0x12&&gg===0x17)o=sh;else if(r===0x28&&gg===0x33)o=li;else if(r===0x30&&gg===0x40)o=lg;else if(r===0x3a&&gg===0x50)o=an;if(o){D[q]=o[0];D[q+1]=o[1];D[q+2]=o[2]}}
-  g.putImageData(id,0,0);spr._t[tk]=c;return c}
+  g.putImageData(id,0,0);spr._t[lv]=c;return c}
 /* drawn on the art grid where it stands, lifted by its hop */
 function ghopDraw(m){const f8=((Math.round(m.h/(Math.PI/4))%8)+8)%8,fr=m.gst==='crouch'?3:m.gst==='air'?4:m.spd>.05?[0,1,0,2][((Math.floor(m.step)%4)+4)%4]:0,u=TS/16;let spr=ghopSprite(f8,fr,m.small);
   if(NESA){const L=UNLIT?1:lightLv(m.x,m.y),fl=m._nf!=null&&t-m._nf<.07;if(m._hp!=null&&m.hp<m._hp)m._nf=t;m._hp=m.hp;spr=ghopTone(spr,fl?0:L>.5?0:L>.22?1:L>.08?2:3)}
@@ -15692,9 +15696,9 @@ function ghoulPackSteer(g){const pk=g.pk;let s=null;
   for(const o of ghouls){if(o===g||o.st==='sunk'||o.st==='wait'||o.st==='die'||o.st==='rise')continue;const dx=o.x-g.x,dy=o.y-g.y,e=Math.hypot(dx,dy);if(e>GPACK.AHEAD||e<.01)continue;
     const fw=(dx*hx+dy*hy)/e;if(fw<.8)continue;const sd=dx*-hy+dy*hx/* >0: it is off to our left */,w=GPACK.SIDE*(1-e/GPACK.AHEAD)*(fw-.8)/.2,k=sd>0?-1:1;sx+=-hy*k*w;sy+=hx*k*w}
   const l=Math.hypot(sx,sy)||1;return[sx/l,sy/l]}
-// BLACK SHADING, the way every creature is shaded: its shadow, painted or on the side away from the light, is black, not a darker tone of its colour;
+// BLACK SHADING, the way the bigger creatures (about the player's size and up) are shaded: the shadow, painted or on the side away from the light, is black, not a darker tone of its colour;
 // its lit parts keep their steps. H in play, or the box in the monster arena's Fight tab, goes back to colour shading to compare; the choice is kept in
-// this browser. Read by pmLit (pixel-model.js), ghoulArt, ghopTone and the monastery head with its tongue and larvae (skull-chain.js); the small bugs are solid black already.
+// this browser. Read by pmLit (pixel-model.js), ghoulArt and the monastery head with its tongue (skull-chain.js). Small bugs keep their colours (pmLit's col).
 const SHB={on:1};try{SHB.on=localStorage.getItem('bw_colorshade')==='1'?0:1}catch(e){}
 function shadeBlack(v){SHB.on=v?1:0;try{localStorage.setItem('bw_colorshade',SHB.on?'0':'1')}catch(e){}/* anything already lit is lit again */for(const S of[RL,SL,DF,EB,DFB,MT,GHOUL,SKH])S.c.clear();for(const sp of PR_G.values())sp.c.clear()}
 addEventListener('keydown',e=>{if(state!=='play'||STUDIO||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.key.toLowerCase()!=='h'||e.target&&e.target.closest&&e.target.closest('input[type=text],textarea,select')||arenaHeld())return;shadeBlack(!SHB.on);showBanner(SHB.on?'BLACK SHADING':'COLOR SHADING','H to switch','#e8dcc0')});
@@ -15727,11 +15731,11 @@ function pmBlackBody(G,ramp){const n={};let b='',bn=0;for(const m of G.M){if(!m|
 const PM_RAMPS=new WeakMap(),pmRgb=h=>[1,3,5].map(q=>parseInt(h.slice(q,q+2),16)),pmLum=c=>c[0]*.3+c[1]*.59+c[2]*.11;
 function pmShade(h,of){const c=pmRgb(h),o=pmRgb(of),l=pmLum(c),lo=pmLum(o);if(lo<1||l<1)return h;const k=Math.min(l/lo,255/Math.max(...o)),d=o.map(v=>Math.round(v*k));return Math.hypot(d[0]-c[0],d[1]-c[1],d[2]-c[2])<=10+l*.12?h:'#'+d.map(v=>v.toString(16).padStart(2,'0')).join('')}
 function pmRamp(R){let q=PM_RAMPS.get(R);if(!q){q={};for(const m in R)q[m]=R[m].map(h=>pmShade(h,R[m][2]));PM_RAMPS.set(R,q)}return q}
-function pmLit(G,ramp0,base,rx,ry,warm,cx,keep,dith,mir){const ramp=pmRamp(ramp0),rimOn=pmBlackBody(G,ramp);let band=0,off=4;if(cx&&typeof cx==='object'){band=cx.band||0;off=cx.off||4;cx=cx.c}const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W];
+function pmLit(G,ramp0,base,rx,ry,warm,cx,keep,dith,mir){const ramp=pmRamp(ramp0),rimOn=pmBlackBody(G,ramp);let band=0,off=4,blk=SHB.on;if(cx&&typeof cx==='object'){if(cx.col)blk=0;band=cx.band||0;off=cx.off||4;cx=cx.c}const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W];
   for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const m=G.M[x+y*G.W];if(!m)continue;let col;
     if(keep&&keep[m])col=keep[m];
     else if(m==='K'){col='#000000';if(rimOn&&base>-9&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=warm?'#d06a50':'#806bb8'}
-    else{const R=ramp[m];if(!R)continue;if(dith&&dith[m]&&(x+y)%2){if(dith[m]===2)continue/* see-through: the ground shows between */;col='#000000'}else{let s=G.S[x+y*G.W]+base;const away=rx&&(x-cx)*rx<-off-(band?band*(PM_BAY[(x&3)+(y&3)*4]+.5)/16:0);if(away)s-=1;col=SHB.on&&(away||G.S[x+y*G.W]<2)?'#000000'/* shading.js */:s<0?R[0]:R[Math.min(3,s)]}}
+    else{const R=ramp[m];if(!R)continue;if(dith&&dith[m]&&(x+y)%2){if(dith[m]===2)continue/* see-through: the ground shows between */;col='#000000'}else{let s=G.S[x+y*G.W]+base;const away=rx&&(x-cx)*rx<-off-(band?band*(PM_BAY[(x&3)+(y&3)*4]+.5)/16:0);if(away)s-=1;col=blk&&(away||G.S[x+y*G.W]<2)?'#000000'/* shading.js */:s<0?R[0]:R[Math.min(3,s)]}}
     if(warm===2&&col!=='#000000')col='#ff3a3a'/* the hit: the whole body flashes red, outline stays black (warm 2 = hurt, part of every cache key) */;g.fillStyle=col;g.fillRect(mir?G.W-1-x:x,y,1,1)}
   return c}
 /* the facing: 0 S, 1 SE, 2 E, 3 NE, 4 N, and -1 SW, -2 W, -3 NW (drawn as SE, E, NE turned round) */
@@ -15954,7 +15958,7 @@ const DF_EYE='#ff0830'/* EYE_RED (render/eye-glow.js, built later) */,DF_COLS={'
 function dflyGrid(v,fr,bite){const q=DF_COLS[fr+'|'+bite];if(DF_SHEET.ready&&!DF.code&&q!=null)return DF_SHEET.G[v*5+q];/* DF.code: built from the parts (the bake, a before/after) */const k=v+'|'+fr+'|'+bite;let G=DF.g.get(k);if(!G){G=pmGrid(dflyParts(fr,bite),PM_ANG[v],40,40,20,24);DF.g.set(k,G)}return G}
 function dflyArt(v,mir,fr,bite,L){const k=v+'|'+mir+'|'+fr+'|'+bite+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(L.sw?'|'+L.sw.k:'')+(DF.code?'|c':'');let c=DF.c.get(k);if(c)return c;if(DF.c.size>600)DF.c.clear();
   /* a bug: near black all over (the ramp keeps it dark however lit), the rim only where a light reaches it */
-  c=pmLit(dflyGrid(v,fr,bite),monRamp(DF_RAMP,L.sw),L.base,mir?-L.rx:L.rx,L.ry,L.warm,20,{E:DF_EYE}/* red eyes, like the striders', to stand out on the green scum */,{w:1},mir);DF.c.set(k,c);return c}
+  c=pmLit(dflyGrid(v,fr,bite),monRamp(DF_RAMP,L.sw),L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:20,col:1/* a small bug: shaded in its colours */},{E:DF_EYE}/* red eyes, like the striders', to stand out on the green scum */,{w:1},mir);DF.c.set(k,c);return c}
 function drawDfly(e){if(e.bat)return drawEbat(e);if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDfly(e),TS*.6,1.8);if(NESA&&!drawDfly.k){drawDfly.k=1;try{nesKeep(()=>drawDfly(e))}finally{drawDfly.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
   const z=Math.round(e.z+(e.st==='aim'?0:Math.round(Math.sin(t*3+e.ph)*.6))),fr=e.fr0!=null?e.fr0/* held on one wing beat for a picture */:e.st==='aim'?0/* the bite's wind-up: wings raised, jaws open */:e.st==='dive'?2/* the strike: wings swept down */:e.st==='fall'?1:DF_BEAT[Math.floor(t*26+e.ph*7)&3],bite=e.st==='aim'||e.st==='dive'?1:0;
@@ -16991,7 +16995,7 @@ function limbRead(L){if(!Array.isArray(L))return[];const n=(v,a,b,f)=>isFinite(+
 const LIMB_ARM={still:[[0,.6,-.8],[.4,.05,-.9]],fore:[[.15,.45,-.9],[.55,-.15,-.75]],back:[[-.5,.4,-.75],[.15,.05,-1]],wind:[[-.3,.75,.6],[.15,.3,.95]],strike:[[.9,.4,.1],[1,-.2,-.1]],hold:[[.75,.65,0],[.7,-.75,-.1]]};
 const LIMB_STEP=[0,1,0,-1];/* the walk's four beats */
 /* the pose a creature is in: [the legs' step -1, 0, 1, or in the air its wings' beat; the arms' pose ('' as the legs step); 1 in the air] */
-function limbPose(e){return[e.air?Math.floor(t*7+(e.ph||0))&2?-1:1:e.mv||e.st==='rush'?LIMB_STEP[Math.floor(e.fr||0)&3]:0,e.st==='wind'?'wind':e.st==='rush'||e.def&&e.def.snake&&e.sT>t/* a snake spits with a bite: its jaws stay open as it goes */||e.st==='air'?'strike':e.st==='hold'?'hold':'',e.air?1:0]}
+function limbPose(e){return[e.air?Math.floor(t*7+(e.ph||0))&2?-1:1:e.mv||e.st==='rush'?LIMB_STEP[Math.floor(e.fr||0)&3]:0,e.def&&e.def.snake&&e.sT>t/* a snake's jaws, open as it spits and before it wraps round him */?'strike':e.st==='wind'?'wind':e.st==='rush'||e.st==='air'?'strike':e.st==='hold'?'hold':'',e.air?1:0]}
 /* legs keep up with the body: on one taller than LIMB_TALL art px they are drawn longer in proportion, and a little stouter, so a tall creature isn't
    left shuffling on a short one's feet. From LIMB_LONG up a pair walks with a knee (limbStride) */
 const LIMB_TALL=22,LIMB_LONG=7;
@@ -17205,7 +17209,8 @@ function snakeSwing(e,g){const N=e.sn,n=N.length,m=snakeFrom(e),p=N[m],K=n-1-m,s
   const w=e.st==='wind';if(w)e.wa=Math.atan2(P.y-p[1],P.x-p[0]);const f=e.k/ATKS.whip,u=w?Math.min(1,e.k/(ATK.tail.T*.8)):1;
   for(let i=m+1;i<n;i++){const q=(i-m)/K,o=w?-1:-1+2*clamp(f*(1+SNW.lag)-SNW.lag*q,0,1),a0=e.sA[i-m-1],a=a0+angW(e.wa+s*SNW.arc*o-a0)*u*Math.min(1,q*2.2);N[i][0]=N[i-1][0]+Math.cos(a)*g;N[i][1]=N[i-1][1]+Math.sin(a)*g}}
 // ---- it constricts (a grab, creatures/grab.js): the head goes round and up him and the body after it, in rings, until he shakes free or is squeezed to death
-const SNC={T:.8/* s to wind on */,high:24/* art px up him */,shake:9/* swings of the stick to be free */};
+const SNC={T:.8/* s to wind on */,high:24/* art px up him */,shake:9/* swings of the stick to be free */,
+  tell:1/* s: how long it gathers itself first */,aim:.2/* the last of it, s: its line is set, so a step aside gets clear */,back:1/* tiles its head draws back */,fold:.45/* of its length that folds up */,bends:1.5,wide:1.1/* tiles to a side, at most */,face:2/* times the damage a blow to its head does */};
 /* the ring it makes, art px from his middle: wide enough that its sides lie clear of him; a short one winds a little closer */
 const snakeRing=S=>clamp(S.len/6.4,9+S.w*.5,13+S.w*.5),snakeWraps=e=>{if(!e.def.snake)return false;const S=snakeOf(e.def);return S.len>(9+S.w*.5)*6.5};
 function snakeCoil(e,dt){const S=snakeOf(e.def),r0=snakeRing(S),r=r0-(t-(e.bk||-9)<.25?Math.max(1,S.w*.1):0),turn=6.283*r0,up=S.w*.8;
@@ -17213,12 +17218,22 @@ function snakeCoil(e,dt){const S=snakeOf(e.def),r0=snakeRing(S),r=r0-(t-(e.bk||-
   const L=e.cT*r0;e.cL=Math.min(L,e.cL+dt*L/SNC.T);e.cP=s=>{const a=e.cA+e.sd*s/r0;return[P.x+Math.cos(a)*r/16,P.y+Math.sin(a)*r/16,Math.max(0,s/turn*up)]};const q=e.cP(e.cL);e.x=q[0];e.y=q[1];e.z=q[2];e.h=e.cL<L?e.cA+e.sd*(e.cL/r0+1.571):Math.atan2(P.y-e.y,P.x-e.x)}
 /* where a part of it is drawn in the order of things while it is round him: all that is on the near side of him in front of him, all on the far side behind, the higher ring over the lower */
 const snakeRow=(e,x,y,z,head)=>{const r=depthRow(x,y);if(e.st!=='hold'||!e.cP||Math.hypot(x-P.x,y-P.y)>3)return r;const p=depthRow(P.x,P.y);return(head||r>=p-.12?Math.max(r,p+.3):Math.min(r,p-.3))+Math.max(0,z)*.004};
+/* the tell before it: its head draws back and sways, the front of it folds up into an S behind, tighter and tighter, and its jaws open; then it springs */
+const snakeGathers=e=>e.st==='wind'&&e.at==='grab'&&snakeWraps(e);
+function snakeGather(e,dt,toP){if(e.k<e.T-SNC.aim)e.h=toP;if(e.k>e.T*.45)e.sT=t+.05;const G=e.sG||(e.sG={x:e.x,y:e.y}),u=Math.min(1,Math.ceil(e.k/e.T*5)/4)/* in steps */,sw=[0,.22,0,-.22][Math.floor(e.k*8)&3]*(e.k<e.T-SNC.aim?1:0),c=Math.cos(e.h),s=Math.sin(e.h);
+  const vx=(G.x-c*SNC.back*u-s*sw-e.x)*14,vy=(G.y-s*SNC.back*u+c*sw-e.y)*14;protoStep(e,vx,vy,Math.min(dt,1/14));e.mv=0}
+function snakeFold(e,S,g){const N=e.sn,n=N.length,m=clamp(Math.round(Math.min(S.len*SNC.fold,80)/S.gap),3,n-2),G=e.sG;if(!G)return;if(!G.n)G.n=N.slice(0,m+1).map(p=>[p[0],p[1]]);
+  const H=N[0],B=N[m],dx=B[0]-H[0],dy=B[1]-H[1],D=Math.hypot(dx,dy)||.01,A=Math.min(SNC.wide,D/(Math.PI*SNC.bends)*Math.sqrt(Math.max(0,m*g/D-1)))*(e.sd||1),u=Math.min(1,e.k/(e.T*.6));
+  for(let i=1;i<m;i++){const f=i/m,w=A*Math.sin(f*6.283*SNC.bends),x=H[0]+dx*f-dy/D*w,y=H[1]+dy*f+dx/D*w;N[i][0]=G.n[i][0]+(x-G.n[i][0])*u;N[i][1]=G.n[i][1]+(y-G.n[i][1])*u}}
+/* its head, the weak spot: [x, y, r, how many times the damage] */
+const snakeFace=e=>[e.x,e.y-Math.min(.8,protoTall(e.def)/64)-(e.z||0)/16,e.r,SNC.face];
 // ---- where it lies: e.sn points, SNK gap apart, each drawn along by the one before
 function snakeTick(e,dt){const S=snakeOf(e.def),n=Math.max(3,Math.ceil(S.len/S.gap)+1),g=S.gap/16;let N=e.sn;
   if(!N||N.length!==n||Math.hypot(N[0][0]-e.x,N[0][1]-e.y)>3){N=e.sn=[];const c=Math.cos(e.h),s=Math.sin(e.h);for(let i=0;i<n;i++)N.push([e.x-c*g*i,e.y-s*g*i,e.z||0]);e.snT=1}
   N[0][0]=e.x;N[0][1]=e.y;N[0][2]=e.z||0;
-  const sw=(e.st==='whip'||e.st==='wind'&&e.at==='tail')&&snakeLong(e);if(!sw)e.sA=null;
+  const sw=(e.st==='whip'||e.st==='wind'&&e.at==='tail')&&snakeLong(e);if(!sw)e.sA=null;const gt=snakeGathers(e);if(!gt)e.sG=null;
   if(sw)snakeSwing(e,g);
+  else if(gt)snakeFold(e,S,g);
   else if(e.st==='whip'){/* a short one: swung round after the head, the end of it lagging */for(let i=1;i<n;i++){const r=g*i,a=e.h+Math.PI-(e.wd||1)*Math.min(1.1,r*.3);N[i][0]=e.x+Math.cos(a)*r;N[i][1]=e.y+Math.sin(a)*r;N[i][2]=e.z||0}}
   else{let i=1;if(e.st==='hold'&&e.cP)for(;i<n&&e.cL-i*S.gap>0;i++)N[i]=e.cP(e.cL-i*S.gap);else e.cA=e.cP=null;for(;i<n;i++){const a=N[i-1],b=N[i],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||.001;if(d>g){const x=a[0]+dx/d*g,y=a[1]+dy/d*g;if(!isSolid(Math.floor(x),Math.floor(y))||isSolid(Math.floor(b[0]),Math.floor(b[1]))||d>g*2.5){b[0]=x;b[1]=y}}b[2]+=(a[2]-b[2])*Math.min(1,dt*9)}}
   if((e.snT=(e.snT||0)+dt)<1/SNK.fps)return;e.snT=0;snakeRise(e);if(e.mv||e.air)e.snW=(e.snW||0)+.75;
@@ -17324,7 +17339,7 @@ const atkKids=e=>protos.filter(o=>o.mom===e&&o.st!=='die').length;
 function atkPick(e,d){const L=e.def.atk.filter(k=>k!=='summon'||atkKids(e)<ATKS.kids-1),M=L.length>1?L.filter(k=>k!==e.was):L,w=M.map(k=>(atkIn(e,k,d)?1:3)*(k==='summon'?.5:1));let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<M.length;i++)if((r-=w[i])<=0)return M[i];return M[0]||null}
 /* ready: into place for it, then the wind-up */
 function atkSeek(e,dt,d,toP,walk,V,px,py,stay){if(!e.want||(e.wT-=dt)<=0){e.want=atkPick(e,d);e.wT=ATKS.late}if(!e.want){e.cd=.5;return}const o=atkIn(e,e.want,d);
-  if(!o){e.at=e.was=e.want;e.want=null;e.T=ATK[e.at].T;e.st='wind';e.k=0;e.hit=0;if(e.at==='charge'||e.at==='slam')sfx('hgroan');return}
+  if(!o){e.at=e.was=e.want;e.want=null;e.T=ATK[e.at].T;e.st='wind';e.k=0;e.hit=0;if(snakeGathers(e)){e.T=SNC.tell;sfx('gmspot')}if(e.at==='charge'||e.at==='slam')sfx('hgroan');return}
   if(stay){e.want=null;e.cd=.25}else if(e.want==='tail'&&snakeLong(e)){/* round him, so the rest of it comes to lie by him */const q=clamp((d-Math.max(e.r+.8,snakeEnd(e)*.55))*1.2,-1,1);if(walk(px*q-py*e.sd,py*q+px*e.sd,V))e.sd=-e.sd}else if(o>0)walk(px,py,V);else walk(-px-py*.5*e.sd,-py+px*.5*e.sd,V);e.h=toP}
 /* the wind-up is over */
 function atkGo(e,toP,d,V,to,lunge){const A=e.at,rest=()=>{e.cd=rnd(.9,1.7);to('rec')};
@@ -17333,7 +17348,7 @@ function atkGo(e,toP,d,V,to,lunge){const A=e.at,rest=()=>{e.cd=rnd(.9,1.7);to('r
   else if(A==='tail'){to('whip');if(!snakeLong(e))e.wa=e.h;e.wd=e.sd;sfx('whoosh')}
   else if(A==='slam')to('slam');
   else if(A==='summon'){for(let i=0;i<2&&atkKids(e)<ATKS.kids;i++)atkKid(e,i);sfx('squeal');rest()}
-  else{lunge(A==='charge'?Math.max(6,V*3):Math.max(6,V*2.6),toP);e.T=A==='charge'?1.5:A==='bite'?.2:.28;to('rush');sfx(A==='charge'?'rumble':'whoosh')}}
+  else{lunge(A==='charge'?Math.max(6,V*3):Math.max(6,V*2.6),toP);e.T=A==='charge'?1.5:A==='bite'?.2:.28+(snakeWraps(e)?SNC.back/Math.max(6,V*2.6):0);to('rush');sfx(A==='charge'?'rumble':'whoosh')}}
 /* a small one of itself: a biter with a fifth of its life, that calls up none of its own */
 function atkKid(e,i){const D=e.def,k={...D,id:D.id+'~k',big:Math.max(.5,(D.big||1)*.5),hp:Math.max(1,Math.round(D.hp/5)),dmg:Math.max(.5,D.dmg/2),sp:D.sp*1.2,beh:'swarm',atk:[]};
   for(let q=0;q<8;q++){const a=e.h+Math.PI/2*(i?1:-1)+rnd(-.5,.5)+q*.8,x=e.x+Math.cos(a)*(e.r+.7),y=e.y+Math.sin(a)*(e.r+.7);if(isSolid(Math.floor(x),Math.floor(y)))continue;const o=protoSpawn(k,x,y);o.mom=e;o.terr=e.terr;o.on=1;o.harmless=e.harmless;burst(x,y,10,'#7c3a5a',3);return o}}
@@ -17432,7 +17447,7 @@ function packMove(e,dt,step){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||.0
 // They are kept in this browser's map editor database ('meta', key 'protos'); a def is plain JSON, pictures and all, so a map can carry one.
 piece('prototype',{kind:'creature',bug:'proto',ord:9,qord:9,label:'Prototype creature (made from a picture)',nostudio:'made from a picture in the monster arena, where it stands beside the player',drawnBy:'drawProto via protoQueue (creatures/proto.js)',
   queue:vis=>protoQueue(vis),
-  foe:{list:()=>protos,live:e=>e.st!=='die',at:e=>{const p=[e.x,e.y-Math.min(.8,protoTall(e.def)/64)-(e.z||0)/16];return e.def.snake?snakeNear(e,...p):p},hurt:(e,d,bomb)=>hurtProto(e,d,bomb),r:e=>e.r,splash:[.4,-.2,.8,.5],update:dt=>protoUpdate(dt)}});
+  foe:{list:()=>protos,live:e=>e.st!=='die',at:e=>{const p=[e.x,e.y-Math.min(.8,protoTall(e.def)/64)-(e.z||0)/16];return e.def.snake?snakeNear(e,...p):p},weak:e=>e.def.snake?snakeFace(e):null,hurt:(e,d,bomb)=>hurtProto(e,d,bomb),r:e=>e.r,splash:[.4,-.2,.8,.5],update:dt=>protoUpdate(dt)}});
 let protos=[],prShots=[];
 const PR_ROWS=['S','SE','E','NE','N'],PR_VIEW={S:'front',SE:'front, turned',E:'side',NE:'back, turned',N:'back'};
 /* the ways it can move, after the creatures that have them. z: how high it flies, art px */
@@ -17573,7 +17588,7 @@ function protoUpdate(dt){
     if(e.st==='rec'||e.st==='stun'){if(e.k>(e.st==='stun'?1.2:.55)){to('go');e.at=null}}
     else if(e.st==='whip'||e.st==='slam')atkTick(e,dt,to);
     else if(e.st==='lurk'){if(d<3.4&&see&&awake){sfx('skit');lunge(Math.max(8,V*2.5),toP);e.h=toP;to('rush');e.T=.4}}
-    else if(e.st==='wind'){/* the tell: it stops dead, shivering, facing you */e.h=toP;if(e.k>=e.T){if(e.at)atkGo(e,toP,d,V,to,lunge);else if(B==='shoot'){spitThrow(e,toP);sfx('whoosh');e.cd=rnd(1.4,2.2);to('rec')}
+    else if(e.st==='wind'){/* the tell: it stops dead, shivering, facing you */const cg=snakeGathers(e);if(cg)snakeGather(e,dt,toP);else e.h=toP;if(e.k>=e.T){if(e.at)atkGo(e,cg?e.h:toP,d,V,to,lunge);else if(B==='shoot'){spitThrow(e,toP);sfx('whoosh');e.cd=rnd(1.4,2.2);to('rec')}
         else if(B==='hop'){const l=Math.min(d,1.5+V);e.hx=[e.x,e.y,e.x+Math.cos(toP)*l,e.y+Math.sin(toP)*l];to('air');sfx('skit')}
         else{lunge(B==='charge'?Math.max(6,V*3):B==='fly'?Math.max(9,V*3.2):Math.max(5,V*2.6),toP);e.T=B==='charge'?1.5:B==='fly'?.5:.26;to('rush');sfx(B==='charge'?'rumble':'whoosh')}}}
     else if(e.st==='rush'){/* the lunge, the charge, the dive: straight, along the line it took */const w=protoStep(e,e.ux,e.uy,dt),h=protoHit(e);
@@ -18130,7 +18145,7 @@ function skullLarvaTick(dt){for(const m of mites){if(!m.larva||m.dead||!m.spr)co
   if(f>=1){m.spr=null;m.z=0;if(CRY&&CRY.dr)CRY.dr.push({x:m.x,y:m.y,b:t});if(Math.random()<.3)sfx('squish')}}}
 /* a larva: a segmented grub, its head end fattest, wriggling as it swims; lit like the ghouls (dark past your torch) */
 function drawLarva(m){if(NESA&&!drawLarva.k){drawLarva.k=1;try{nesKeep(()=>drawLarva(m))}finally{drawLarva.k=0}return}/* nes: kept as drawn, the ghouls' lavender, like the head */const u=Math.max(1,Math.round(TS/16)),S=v=>Math.round(v/u)*u,dT=Math.hypot(LX-m.x,LY-m.y),tc=sightClr(P.x,P.y,m.x,m.y)?Math.max(0,1-dT/9.5)*.5:0,lw=(typeof worbLight==='function'?worbLight(m.x,m.y,m):null),I=Math.max(tc,lw&&lw.base>-9?.1:0),
-    b=UNLIT?0:I>.22?0:I>.09?-1:I>.025?-2:-9,RP=['#4a4a52','#b4b4bc','#f4f4f8','#ffffff']/* white grubs: they read against the dark water */,col=st=>{const s=st+b;return s<0||b<=-9||SHB.on&&!st?'#000000':RP[Math.min(3,s)]},a=m.h||0,ca=Math.cos(a),sa=Math.sin(a),z=(m.z||0)*TS,ph=t*14+(m.ph||0),x0=X(m.x),y0=Y(m.y)-z;
+    b=UNLIT?0:I>.22?0:I>.09?-1:I>.025?-2:-9,RP=['#4a4a52','#b4b4bc','#f4f4f8','#ffffff']/* white grubs: they read against the dark water */,col=st=>{const s=st+b;return s<0||b<=-9?'#000000':RP[Math.min(3,s)]},a=m.h||0,ca=Math.cos(a),sa=Math.sin(a),z=(m.z||0)*TS,ph=t*14+(m.ph||0),x0=X(m.x),y0=Y(m.y)-z;
   if(!m.spr){/* a ring on the water where it swims */ctx.fillStyle='rgba(150,170,190,.18)';ctx.fillRect(S(x0-5*u),S(y0+2*u),S(10*u),u)}
   const seg=[[0,3.4],[3.4,3.1],[6.4,2.6],[8.9,2],[10.7,1.3]];/* about half his width, a third of his height long *//* along the body from the head (px back), radius */
   /* each segment a round bump: rows of pixels, an outline, the top lit, the underside dark, a crease between bumps */
@@ -20648,19 +20663,22 @@ function arenaGone(id){if(ARN.sel&&ARN.sel.id===id){clearTimeout(ARN.kT);ARN.sel
 function arenaThumbs(el){for(const c of el.querySelectorAll('canvas[data-th]')){const d=(PRL||[]).find(q=>q.id===c.dataset.th),sp=d&&protoSprite(d);if(!sp)continue;const a=protoArt(sp,0,1,{base:0,rx:0,ry:0,warm:0,sw:monSwap(d.col)},[0,'',0]),k=Math.min(1,38/Math.max(a.width,a.height)),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(a,Math.round(20-a.width*k/2),Math.round(39-a.height*k),Math.round(a.width*k),Math.round(a.height*k))}}
 const arenaSlot0=()=>ARN.sel.view==='side'?'E':'S';
 /* the sliders: key, name, low, high, step, what it reads */
-const ARN_SL=[['big','Whole size',.5,5,.25,v=>{const d=ARN.sel,k=d?protoScale(d):v;return+k.toFixed(2)+'×'+(k<v?' (most)':'')}],['tall','Body height',10,110,1,v=>(v/31).toFixed(1)+'× Worb'],['hp','Life',1,300,1,v=>Math.ceil(v/swordDmg())+(v>swordDmg()?' sword hits':' sword hit')],['dmg','Damage',.5,8,.5,v=>v+' of '+P.max],['sp','Speed',.5,9,.1,v=>v+(v<3?' slow':v<5?' steady':' fast')],['cut','Background',0,1,.05,v=>v?'cut '+Math.round(v*100)+'%':'keep all']];
+const ARN_SL=[['big','Whole size',.25,5,.05,v=>{const d=ARN.sel,k=d?protoScale(d):v;return+k.toFixed(2)+'×'+(k<v?' (most)':'')}],['tall','Body height',10,110,1,v=>(v/31).toFixed(1)+'× Worb'],['hp','Life',1,300,1,v=>Math.ceil(v/swordDmg())+(v>swordDmg()?' sword hits':' sword hit')],['dmg','Damage',.5,8,.5,v=>v+' of '+P.max],['sp','Speed',.5,9,.1,v=>v+(v<3?' slow':v<5?' steady':' fast')],['cut','Background',0,1,.05,v=>v?'cut '+Math.round(v*100)+'%':'keep all']];
+/* one of them, for d */
+const arenaSl=d=>([k,n,a,b,s,f])=>`<label class="sl"><span>${n}</span><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}" value="${d[k]==null?1:d[k]}"><i data-o="${k}">${f(d[k]==null?1:d[k])}</i></label>`;
 function arenaMake(){const d=ARN.sel,s0=arenaSlot0(),G=d.game;return`<div class="row"><button data-a="back">‹ All</button><input type="text" data-f="name" value="${edEsc(d.name)}" maxlength="40" class="grow" style="min-width:0"></div>
   <canvas id="arnC" width="300" height="130"></canvas>
   ${d.balls||G||d.sheet?'':`<label class="row">The picture shows its <select data-f="view"><option value="front"${d.view==='front'?' selected':''}>front</option><option value="side"${d.view==='side'?' selected':''}>side, facing right</option></select></label>
   <div class="row"><button data-a="pic" data-v="${s0}" class="go">${d.img[s0]?'Change picture…':'Upload a picture…'}</button>${d.img[s0]?`<button data-a="flip" data-v="${s0}">Flip it</button>`:''}</div>
   <p class="note">One picture is enough. ${d.view==='side'?'Facing left? Press Flip it.':'It gets turned for the other directions.'} Best: the whole creature on a plain or see-through background.</p>
   <details${ARN.more?' open':''} data-d="more"><summary>More angles (optional)</summary><p class="note">Click a box to give that angle its own picture, facing right. Click a filled one to remove it.</p><div class="pics">${PR_ROWS.map(k=>`<button data-a="slot" data-v="${k}">${d.img[k]?`<img src="${d.img[k]}" alt="">`:'<span>+</span>'}${PR_VIEW[k]}</button>`).join('')}</div></details>`}
+  ${d.sheet?'':[ARN_SL[0]].map(arenaSl(d)).join('')+'<p class="note">Shrinks or grows all of it at once.</p>'}
   ${d.sheet?'':arenaBalls(d)}
   ${arenaCols(d.col,arenaColsOf(d))}
   ${d.sheet?'':arenaLimbs(d,s0)}
   ${arenaSnake(d)}
   ${arenaSheet(d)}
-  ${ARN_SL.filter(q=>d.sheet?!/^(big|tall|cut)$/.test(q[0]):d.balls?q[0]!=='cut'&&q[0]!=='tall':!G||q[0]!=='cut').map(([k,n,a,b,s,f])=>`<label class="sl"><span>${n}</span><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}" value="${d[k]==null?1:d[k]}"><i data-o="${k}">${f(d[k]==null?1:d[k])}</i></label>`).join('')}
+  ${ARN_SL.filter(q=>q[0]!=='big'&&(d.sheet?!/^(tall|cut)$/.test(q[0]):d.balls?q[0]!=='cut'&&q[0]!=='tall':!G||q[0]!=='cut')).map(arenaSl(d)).join('')}
   <label class="row">Gets about <select data-f="way">${Object.keys(PR_WAY).map(k=>`<option value="${k}"${protoWay(d)===k?' selected':''}>${PR_WAY[k][0].toLowerCase()}</option>`).join('')}</select></label><p class="note">${PR_WAY[protoWay(d)][1]}. Wings are up to you either way.</p>
   <label class="row">Moves like a <select data-f="beh">${Object.keys(PRB).map(k=>`<option value="${k}"${d.beh===k?' selected':''}>${PRB[k].nm}</option>`).join('')}</select></label><p class="note" id="arnD">${PRB[d.beh].d}</p>
   ${arenaAtk(d)}

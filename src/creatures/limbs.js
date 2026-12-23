@@ -22,7 +22,7 @@ function limbRead(L){if(!Array.isArray(L))return[];const n=(v,a,b,f)=>isFinite(+
 const LIMB_ARM={still:[[0,.6,-.8],[.4,.05,-.9]],fore:[[.15,.45,-.9],[.55,-.15,-.75]],back:[[-.5,.4,-.75],[.15,.05,-1]],wind:[[-.3,.75,.6],[.15,.3,.95]],strike:[[.9,.4,.1],[1,-.2,-.1]],hold:[[.75,.65,0],[.7,-.75,-.1]]};
 const LIMB_STEP=[0,1,0,-1];/* the walk's four beats */
 /* the pose a creature is in: [the legs' step -1, 0, 1, or in the air its wings' beat; the arms' pose ('' as the legs step); 1 in the air] */
-function limbPose(e){return[e.air?Math.floor(t*7+(e.ph||0))&2?-1:1:e.mv||e.st==='rush'?LIMB_STEP[Math.floor(e.fr||0)&3]:0,e.st==='wind'?'wind':e.st==='rush'||e.def&&e.def.snake&&e.sT>t/* a snake spits with a bite: its jaws stay open as it goes */||e.st==='air'?'strike':e.st==='hold'?'hold':'',e.air?1:0]}
+function limbPose(e){return[e.air?Math.floor(t*7+(e.ph||0))&2?-1:1:e.mv||e.st==='rush'?LIMB_STEP[Math.floor(e.fr||0)&3]:0,e.def&&e.def.snake&&e.sT>t/* a snake's jaws, open as it spits and before it wraps round him */?'strike':e.st==='wind'?'wind':e.st==='rush'||e.st==='air'?'strike':e.st==='hold'?'hold':'',e.air?1:0]}
 /* legs keep up with the body: on one taller than LIMB_TALL art px they are drawn longer in proportion, and a little stouter, so a tall creature isn't
    left shuffling on a short one's feet. From LIMB_LONG up a pair walks with a knee (limbStride) */
 const LIMB_TALL=22,LIMB_LONG=7;
