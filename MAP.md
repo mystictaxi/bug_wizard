@@ -229,7 +229,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/update.js` | 131 | update |
 | `core/update-player.js` | 22 | updFloor, updGait |
 | `creatures/creatures-update.js` | 95 | updMites, updFoes, updCents |
-| `creatures/crowd.js` | 15 | CROWD, crowdBodies, crowdApart |
+| `creatures/crowd.js` | 17 | CROWD, crowdBodies, crowdApart |
 | `fx/flame-jets.js` | 18 | JET_CARRY |
 | `render/draw-helpers.js` | 20 | X, legs, drawFireOverWalls, wadeRing, ringY, wadeCut, pWaterY |
 | `render/cam-zoom.js` | 43 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, HUD_W, viewRect, viewPanels, zoomOut |
@@ -361,7 +361,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/bugs/ant.js` | 5 | hov |
 | `creatures/bugs/ember_moth.js` | 5 | — |
 | `creatures/bugs/millipede.js` | 30 | MSPR, milliSprite, MIL_PURP, MIL_LEGP, milliTone, bodyRows, drawMilli |
-| `creatures/bugs/forest-centipede.js` | 64 | GMIL, gmilliMake, gmilliPlace, gmilliTurn, gmilliBody, gmilliVol, gmilliCrawl, gmilliStep, GMSPR, gmilliSprite |
+| `creatures/bugs/forest-centipede.js` | 69 | GMIL, gmilliMake, gmilliPlace, gmilliTurn, gmilliSegs, gmilliBody, gmilliVol, gmilliCrawl, gmilliStep, GMSPR, gmilliSprite |
 | `creatures/bugs/grasshopper.js` | 102 | GHOP, ghopOk, ghopClear, ghopAim, ghopStep, GHSPR, GH_ROWS, ghopSprite, GH_KEEP, ghopTone, ghopDraw |
 | `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |
 | `creatures/shared.js` | 13 | — |
