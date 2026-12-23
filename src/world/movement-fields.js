@@ -1,3 +1,5 @@
+/* his body on the ground, the radius walls, trunks, rocks and creatures push (Gage, Dec 22: about as wide as he is drawn, 1.5 tiles across; .3 let him sink into things) */
+const PBODY=.75;
 // ---------- elevation: 0 floor, 1 cliff face / stairs row, 2 raised platform ----------
 const canStep=(a,b)=>{if(PMBK.me){const r=pmBackOk(a,b);if(r>=0)return r>0}/* him, behind a painted plateau (painted-heights.js) */return canStep0(a,b)},canStep0=(a,b)=>(a===b||!lvl||stair[a]||stair[b]||(lvl[b]===lvl[a])||(lvl[b]<lvl[a]&&(lvl[a]!==2||(railGap&&railGap[a]))))&&(!LDG||a===b||ldgOk(a,b)>0)/* the forest's ledges (src/world/ledges.js) */;
 function heightBlock(o,ox,oy){if(!lvl)return false;PMBK.me=o===P;try{return heightBlock0(o,ox,oy)}finally{PMBK.me=0}}
