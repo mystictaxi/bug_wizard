@@ -43,9 +43,9 @@ function ghoulPose(g,vi){const side=vi===2,T=t+(g.ph??(g.ph=Math.random()*6.283)
   else if(st==='die'){/* reaching up, jaw wide, shuddering as it goes down */Q.arms='up';Q.jo=2;Q.hy=-1;Q.tx=shk();Q.ay=side?-6:-2;Q.ax=side?-3:-1;if(side){Q.lx=-2;Q.hx=-1}}
   if(g.flash>0&&st!=='die'){/* stung by the flame: the head snaps back */Q.jo=2;if(side)Q.hx-=2;else Q.hy-=1}
   return Q}
-function ghoulArt(vi,base,rx,ry,warm,ox=0,sw=null){const k=vi+'|'+base+'|'+rx+'|'+ry+'|'+warm+'|'+ox+(sw?'|'+sw.k:''),RA=monRamp(GHOUL.ramp,sw);let cv=GHOUL.c.get(k);if(cv)return cv;const G=GHOUL.v[vi],H=G.length,W2=G[0].length;cv=document.createElement('canvas');cv.width=W2;cv.height=H;const g=cv.getContext('2d'),at=(x,y)=>x<0||y<0||x>=W2||y>=H?'.':G[y][x];
+function ghoulArt(vi,base,rx,ry,warm,ox=0,sw=null){const k=vi+'|'+base+'|'+rx+'|'+ry+'|'+warm+'|'+ox+(sw?'|'+sw.k:''),RA=monRamp(GHOUL.ramp,sw);let cv=GHOUL.c.get(k);if(cv)return cv;const G=GHOUL.v[vi],H=G.length,W2=G[0].length;cv=document.createElement('canvas');cv.width=W2;cv.height=H;const g=cv.getContext('2d'),at=(x,y)=>x<0||y<0||x>=W2||y>=H?'.':G[y][x],rimOn=pmBlackBody({M:G.join('').split('').map(ch=>ch==='.'||ch==='K'||!GHOUL.key[ch]?'':GHOUL.key[ch][0])},RA);
   for(let y=0;y<H;y++)for(let x=0;x<W2;x++){const ch=G[y][x];if(ch==='.')continue;let c;
-    if(ch==='K'){c='#000000';if(base>-9&&(rx||ry)&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?'#d06a50':'#806bb8'/* the rim: the outline toward the light */}
+    if(ch==='K'){c='#000000';if(rimOn&&base>-9&&(rx||ry)&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?'#d06a50':'#806bb8'/* the rim, only on a black body (Dec 23) */}
     else{const[m,st]=GHOUL.key[ch];let s=st+base;if(rx&&(x+ox-GHOUL.cx)*rx<-3)s-=1;/* the side away from the light */c=s<0?'#000000':RA[m][Math.min(3,s)]}
     g.fillStyle=c;g.fillRect(x,y,1,1)}
   GHOUL.c.set(k,cv);return cv}
