@@ -226,6 +226,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/update.js` | 131 | update |
 | `core/update-player.js` | 22 | updFloor, updGait |
 | `creatures/creatures-update.js` | 95 | updMites, updFoes, updCents |
+| `creatures/crowd.js` | 16 | CROWD, crowdBodies, crowdApart |
 | `fx/flame-jets.js` | 18 | JET_CARRY |
 | `render/draw-helpers.js` | 20 | X, legs, drawFireOverWalls, wadeRing, ringY, wadeCut, pWaterY |
 | `render/cam-zoom.js` | 43 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, HUD_W, viewRect, viewPanels, zoomOut |

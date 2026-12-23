@@ -3,7 +3,7 @@
 // is a big bare skull like a ghoul's: black sockets with a red eye sunk in each, a row of teeth, and a dragonfly's jaws hanging off it.
 // It perches on the stone railing at the top of the old tower in the mud, at your level up there, and leaves it to rake the plank path.
 piece('dragonfly_boss',{kind:'boss',bug:'dfb',ord:3,qord:4,place:{bog:()=>dfbPlace()},queue:v=>dfbQueue(v),
-  foe:{list:()=>dfbs,live:e=>dfbLive(e),at:e=>dfbAt(e),hurt:(e,d,bomb)=>hurtDfb(e,d,bomb),r:()=>DFA.R,update:dt=>dfbUpdate(dt)},
+  foe:{air:true,list:()=>dfbs,live:e=>dfbLive(e),at:e=>dfbAt(e),hurt:(e,d,bomb)=>hurtDfb(e,d,bomb),r:()=>DFA.R,update:dt=>dfbUpdate(dt)},
   label:'Great dragonfly',nostudio:'checked in tools/capture (dragonfly-fight.json): too big for the studio stage',drawnBy:'drawDfb via bogFoeQueue (creatures/bugs/dragonfly-boss.js)'});
 let dfbs=[];const DFA_PZ=46/* the perch pose's feet below its middle, art px (DFA.PZ) */;
 const DFB={S:2,HS:3.1/* the skull: big, a ghoul's head on a bug *//* its parts against the small dragonfly's */,Z:50/* hovering: its dangling legs clear of the ground, art px */,c:new Map(),g:new Map()};

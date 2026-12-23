@@ -76,6 +76,7 @@ player/exhaustion.js
 core/update.js
 core/update-player.js
 creatures/creatures-update.js
+creatures/crowd.js
 fx/flame-jets.js
 render/draw-helpers.js
 render/cam-zoom.js

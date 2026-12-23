@@ -5,7 +5,7 @@
 // zip away. Few hits kill one; it drops out of the air. Unlike the other bugs: a blue body that shows on the dark bog,
 // pale lavender wings and red eyes (as the striders') that stand out against the algae; black outline, a small torch rim.
 piece('dragonfly',{kind:'bug',bug:'dfly',ord:1,qord:2,place:{bog:()=>dflyPlace()},queue:v=>dflyQueue(v),
-  foe:{list:()=>dflies,live:e=>dflyLive(e),at:e=>dflyAt(e),hurt:(e,d)=>hurtDfly(e,d),r:()=>.35,update:dt=>dflyUpdate(dt)},
+  foe:{air:true,list:()=>dflies,live:e=>dflyLive(e),at:e=>dflyAt(e),hurt:(e,d)=>hurtDfly(e,d),r:()=>.35,update:dt=>dflyUpdate(dt)},
   label:'Dragonfly',studio:['dfly'],drawnBy:'drawDfly via bogFoeQueue (creatures/bugs/dragonfly.js)'});
 let dflies=[];
 const DF={...CR.dragonfly,c:new Map(),g:new Map()};
