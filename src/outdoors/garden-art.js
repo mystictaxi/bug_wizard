@@ -183,16 +183,16 @@ function gRockArt(Rk){if(Rk.art)return Rk.art;const g=Rk._ag||(Rk._ag=gRockGen(R
 function* gRockGen(Rk){const rn=gRng(Rk.sd),fw=Rk.w*16,fd=Rk.d*16,type=Rk.type||'tall';
   // a standing stone: a thick slab with flat-ish faces and worn round edges, tapering a little, its top rounded or slanting, some leaning;
   // blue-grey stone spotted with round lichen rosettes, a few small stones at its foot
-  let h=type==='flat'?9+rn()*6:type==='low'?16+rn()*10:type==='stout'?36+rn()*16:type==='lean'?50+rn()*20:56+rn()*26,rx0=fw*(type==='flat'||type==='low'?.46:type==='stout'?.44:.36)+rn()*3,ry0=Math.max(5,fd*(type==='flat'||type==='low'?.42:.32+rn()*.12)),ex=2.4+rn()*1.6,
+  let h=type==='seat'?8+rn()*2/* low and flat-topped, to sit on (seats.js) */:type==='flat'?9+rn()*6:type==='low'?16+rn()*10:type==='stout'?36+rn()*16:type==='lean'?50+rn()*20:56+rn()*26,rx0=fw*(type==='flat'||type==='low'||type==='seat'?.46:type==='stout'?.44:.36)+rn()*3,ry0=Math.max(5,fd*(type==='seat'?.36:type==='flat'||type==='low'?.42:.32+rn()*.12)),ex=2.4+rn()*1.6,
     lx=(rn()-.5)*.14+(type==='lean'?(rn()<.5?-1:1)*(.22+rn()*.14):0),ly=(rn()-.5)*.08,tp=.08+rn()*.22,ts=(rn()-.5)*.7,rot=(rn()-.5)*.5,ph=rn()*6,swell=rn()*.18;
   let fm=-1;if(type==='tall'||type==='lean'){fm=rn()<.5?0:3;/* only the broad slab and the squat block: no skinny pillars or wedges */const F=[[.46,.26,.08,.4,.85],[.27,.3,.04,.12,1.1],[.38,.3,.28,1.2,.9],[.46,.4,.2,.12,.62]][fm];// tall stones come in forms: a thin broad slab, a narrow pillar, a wedge with a steep sheared top, a squat block
     rx0=fw*F[0]*(.88+rn()*.24)+rn()*3;ry0=Math.max(5,fd*F[1]*(.85+rn()*.3)+2);tp=F[2]+(rn()-.5)*.08;ts=(rn()<.5?-1:1)*F[3]*(.7+rn()*.5);h*=F[4]*(.85+rn()*.3)}
-  if(Rk.w>2&&!(type==='tall'||type==='lean'))h*=1+(Rk.w-2)*.32;h=Math.min(h,rx0*2.6);/* never taller than about 1.3x its width: no skinny stones *//* bigger footprint, bigger stone */
+  if(Rk.w>2&&!(type==='tall'||type==='lean'||type==='seat'))h*=1+(Rk.w-2)*.32;h=Math.min(h,rx0*2.6);/* never taller than about 1.3x its width: no skinny stones *//* bigger footprint, bigger stone */
   const W0=Math.ceil(fw+Math.abs(lx)*h+44),H0=Math.ceil(fd+h*1.1+20),cx=W0/2-lx*h*.5,cy=H0-8-fd/2,N=W0*H0,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data;
   const Z=new Float32Array(N).fill(-1e9),V=new Float32Array(N),U=new Float32Array(N),HZ=new Float32Array(N),K=new Uint8Array(N);
   const Lx=-.66,Ly=-.36,Lz=.66,put=(x,y,dep,v,up,z,k)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const q=x+y*W0;if(dep<=Z[q])return;Z[q]=dep;V[q]=v;U[q]=up;HZ[q]=z;K[q]=k};
   // jag: 0 a water-worn round boulder, 1 a broken angular block with flat faces and sharp arrises (owner, Dec 6: a mix of both); a split face on some
-  const jag=rn()<.55?.9+rn()*.1:rn()*.3,nv=5+Math.floor(rn()*3),PV=[];for(let q=0;q<nv;q++){const a=(q+(rn()-.5)*.6)/nv*6.283,rv=.72+rn()*.4;PV.push([Math.cos(a)*rx0*rv,Math.sin(a)*ry0*rv,a])}
+  if(type==='seat'){ts*=.2;tp=.08}const jag0=rn()<.55?.9+rn()*.1:rn()*.3,jag=type==='seat'?.12:jag0,nv=5+Math.floor(rn()*3),PV=[];for(let q=0;q<nv;q++){const a=(q+(rn()-.5)*.6)/nv*6.283,rv=.72+rn()*.4;PV.push([Math.cos(a)*rx0*rv,Math.sin(a)*ry0*rv,a])}
   const polyR=a=>{a=((a%6.283)+6.283)%6.283;for(let q=0;q<nv;q++){const A=PV[q],B=PV[(q+1)%nv];let a0=((A[2]%6.283)+6.283)%6.283,a1=((B[2]%6.283)+6.283)%6.283;if(a1<a0)a1+=6.283;let aa=a;if(aa<a0)aa+=6.283;if(aa>=a0&&aa<=a1){const ex2=B[0]-A[0],ey2=B[1]-A[1],dx=Math.cos(a),dy=Math.sin(a),den=dx*ey2-dy*ex2;return den?Math.max(1,(A[0]*ey2-A[1]*ex2)/den):rx0}}return rx0};
   rn();rn();rn();rn();const cut=null;// (the sheared-off flank made odd shapes: off, owner Dec 6; draws kept so the other stones keep their looks)
   const zt=th=>h*(1+ts*Math.cos(th)*.3);
@@ -201,7 +201,7 @@ function* gRockGen(Rk){const rn=gRng(Rk.sd),fw=Rk.w*16,fd=Rk.d*16,type=Rk.type||
     if(cut){const c=Math.cos(a-cut.a);if(c>0){const lim=Math.max(rx0,ry0)*cut.d/Math.max(.2,c)+z*cut.s*.15;if(r>lim)r=lim}}
     const t0=zt(th),z0=t0*(.72-jag*.12);if(z>z0){const k=(z-z0)/(t0-z0);r*=(1-jag)*Math.sqrt(Math.max(0,1-k*k))+jag*Math.max(0,1-k*.25)}return Math.max(0,r)};
   const zmax=h*(1+Math.abs(ts)*.35)+1;
-  let zn=0;for(let z=0;z<zmax;z+=.4){if(!(++zn%3))yield;const ox=lx*z,oy=ly*z;for(let th=0;th<6.283;th+=.5/Math.max(6,rx0)){const r=rr(th,z);if(r<.3)continue;const e=.03,dr=(rr(th+e,z)-rr(th-e,z))/(2*e),dz=(rr(th,z+.5)-rr(th,z-.5));
+  let zn=0;for(let z=0;z<zmax;z+=type==='seat'&&z>h*.6?.01/* its flat top is seen whole: rings close enough to leave no gaps */:.4){if(!(++zn%3))yield;const ox=lx*z,oy=ly*z;for(let th=0;th<6.283;th+=.5/Math.max(6,rx0)){const r=rr(th,z);if(r<.3)continue;const e=.03,dr=(rr(th+e,z)-rr(th-e,z))/(2*e),dz=(rr(th,z+.5)-rr(th,z-.5));
       const ct=Math.cos(th),st=Math.sin(th);let nx=r*ct+dr*st,ny=r*st-dr*ct;const nh=Math.hypot(nx,ny)||1;nx/=nh;ny/=nh;let nz=-dz-lx*nx-ly*ny;const nl=Math.hypot(1,nz);nx/=nl;ny/=nl;nz/=nl;
       let v=Math.max(0,Lx*nx+Ly*ny+Lz*nz)*.95+.22;const wy=oy+st*r;put(cx+ox+ct*r,cy+wy-z,wy,v,nz,z,1)}}
   // small stones round the foot

@@ -1,7 +1,7 @@
 // MAP EDITOR PIECES: the palette (every tree look, rock, bush, his own pictures, plants, lights), putting them down (G trees, B rocks, K the palette's
 // pick), swapping the selected one, his own pictures (load, foot point, solid part, light, fill, stand in for a built-in), export with marks and
 // loading back, the plant brushes (J) and placed lights. Codes: 't3' tree look, 'r2' rock, 'b1' bush, 'c:<id>' his own picture, 'L:fire' a light.
-ED.pick={tree:'t-1',rock:'r-1',bush:'b0',prop:null,plant:null,light:'L:fire'};ED.pcTab='tree';ED.plK='pg';ED.plD=3;ED.plR=0;ED.th=new Map();
+ED.pick={tree:'t-1',rock:'r-1',bush:'b0',prop:'s0',plant:null,light:'L:fire'};ED.pcTab='tree';ED.plK='pg';ED.plD=3;ED.plR=0;ED.th=new Map();
 ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['piece','Prop','K'],['plant','Plants','J']);ED_SIDEB.push(['pcs','Props']);
 /* Gage: picking Tree, Rock or Plants on the left opens straight to its own pictures (no second pick of the kind in the panel); Prop holds the rest (bushes, objects, lights) */
 const ED_PCOWN={tree:'tree',rock:'rock',plant:'plant'};Object.assign(ED_TOOLPANEL,{tree:'pcs',rock:'pcs'});
@@ -10,7 +10,7 @@ const ED_PCK=[['tree','Trees'],['rock','Rocks'],['bush','Bushes'],['prop','Objec
   ED_LIGHTS=[['fire','Campfire'],['glow','Glow caps']],ED_PLK=[['pg','Grass'],['pr','Reeds'],['pf','Flowers, weeds'],['pm','Broad leaves']];
 const edPcs=()=>edAssets().pieces||(edAssets().pieces=[]),edPc=id=>edPcs().find(q=>q.id===id)||null;
 function edBuiltins(kind){const RK=PM_ROCKS();if(kind==='tree')return[...Array(10)].map((_,v)=>['t'+v,(v<5?'Tree ':'Broken ')+(v%5+1)]);if(kind==='rock')return RK.map((r,v)=>['r'+v,r[0]+' '+r[1]+'×'+r[2]]);
-  if(kind==='bush')return[0,1,2,3].map(v=>['b'+v,(v<2?'Small ':'Wide ')+(v%2+1)]);if(kind==='light')return ED_LIGHTS.map(([k,n])=>['L:'+k,n]);return[]}
+  if(kind==='bush')return[0,1,2,3].map(v=>['b'+v,(v<2?'Small ':'Wide ')+(v%2+1)]);if(kind==='prop')return SEATS.v.map(([st],v)=>['s'+v,(st?'Stump ':'Low rock ')+(v%2+1)+' (rest)'])/* places to sit (src/outdoors/seats.js) */;if(kind==='light')return ED_LIGHTS.map(([k,n])=>['L:'+k,n]);return[]}
 function edPal(kind){return[...(kind==='tree'||kind==='rock'?[[kind[0]+'-1','Any']]:[]),...edBuiltins(kind),...edPcs().filter(q=>q.kind===kind).map(q=>['c:'+q.id,q.name||'mine'])]}
 // ---- a built-in piece's picture: its canvas, foot point and solid part in its pixels (cropped to what's drawn)
 function edCrop(c,foot,box){const b=gBB(c)||[0,0,c.width,c.height];let x0=b[0],y0=b[1],x1=b[0]+b[2],y1=b[1]+b[3];for(const[x,y]of[foot,...(box?[[box[0],box[1]],[box[0]+box[2],box[1]+box[3]]]:[])]){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1)}
@@ -19,6 +19,7 @@ function edCrop(c,foot,box){const b=gBB(c)||[0,0,c.width,c.height];let x0=b[0],y
 function edSheet(code){try{const v=+code.slice(1);
   if(code[0]==='t'){if(!ED.fill||!ED.fill.ts0)return null;const A=gTreeArt(pmTreeOf({ts0:ED.fill.ts0},0,0,v));return edCrop(A.c,[A.ax,A.ay],[A.ax-8,A.ay-8,16,16])}
   if(code[0]==='r'){const R0=PM_ROCKS()[v],R={x:0,y:0,w:R0[1],d:R0[2],type:R0[0],sd:R0[3]},A=gRockArt(R),fy=A.ay+R.d*8;return edCrop(A.c,[A.W0/2,fy],[A.W0/2-R.w*8,fy-R.d*16,R.w*16,R.d*16])}
+  if(code[0]==='s'){const R=seatOf(0,0,v),A=(R.stump?gSeatStump:gRockArt)(R);return edCrop(A.c,[A.W0/2,A.ay+R.d*8],[A.W0/2-R.w*8,A.ay-R.d*8,R.w*16,R.d*16])}
   if(code[0]==='b'){const w=v>=2?2:1,A=gBushArt({x:0,y:0,w,sd:v*7919+101});return edCrop(A.fr[0],[A.W0/2,A.H0-1],[A.W0/2-w*8,A.H0-17,w*16,16])}}catch(e){console.warn(e)}return null}
 function edThumb(code){const Q=code.startsWith('c:')&&edPc(code.slice(2)),key=Q?code+(Q.img||'').length+Q.light:code;if(ED.th.has(key))return ED.th.get(key);let src=null;
   if(Q){const I=edImg(Q.img);if(!I||!I.complete||!I.naturalWidth)return null;src=Q.light==='game'?pcCanvas(Q):I}else if(code.startsWith('L:')||/^[tr]-1$/.test(code))src=null;else{const S=edSheet(code);if(!S)return null;src=S.c}
@@ -35,7 +36,7 @@ function edUnmark(I){const w=I.naturalWidth,h=I.naturalHeight;if(w<4||h<4)return
   return{u:o.toDataURL('image/png'),w:w-2,h:h-2,foot:[fx[0],fy[0]],box:bx.length&&by.length?[bx[0],by[0],bx[bx.length-1]-bx[0]+1,by[by.length-1]-by[0]+1]:null}}
 const edFname=s=>String(s||'piece').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function edExport(code){if(code.startsWith('c:')){const Q=edPc(code.slice(2)),I=Q&&edImg(Q.img);if(!I||!I.naturalWidth)return;const c=document.createElement('canvas');c.width=I.naturalWidth;c.height=I.naturalHeight;c.getContext('2d').drawImage(I,0,0);return edSaveFile(edFname(Q.name)+'.png',edMarked(c,Q.foot,Q.box))}
-  const S=edSheet(code);if(!S)return edMsg('Its picture is made once the map has been filled: paint a little first');const n={t:'tree-look-',r:'rock-look-',b:'bush-'}[code[0]]+(+code.slice(1)+1);edSaveFile(n+'.png',edMarked(S.c,S.foot,S.box))}
+  const S=edSheet(code);if(!S)return edMsg('Its picture is made once the map has been filled: paint a little first');const n={t:'tree-look-',r:'rock-look-',b:'bush-',s:'seat-'}[code[0]]+(+code.slice(1)+1);edSaveFile(n+'.png',edMarked(S.c,S.foot,S.box))}
 // ---- putting a piece down, and swapping the selected one for another from the palette
 function edCustHit(Q){const[ax,ay]=Q.foot||[0,0],b=Q.box;if(!b||!b[2]||Q.kind==='plant')return{hx:0,hy:0,w:1,d:1};return{hx:.5+(b[0]-ax)/16,hy:.5+(b[1]-ay)/16,w:Math.max(.5,b[2]/16),d:Math.max(.5,b[3]/16)}}
 function edTwin(p){const F=ED.fill;if(!F)return;const near=(L,r)=>L.some(q=>q!==p&&(q.v===p.v&&p.k!=='c'||p.k==='c'&&q.id===p.id)&&Math.hypot(q.x-p.x,q.y-p.y)<r);
@@ -43,8 +44,8 @@ function edTwin(p){const F=ED.fill;if(!F)return;const near=(L,r)=>L.some(q=>q!==
 function edAddPiece(code,x,y,noPush){const F=ED.fill;if(!noPush)edPush();let p;
   if(code.startsWith('L:')){const it={k:'light',kind:code.slice(2),x,y},I=ED.doc.paint.items||(ED.doc.paint.items=[]);I.push(it);p={k:'L',x,y,w:1,d:1,it};if(F)F.lights.push(p)}
   else{const E=edEdits(),RK=PM_ROCKS();let A;if(code.startsWith('c:')){const Q=edPc(code.slice(2));if(!Q)return;A={k:'c',id:Q.id,x,y};p={...A,...edCustHit(Q)}}
-    else{const k=code[0];let v=+code.slice(1);if(v<0)v=Math.floor(Math.random()*(k==='t'?5:RK.length));A={k,x,y,v};p={...A};if(k==='r'){p.w=RK[v][1];p.d=RK[v][2]}if(k==='b'){p.w=v>=2?2:1;p.d=1}}
-    E.add.push(A);p.add=E.add.length-1;if(F)({t:F.trees,r:F.rocks,b:F.bush,c:F.cust})[p.k].push(p)}
+    else{const k=code[0];let v=+code.slice(1);if(v<0)v=Math.floor(Math.random()*(k==='t'?5:RK.length));A={k,x,y,v};p={...A};if(k==='r'){p.w=RK[v][1];p.d=RK[v][2]}if(k==='b'){p.w=v>=2?2:1;p.d=1}if(k==='s'){const R=seatOf(0,0,v);p.w=R.w;p.d=R.d}}
+    E.add.push(A);p.add=E.add.length-1;if(F)({t:F.trees,r:F.rocks,s:F.seats,b:F.bush,c:F.cust})[p.k].push(p)}
   ED.sel=p;edTwin(p);edChanged(1);return p}
 function edPlace(t,x,y){const kind=t==='piece'?ED.pcTab:t,code=ED.pick[kind];if(!code)return edMsg('Pick a prop in Props first');if(code.startsWith('c:')&&(edPc(code.slice(2))||{}).kind!==kind&&t!=='piece')return;edAddPiece(code,x,y)}
 function edSwap(code){const p=ED.sel;if(!p)return;edPush();const x=p.x,y=p.y;edDelete(p);edAddPiece(code,x,y,1);edMsg('Swapped')}
@@ -60,7 +61,8 @@ ED_DRAW.push((g,X,Y,z,d,RV)=>{const F=ED.fill&&ED.fill.W===d.W?ED.fill:null;
       if(v===1){g.strokeStyle='rgba(255,120,90,.8)';g.lineWidth=Math.max(1,z*.06);g.beginPath();g.moveTo(X(x),Y(y+1));g.lineTo(X(x+1),Y(y));g.moveTo(X(x),Y(y+.5));g.lineTo(X(x+.5),Y(y));g.moveTo(X(x+.5),Y(y+1));g.lineTo(X(x+1),Y(y+.5));g.stroke();continue}
       if(z<4){g.fillStyle=C[K];g.globalAlpha=(on?.35:.2)+v*.06;g.fillRect(X(x),Y(y),z,z);g.globalAlpha=on?1:.55;continue}for(let i=0;i<v-1;i++)dot(x,y,i+K.charCodeAt(1),C[K])}}g.globalAlpha=1}
   if(!F||edHid('pc'))return;const sel=(p,x,y,w,h)=>{if(p===ED.sel){g.strokeStyle='#ffcf5a';g.lineWidth=2;g.strokeRect(x-2,y-2,w+4,h+4)}};
-  if(!RV){for(const B of F.bush){g.fillStyle='#244a22';g.beginPath();g.ellipse(X(B.x+B.w/2),Y(B.y+.4),B.w*z*.55,z*.6,0,0,7);g.fill();sel(B,X(B.x),Y(B.y-.3),B.w*z,z*1.2)}
+  if(!RV){for(const S of F.seats){g.fillStyle=SEATS.v[S.v][0]?'#7a5638':'#5a6a90';g.beginPath();g.ellipse(X(S.x+S.w/2),Y(S.y+S.d/2),z*S.w*.45,z*.8,0,0,7);g.fill();sel(S,X(S.x),Y(S.y),z*S.w,z*S.d)}
+    for(const B of F.bush){g.fillStyle='#244a22';g.beginPath();g.ellipse(X(B.x+B.w/2),Y(B.y+.4),B.w*z*.55,z*.6,0,0,7);g.fill();sel(B,X(B.x),Y(B.y-.3),B.w*z,z*1.2)}
     for(const p of F.cust){const Q=edPc(p.id),I=Q&&edImg(Q.img);if(I&&I.naturalWidth){const s=z/16;g.drawImage(I,X(p.x+.5)-Q.foot[0]*s,Y(p.y+.5)-Q.foot[1]*s,I.naturalWidth*s,I.naturalHeight*s)}sel(p,X(p.x+p.hx),Y(p.y+p.hy),p.w*z,p.d*z)}}
   for(const p of F.lights){if(RV&&!ED.peek&&p!==ED.sel)continue;g.fillStyle=p.it.kind==='glow'?'#3ad0b0':'#f08828';g.strokeStyle=p===ED.sel?'#ffcf5a':'#000';g.lineWidth=2;g.beginPath();g.arc(X(p.x+.5),Y(p.y+.5),Math.max(4,z*.35),0,7);g.fill();g.stroke()}});ED_DRAW[ED_DRAW.length-1].live=1;
 // ---- the panel

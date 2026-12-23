@@ -299,7 +299,8 @@ function bogRuinWalls(G,solidify){for(const R of G.ruins||[]){const rn=gRng(9137
   for(const[row,tall,dr]of[[R.y,1,R.north],[R.y+R.d-1,0,!R.north]]){let x0=null;for(let x=R.x;x<=R.x+R.w;x++){const gap=x===R.x+R.w||dr&&door(x)||!tall&&x===R.x+5&&rn()<.5;if(!gap&&x0==null)x0=x;if(gap&&x0!=null){add(x0,row,x-x0,'h',tall?30:9,{back:tall});x0=null}}}
   for(let y=R.y+1;y<R.y+R.d-1;y++)for(const sd of[-1,1])add(sd<0?R.x:R.x+R.w-1,y,1,'v',Math.round(26-(y-R.y)*5+rn()*4),{side:sd})
   /* what's left inside: a few crates, a barrel and sacks against the walls (one hides the boost: burn them to find it) */
-  R.stash=[];for(const[a,b,f]of[[1,1,FT.CRATE],[2,1,FT.BARREL],[5,1,FT.CRATE],[5,2,FT.SACK],[1,3,FT.CRATE]]){const k=R.x+a+(R.y+b)*W;if(solid[k])continue;solid[k]=2;furn[k]=f;fdir[k]=0;G.grass[k]=0;R.stash.push(k)}}}
+  R.stash=[];for(const[a,b,f]of[[1,1,FT.CRATE],[2,1,FT.BARREL],[5,1,FT.CRATE],[5,2,FT.SACK],[1,3,FT.CRATE]]){const k=R.x+a+(R.y+b)*W;if(solid[k])continue;solid[k]=2;furn[k]=f;fdir[k]=0;G.grass[k]=0;R.stash.push(k)}
+  /* a chair facing us, away from the doorway: somewhere to rest (src/player/pipe.js) */{const k=R.x+3+(R.y+(R.north?3:1))*W;if(!solid[k]){solid[k]=2;furn[k]=FT.CHAIR;fdir[k]=2;G.grass[k]=0}}}}
 function gRuinArt(R){if(R.art)return R.art;const rn=gRng(R.sd),fw=R.w*16,mh=R.ht+14,W0=fw+4,H0=mh+16+6,yB=H0-2,c=document.createElement('canvas');c.width=W0;c.height=H0;
   const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,T=new Int16Array(W0*H0).fill(-1),put=(x,y,k)=>{if(x>=0&&y>=0&&x<W0&&y<H0)T[x+y*W0]=k},TH=6;
   const stone=(x,y,base,cr)=>{const off=(cr%2)*4,bw=7+Math.floor(gVN(cr,Math.floor((x+off)/8),R.sd&63)*3),bx=(x+off)%bw,cy=(base-y)%5;let k=cy===4?0:bx===0?0:cy===3?3:2;if(k>=2&&gVN(x*.2,y*.25,(R.sd&63)+3)>.7)k=10+(k>2?1:0);return k};

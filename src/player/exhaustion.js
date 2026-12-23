@@ -1,6 +1,6 @@
 // ---- exhaustion (design bible: Exhaustion): the purple bar under life. Everything he does on the road tires him, some things far more than others,
 // and all it does is slow his walk, a little at first and more as the bar fills; it never costs life or weakens his fire. Only one thing clears it:
-// a sit-down in a shelter with his pipe (src/player/pipe.js). A tonic (a stoppered flask: found on the map and in caches, up to TIRE.kits carried, drunk
+// a sit-down with his pipe, on a stump, a low rock or a chair (src/player/pipe.js). A tonic (a stoppered flask: found on the map and in caches, up to TIRE.kits carried, drunk
 // from the pause panel) takes a little off. Dying doesn't rest him. It runs on the overworld, the abbey and inside the bog's tower (tireOn).
 //   walk   bar per tile on foot (100 = full), times the ground's own (area); riding costs nothing     cast   per second of fire
 //   swing  per sword swing     hit  per point of life lost     block  a blow met with the shield: small, a brute's, a very big one's
@@ -24,11 +24,11 @@ function tireWade(){if(P.fly||P.drop||P.z>.3)return null;const k=Math.floor(P.x)
 /* what the poison round him takes out of him, per second */
 function tirePoison(){const w=tireWade();let r=w?TIRE.wade[w]*(BOOTS?TIRE.boots:1):0;
   if(typeof skGas!=='undefined'&&skGas.length&&!pmVeil()&&skGasIn(P.x,P.y))r+=TIRE.gas*(UP&&UP.mask?TIRE.mask:1);return r}
-function tireTick(dt){P.poisFast=0;if(!tireOn()||state!=='play'||introT>0||deathT>0)return;const was=P.tired||0,r=tirePoison();P.poisFast=r>=POIS_FLASH;
+function tireTick(dt){P.poisFast=0;if(P.smoke||!tireOn()||state!=='play'||introT>0||deathT>0)return;const was=P.tired||0,r=tirePoison();P.poisFast=r>=POIS_FLASH;
   tireAdd(r*dt);if(P.gheld||P.grabbed||P.eaten)tireAdd(TIRE.held*dt);else if(!mountRider()&&!P.fly&&!P.drop)tireAdd(TIRE.walk*TIRE.area[tireArea()]*Math.hypot(P.vx,P.vy)*dt);
-  if(P.tired>=100&&was<100)showBanner('WORN OUT','find shelter and smoke your pipe',TIRE_COL);else if(P.tired>=TIRE.told)tireTell()}
+  if(P.tired>=100&&was<100)showBanner('WORN OUT','find a seat and smoke your pipe',TIRE_COL);else if(P.tired>=TIRE.told)tireTell()}
 // the first time he's really tired, a short line, once ever
-function tireTell(){if(tireTell.done)return;tireTell.done=1;try{if(localStorage.getItem('bw_tired'))return;localStorage.setItem('bw_tired','1')}catch(e){}showBanner('YOU ARE SLOWING DOWN','find shelter and smoke your pipe',TIRE_COL)}
+function tireTell(){if(tireTell.done)return;tireTell.done=1;try{if(localStorage.getItem('bw_tired'))return;localStorage.setItem('bw_tired','1')}catch(e){}showBanner('YOU ARE SLOWING DOWN','find a seat and smoke your pipe',TIRE_COL)}
 // in bad poison (wading a stream or the tower's moat, in a gas cloud; not the bog's pools): he flashes purple, each pixel to a purple
 // of its own brightness like the red hurt flash (draw-player.js), so his outline stays black; slower than the hurt flicker, and a hit's red wins
 const POIS_FLASH=.3,POIS_RAMP=[[89,26,123],[154,74,216],[168,149,222]];

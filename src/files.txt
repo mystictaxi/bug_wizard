@@ -198,6 +198,7 @@ creatures/bugs/water_strider.js
 world/ledges.js
 outdoors/props/fallen_log.js
 outdoors/props/forest_tree.js
+outdoors/seats.js
 outdoors/crags.js
 outdoors/highlands.js
 outdoors/highlands-draw.js

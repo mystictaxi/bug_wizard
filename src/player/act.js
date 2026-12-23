@@ -16,11 +16,11 @@ function actTarget(){if(state!=='play'||DTR.on||P.fly||P.grabbed||P.drop||P.lad)
   {const m=mountAct(false);if(m)return m}/* the beetle: climb on */
   {const d=cndNear();if(d)return{k:'cndup',go:cndTake,x:d.x,y:d.y+.55-(14+cndH(d.n))/16}}/* the magic candle that's down: take it back up; the arrow centred just over its flame */
   {const o=typeof pmNpcNear==='function'&&pmNpcNear();if(o)return{k:'talk',go:()=>pmNpcTalk(o),x:o.x,y:o.y,ic:'talk'}}/* a character placed in the editor: Action talks, a talk icon over its head */
-  if(pipeCan())return{k:'pipe',go:pipeTry,x:P.x,y:P.y,ic:'pipe',still:1}/* in a shelter and tired: sit and smoke (player/pipe.js) */;
+  if(pipeCan())return{k:'rest',go:pipeTry,x:P.x,y:P.y,ic:'rest'}/* beside something to sit on: rest and smoke (player/pipe.js) */;
   return null}
 function actDo(){if(state==='play'&&PMT.o){pmNpcTalk(PMT.o);return true}const a=actTarget();if(!a)return false;a.go();actTick.a=undefined;return true}
 /* each frame, on the layer over the world: the button's label, and the arrow over the target */
-function actTick(){const a=actTarget(),k=a?a.k:'';if(actTick.a!==k){actTick.a=k;const b=document.getElementById('actBtn'),l=document.getElementById('actLbl');if(b)b.classList.toggle('off',!a);if(l)l.textContent=a?{cart:'cart',lay:'lay plank',lift:'lift plank',door:'open',locked:'locked',bell:'ring',climb:'climb',down:'climb down',drop:'drop down',burnt:'burnt',cndup:'take candle',ride:'ride',dismount:'get off',chest:'open',pipe:'smoke pipe',stand:'get up',leave:'leave',talk:'talk',help:'help'}[k]:'·'}
+function actTick(){const a=actTarget(),k=a?a.k:'';if(actTick.a!==k){actTick.a=k;const b=document.getElementById('actBtn'),l=document.getElementById('actLbl');if(b)b.classList.toggle('off',!a);if(l)l.textContent=a?{cart:'cart',lay:'lay plank',lift:'lift plank',door:'open',locked:'locked',bell:'ring',climb:'climb',down:'climb down',drop:'drop down',burnt:'burnt',cndup:'take candle',ride:'ride',dismount:'get off',chest:'open',rest:'rest',stand:'get up',leave:'leave',talk:'talk',help:'help'}[k]:'·'}
   if(!a||a.x==null)return;const u=Math.max(1,Math.round(TS/16)),bob=(Math.floor(t*3)&1)*u,cx=Math.round(X(a.x)/u)*u,cy=Math.round((Y(a.y)-TS*.55)/u)*u-bob;
   if(a.ic){/* something he does where he is: its own small icon over his head, while he stands still (tilted, it stands on its own card: actCard) */if(actCard.t!==t)actIc(a);return}
   /* a down-pointing arrow, 7 art px across: pale gold on a black outline */
@@ -34,7 +34,7 @@ function actIc(a,tl){if(a.still&&Math.hypot(P.vx,P.vy)>.4)return;const u=Math.ma
 /* the Action icons (Gage: 'outlined in black and bright'): the icon's own picture, every colour lifted to a bright step of itself, a solid 1 px
    black outline all round it, so it reads over anything, lit or dark; made once per icon */
 const ACT_IC={};
-const ACT_ICO={talk:{p:{b:'#9c8c60',k:'#000'},g:['...........','..bbbbbbb..','.bbbbbbbbb.','.bbkbkbkbb.','.bbbbbbbbb.','..bbbbbbb..','...bb......','..b........','...........']}}/* a speech bubble with three dots */;
+const ACT_ICO={rest:{p:{z:'#a895de'},g:['zzzzzz.....','....zz.....','...zz......','..zz.......','.zz....zzzz','zzzzzz...z.','........z..','.......zzzz']}/* Zz */,talk:{p:{b:'#9c8c60',k:'#000'},g:['...........','..bbbbbbb..','.bbbbbbbbb.','.bbkbkbkbb.','.bbbbbbbbb.','..bbbbbbb..','...bb......','..b........','...........']}}/* a speech bubble with three dots */;
 function actIcArt(id){if(ACT_IC[id])return ACT_IC[id];const I=ICO[id]||ACT_ICO[id];if(!I)return null;const h=I.g.length,w=I.g[0].length,out=[],on=(x,y)=>y>=0&&y<h&&x>=0&&x<w&&I.p[I.g[y][x]]&&I.g[y][x]!=='k';
   const lift=col=>{const v=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16)),m=Math.max(...v,1),k=Math.min(2.4,235/m);return'#'+v.map(q=>Math.min(255,Math.round(q*k)).toString(16).padStart(2,'0')).join('')};
   for(let y=-1;y<=h;y++)for(let x=-1;x<=w;x++){const i=I.g[y]&&I.g[y][x];if(i&&I.p[i]&&i!=='k')out.push([x+1,y+1,lift(I.p[i])]);else if([[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].some(([a,b])=>on(x+a,y+b)))out.push([x+1,y+1,'#000'])}
