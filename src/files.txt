@@ -240,6 +240,7 @@ creatures/salamander.js
 creatures/beetle-mount.js
 creatures/eye-roller.js
 creatures/limbs.js
+creatures/balls.js
 creatures/pack.js
 creatures/proto.js
 creatures/monster-edits.js
