@@ -179,6 +179,7 @@ outdoors/painted-lines.js
 outdoors/painted-buildings.js
 outdoors/painted-check.js
 outdoors/painted-play.js
+outdoors/painted-nest.js
 outdoors/garden-setup.js
 outdoors/abbey-flood.js
 outdoors/garden-art.js
@@ -276,6 +277,7 @@ editor/ed-lines.js
 editor/ed-buildings.js
 editor/ed-area.js
 editor/ed-play.js
+editor/ed-swarm.js
 editor/ed-check.js
 modes/arena.js
 debug/frame-guard.js
