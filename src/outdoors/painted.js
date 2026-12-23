@@ -36,7 +36,13 @@ function pmLayout(G,lay){const P=L1.paint,[rx,ry,rw,rh]=G.rect,rn=Math.random,Z=
   for(const Ln of P.lines||[])if((Ln.k==='stream'||Ln.k==='fall')&&Ln.p)for(const[x,y]of pmSamples(Ln.p))for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const xx=Math.floor(x+a),yy=Math.floor(y+b);if(xx>=rx&&yy>=ry&&xx<rx+rw&&yy<ry+rh&&Z[xx+yy*W])M[xx+yy*W]=1}/* only over painted ground: into the wood it runs in a channel, its banks the wall (src/outdoors/painted-lines.js) */
   const F=G.edgeF=pmField(M,PM.edge,PM.wob,(P.seed||1)%997);for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(!M[k]&&!G.path[k])F[k]=Math.min(F[k],PM.keep)}/* a painted tile of wall is always wall: the smoothing rounds the edge but never melts a small patch away (Gage) */for(let k=0;k<N;k++)if(G.path[k])F[k]=Math.max(F[k],1);
   G.edgeD=null;G.edgeCs=[];G.edgeC=()=>[-1e9,0,0];G.creep=new Uint8Array(N);
-  for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(F[k]<0&&!G.path[k]){solid[k]=11;G.grass[k]=0;G.creep[k]=1}}}
+  /* the wall's edge you walk into is the drawn edge itself, a smooth curve (wallPush), never a whole tile of it past what is drawn (Gage: an invisible wall where the wood seemed
+     to go on with nothing to see); a tile is solid only where it lies wholly inside the edge, for whatever else walks */
+  for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(F[k]<0&&!G.path[k]){G.grass[k]=0;G.creep[k]=1;if(Math.max(pmF(x,y,F),pmF(x+1,y,F),pmF(x,y+1,F),pmF(x+1,y+1,F))<0)solid[k]=11}}}
+/* the player against the painted wall: held where the edge field reaches PM_WE (a hair inside what is drawn), pushed back along it so he slides round its curve */
+const PM_WE=-.05;
+function wallPush(o){const G=gard;if(!G||!G.pz||!G.edgeF)return;const k=Math.floor(o.x)+Math.floor(o.y)*W;if(G.path&&G.path[k])return;
+  for(let it=0;it<2;it++){const f=PM_WE-pmF(o.x,o.y);if(f<=0)return;const e=.08,gx=(pmF(o.x+e,o.y)-pmF(o.x-e,o.y))/(2*e),gy=(pmF(o.x,o.y+e)-pmF(o.x,o.y-e))/(2*e),g2=gx*gx+gy*gy;if(g2<1e-4)return;o.x+=gx*f/g2;o.y+=gy*f/g2}}
 // after the grass: clearings mostly short turf, with the odd tall clump
 function pmGrass(G){const Z=G.pz;for(let k=0;k<N;k++)if(Z[k]===2&&G.grass[k]&&!G.path[k]){const x=k%W,y=(k/W)|0;G.grass[k]=gVN(x*.3,y*.3,79)>.72?2:gVN(x*.5,y*.5,80)>.8?0:1}}
 // a tree may stand here (by area, and never right on the edge: the wall's own trunks stand past it)
