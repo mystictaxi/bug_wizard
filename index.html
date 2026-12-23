@@ -2637,7 +2637,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'d817114f',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'c67df3ec',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -16854,7 +16854,7 @@ function limbGrid(sp,v,step,arm){const key=v+'|'+step+'|'+arm;let G=sp.LG.get(ke
 function limbSetup(sp,d){sp.limbs=limbRead(d.limbs);sp.LG=new Map();sp.front=d.view==='side'?2:0;const c={};for(const m of sp.G[sp.front].M)if(m&&m!=='K')c[m]=(c[m]||0)+1;sp.main=Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||'K';
   sp.foot=sp.limbs.length?6:0;sp.up=Math.max(0,...sp.limbs.filter(l=>l.k==='legs').map(l=>l.len));sp.out=Math.max(0,...sp.limbs.map(l=>l.len+l.thick/2+3));sp.arm=Math.max(0,...sp.limbs.filter(l=>l.k==='arms').map(l=>l.len))}
 // ---- the first creature made of them: a lump of clay and root that toddles up and takes hold of you
-const HOMUN={id:'homunculus',name:'Homunculus',view:'front',img:{S:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAPCAYAAADtc08vAAAAzUlEQVR4nGNgwAGMs83/EyOGU4Fxtvl/dD42PYzYDDk79SRjTbAdiobtEj8ZGBgYGM5OPYmiB4WDrgkXaFl7CK6PiVTN6GqZSNWMbggTsmDL2kMMLWsP4dSETR4lsJzufoLQFy4w1ATbYWjeZ2DAwMDAwLBPmQ8ujuICcgBGdJEKMMKAEMAIAwYGRIgSYwBUPcwwRiYGBkQqg0nUBNuhBCIyHz1w4SnKONv8v+cLdqJcALMdxQAGBgYGezX7/7a6+MP08GVGhoO3DsL1AQDzU1UcCTUz0QAAAABJRU5ErkJggg=="},flip:{},cut:0,tall:17,beh:'walk',hp:10,dmg:.5,sp:2.4,n:4,limbs:[limbNew('legs'),limbNew('arms')]};
+const HOMUN={id:'homunculus',name:'Homunculus',view:'front',img:{S:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAPCAYAAADtc08vAAAAzUlEQVR4nGNgwAGMs83/EyOGU4Fxtvl/dD42PYzYDDk79SRjTbAdiobtEj8ZGBgYGM5OPYmiB4WDrgkXaFl7CK6PiVTN6GqZSNWMbggTsmDL2kMMLWsP4dSETR4lsJzufoLQFy4w1ATbYWjeZ2DAwMDAwLBPmQ8ujuICcgBGdJEKMMKAEMAIAwYGRIgSYwBUPcwwRiYGBkQqg0nUBNuhBCIyHz1w4SnKONv8v+cLdqJcALMdxQAGBgYGezX7/7a6+MP08GVGhoO3DsL1AQDzU1UcCTUz0QAAAABJRU5ErkJggg=="},flip:{},cut:0,tall:17,beh:'walk',hp:90,dmg:1,sp:3,n:3,limbs:[limbNew('legs'),limbNew('arms')]};
 piece('homunculus',{kind:'creature',label:'Homunculus (clay and root, limbs on circle joints)',studio:['homunculus'],drawnBy:'drawProto via protoQueue (creatures/proto.js), limbs by creatures/limbs.js',
   dd:2.6,anims:[['idle','Idle'],['walk','Walk'],['grab','Grab (wind-up, strike, hold)']],
   make:(x,y)=>protoSpawn(HOMUN,x,y),
