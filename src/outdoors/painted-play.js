@@ -48,12 +48,12 @@ function pmNpcTick(dt){const o=PMT.o;if(!o)return;PMT.r+=dt*PMT.cps;if(!npcs.inc
 function pmNpcNear(){let b=null,bd=PMP.talkR;for(const o of npcs){if(!o.pm||!(o.pm.lines||[]).length)continue;const d=Math.hypot(P.x-o.x,P.y-o.y);if(d<bd){bd=d;b=o}}return b}
 function pmNpcTalk(o){const L=o.pm.lines;if(PMT.o!==o){PMT.o=o;PMT.li=0;PMT.r=0;sfx('voice');return}
   if(PMT.r<String(L[PMT.li]).length){PMT.r=1e9;return}if(++PMT.li>=L.length){PMT.o=null;return}PMT.r=0;sfx('voice')}
-function pmNpcSays(){const o=PMT.o;if(!o)return;const line=String(o.pm.lines[PMT.li]||''),U=PHN()?2:3,zs=(!STUDIO&&ZOOM.s)||1,vx0=VIEW.on?VW/2+(VIEW.x-VW/2)/zs:0,vw=VIEW.on?VIEW.w/zs:VW,vy0=VIEW.on?VIEW.y:0,vh=VIEW.on?VIEW.h:VH,
+function pmNpcSays(){const o=PMT.o;if(!o)return;const line=String(o.pm.lines[PMT.li]||''),U=PHN()?3:4/* big NES letters (Gage) */,zs=(!STUDIO&&ZOOM.s)||1,vx0=VIEW.on?VW/2+(VIEW.x-VW/2)/zs:0,vw=VIEW.on?VIEW.w/zs:VW,vy0=VIEW.on?VIEW.y:0,vh=VIEW.on?VIEW.h:VH,
     pw=4*U,w=Math.min(vw-16,7*U*34+2*pw),cols=Math.floor((w-2*pw)/(7*U)),nm=o.pm.name||'',L=tWrap(line,cols),lines=(nm?1:0)+Math.max(2,L.length),h=lines*10*U-3*U+2*pw,
-    bx=Math.round(vx0+(vw-w)/2),by=Math.round(vy0+vh-h-10),c=ctx,P_=TALK_PAL;
-  c.save();c.fillStyle=P_.k;c.fillRect(bx-U,by-U,w+2*U,h+2*U);c.fillStyle=P_.B;c.fillRect(bx,by,w,h);c.fillStyle=P_.n;c.fillRect(bx+U,by+U,w-2*U,h-2*U);
-  let y=by+pw;if(nm){tBigA(c,nm,bx+pw,y,U,P_.o,null,'left');y+=10*U}let n=Math.floor(PMT.r);for(const l of L){if(n<=0)break;tBigA(c,l.slice(0,n),bx+pw,y,U,P_.w,null,'left');n-=l.length+1;y+=10*U}
-  if(PMT.r>=line.length&&(Math.floor(t*2)&1)){/* done: a small blinking arrow, Action for more */const ax=bx+w-pw-5*U,ay=by+h-pw-3*U;c.fillStyle=P_.w;for(let k=0;k<3;k++)c.fillRect(ax+k*U,ay+k*U,(5-2*k)*U,U)}
+    bx=Math.round(vx0+(vw-w)/2),by=Math.round(vy0+vh-h-10),c=ctx,WH='#fcfcfc'/* name and text white (Gage) */,BL='#1b2050'/* the HUD boxes' blue edge */;
+  c.save();/* black, with the blue edge the other HUD boxes have (inv-panel) */c.fillStyle=BL;c.fillRect(bx-U,by-U,w+2*U,h+2*U);c.fillStyle='#000';c.fillRect(bx,by,w,h);
+  let y=by+pw;if(nm){tBigA(c,nm,bx+pw,y,U,WH,null,'left');y+=10*U}let n=Math.floor(PMT.r);for(const l of L){if(n<=0)break;tBigA(c,l.slice(0,n),bx+pw,y,U,WH,null,'left');n-=l.length+1;y+=10*U}
+  if(PMT.r>=line.length&&(Math.floor(t*2)&1)){/* done: a small blinking arrow, Action for more */const ax=bx+w-pw-5*U,ay=by+h-pw-3*U;c.fillStyle=WH;for(let k=0;k<3;k++)c.fillRect(ax+k*U,ay+k*U,(5-2*k)*U,U)}
   c.restore()}
 // events
 function pmIn(q,x,y){return x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h}

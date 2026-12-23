@@ -13,8 +13,7 @@ function pipeGrid(col){return WZ_PIPE.ready?WZ_PIPE.G[(WZ_NOTORCH()?2:0)+(col===
 function shelterAt(x,y){if(TWM)return true;const k=Math.floor(x)+Math.floor(y)*W,box=(a,b,w,h)=>x>=a&&x<a+w&&y>=b&&y<b+h;if(CRM)return!CRY.d[k];
   if(L1&&(L1.shelter||[]).some(r=>box(...r)))return true;const G=typeof gard!=='undefined'&&gard;if(!G)return false;
   if((G.ruins||[]).some(R=>box(R.x,R.y,R.w,R.d)))return true;const E=pmPlay();return!!E&&(E.ev||[]).some(q=>q.k==='shelter'&&pmIn(q,x,y))}
-/* trying a map out from the editor: he can sit and smoke anywhere, tired or not (Gage, to see it) */const pipeAny=()=>typeof ED!=='undefined'&&!!ED.play;
-function pipeCan(){return(pipeAny()||tireOn()&&P.tired>=1&&shelterAt(P.x,P.y))&&state==='play'&&!P.smoke&&!(introT>0||deathT>0||P.fly||P.grabbed||P.gheld||P.eaten||P.cocoon||P.drop||P.lad||P.plank||P.snare||P.glue||P.webbed>0||mountRider())&&cndGround(P.x,P.y)&&!cndFoeNear(P.x,P.y,PIPE.foeR)}
+/* trying a map out from the editor: he can sit and smoke anywhere, tired or not (Gage, to see it) */function pipeCan(){return(typeof ED!=='undefined'&&ED.play||tireOn()&&P.tired>=1)&&shelterAt(P.x,P.y)&&state==='play'&&!P.smoke&&!(introT>0||deathT>0||P.fly||P.grabbed||P.gheld||P.eaten||P.cocoon||P.drop||P.lad||P.plank||P.snare||P.glue||P.webbed>0||mountRider())&&cndGround(P.x,P.y)&&!cndFoeNear(P.x,P.y,PIPE.foeR)}
 function pipeTry(){if(!pipeCan())return false;P.smoke={t:0,hp:P.hp,n:-1};P.vx=P.vy=0;P.d8=2;P.face=0;P.aim=Math.PI/2;sfx('pipe');return true}
 function pipeStop(){P.smoke=null}
 /* once a tick; il: how hard he's being steered */
