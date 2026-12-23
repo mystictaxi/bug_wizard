@@ -1,5 +1,5 @@
 // Big bed: furniture type FT.BIGBED (a cover: several tiles drawn as one piece, from the cover's north-west corner).
-piece('big_bed',{kind:'cover',ft:'BIGBED',label:"Big bed",studio:['big_bed'],
+piece('big_bed',{kind:'cover',ft:'BIGBED',label:"Big bed",studio:['big_bed'],box:[{h:9,n:5,s:2,up:10}],
 art(cv,u,x,y,R2,bp){
 if(cv.f===FT.BIGBED&&cv.cot){/* a monk's bed (the monastery): 2 tiles by 2, as long as he is tall, drawn chunky like him: round-knobbed posts,
     an arched headboard, a fat pillow, the brown blanket turned down over the linen, a low footboard; walnut wood, black outline throughout; all of it on the furniture's warm ramp */

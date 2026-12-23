@@ -51,6 +51,7 @@ render/cine-light.js
 render/tilt-cam.js
 render/tilt-free.js
 render/tilt-gl.js
+render/tilt-box.js
 world/covers.js
 props/runners.js
 props/furniture-burning.js
