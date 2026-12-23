@@ -158,6 +158,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'rattle':/* a locked door shaken on its hasp */for(let q=0;q<3;q++){noise(.05,2400,'bandpass',.12,3,1600,q*.07);tone(rnd(260,300),.05,'square',.03,200,q*.07)}noise(.12,200,'lowpass',.2,1,80);break;
     case'clang':tone(rnd(900,1100),.12,'square',.07,rnd(500,600));noise(.06,3500,'highpass',.12);break;
     case'rainbow':[523,659,784,988,1175,1568].forEach((f,i)=>tone(f,.5,'sine',.14,null,i*.06));noise(.8,6000,'highpass',.06);break;
+    case'block':tone(rnd(150,180),.1,'square',.1,rnd(90,110));tone(rnd(700,820),.09,'triangle',.07,rnd(420,480));noise(.05,2200,'bandpass',.14,1.5);break;
     case'shield':tone(220,.6,'sine',.18,440);tone(330,.6,'sine',.12,660,.08);noise(.5,3000,'bandpass',.08,2);break;
     case'curl':tone(520,.07,'square',.09,260);break;
     case'sizzle':noise(.22,4200,'highpass',.08);break;

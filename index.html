@@ -405,6 +405,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'rattle':/* a locked door shaken on its hasp */for(let q=0;q<3;q++){noise(.05,2400,'bandpass',.12,3,1600,q*.07);tone(rnd(260,300),.05,'square',.03,200,q*.07)}noise(.12,200,'lowpass',.2,1,80);break;
     case'clang':tone(rnd(900,1100),.12,'square',.07,rnd(500,600));noise(.06,3500,'highpass',.12);break;
     case'rainbow':[523,659,784,988,1175,1568].forEach((f,i)=>tone(f,.5,'sine',.14,null,i*.06));noise(.8,6000,'highpass',.06);break;
+    case'block':tone(rnd(150,180),.1,'square',.1,rnd(90,110));tone(rnd(700,820),.09,'triangle',.07,rnd(420,480));noise(.05,2200,'bandpass',.14,1.5);break;
     case'shield':tone(220,.6,'sine',.18,440);tone(330,.6,'sine',.12,660,.08);noise(.5,3000,'bandpass',.08,2);break;
     case'curl':tone(520,.07,'square',.09,260);break;
     case'sizzle':noise(.22,4200,'highpass',.08);break;
@@ -2647,7 +2648,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'d9c72c3f',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'9f7ba492',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -15803,9 +15804,9 @@ function guardUp(){return guardHeld()&&!(P.blkDn>t)&&!P.snare&&state==='play'&&!
 function guardWeight(src,d){const r=src.giant?SHD.giant:(src.r||(bogFoes().includes(src)?bogFoeR(src):.3))*(src.big||1);return d>=3||r>=SHD.giant?2:d>=2||r>=SHD.brute?1:0}
 /* does the shield stop a blow of d life from src {x, y} (no d: a grab): up, and between him and it. Then it clangs and the attacker, if it's small, is pushed off */
 function guardStops(src,d){if(!src||src.beam||!guardUp())return false;const dx=src.x-P.x,dy=src.y-P.y,l=Math.hypot(dx,dy);if(l>.02&&(dx*Math.cos(P.aim)+dy*Math.sin(P.aim))/l<SHD.arc)return false;
-  const W=d?guardWeight(src,d):0;if(W){/* too heavy: hurtPlayer goes on, and shoves him away from it */sfx('clang');tireAdd(TIRE.block[W]);P.blkHv=src;if(W>1)P.blkDn=t+SHD.down;return false}
+  const W=d?guardWeight(src,d):0;if(W){/* too heavy: hurtPlayer goes on, and shoves him away from it */sfx('block');tireAdd(TIRE.block[W]);P.blkHv=src;if(W>1)P.blkDn=t+SHD.down;return false}
   if(!P.blk)P.blk={w:P.webbed||0};const a=l>.02?Math.atan2(dy,dx):P.aim;
-  if(!(P.blkT>t)){P.blkT=t+SHD.gap;sfx('clang');tireAdd(TIRE.block[0]);burst(P.x+Math.cos(a)*.55,P.y-.5+Math.sin(a)*.45,5,'#bcbcbc',3);shake=Math.max(shake,.08);
+  if(!(P.blkT>t)){P.blkT=t+SHD.gap;sfx('block');tireAdd(TIRE.block[0]);burst(P.x+Math.cos(a)*.55,P.y-.5+Math.sin(a)*.45,5,'#bcbcbc',3);shake=Math.max(shake,.08);
     if(src.r<.45&&src.vx!=null&&!src.dead){const x=src.x+Math.cos(a)*SHD.shove,y=src.y+Math.sin(a)*SHD.shove;if(!isSolid(Math.floor(x),Math.floor(y))){src.x=x;src.y=y}}}
   return true}
 /* once a tick, before he moves: whatever a blocked blow did to him besides the hurt (a throw, a stagger, a clamp) is cut down to a short push back */
