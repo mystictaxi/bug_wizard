@@ -237,6 +237,7 @@ creatures/salamander.js
 creatures/beetle-mount.js
 creatures/eye-roller.js
 creatures/limbs.js
+creatures/pack.js
 creatures/proto.js
 creatures/undead/skull-chain.js
 creatures/undead/skull-burp.js
