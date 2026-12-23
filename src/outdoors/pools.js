@@ -66,12 +66,12 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
     ctx.drawImage(Pl.base,vx0,vy0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);waterKeep(waterMaskOf(Pl,Pl.F,Pl.W0,Pl.H0,.5),vx0,vy0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);
     g.clearRect(vx0,vy0,vw,vh);g.imageSmoothingEnabled=false;
     // the reflections waver (under the scum): each two-pixel band slides a pixel or two side to side, more in a gust
-    for(let y=vy0&~1;y<vy1;y+=2){const off=Math.round(Math.sin(t*1.7+y*.31+Pl.ph)*(.35+w*.9)+Math.sin(t*.9+y*.11)*w*.6),a=Math.max(0,vx0-4),b=Math.min(Pl.W0,vx1+4);g.drawImage(Pl.R,a,y,b-a,2,a+off,y,b-a,2)}
+    {const _t=pfmT();for(let y=vy0&~1;y<vy1;y+=2){const off=Math.round(Math.sin(t*1.7+y*.31+Pl.ph)*(.35+w*.9)+Math.sin(t*.9+y*.11)*w*.6),a=Math.max(0,vx0-4),b=Math.min(Pl.W0,vx1+4);g.drawImage(Pl.R,a,y,b-a,2,a+off,y,b-a,2)}pfm('      pools: reflections',_t)}
     /* dark green algae drifting in the water; wading through stirs it up, it swirls off your feet and slowly settles back (owner, Dec 9) */
     {if(!Pl.alg&&gard.crag){Pl.alg=[];Pl.lz=1;Pl.ab=new Map()}/* the crags: scummed over everywhere, the bits made a cell at a time as they come into view (algCell) */
     if(!Pl.alg)gPoolAlg(Pl);
 
-      const A=Pl.alg;if(state==='play'&&!STUDIO&&Pl.alF!==draw.fn){Pl.alF=draw.fn;const wd=G.wet&&G.wet[Math.floor(P.x)+Math.floor(P.y)*W],px=(P.x-Pl.x0)*16,py=(P.y+.2-Pl.y0)*16,pvx=P.vx||0,pvy=P.vy||0,mv=Math.min(1,Math.hypot(pvx,pvy));
+      const _ta=pfmT();const A=Pl.alg;if(state==='play'&&!STUDIO&&Pl.alF!==draw.fn){Pl.alF=draw.fn;const wd=G.wet&&G.wet[Math.floor(P.x)+Math.floor(P.y)*W],px=(P.x-Pl.x0)*16,py=(P.y+.2-Pl.y0)*16,pvx=P.vx||0,pvy=P.vy||0,mv=Math.min(1,Math.hypot(pvx,pvy));
         /* caught in your wake the scum breaks into bits and is dragged along your path, then drifts slowly back into its fringe (owner, Dec 9) */
         /* only the bits that are moving are stepped (the swamp holds tens of thousands): your wake finds the resting ones near you through algB's grid */
         const tvx=pvx*16/60*.85,tvy=pvy*16/60*.85,AC=Pl.act||(Pl.act=[]),fn=draw.fn,wake=a=>{if(a.wf===fn)return;a.wf=fn;const ex=a.x+a.dx-px,ey=(a.y+a.dy-py)*2.2;if(ex<14&&ex>-14&&ey<14&&ey>-14){const d=Math.hypot(ex,ey)+.01;if(d<14){const f=(14-d)/14;a.vx+=(tvx-a.vx)*f*.3*mv+ex/d*f*(.05+mv*.12)+(Math.random()-.5)*f*.25*mv;a.vy+=(tvy-a.vy)*f*.3*mv+ey/d*f*(.03+mv*.06)+(Math.random()-.5)*f*.12*mv;a.s=Math.min(1,a.s+f*(.05+mv*.25));if(!a.on){a.on=1;AC.push(a)}}}};
@@ -80,11 +80,11 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
           const k=.0012*(1-a.s)*(1-a.s);a.vx=(a.vx-a.dx*k)*.95;a.vy=(a.vy-a.dy*k)*.95;const nx=Math.round(a.x+a.dx+a.vx),ny=Math.round(a.y+a.dy+a.vy);if(nx<0||ny<0||nx>=Pl.W0||ny>=Pl.H0||Pl.F[nx+ny*Pl.W0]<=.5){a.vx*=-.3;a.vy*=-.3}else{a.dx+=a.vx;a.dy+=a.vy}a.s*=.993}}
       if(!Pl.aI){Pl.aI=new ImageData(Pl.W0,Pl.H0);Pl.aU=new Uint32Array(Pl.aI.data.buffer)}const AK=gDrawPools.ac||(gDrawPools.ac=document.createElement('canvas'));if(AK.width<vw||AK.height<vh){AK.width=Math.max(AK.width,vw);AK.height=Math.max(AK.height,vh)}
       {const U=Pl.aU,W0=Pl.W0,H0=Pl.H0,F=Pl.F,CR=gard.crag||!!Pl.st/* the bog's and the streams': toxic */,ST=Pl.st,CS=ST&&STRM_PURPLE?0xffb8508a:CR&&!ST?0xff30c0bc:0xff1e4a1e,CA=ST&&STRM_PURPLE?0xff90306a:CR&&!ST?0xff10a08c:0xff0e260c,CB=ST&&STRM_PURPLE?0xff68204e:CR&&!ST?0xff088c6e:0xff103010/* a stream's bank scum a step darker: the drifting bits are its bright ones *//* the bog's: toxic yellow scum *//* #1e4a1e, #0c260e, #103010 as ABGR; the crags': the mist's own yellow-green */;for(let y=vy0;y<vy1;y++)U.fill(0,y*W0+vx0,y*W0+vx1);const AB=algB(Pl);for(let cy=(vy0-24)>>3;cy<=(vy1+24)>>3;cy++)for(let cx=(vx0-24)>>3;cx<=(vx1+24)>>3;cx++){const AL=algCell(Pl,cx,cy);if(AL)for(const a of AL){/* only the bits near the view, found by their resting cell */const x=Math.round(a.x+a.dx+Math.sin(t*.4+a.y*.3)*.6),y=Math.round(a.y+a.dy);if(x<vx0||y<vy0||x>=vx1||y>=vy1)continue;const q=x+y*W0;if(F[q]<=(CR?.02:.5))continue;const c=a.s>.35?CS:a.c?CA:CB;U[q]=c;if(a.s>.5&&(a.x&1)){const x2=x+(a.vx>0?-1:1);if(x2>=0&&x2<W0)U[x2+y*W0]=c}/* a stirred wisp trails */}}
-        AK.getContext('2d').putImageData(Pl.aI,-vx0,-vy0,vx0,vy0,vw,vh);g.drawImage(AK,0,0,vw,vh,vx0,vy0,vw,vh)}}
+        AK.getContext('2d').putImageData(Pl.aI,-vx0,-vy0,vx0,vy0,vw,vh);g.drawImage(AK,0,0,vw,vh,vx0,vy0,vw,vh)}pfm('      pools: algae',_ta)}
     if(0&&gard.crag){if(!Pl.stn)Pl.stn=crgShoreStones(Pl);g.drawImage(Pl.stn,vx0,vy0,vw,vh,vx0,vy0,vw,vh)}/* the crags' stones sunk along the shores: off in the bog */
     for(const L of Pl.gl){const s=Math.sin(t*(L.lone?2.3:1.4)+L.ph);if(L.lone&&s<.55)continue;/* lone glints come and go */const len=Math.max(1,Math.round(L.L*(.6+.4*s)*(1+w*.3))),x=Math.round(L.x+Math.sin(t*1.1+L.ph+L.y*.2)*(1+w*1.5));
       g.fillStyle=L.b&&s>.2?'#6a74c0':L.lone?'#2c3678':'#424c98';g.fillRect(x,L.y,len,1)}
-    if(Pl.kind)gPoolWaves(Pl,g,vx0,vy0,vx1,vy1,w);/* a lake's waves and stones, the sea's swells, foam and what moves under it */
+    let _pt=pfmT();if(Pl.kind)gPoolWaves(Pl,g,vx0,vy0,vx1,vy1,w);pfm('      pools: waves',_pt);/* a lake's waves and stones, the sea's swells, foam and what moves under it */
     if(Pl.st){strmFlecks(Pl,g,vx0,vy0,vx1,vy1);/* a stream's scum drifting downstream (streams.js) */if(Pl.st.stones.length){if(!Pl.stn)Pl.stn=strmStones(Pl);g.drawImage(Pl.stn,vx0,vy0,vw,vh,vx0,vy0,vw,vh)}/* its ford's stones */}
     /* the near and side shores: a thin rippling line just inside the water, so the whole edge of the pond reads, not just the far bank (owner, Dec 9) */
     {if(!Pl.rim)gPoolRim(Pl);
@@ -108,8 +108,8 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
         for(const Q of G.wr||[]){const r=2+(t-Q.b)*7,px=Math.round((Q.x-Pl.x0)*16),py=Math.round((ringY(Q)-Pl.y0)*16);if(px+r<0||py+r<0||px-r>Pl.W0||py-r>Pl.H0)continue;const fd=1-Math.max(0,r-5)/15,sd=Math.round(Q.b*997)%97;g.fillStyle=fd>.6?'#424c98':fd>.3?'#2c3678':'#1e2860';
           for(let a=0,ai=0;a<6.283;a+=.9/r,ai++){if(((ai*7919+sd*31)%97)/97>fd*1.1)continue;/* fading slowly as it spreads, dot by dot */const qx=Math.round(px+Math.cos(a)*r),qy=Math.round(py+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<Pl.W0&&qy<Pl.H0&&Pl.F[qx+qy*Pl.W0]>.5)g.fillRect(qx,qy,1,1)}/* only on the water */}}}
     if(G.striders&&G.striders.length)striders(Pl,g);/* water striders skating on the scum (src/creatures/bugs/water_strider.js) */
-    g.globalCompositeOperation='destination-in';g.drawImage(Pl.mask,vx0,vy0,vw,vh,vx0,vy0,vw,vh);g.globalCompositeOperation='source-over';
-    ctx.drawImage(SC,0,0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);if(Pl.kind==='sea')gPoolTide(Pl,vx0,vy0,vx1,vy1,vw,vh,X0,Y0,u);/* the waves up the beach */else if(Pl.kind==='lake'){if(!Pl.lst)Pl.lst=gLakeStones(Pl);ctx.drawImage(Pl.lst,vx0,vy0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u)}/* its stones, over the shore line */if(NESA&&CMK&&G.striders&&G.stE&&G.stE.length){/* the striders' eyes into the keep mask: bright red whatever the light (owner, Dec 9) */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());if(G.stB)for(let i=0;i<G.stB.length;i+=3){g2.fillStyle=G.stB[i+2];g2.fillRect(X0+G.stB[i]*u,Y0+G.stB[i+1]*u,u,u)}g2.fillStyle=EYE_RED;for(let i=0;i<G.stE.length;i+=2)g2.fillRect(X0+G.stE[i]*u,Y0+G.stE[i+1]*u,u,u);g2.restore();CMK.any=1}}
+    _pt=pfmT();g.globalCompositeOperation='destination-in';g.drawImage(Pl.mask,vx0,vy0,vw,vh,vx0,vy0,vw,vh);g.globalCompositeOperation='source-over';
+    ctx.drawImage(SC,0,0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);pfm('      pools: put on',_pt);_pt=pfmT();if(Pl.kind==='sea')gPoolTide(Pl,vx0,vy0,vx1,vy1,vw,vh,X0,Y0,u);/* the waves up the beach */else if(Pl.kind==='lake'){if(!Pl.lst)Pl.lst=gLakeStones(Pl);ctx.drawImage(Pl.lst,vx0,vy0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u)}pfm('      pools: tide, stones',_pt);/* its stones, over the shore line */if(NESA&&CMK&&G.striders&&G.stE&&G.stE.length){/* the striders' eyes into the keep mask: bright red whatever the light (owner, Dec 9) */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());if(G.stB)for(let i=0;i<G.stB.length;i+=3){g2.fillStyle=G.stB[i+2];g2.fillRect(X0+G.stB[i]*u,Y0+G.stB[i+1]*u,u,u)}g2.fillStyle=EYE_RED;for(let i=0;i<G.stE.length;i+=2)g2.fillRect(X0+G.stE[i]*u,Y0+G.stE[i+1]*u,u,u);g2.restore();CMK.any=1}}
   ctx.restore()}
 piece('pool',{kind:'terrain',label:'Pool (water and algae)',studio:['pool'],drawnBy:'gDrawPools (src/outdoors/pools.js): water, algae (full scum or a fringe), baked by gPoolBake; gard.pools'});
 
@@ -130,7 +130,7 @@ function gPoolRim(Pl){const F=Pl.F,W0=Pl.W0,H0=Pl.H0,at=(x,y)=>x<0||y<0||x>=W0||
    Lake: its algae fringe like a pond's, slow ripples rolling in that follow the shape of the shore, small waves lapping at it, stones sunk along it.
    Sea: no scum; lines of foam and swells rolling in, every one following the shore's shape (Gage: no straight lines), waves rolling foaming up the beach and drawing back, black out deep and lighter in the shallows,
    and now and then something moving under the surface (a hump and its wake) */
-const PWV={lap:12/* px from the shore the lake's lapping reaches */,lakeR:150,seaR:84/* px out from the shore the rolling lines reach */,lakeGap:44,seaGap:14,lakeV:2.4,seaV:5/* the lake's: big swells rolling in gently, slower and further apart than the sea's (Gage) *//* px a second toward the shore */,
+const PWV={reT:1/20/* s the waves' picture is kept */,reM:24/* px it is worked out past the view */,lap:12/* px from the shore the lake's lapping reaches */,lakeR:150,seaR:84/* px out from the shore the rolling lines reach */,lakeGap:44,seaGap:14,lakeV:2.4,seaV:5/* the lake's: big swells rolling in gently, slower and further apart than the sea's (Gage) *//* px a second toward the shore */,
   seaS:[6,16]/* px from the shore its two lighter bands reach */,seaC:['#2c3678','#1e2860'],wash:15/* px a wave runs up the beach */,washT:7/* s for one to roll in and draw back */,washUp:.38/* share of that spent running in */,mon:[10,22]/* s between sightings under the sea */,monT:5};
 /* is this px's nearest shore across the water from you (the far bank, straight above: dir -1 for water px), or for a land px, is the water below it (dir 1: the far bank's own beach)? */
 function gPoolFar(F,W0,H0,x,y,dir,d){const n=Math.ceil(d*1.7)+2;for(let j=1;j<=n;j++){const yy=y+dir*j;if(yy<0||yy>=H0)return 0;const w=F[x+yy*W0]>.5;if(dir<0?!w:w)return 1}return 0}
@@ -146,17 +146,22 @@ function gPoolDT(Pl){if(Pl.DT)return Pl.DT;const W0=Pl.W0,H0=Pl.H0,F=Pl.F,sea=Pl
   return Pl.DT=D}
 function gPoolWaves(Pl,g,vx0,vy0,vx1,vy1,w){const D=gPoolDT(Pl),W0=Pl.W0,H0=Pl.H0,sea=Pl.kind==='sea',B=Pl.band,RS=Pl.bandR,ph=Pl.ph;
   // the shore: a wave running in and drawing back; out past it, lines rolling in toward the shore, each one the shore's own shape, broken and fading further out
+  /* worked out a little wider than the view and kept for a twentieth of a second: walking or not, most frames only put it on again (speed) */
+  const ox0=vx0,oy0=vy0,ox1=vx1,oy1=vy1,PB=Pl.wvC||(Pl.wvC={c:document.createElement('canvas'),t:-9}),fresh=t>=PB.t&&t-PB.t<PWV.reT&&vx0>=PB.x0&&vy0>=PB.y0&&vx1<=PB.x1&&vy1<=PB.y1;
+  if(!fresh){vx0=Math.max(0,vx0-PWV.reM);vy0=Math.max(0,vy0-PWV.reM);vx1=Math.min(W0,vx1+PWV.reM);vy1=Math.min(H0,vy1+PWV.reM);gPxOwn(PB,vx1-vx0,vy1-vy0)}
+  const WO=sea?Pl.bwo||(Pl.bwo=gWashOff(B,RS,6,H0,ph)):null,U=PB.u,vw=vx1-vx0,pt=(x,y,c)=>{U[x-vx0+(y-vy0)*vw]=PCOL[c]||pcol(c)};/* into one picture, put on once: a fillRect a pixel was the slow part */
   const sp=sea?1.3:.7,gap=sea?PWV.seaGap:PWV.lakeGap,v=sea?PWV.seaV:PWV.lakeV,lim=sea?PWV.seaR:PWV.lakeR;
 
-  for(let y=Math.max(0,vy0);y<Math.min(H0,vy1);y++)for(let i=RS[y];i<RS[y+1];i++){const x=B[i*6];if(x<vx0||x>=vx1)continue;const d=B[i*6+2];
-    if(sea){const o=B[i*6+4]*.35,c=((x+y)&1)===0,wv=gSeaWash(x,y,ph)*.6/* the shallows roll in and out with each wave (Gage) */,s0=PWV.seaS[0]+o+wv*.5,s1=PWV.seaS[1]+o+wv;let C=null;if(d<s0-1)C=PWV.seaC[0];else if(d<s0+1)C=c?PWV.seaC[0]:PWV.seaC[1];else if(d<s1-1.5)C=PWV.seaC[1];else if(d<s1+1.5&&c)C=PWV.seaC[1];if(C){g.fillStyle=C;g.fillRect(x,y,1,1)}}/* the sea is black out deep, lighter toward the shore where it is shallow and clearer (Gage): solid bands that follow the shore, no dither */
+  if(!fresh)for(let y=Math.max(0,vy0);y<Math.min(H0,vy1);y++)for(let i=RS[y];i<RS[y+1];i++){const x=B[i*6];if(x<vx0||x>=vx1)continue;const d=B[i*6+2];
+    if(sea){const o=B[i*6+4]*.35,c=((x+y)&1)===0,wv=(gSeaWashO(WO[i],ph),PWV.wash*gSeaWash.big*gSeaWash.f)*.6/* the shallows roll in and out with each wave (Gage) */,s0=PWV.seaS[0]+o+wv*.5,s1=PWV.seaS[1]+o+wv;let C=null;if(d<s0-1)C=PWV.seaC[0];else if(d<s0+1)C=c?PWV.seaC[0]:PWV.seaC[1];else if(d<s1-1.5)C=PWV.seaC[1];else if(d<s1+1.5&&c)C=PWV.seaC[1];if(C)pt(x,y,C)}/* the sea is black out deep, lighter toward the shore where it is shallow and clearer (Gage): solid bands that follow the shore, no dither */
     if(d<12){const h=ghs(x,y,77),f=2.5+3*(.5+.5*Math.sin(t*sp+x*.045+y*.02+ph));
-      if(sea){if(d<=f+.6&&d>f-.6&&h>.25){g.fillStyle='#5a64b0';g.fillRect(x,y,1,1)}else if(d<f-1&&h>.7&&((x+y+Math.floor(t*3))&3)===0){g.fillStyle='#424c98';g.fillRect(x,y,1,1)}continue}/* the sea's shallows: a foam line running in and out, bits of foam behind it */
-      if(d<=f+.6&&d>f-.6&&h>.12){g.fillStyle='#424c98';g.fillRect(x,y,1,1);continue}/* the wave's edge */
-      if(d<f-1){if(h>.8&&((x+y+Math.floor(t*4))&3)===0){g.fillStyle='#2c3678';g.fillRect(x,y,1,1)}continue}/* the wet sheen it leaves */}
+      if(sea){if(d<=f+.6&&d>f-.6&&h>.25){pt(x,y,'#5a64b0')}else if(d<f-1&&h>.7&&((x+y+Math.floor(t*3))&3)===0){pt(x,y,'#424c98')}continue}/* the sea's shallows: a foam line running in and out, bits of foam behind it */
+      if(d<=f+.6&&d>f-.6&&h>.12){pt(x,y,'#424c98');continue}/* the wave's edge */
+      if(d<f-1){if(h>.8&&((x+y+Math.floor(t*4))&3)===0){pt(x,y,'#2c3678')}continue}/* the wet sheen it leaves */}
     const p=((d+t*v+B[i*6+4])%gap+gap)%gap;if(p>=(sea?1.1:2.4))continue;const e=d/lim;if(B[i*6+3]<(sea?.3+e*.45:.2+e*.3))continue;/* broken into long runs, fewer further out */
-    if(!sea&&p>=1.1){if((x+y)&1)continue;g.fillStyle='#1e2860';g.fillRect(x,y,1,1);continue}/* a lake swell's soft back */
-    g.fillStyle=sea?(d<36?'#2c3678':'#1e2860'):(d<20?'#2c3678':'#1e2860');g.fillRect(x,y,1,1)}
+    if(!sea&&p>=1.1){if((x+y)&1)continue;pt(x,y,'#1e2860');continue}/* a lake swell's soft back */
+    pt(x,y,sea?(d<36?'#2c3678':'#1e2860'):(d<20?'#2c3678':'#1e2860'))}
+  if(!fresh){gPxPut(PB,null,0,0);PB.t=t;PB.x0=vx0;PB.y0=vy0;PB.x1=vx1;PB.y1=vy1}g.drawImage(PB.c,ox0-PB.x0,oy0-PB.y0,ox1-ox0,oy1-oy0,ox0,oy0,ox1-ox0,oy1-oy0);
   if(!sea)return;/* the lake's stones lie over its shore: gLakeStones, drawn unmasked */
   // the sea: now and then something big moves under the surface, a dark hump and the V of its wake
   let Mo=Pl.mon;if(!Mo||t>Mo.t1+Mo.wait){const r=gRng(((t*1000)|0)^(Pl.x0*7)),deep=[];for(let i=0;i<40;i++){const x=Math.floor(r()*W0),y=Math.floor(r()*H0);if(D[x+y*W0]>22)deep.push([x,y])}
@@ -165,19 +170,30 @@ function gPoolWaves(Pl,g,vx0,vy0,vx1,vy1,w){const D=gPoolDT(Pl),W0=Pl.W0,H0=Pl.H
     if(at(hx,hy)){for(let a=Math.PI;a<=2*Math.PI;a+=.18){const x=hx+Math.cos(a)*7,y=hy+Math.sin(a)*2.6;if(at(x,y)&&ghs(Math.round(a*10),3,5)<fd){g.fillStyle='#2c3678';g.fillRect(Math.round(x),Math.round(y),1,1)}}/* the hump's back breaking the surface */
       for(let i=2;i<16;i++){if(ghs(i,Math.floor(t*6),9)>fd*(1-i/18))continue;for(const sd of[-1,1]){const x=hx-ux*i*2+(-uy)*sd*i*.9,y=hy-uy*i*2+ux*sd*i*.45;if(at(x,y)){g.fillStyle=i<6?'#424c98':'#1e2860';g.fillRect(Math.round(x),Math.round(y),1,1)}}}/* its wake */}}}
 /* one wave's run up the beach at a spot: the phase through its rise and fall (gSeaWashC), how far it has come (gSeaWash, px) */
-function gSeaWashC(x,y,ph){const c0=t/PWV.washT+Math.sin(x*.021+ph)*.35+Math.sin(y*.033+x*.007)*.2,c=c0-Math.floor(c0),up=PWV.washUp;gSeaWash.big=.75+.25*Math.sin(Math.floor(c0)*2.4+ph)/* some waves run further than others */;
+function gSeaWashC(x,y,ph){return gSeaWashO(Math.sin(x*.021+ph)*.35+Math.sin(y*.033+x*.007)*.2,ph)}
+/* the same from the spot's own offset along the shore (fixed, so worked out once per pixel: gWashOff), which is all that differs from spot to spot */
+function gSeaWashO(o,ph){const c0=t/PWV.washT+o,fl=Math.floor(c0),c=c0-fl,up=PWV.washUp;if(fl!==gSeaWashO.fl||ph!==gSeaWashO.ph){gSeaWashO.fl=fl;gSeaWashO.ph=ph;gSeaWashO.b=.75+.25*Math.sin(fl*2.4+ph)}gSeaWash.big=gSeaWashO.b/* some waves run further than others */;
   gSeaWash.f=c<up?Math.sin(c/up*1.571):Math.cos((c-up)/(1-up)*1.571)**1.5;return c}
+function gWashOff(B,RS,n,H0,ph){const O=new Float32Array(B.length/n);for(let y=0;y<H0;y++)for(let i=RS[y];i<RS[y+1];i++){const x=B[i*n];O[i]=Math.sin(x*.021+ph)*.35+Math.sin(y*.033+x*.007)*.2}return O}
 function gSeaWash(x,y,ph){gSeaWashC(x,y,ph);return PWV.wash*gSeaWash.big*gSeaWash.f}
 /* the sea rolls in and out on the shore (Gage): every PWV.washT seconds a wave runs foaming up the beach and draws back, leaving the sand wet and dark and its foam in bits;
    along the shore each wave arrives a little sooner or later, so it sweeps along the beach. Drawn over the land round the sea */
 function gPoolTide(Pl,vx0,vy0,vx1,vy1,vw,vh,X0,Y0,u){gPoolDT(Pl);const B=Pl.tb,RS=Pl.tbR;if(!B||!B.length)return;const R=PWV.wash,up=PWV.washUp;
-  const TC=gPoolTide.c||(gPoolTide.c=document.createElement('canvas'));if(TC.width<vw||TC.height<vh){TC.width=Math.max(TC.width,vw);TC.height=Math.max(TC.height,vh)}const g=TC.getContext('2d');g.setTransform(1,0,0,1,-vx0,-vy0);g.clearRect(vx0,vy0,vw,vh);let n=0;
-  for(let y=Math.max(0,vy0);y<Math.min(Pl.H0,vy1);y++)for(let i=RS[y];i<RS[y+1];i++){const x=B[i*4];if(x<vx0||x>=vx1)continue;const d=B[i*4+2];
-    const c=gSeaWashC(x,y,Pl.ph),big=gSeaWash.big,e=R*big*gSeaWash.f+Math.sin(x*.11+y*.07)*.8,h=ghs(x,y,78);
-    if(d<e-1.2){g.fillStyle=d>e-5&&h>.55?'#424c98':PWV.seaC[0];g.fillRect(x,y,1,1);n++}/* the sheet of water, foamy toward its edge *//* the sheet of water, foamy toward its edge */
-    else if(d<e+.6){if(h>.1){g.fillStyle=c<up?'#6a74c0':'#5a64b0';g.fillRect(x,y,1,1);n++}}/* the foam at its edge *//* the foam at its edge */
-    else if(c>=up){const m=R*big;if(d<m){const k=(c-up)/(1-up);if(((x+y)&1)===0&&h>.2+k*.5){g.fillStyle='#000';g.fillRect(x,y,1,1);n++}else if(h>.93-k*.0&&k<.7){g.fillStyle='#2c3678';g.fillRect(x,y,1,1);n++}}}/* drawing back: wet sand and bits of foam left behind */}
-  if(n)ctx.drawImage(TC,0,0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u)}
+  const ox0=vx0,oy0=vy0,ox1=vx1,oy1=vy1,PB=Pl.tdC||(Pl.tdC={c:document.createElement('canvas'),t:-9}),fresh=t>=PB.t&&t-PB.t<PWV.reT&&vx0>=PB.x0&&vy0>=PB.y0&&vx1<=PB.x1&&vy1<=PB.y1;/* kept a moment, as the waves (gPoolWaves) */
+  if(!fresh){vx0=Math.max(0,vx0-PWV.reM);vy0=Math.max(0,vy0-PWV.reM);vx1=Math.min(Pl.W0,vx1+PWV.reM);vy1=Math.min(Pl.H0,vy1+PWV.reM);vw=vx1-vx0;vh=vy1-vy0;gPxOwn(PB,vw,vh)}
+  const WO=Pl.two||(Pl.two=gWashOff(B,RS,4,Pl.H0,Pl.ph)),U=PB.u,pt=(x,y,c)=>{U[x-vx0+(y-vy0)*vw]=PCOL[c]||pcol(c)};let n=0;
+  if(!fresh)for(let y=Math.max(0,vy0);y<Math.min(Pl.H0,vy1);y++)for(let i=RS[y];i<RS[y+1];i++){const x=B[i*4];if(x<vx0||x>=vx1)continue;const d=B[i*4+2];
+    const c=gSeaWashO(WO[i],Pl.ph),big=gSeaWash.big,e=R*big*gSeaWash.f+Math.sin(x*.11+y*.07)*.8,h=ghs(x,y,78);
+    if(d<e-1.2){pt(x,y,d>e-5&&h>.55?'#424c98':PWV.seaC[0]);n++}/* the sheet of water, foamy toward its edge *//* the sheet of water, foamy toward its edge */
+    else if(d<e+.6){if(h>.1){pt(x,y,c<up?'#6a74c0':'#5a64b0');n++}}/* the foam at its edge *//* the foam at its edge */
+    else if(c>=up){const m=R*big;if(d<m){const k=(c-up)/(1-up);if(((x+y)&1)===0&&h>.2+k*.5){pt(x,y,'#000');n++}else if(h>.93-k*.0&&k<.7){pt(x,y,'#2c3678');n++}}}/* drawing back: wet sand and bits of foam left behind */}
+  if(!fresh){gPxPut(PB,null,0,0);PB.t=t;PB.x0=vx0;PB.y0=vy0;PB.x1=vx1;PB.y1=vy1;PB.n=n}if(PB.n)ctx.drawImage(PB.c,ox0-PB.x0,oy0-PB.y0,ox1-ox0,oy1-oy0,X0+ox0*u,Y0+oy0*u,(ox1-ox0)*u,(oy1-oy0)*u)}
+/* a scratch picture the size of the part on screen, cleared, written a pixel at a time and put on in one go (gPoolWaves, gPoolTide); PCOL: '#rrggbb' as the pixel's word */
+const PCOL={};function pcol(h){const v=parseInt(h.slice(1),16);return PCOL[h]=(0xff000000|((v&255)<<16)|(v&0xff00)|(v>>16))>>>0}
+const GPX=[];let GPXi=0;
+function gPxBuf(w,h){const B=GPX[GPXi]||(GPX[GPXi]={c:document.createElement('canvas'),id:null,u:null});GPXi=(GPXi+1)%2;return gPxOwn(B,w,h)}
+function gPxOwn(B,w,h){if(!B.id||B.id.width!==w||B.id.height!==h){B.id=new ImageData(Math.max(1,w),Math.max(1,h));B.u=new Uint32Array(B.id.data.buffer)}else B.u.fill(0);B.w=w;B.h=h;return B}
+function gPxPut(B,g,x,y){const c=B.c;if(c.width<B.w||c.height<B.h){c.width=Math.max(c.width,B.w);c.height=Math.max(c.height,B.h)}c.getContext('2d').putImageData(B.id,0,0);if(g)g.drawImage(c,0,0,B.w,B.h,x,y,B.w,B.h)}
 /* a lake's stones (Gage): scattered loosely along the shore, never in a row, each lying across the waterline as often as not (half in the shallows, half on the bank),
    so the shore line never cuts them off; the crags' stone colours, a dark wet line where the water meets one */
 const PLS={gap:22/* px apart at least */,per:34/* px of shore for each */,land:6,water:9/* px either side of the waterline they may lie */};
