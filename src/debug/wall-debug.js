@@ -6,7 +6,7 @@
 // Drawn after the palette pass, through tiltPt, so it sits right on the ground in the tilted view (and flat when tilt is off).
 let WALLDBG=/(^|[#&])walldbg\b/.test(location.hash);
 function wallDbgDraw(){const G=typeof gard!=='undefined'&&gard;if(!WALLDBG||!G||state!=='play'||STUDIO)return;
-  const sp=(x,y)=>{const q=tiltPt(X(x)*dpr,Y(y)*dpr,0);return[q[0],q[1]]},i0=Math.max(0,Math.floor(camX-VW/TS*.75)),i1=Math.min(W-1,Math.ceil(camX+VW/TS*.75)),j0=Math.max(0,Math.floor(camY-VH/TS*.9)),j1=Math.min(H-1,Math.ceil(camY+VH/TS*.6));
+  const M=ctx.getTransform(),TP=TILT.act&&TILT.p,ox=TP?TP.px-(M.a*X(P.x)+M.e):0,oy=TP?TP.py-(M.d*Y(P.y)+M.f):0/* the tilt took the frame with the camera leaned ahead (tiltPre): anchored on him, where it put him, or it all came out low (Gage) */,sp=(x,y)=>{const q=tiltPt(M.a*X(x)+M.e+ox,M.d*Y(y)+M.f+oy,0);return[q[0],q[1]]},i0=Math.max(0,Math.floor(camX-VW/TS*.75)),i1=Math.min(W-1,Math.ceil(camX+VW/TS*.75)),j0=Math.max(0,Math.floor(camY-VH/TS*.9)),j1=Math.min(H-1,Math.ceil(camY+VH/TS*.6));
   const quad=(x0,y0,x1,y1)=>{const a=sp(x0,y0),b=sp(x1,y0),c=sp(x1,y1),d=sp(x0,y1);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.closePath()};
   const dt=Math.max(1,Math.round(dpr*2));ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.lineWidth=Math.max(1,dpr);
   ctx.strokeStyle='rgba(120,140,255,.2)';ctx.beginPath();for(let j=j0;j<=j1+1;j++){const a=sp(i0,j),b=sp(i1+1,j);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}for(let i=i0;i<=i1+1;i++){const a=sp(i,j0),b=sp(i,j1+1);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}ctx.stroke();/* the grid */
@@ -27,7 +27,7 @@ function wallDbgDraw(){const G=typeof gard!=='undefined'&&gard;if(!WALLDBG||!G||
       if(S.dh[j]<=0||x<i0-1||x>i1+2||y<j0-1||y>j1+2){on=0;continue}const q=sp(x,y);on?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);on=1}ctx.stroke()}}
   /* bodies: his (green) and each creature's (pink), the circle the walls and the water push */
   const ring=(x,y,r,c)=>{ctx.strokeStyle=c;ctx.lineWidth=Math.max(1,dpr*2);ctx.beginPath();for(let q=0;q<=24;q++){const a=q/24*6.283,s=sp(x+Math.cos(a)*r,y+Math.sin(a)*r);q?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])}ctx.stroke()};
-  ring(P.x,P.y,.3,'#40f070');
-  for(const L of[typeof mites!=='undefined'&&mites,typeof beetles!=='undefined'&&beetles,typeof foes!=='undefined'&&foes,typeof ghouls!=='undefined'&&ghouls,typeof protos!=='undefined'&&protos,typeof cents!=='undefined'&&cents])if(L)for(const e of L){if(!e||e.dead||e.x==null||Math.abs(e.x-camX)>VW/TS||Math.abs(e.y-camY)>VH/TS)continue;ring(e.x,e.y,e.r||.35,'#f07090');if(e.segs)for(const g of e.segs)if(g&&g.x!=null)ring(g.x,g.y,g.r||e.r||.35,'#f07090')}
+  ring(P.x,P.y,PBODY,'#40f070');
+  for(const L of[typeof mites!=='undefined'&&mites,typeof beetles!=='undefined'&&beetles,typeof foes!=='undefined'&&foes,typeof ghouls!=='undefined'&&ghouls,typeof protos!=='undefined'&&protos,typeof cents!=='undefined'&&cents])if(L)for(const e of L){if(!e||e.dead)continue;if(e.segs){const r=(typeof SEGR!=='undefined'?SEGR:.4)*(e.sz||1)*.92/* as pushCent */;for(const g of e.segs)if(g&&!g.hidden&&g.x!=null&&Math.abs(g.x-camX)<VW/TS&&Math.abs(g.y-camY)<VH/TS)ring(g.x,g.y,r,'#f07090');continue}/* a centipede: every segment */if(e.x==null||Math.abs(e.x-camX)>VW/TS||Math.abs(e.y-camY)>VH/TS)continue;ring(e.x,e.y,e.r||.35,'#f07090')}
   ctx.restore()}
 addEventListener('keydown',e=>{if(state!=='play'||STUDIO||(e.target&&e.target.closest&&e.target.closest('input,select,textarea')))return;if(e.key.toLowerCase()==='j'&&!e.ctrlKey&&!e.metaKey){WALLDBG=!WALLDBG;e.stopImmediatePropagation();e.preventDefault()}},true);

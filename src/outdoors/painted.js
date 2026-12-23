@@ -41,8 +41,8 @@ function pmLayout(G,lay){const P=L1.paint,[rx,ry,rw,rh]=G.rect,rn=Math.random,Z=
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(F[k]<0&&!G.path[k]){G.grass[k]=0;G.creep[k]=1;if(Math.max(pmF(x,y,F),pmF(x+1,y,F),pmF(x,y+1,F),pmF(x+1,y+1,F))<0)solid[k]=11}}}
 /* the player against the painted wall: held where the edge field reaches PM_WE (a hair inside what is drawn), pushed back along it so he slides round its curve */
 const PM_WE=-.05;
-function wallPush(o){const G=gard;if(!G||!G.pz||!G.edgeF)return;const k=Math.floor(o.x)+Math.floor(o.y)*W;if(G.path&&G.path[k])return;
-  for(let it=0;it<2;it++){const f=PM_WE-pmF(o.x,o.y);if(f<=0)return;const e=.08,gx=(pmF(o.x+e,o.y)-pmF(o.x-e,o.y))/(2*e),gy=(pmF(o.x,o.y+e)-pmF(o.x,o.y-e))/(2*e),g2=gx*gx+gy*gy;if(g2<1e-4)return;o.x+=gx*f/g2;o.y+=gy*f/g2}}
+function wallPush(o,r){const q=PM_WE+Math.max(0,(r||0)-.4)/* a body: its edge stops at the first trunks' fronts (they stand from .9 in) */;const G=gard;if(!G||!G.pz||!G.edgeF)return;const k=Math.floor(o.x)+Math.floor(o.y)*W;if(G.path&&G.path[k])return;
+  for(let it=0;it<2;it++){const f=q-pmF(o.x,o.y);if(f<=0)return;const e=.08,gx=(pmF(o.x+e,o.y)-pmF(o.x-e,o.y))/(2*e),gy=(pmF(o.x,o.y+e)-pmF(o.x,o.y-e))/(2*e),g2=gx*gx+gy*gy;if(g2<1e-4)return;o.x+=gx*f/g2;o.y+=gy*f/g2}}
 // after the grass: clearings mostly short turf, with the odd tall clump
 function pmGrass(G){const Z=G.pz;for(let k=0;k<N;k++)if(Z[k]===2&&G.grass[k]&&!G.path[k]){const x=k%W,y=(k/W)|0;G.grass[k]=gVN(x*.3,y*.3,79)>.72?2:gVN(x*.5,y*.5,80)>.8?0:1}}
 // a tree may stand here (by area, and never right on the edge: the wall's own trunks stand past it)
