@@ -17,8 +17,8 @@ function spitRead(o){const q=spitNew();if(!o||typeof o!=='object')return q;const
 /* where its mouth is, on its front (or its side, for one drawn from the side): {q across, -1 to 1 of the body's half width there, x that in art px, h up from its
    foot, R the half width, face 0 when it has none to find}. A stack of balls says where its face is. In a picture it is the lowest marking near the middle that
    is a fair part of the biggest one: a marking is black or a rare colour, well inside its outline. One with no marking spits from two thirds up */
-function spitMouth(sp,d){if(sp.mouth)return sp.mouth;if(d.balls&&!sp.sheet){const F=d.balls.face,k=protoScale(d),[,y,r]=sp.at[0][F.i],w=F.w*k,dy=F.y*r-Math.max(1,Math.round(w*.22))-1,R=Math.sqrt(Math.max(1,r*r-dy*dy)),x=clamp(F.x*r,-R,R);return sp.mouth={q:x/R,x,h:y+dy,R,i:F.i,face:1}}
-  const side=sp.front===2,G=sp.sheet?mshBody(sp.sheet[(side?2:0)*MSH.cols.length]):sp.G[sp.front],{W:w,H:h,M}=G,cnt={};let tot=0;for(const m of M)if(m){tot++;cnt[m]=(cnt[m]||0)+1}
+function spitMouth(sp,d){if(sp.mouth)return sp.mouth;if(d.balls&&!sp.sheet){const F=d.balls.face,k=protoScale(d),[,y,r]=sp.at[0][F.i],w=F.w*k,dy=F.y*r-Math.max(1,Math.round(w*.22))-1,s=Math.sqrt(Math.max(.05,1-dy*dy/r/r)),b=ballsBig(d.balls,k).b[F.i],R=ballW(b)*s,x=clamp(F.x*ballW(b),-R,R);return sp.mouth={q:x/R,x,h:y+dy,R,L:ballL(b)*s/* half its depth there */,i:F.i,face:1}}
+  const side=sp.front===2,G=sp.sheet?mshBody(sp.sheet[(side?2:0)*sp.sheetN]):sp.G[sp.front],{W:w,H:h,M}=G,cnt={};let tot=0;for(const m of M)if(m){tot++;cnt[m]=(cnt[m]||0)+1}
   const rare=m=>m==='K'||cnt[m]<tot*.16,seen=new Uint8Array(w*h),L=[];for(let k=0;k<w*h;k++){if(seen[k]||!M[k]||!rare(M[k]))continue;const Q=[k];let edge=0,n=0,sx=0,sy=0;seen[k]=1;
     while(Q.length){const o=Q.pop(),x=o%w,y=o/w|0;n++;sx+=x;sy+=y;for(const j of[x>0?o-1:-1,x<w-1?o+1:-1,y>0?o-w:-1,y<h-1?o+w:-1]){if(j<0||!M[j]){edge=1;continue}if(!seen[j]&&rare(M[j])){seen[j]=1;Q.push(j)}}}
     if(!edge)L.push({n,x:sx/n,y:sy/n})}
@@ -26,7 +26,7 @@ function spitMouth(sp,d){if(sp.mouth)return sp.mouth;if(d.balls&&!sp.sheet){cons
   let x,y;if(ok){x=ok.x;y=ok.y}else if(L.length){/* only eyes: just under them */x=L.reduce((s,q)=>s+q.x*q.n,0)/L.reduce((s,q)=>s+q.n,0);y=Math.min(h-1,L.reduce((s,q)=>s+q.y*q.n,0)/L.reduce((s,q)=>s+q.n,0)+h*.1)}else{y=h/3;x=row(Math.round(y))[0]+(side?row(Math.round(y))[1]:0)}
   const[c,R]=row(Math.round(y)),X0=side?x-(w-1)/2:x-c;return sp.mouth={q:clamp(X0/R,-1,1),x:X0,h:h-1-y,R,face:L.length?1:0}}
 /* the same in the facing it is drawn in: [across the screen, up from the ground], art px */
-function spitFrom(e,h=e.h){const sp=protoSprite(e.def);if(!sp)return[0,8];const m=spitMouth(sp,e.def),f=pmFacing(h),v=Math.abs(f),mir=f<0||(v===0||v===4)&&sp.side[v]&&(e.sx||1)<0,at=m.i!=null?sp.at[v][m.i][0]:0,x=sp.front===2?m.x:at+Math.sin(Math.asin(m.q)+BALL_TURN[v])*m.R;return[mir?-x:x,m.h+(sp.sheet?0:sp.up)+Math.max(0,e.z||0)]}
+function spitFrom(e,h=e.h){const sp=protoSprite(e.def);if(!sp)return[0,8];const m=spitMouth(sp,e.def),f=pmFacing(h),v=Math.abs(f),mir=f<0||(v===0||v===4)&&sp.side[v]&&(e.sx||1)<0,at=m.i!=null?sp.at[v][m.i][0]:0,x=sp.front===2?m.x:at+m.q*m.R*Math.cos(BALL_TURN[v])+Math.sqrt(1-m.q*m.q)*(m.L||m.R)*Math.sin(BALL_TURN[v]);return[mir?-x:x,m.h+(sp.sheet?0:sp.up)+Math.max(0,e.z||0)+snakeRear(e)]}
 /* thrown: out of its mouth, wherever that is on the screen, and straight at him; it comes down to his chest by the time it gets there */
 function spitThrow(e,a){const D=e.def,s=spitRead(D.spit),sp=protoSprite(D),R=sp&&Object.values(monRamp(sp.G[0].ramp,monSwap(D.col)))[0]||['','#3f263f','#7c3a5a'],c=s.c?['',pmDim(s.c),s.c]:pmLum(pmRgb(R[2]))<20?['','#362e72','#806bb8']/* a black monster's would not show */:['',pmShade(R[1],R[2]),R[2]];
   const o=s.n%2?0:Math.random()<.5?.5:-.5;/* an even spread leans to a side, so one of them always comes straight at him */
