@@ -5,7 +5,7 @@
 //   seed   the map's seed: the same painting fills the same way every time
 // Unpainted ground is the wood's wall. Its edge is a smooth line (G.edgeF, a signed distance in tiles, + inside), so the painted tiles' steps
 // round off; the creep, the wall's trunks, the canopy, collisions (pmPush) and what is drawn on the air (gInMap) all follow it.
-const PM_CH={'.':0,w:1,c:2,p:3},PM_KEY='.wcp',PM_M=6/* tiles of wall round a painted map, outside its rect */;
+const PM_CH={'.':0,w:1,c:2,p:3,l:4,s:5},PM_KEY='.wcpls'/* 4 lake, 5 sea (Gage, Dec 22): deep in the middle, a band of shallows */,PM_M=6/* tiles of wall round a painted map, outside its rect */;
 const PM={trees:[0,1/95,1/1500,0]/* trees per tile by area (woods, clearing) */,edge:.35/* the edge grows out a little past the painted tiles */,wob:.8/* how much the edge wanders (tiles) */,rim:1/6/* trees per tile of edge */,keep:-.2/* the field on a painted wall tile is never above this */};
 function pmDecode(s,n){const Z=new Uint8Array(n),re=/([.a-z])(\d*)/g;let i=0,m;while(i<n&&(m=re.exec(s||''))){const c=m[2]?+m[2]:1;Z.fill(PM_CH[m[1]]||0,i,Math.min(n,i+c));i+=c}return Z}
 function pmEncode(Z){let s='',i=0;while(i<Z.length){let j=i;while(j<Z.length&&Z[j]===Z[i])j++;s+=PM_KEY[Z[i]]+(j-i>1?j-i:'');i=j}return s}
@@ -28,7 +28,7 @@ function pmF(x,y,F){F=F||gard.edgeF;const fx=x-.5,fy=y-.5,i=Math.max(0,Math.min(
   return(F[k]*(1-u)+F[k+1]*u)*(1-v)+(F[k+W]*(1-u)+F[k+W+1]*u)*v}
 function pmN(x,y,F){const e=.3,gx=pmF(x+e,y,F)-pmF(x-e,y,F),gy=pmF(x,y+e,F)-pmF(x,y-e,F),l=Math.hypot(gx,gy)||1;return[gx/l,gy/l]}
 // gardenLayout's forest, painted: the trails drawn, the wood's edge round what's painted (lay: puts a trail tile down)
-function pmLayout(G,lay){const P=L1.paint,[rx,ry,rw,rh]=G.rect,rn=Math.random,Z=G.pz=pmDecode(P.z,N);G.pm=P;G.pL={};for(const k in P.L||{})G.pL[k]=pmUnrle(P.L[k],N)/* the editor's painted layers (src/editor/ed-panels.js ED_LAY) */;pmFlatBehind(G);G.mclr=G.pL.mc||null;
+function pmLayout(G,lay){const P=L1.paint,[rx,ry,rw,rh]=G.rect,rn=Math.random,Z=G.pz=pmDecode(P.z,N);G.pm=P;G.pL={};for(const k in P.L||{})G.pL[k]=pmUnrle(P.L[k],N)/* the editor's painted layers (src/editor/ed-panels.js ED_LAY) */;pmFlatBehind(G);pmWaterEdge(G);G.mclr=G.pL.mc||null;
   const xs=new Float32Array(H).fill(G.cx);for(const Ln of P.lines||[]){if(Ln.k!=='trail'||!Ln.p||Ln.p.length<2)continue;
     for(const[x,y]of pmSamples(Ln.p)){xs[Math.max(0,Math.min(H-1,Math.floor(y)))]=x;for(let b=-1.5;b<=1.5;b+=.5)for(let a=-1.5;a<=1.5;a+=.5){const d=Math.hypot(a,b);if(d>1.6||d>1.1&&rn()<.5)continue;lay(Math.floor(x+a),Math.floor(y+b))}}}
   G.trailX=y=>xs[Math.max(0,Math.min(H-1,Math.floor(y)))];/* the trail's x on a row (the stream and fountain templates ask) */
@@ -43,20 +43,31 @@ function pmGrass(G){const Z=G.pz;for(let k=0;k<N;k++)if(Z[k]===2&&G.grass[k]&&!G
 function pmTreeN(G){let n=0;for(let k=0;k<N;k++){n+=PM.trees[G.pz[k]]||0;if(G.pz[k]&&G.edgeF[k]>=1.4&&G.edgeF[k]<2.4)n+=PM.rim}return Math.round(n)}/* the woods' trees, and a ragged row along the edge (the rectangle's treeline) */
 function pmTreeOk(G,x,y,rn){const k=x+y*W,z=G.pz[k],F=G.edgeF[k];if(F<1.4||!PM.trees[z])return false;return z===1||rn()<.5}
 // the painted ponds: each patch of pond tiles is its water, its shore smoothed round; G.pools gets one entry a pond (pt) so trees and rocks keep clear
-function pmPonds(G,mark){const Z=G.pz,M=new Uint8Array(N);for(let k=0;k<N;k++)M[k]=Z[k]===3?1:0;const F=pmField(M,.1,.5,((G.pm.seed||1)+17)%997),wi=2+FLOORK.indexOf('water'),seen=new Uint8Array(N);
+const PM_WATER={3:'pond',4:'lake',5:'sea'},PMWD={wade:2.2/* tiles of shallows round a lake or the sea before it is too deep to wade */};
+function pmPonds(G,mark){const Z=G.pz,M=new Uint8Array(N);for(let k=0;k<N;k++)M[k]=PM_WATER[Z[k]]?1:0;const F=pmField(M,.1,.5,((G.pm.seed||1)+17)%997),wi=2+FLOORK.indexOf('water'),seen=new Uint8Array(N);
   for(let k=0;k<N;k++)if(F[k]>0&&!solid[k]&&!G.path[k]){flOv[k]=wi;G.grass[k]=0;if(G.strmId&&G.strmId[k]){G.strmId[k]=0;G.strm[k]=0}}/* a stream runs into the pond: inside it the pond's water, the stream joining its shore */
   if(G.streams)for(const S of G.streams)S.stones=S.stones.filter(T=>F[Math.floor(T.x)+Math.floor(T.y)*W]<=0);
   for(let k=0;k<N;k++){if(seen[k]||flOv[k]!==wi||G.strmId&&G.strmId[k]||!(F[k]>0))continue;const st=[k];seen[k]=1;let x0=1e9,y0=1e9,x1=-1,y1=-1;
     while(st.length){const q=st.pop(),x=q%W,y=(q/W)|0;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);for(const n of[q-1,q+1,q-W,q+W])if(n>=0&&n<N&&!seen[n]&&flOv[n]===wi&&F[n]>0){seen[n]=1;st.push(n)}}
-    mark(x0,y0,x1-x0+1,y1-y0+1,1);G.pools.push({x:(x0+x1+1)/2,y:(y0+y1+1)/2,r:Math.max(x1-x0+1,y1-y0+1)/2,sx:1,tiled:1,pt:1,b:[x0,y0,x1,y1]})}}
+    mark(x0,y0,x1-x0+1,y1-y0+1,1);const kc={};for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const z=PM_WATER[Z[x+y*W]];if(z)kc[z]=(kc[z]||0)+1}const kind=Object.keys(kc).sort((a,b)=>kc[b]-kc[a])[0]||'pond'/* the kind most of it was painted as */;
+    G.pools.push({x:(x0+x1+1)/2,y:(y0+y1+1)/2,r:Math.max(x1-x0+1,y1-y0+1)/2,sx:1,tiled:1,pt:1,b:[x0,y0,x1,y1],kind})}
+  pmDeep(G)}
+/* a lake's or the sea's middle: past PMWD.wade tiles from any shore it is too deep to wade (held like a low wall, as the deep-water edge is) */
+function pmDeep(G){const wi=2+FLOORK.indexOf('water'),D=new Float32Array(N).fill(1e9),q=[];for(let k=0;k<N;k++)if(flOv[k]!==wi){D[k]=0;q.push(k)}
+  for(let i=0;i<q.length;i++){const k=q[i],x=k%W;for(const n of[k-1,k+1,k-W,k+W]){if(n<0||n>=N||(n===k-1&&x===0)||(n===k+1&&x===W-1))continue;if(D[n]>D[k]+1){D[n]=D[k]+1;q.push(n)}}}
+  for(const Q of G.pools){if(!Q.pt||Q.kind==='pond')continue;const[x0,y0,x1,y1]=Q.b;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=x+y*W;if(flOv[k]===wi&&D[k]>PMWD.wade&&!solid[k])solid[k]=11}}}
+/* a lake or the sea painted against the map's edge runs on out into the dark: the wall beyond it becomes deep water (the Edge tool's deep water), darkening away */
+function pmWaterEdge(G){const[rx,ry,rw,rh]=G.rect,Z=G.pz;let es=G.pL.es;const wet=(x,y)=>{x=Math.max(rx,Math.min(rx+rw-1,x));y=Math.max(ry,Math.min(ry+rh-1,y));for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const xx=x+a,yy=y+b;if(xx<rx||yy<ry||xx>=rx+rw||yy>=ry+rh)continue;const z=Z[xx+yy*W];if(z===4||z===5)return 1}return 0}/* within 3 tiles: a strip of wall left between it and the edge still opens */;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(Z[k])continue;const out=x<rx||y<ry||x>=rx+rw||y>=ry+rh,cx=Math.max(rx,Math.min(rx+rw-1,x)),cy=Math.max(ry,Math.min(ry+rh-1,y)),edge=Math.min(cx-rx,cy-ry,rx+rw-1-cx,ry+rh-1-cy)<=3;
+    if(!(out||edge))continue;if(!wet(cx,cy))continue;if(!es)es=G.pL.es=new Uint8Array(N);if(!es[k])es[k]=2}}
 // a painted pond's muddy rim: a ragged tile or so round its water
-function pmPondRim(G,Q,q){const[x0,y0,x1,y1]=Q.b,wi=2+FLOORK.indexOf('water'),mi=2+FLOORK.indexOf('mud');for(let y=y0-2;y<=y1+2;y++)for(let x=x0-2;x<=x1+2;x++){if(x<1||y<1||x>=W-1||y>=H-1)continue;const k=x+y*W;if(flOv[k]===wi||solid[k]||G.path[k])continue;
+function pmPondRim(G,Q,q){const[x0,y0,x1,y1]=Q.b,wi=2+FLOORK.indexOf('water'),mi=2+FLOORK.indexOf(Q.kind==='lake'?'dirt':'mud')/* a lake's shore: bare earth, its stones in the shallows (pools.js); a pond's and the sea's: mud */;for(let y=y0-2;y<=y1+2;y++)for(let x=x0-2;x<=x1+2;x++){if(x<1||y<1||x>=W-1||y>=H-1)continue;const k=x+y*W;if(flOv[k]===wi||solid[k]||G.path[k])continue;
   let d=9;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(flOv[k+a+b*W]===wi)d=Math.min(d,Math.hypot(a,b));if(d<1.2+(gVN(x*.7,y*.7,q*31+11)-.5)*1.2){flOv[k]=mi;G.grass[k]=0}}}
 // the drawn streams: the stream template through the drawn points, run on a few tiles at each end so it goes out under the wood
 function pmStreams(G,rn,mark){for(const Ln of G.pm.lines||[]){if(Ln.k!=='stream'&&Ln.k!=='fall'||!Ln.p||Ln.p.length<2)continue;const fl=Ln.k==='fall'/* the Waterfall tool: a short run of water from a pond on the top to one at the foot, over the face (a fall) or down a slope (a cascade) */;const ext=(a,b)=>{const dx=a[0]-b[0],dy=a[1]-b[1],l=Math.hypot(dx,dy)||1;return[a[0]+dx/l*4,a[1]+dy/l*4]};
   /* on raised ground (painted heights) a stream keeps to its own level: where it crosses a south face it goes over it as a waterfall; where it
      meets higher ground on any other side (a slope, the back) it ends at the foot, as if it ran out of the rock, and starts again past it */
-  for(const p of pmStreamCut(Ln.p,fl)){const inPond=q=>G.pz[Math.floor(q[0])+Math.floor(q[1])*W]===3,a=fl||p.cut0||inPond(p[0])?[]:[ext(p[0],p[1])],e=fl||p.cut1||inPond(p[p.length-1])?[]:[ext(p[p.length-1],p[p.length-2])]/* run on under the wood, not past a pond it ends in */;
+  for(const p of pmStreamCut(Ln.p,fl)){const inPond=q=>!!PM_WATER[G.pz[Math.floor(q[0])+Math.floor(q[1])*W]],a=fl||p.cut0||inPond(p[0])?[]:[ext(p[0],p[1])],e=fl||p.cut1||inPond(p[p.length-1])?[]:[ext(p[p.length-1],p[p.length-2])]/* run on under the wood, not past a pond it ends in */;
     const pts=[...a,...p,...e],o=a.length;strmLay(G,rn,mark,{pts,fix:pts.map((_,i)=>i).filter(i=>i>=o&&i<o+p.length),path:G.path,falls:(p.falls||[]).map(F=>({...F,seg:F.seg+o,near:1}))})}}}
 // a stream's drawn points cut where it meets higher ground other than across a south face; each south face it crosses noted as a fall
 function pmStreamCut(P,keep){const out=[];if(!LDG||!LDG.runs){out.push(P.map(q=>[q[0],q[1]]));return out}const E=LDG.E,F=LDG.F,lv=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*W;return k<0||k>=N?0:F[k]&&!LDG.RP[k]?-1:E[k]};
