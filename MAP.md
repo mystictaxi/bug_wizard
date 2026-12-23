@@ -153,7 +153,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 |---|---|---|
 | `core/setup.js` | 59 | NESA, STQ, STUDIO, cv, ov, MM_SHOW, FL_COL, BOSSES, splats, bossPool, DIRS, THEMES, VW, state, booms, keys, resize, rnd, angDiff, isSolid, fidx, dirTo, PTS, LABEL, MODE, award, showBanner, feed, updEvt, EVT_COL, EVTD, evtDraw, TXT_BIG, sayWhy, txt, burst, target, shuffle |
 | `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
-| `creatures/creature-hooks.js` | 41 | CR, CRK, kindP, STP, studioP, CRO, crOrd, foeP, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, foesPlace, bogFoePlace, bogFoeUpdate, bogFoeQueue, bogFoeJet, bogFoeBomb |
+| `creatures/creature-hooks.js` | 43 | CR, CRK, kindP, STP, studioP, CRO, crOrd, foeP, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, foesPlace, bogFoePlace, bogFoeUpdate, bogFoeQueue, CR_LAY, bogFoeJet, bogFoeBomb |
 | `creatures/territory.js` | 9 | TERR_PAD, terrSet, terrWander |
 | `data/piece-files.js` | 2 | PIECE_FILES |
 | `audio/sfx.js` | 166 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, skitterBake, skitter, tone, gvox, GAP, sfxAt, voiceVol, voiceTick, sfx |
@@ -203,7 +203,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/cine-light.js` | 14 | CINEL, CEYE, cinePoly, cineOn, cineEyeSet |
 | `render/tilt-cam.js` | 95 | TILT, tiltPre, tdist, tiltPad, ctxWipe, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
 | `render/tilt-free.js` | 183 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfWarm, tfDrops, tfQueue, tfHim, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft, bayPat |
-| `render/tilt-gl.js` | 343 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFolTex, tglFolMask, tglFolTrunks, tglFace, tglCnvTex, tglWallTex, tglMarginE, tglPosP, tglPos, tglRimSubs, tglFillSub, tglSub, tglSeeCover, tglElev, tglElev0, TGL_N4, tvb, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
+| `render/tilt-gl.js` | 346 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFolTex, tglFolMask, tglFolTrunks, tglFace, tglCnvTex, tglWallTex, tglMarginE, tglPosP, tglPos, tglRimSubs, tglFillSub, tglSub, tglSeeCover, tglElev, tglElev0, TGL_N4, tvb, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
 | `render/tilt-box.js` | 48 | FBOX, boxParts, furnSink, boxView, boxPush, boxGrid, boxCover, boxTile, boxFaces |
 | `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |

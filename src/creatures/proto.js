@@ -101,7 +101,7 @@ function drawProto(e){const sp=protoSprite(e.def);if(!sp)return;const rad=(Math.
   if(e.hp<e.max&&e.st!=='die')(draw.fbars||(draw.fbars=[])).push([px,fy-(sp.G[0].H+sp.up+3+z)*u,Math.max(0,e.hp/e.max)])}
 /* its spit: a small dark ball with a lit top */
 function drawPrShot(s){if(NESA&&!drawPrShot.k){drawPrShot.k=1;try{nesKeep(()=>drawPrShot(s))}finally{drawPrShot.k=0}return}const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(s.x)/u)*u,y=Math.round(Y(s.y)/u)*u-8*u,R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a*u,y+b*u,w*u,h*u)};R(-2,-3,4,6,'#000');R(-3,-2,6,4,'#000');R(-2,-2,4,4,s.c[1]);R(-2,-2,3,2,s.c[2])}
-function protoQueue(vis){for(const e of protos)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e)){const sp=protoSprite(e.def);if(!sp)continue;const w=Math.max(...sp.G.map(g=>g.W))+sp.out*2;draw.dq.push([depthRow(e.x,e.y)+(e.z>0?.5:0),()=>drawProto(e),e.x,e.y,[w/32+.3,(sp.G[0].H+sp.up+(sp.arm?sp.out:0)+(e.z||0))/16+.8,.6]])}
+function protoQueue(vis){for(const e of protos)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e)){const sp=protoSprite(e.def);if(!sp)continue;const w=Math.max(...sp.G.map(g=>g.W))+sp.out*2;draw.dq.push([depthRow(e.x,e.y)+(e.z>0?.5:0),()=>drawProto(e),e.x,e.y,[w/32+.3,(sp.G[0].H+sp.up+(sp.arm?sp.out:0)+(e.z||0))/16+.8,.8]])}
   for(const s of prShots)if(vis(s.x,s.y))draw.dq.push([depthRow(s.x,s.y),()=>drawPrShot(s),s.x,s.y,[.5,1.2,.4]])}
 // ---- in the map
 function protoSpawn(d,x,y){const sp=protoSprite(d),e={kind:'proto',def:d,x,y,h:Math.atan2(P.y-y,P.x-x),st:'go',k:0,hp:d.hp,max:d.hp,flash:0,cd:rnd(.6,1.4),r:sp?sp.r:.5,z:(PRB[d.beh]||PRB.walk).z||0,fr:0,sx:1,tm:0,sd:Math.random()<.5?1:-1,ph:rnd(0,6.28)};if(d.beh==='lurk')e.st='lurk';protos.push(e);return e}

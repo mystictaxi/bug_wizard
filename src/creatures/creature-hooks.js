@@ -33,7 +33,9 @@ function bogFoeR(e){return foeP(e).r(e)}
 function foesPlace(map){for(const p of crOrd())if(p.place&&p.place[map])p.place[map]()}
 function bogFoePlace(){foesPlace('bog')}
 function bogFoeUpdate(dt){for(const p of crOrd())if(p.foe&&p.foe.update)p.foe.update(dt)}
-function bogFoeQueue(vis){crOrd();for(const p of CRQ)p.queue(vis)}
+/* tilted, each creature's card lies on the ground in front of it as far as its body does (lay: src/render/tilt-gl.js) */
+function bogFoeQueue(vis){crOrd();const Q=draw.dq,n=Q.length;for(const p of CRQ)p.queue(vis);for(let i=n;i<Q.length;i++)if(!Q[i][5])Q[i][5]=CR_LAY}
+const CR_LAY={lay:1};
 /* the flame's jet: a big one shows the fire splashing where it lands */
 function bogFoeJet(j){
   for(const e of bogFoes()){if(!bogFoeLive(e))continue;const[x,y]=bogFoeAt(e),r=bogFoeR(e);if(Math.hypot(x-j.x,y-j.y)<r+.2){e._fh=t;const s=foeP(e).splash;if(s){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*s[0],y+Math.sin(a)*s[1],s[2],s[3])}hurtBogFoe(e,.25*FHEAT())}}}
