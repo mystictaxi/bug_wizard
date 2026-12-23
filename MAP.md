@@ -172,7 +172,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/wall-decor.js` | 137 | WTORCH, wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco, winGlint |
 | `props/sconces-decor-art.js` | 34 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
 | `levels/l1-build.js` | 176 | genL1, genL10, l1Spores, l1Tick |
-| `world/stairs-rails.js` | 39 | FLIGHT_RISE, l1Lift, drawRail, drawRail0, drawL1Flights |
+| `world/stairs-rails.js` | 40 | FLIGHT_RISE, l1Lift, l1Lift0, drawRail, drawRail0, drawL1Flights |
 | `fx/flame-stream.js` | 108 | FJ, FIRE4, fjHash, fjN, nozCarry, fjReset, fjStep, FJ_ME, fjRender, WZF, wizFlame, torchFire, fjDraw, FJ_CARD |
 | `fx/kill-pop.js` | 9 | KPOP, killPop, foeKillCheck |
 | `fx/flame-hit.js` | 14 | FH_HOLD, flameLit, fhTint |
@@ -374,7 +374,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/shared.js` | 13 | — |
 | `creatures/npcs/worb.js` | 93 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront, worbPlace |
 | `creatures/npcs/survivor.js` | 28 | SURV, survArt, survDraw |
-| `creatures/grab.js` | 21 | GRAB_MAX, grabHolds, grabTry, grabLetGo, grabLetGoAll, grabOn, grabTick |
+| `creatures/grab.js` | 23 | GRAB_MAX, grabHolds, grabTry, grabLetGo, grabLetGoAll, grabOn, grabLift, grabTick |
 | `creatures/undead/ghoul.js` | 163 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, GH_GAP, ghoulPlace, ghoulRing, GH_LURE, ghoulLights, ghoulLureFind, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulUpdate, ghoulStudio |
 | `creatures/undead/ghoul-pack.js` | 34 | GPACK, ghoulPackChaser, ghoulPackTick, ghoulWalkClr, ghoulPackSteer |
 | `creatures/shade-test.js` | 6 | SHB, shadeBlack |

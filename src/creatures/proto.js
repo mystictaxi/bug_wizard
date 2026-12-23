@@ -103,7 +103,7 @@ function protoDone(G,d,sh){const g0=G.G[2]||G.G[0];G.r=Math.max(.25,Math.min(d.k
 /* one facing lit: v 0-4, mir for the west three. A side view standing in for front or back keeps the way it last went (sx) */
 /* pose: limbPose, for one with limbs */
 function protoArt(sp,f,sx,L,pose=[0,'']){const v=Math.abs(f),mir=f<0||(v===0||v===4)&&sp.side[v]&&sx<0,k=v+'|'+mir+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(L.sw?'|'+L.sw.k:'')+(sp.limbs.length||sp.sheet?'|'+pose:'');let c=sp.c.get(k);if(c)return c;if(sp.c.size>200)sp.c.clear();const G=sp.limbs.length||sp.sheet?limbGrid(sp,v,...pose):sp.G[v];
-  c=pmLit(G,monRamp(G.ramp,L.sw),L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:G.W/2,band:4},null,null,mir);sp.c.set(k,c);return c}
+  c=pmLit(G,monRamp(G.ramp,L.sw),L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:G.W/2,band:Math.max(4,sp.G[v].W*.15),off:Math.max(4,sp.G[v].W*.22)},null,null,mir);sp.c.set(k,c);return c}
 function drawProto(e){const sp=protoSprite(e.def);if(!sp)return;const rad=(Math.max(sp.G[2].W,sp.G[0].W)+sp.out)/32*TS+TS*.2;if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawProto(e),rad,Math.max(1.6,(protoTall(e.def)+sp.up+(e.z||0))/16*TS/rad+.2));if(NESA&&!drawProto.k){drawProto.k=1;try{nesKeep(()=>drawProto(e))}finally{drawProto.k=0}return}
   if(e.st==='die'&&Math.floor(e.k*16)%2)return;/* dying: it blinks out */
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),f=pmFacing(e.h),c=protoArt(sp,f,Math.cos(e.h-pmYaw())<-.05?-1:Math.cos(e.h-pmYaw())>.05?1:e.sx||1,pmLight(e),limbPose(e)),foot=sp.foot/* rows of it below the ground line */,sh=e.st==='wind'&&!sp.arm?(Math.floor(e.k*24)%2?1:-1):0,bob=e.mv&&!sp.up&&!sp.sheet&&!(e.z>0)?Math.floor((e.fr||0))%2:0,z=Math.round(e.z||0)+bob;

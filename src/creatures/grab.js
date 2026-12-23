@@ -13,7 +13,9 @@ function grabLetGoAll(){const hs=[P.gheld,...(P.gx||[])].filter(Boolean);P.gx=[]
 /* one still holding on: in the map (not cleared away with it) and in its hold */
 function grabOn(g){return g.st==='hold'&&(g.kind==='proto'?protos:ghouls).includes(g)}
 /* held: it has you and bites; shake the stick back and forth to tear free (each sharp swing of the stick the other way counts) */
-function grabTick(dt){if(P.gx&&P.gx.length)P.gx=P.gx.filter(grabOn);if(!P.gheld&&P.gx&&P.gx.length)P.gheld=P.gx.shift();const g=P.gheld;if(!g)return;if(state!=='play'||!grabOn(g)){grabLetGo(g);return}P.vx=P.vy=0;
+/* a tall one lifts him to its hands (sp.lift, creatures/limbs.js): P.up tiles off the ground, let down again as he gets free */
+function grabLift(dt){const g=P.gheld,sp=g&&g.def&&g.st==='hold'&&protoSprite(g.def),to=sp?Math.min(3.5,(sp.lift||0)/16):0,v=P.up||0;if(v!==to)P.up=to>v?Math.min(to,v+dt*6):Math.max(to,v-dt*9)}
+function grabTick(dt){grabLift(dt);if(P.gx&&P.gx.length)P.gx=P.gx.filter(grabOn);if(!P.gheld&&P.gx&&P.gx.length)P.gheld=P.gx.shift();const g=P.gheld;if(!g)return;if(state!=='play'||!grabOn(g)){grabLetGo(g);return}P.vx=P.vy=0;
   const dmg=o=>o.def?o.def.dmg:monDmg(o,1);
   if(P.gx)for(const o of P.gx){o.bite=(o.bite||0)-dt;if(o.bite<=0){o.bite=1.1+rnd(0,.3);o.bk=t;sfx('squish');P.inv=0;hurtPlayer(dmg(o),0)}}/* the others bite too */
   const ix=P.inx||0,iy=P.iny||0,l=Math.hypot(ix,iy);if(l>.5){const a=Math.atan2(iy,ix);if(P.ghA==null)P.ghA=a;else{let d=Math.abs(a-P.ghA);if(d>Math.PI)d=6.283-d;if(d>2){P.ghA=a;P.ghN=(P.ghN||0)+1;shake=Math.max(shake,.12);burst(P.x,P.y-.3,3,g.def?'#7c533e':'#22501f',2)}else if(d>1.2)P.ghA=a/* a new way to shake from (he was holding down when grabbed, then shakes left-right): count from there */}}

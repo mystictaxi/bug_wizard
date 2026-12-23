@@ -29,7 +29,7 @@ const arenaName=id=>id[0]==='@'||id[0]==='~'?(arenaDef(id)||{name:'?'}).name:ARN
 /* put n of one in, together if they are a pack, and remember them for the next round */
 function arenaAdd(id,n){if(id[0]==='@'||id[0]==='~'){const q=arenaDef(id);if(q)ARN.old[id.slice(1)]=q}const pack=n>3?arenaSpot():null;for(let i=0;i<n;i++)arenaPut(id,pack&&arenaSpot(pack[0],pack[1]));const w=ARN.wave.find(q=>q[0]===id);if(w)w[1]+=n;else ARN.wave.push([id,n]);if(ARN.t0==null){ARN.t0=t;ARN.lost=0}ARN.wT=0}
 function arenaLive(){return mites.filter(m=>!m.dead).length+beetles.filter(b=>!b.dead).length+foes.filter(f=>!f.dead).length+cents.filter(c=>!c.dead).length+ghouls.filter(g=>g.st!=='die').length+bogFoes().filter(e=>bogFoeLive(e)).length}
-function arenaClear(){mites=[];beetles=[];foes=[];cents=[];ghouls=[];for(const p of crOrd())if(p.foe)p.foe.list().length=0;webs=[];globs=[];prShots=[];wallBugs=[];P.gheld=null;P.gx=[];P.webbed=P.ice=P.slowT=P.tired=0;ARN.t0=null;ARN.wT=0}
+function arenaClear(){mites=[];beetles=[];foes=[];cents=[];ghouls=[];for(const p of crOrd())if(p.foe)p.foe.list().length=0;webs=[];globs=[];prShots=[];wallBugs=[];P.gheld=null;P.gx=[];P.webbed=P.ice=P.slowT=P.tired=P.up=0;ARN.t0=null;ARN.wT=0}
 /* a new round of the same */
 function arenaRound(){const W0=ARN.wave;ARN.wave=[];arenaClear();for(const[id,n]of W0)arenaAdd(id,n)}
 function arenaStart(){arenaClear();arenaTexs();ARN.wave=[];ARN.hp=P.hp;protoSprite(HOMUN);protoAll().then(()=>{for(const d of PRL)protoSprite(d);if(ARN.on)arenaDraw()});arenaUI();arenaOpen(true)}

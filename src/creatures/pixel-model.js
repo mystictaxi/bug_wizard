@@ -19,7 +19,7 @@ function pmGrid(parts,ang,Wd,Hd,ox,oy,G0={}){const SQ=G0.sq||1/* sq: the up-and-
 function pmBlot(x,y,s){const v=Math.sin(x*.9+s*3.1)*Math.sin(y*1.3-s*1.7)+Math.sin(x*.37-y*.53+s)*.6;return(v+1.6)/3.2}
 /* the grid lit into a canvas: ramp[m] = [black step, shadow, lit, lit+]; base the light's step (-9 none), (rx,ry) toward the light, warm a flame,
    keep: materials drawn as they are (the bug eyes). dith: materials thinned to every other pixel (a wing's membrane): 1 black between, 2 see-through between */
-/* cx: the middle the far side darkens from; {c,band} spreads that step over band px in an ordered dither (big creatures: no hard line down the body) */const PM_BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+/* cx: the middle the far side darkens from; {c,band} spreads that step over band px in an ordered dither (big creatures: no hard line down the body); off: how far past the middle it starts, so only the edge of a very big one is dark */const PM_BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 /* a creature's torch rim only when its body is black (Gage, Dec 23): the commonest material's lit step is near black */
 function pmBlackBody(G,ramp){const n={};let b='',bn=0;for(const m of G.M){if(!m||m==='K'||!ramp[m])continue;n[m]=(n[m]||0)+1;if(n[m]>bn){bn=n[m];b=m}}if(!b)return false;const h=ramp[b][2];return Math.max(parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16))<=0x40}
 /* a creature keeps its own colour as the light goes: every step of a ramp is its lit step's hue, only darker (or lighter), so it goes from lit to its
@@ -27,11 +27,11 @@ function pmBlackBody(G,ramp){const n={};let b='',bn=0;for(const m of G.M){if(!m|
 const PM_RAMPS=new WeakMap(),pmRgb=h=>[1,3,5].map(q=>parseInt(h.slice(q,q+2),16)),pmLum=c=>c[0]*.3+c[1]*.59+c[2]*.11;
 function pmShade(h,of){const c=pmRgb(h),o=pmRgb(of),l=pmLum(c),lo=pmLum(o);if(lo<1||l<1)return h;const k=Math.min(l/lo,255/Math.max(...o)),d=o.map(v=>Math.round(v*k));return Math.hypot(d[0]-c[0],d[1]-c[1],d[2]-c[2])<=10+l*.12?h:'#'+d.map(v=>v.toString(16).padStart(2,'0')).join('')}
 function pmRamp(R){let q=PM_RAMPS.get(R);if(!q){q={};for(const m in R)q[m]=R[m].map(h=>pmShade(h,R[m][2]));PM_RAMPS.set(R,q)}return q}
-function pmLit(G,ramp0,base,rx,ry,warm,cx,keep,dith,mir){const ramp=pmRamp(ramp0),rimOn=pmBlackBody(G,ramp);let band=0;if(cx&&typeof cx==='object'){band=cx.band||0;cx=cx.c}const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W];
+function pmLit(G,ramp0,base,rx,ry,warm,cx,keep,dith,mir){const ramp=pmRamp(ramp0),rimOn=pmBlackBody(G,ramp);let band=0,off=4;if(cx&&typeof cx==='object'){band=cx.band||0;off=cx.off||4;cx=cx.c}const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W];
   for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const m=G.M[x+y*G.W];if(!m)continue;let col;
     if(keep&&keep[m])col=keep[m];
     else if(m==='K'){col='#000000';if(rimOn&&base>-9&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=warm?'#d06a50':'#806bb8'}
-    else{const R=ramp[m];if(!R)continue;if(dith&&dith[m]&&(x+y)%2){if(dith[m]===2)continue/* see-through: the ground shows between */;col='#000000'}else{let s=G.S[x+y*G.W]+base;const away=rx&&(x-cx)*rx<-4-(band?band*(PM_BAY[(x&3)+(y&3)*4]+.5)/16:0);if(away)s-=1;col=SHB.on&&(away||G.S[x+y*G.W]<2)?'#000000'/* shade-test.js */:s<0?R[0]:R[Math.min(3,s)]}}
+    else{const R=ramp[m];if(!R)continue;if(dith&&dith[m]&&(x+y)%2){if(dith[m]===2)continue/* see-through: the ground shows between */;col='#000000'}else{let s=G.S[x+y*G.W]+base;const away=rx&&(x-cx)*rx<-off-(band?band*(PM_BAY[(x&3)+(y&3)*4]+.5)/16:0);if(away)s-=1;col=SHB.on&&(away||G.S[x+y*G.W]<2)?'#000000'/* shade-test.js */:s<0?R[0]:R[Math.min(3,s)]}}
     if(warm===2&&col!=='#000000')col='#ff3a3a'/* the hit: the whole body flashes red, outline stays black (warm 2 = hurt, part of every cache key) */;g.fillStyle=col;g.fillRect(mir?G.W-1-x:x,y,1,1)}
   return c}
 /* the facing: 0 S, 1 SE, 2 E, 3 NE, 4 N, and -1 SW, -2 W, -3 NW (drawn as SE, E, NE turned round) */
