@@ -12,4 +12,6 @@ function crowdApart(dt){if(STUDIO)return;const B=crowdBodies();if(B.length<2)ret
   for(let i=0;i<B.length;i++){const a=B[i],ao=a.o,gx=Math.floor(ao.x/C),gy=Math.floor(ao.y/C);
     for(let y=gy-1;y<=gy+1;y++)for(let x=gx-1;x<=gx+1;x++){const A=G.get(x*65536+y);if(!A)continue;for(const j of A){if(j<=i)continue;const b=B[j],bo=b.o;const ex=ao.x-bo.x,ey=ao.y-bo.y,d0=(a.r+b.r)*CROWD.GAP,e2=ex*ex+ey*ey;if(e2>=d0*d0)continue;let e=Math.sqrt(e2),ux,uy;if(e<1e-3){const q=Math.random()*6.283;ux=Math.cos(q);uy=Math.sin(q);e=0}else{ux=ex/e;uy=ey/e}
       const f=(d0-e)*k,wa=b.w/(a.w+b.w),wb=1-wa,ax=ao.x+ux*f*wa,ay=ao.y+uy*f*wa,bx=bo.x-ux*f*wb,by=bo.y-uy*f*wb;
-      if(open(ax,ay)){ao.x=ax;ao.y=ay}if(open(bx,by)){bo.x=bx;bo.y=by}}}}}
+      if(open(ax,ay)){ao.x=ax;ao.y=ay}if(open(bx,by)){bo.x=bx;bo.y=by}}}}
+  /* and none stands inside him (Gage, Dec 22: their bodies clipped into his): each keeps its body's edge at his (PBODY); he doesn't give way */
+  if(P.hp>0)for(const b of B){const o=b.o,ex=o.x-P.x,ey=o.y-P.y,d0=b.r+PBODY,e2=ex*ex+ey*ey;if(e2>=d0*d0)continue;const e=Math.sqrt(e2)||1e-3,f=(d0-e)*k,nx=o.x+ex/e*f,ny=o.y+ey/e*f;if(open(nx,ny)){o.x=nx;o.y=ny}}}
