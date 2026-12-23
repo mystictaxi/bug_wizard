@@ -3,7 +3,7 @@
 // It is a kind of upgrade room (UPGM, with arena on it), so it takes that room's gear, lights and quiet map. The game holds still while the panel is up.
 const L1AR=levelIn(/*@JSON levels/arena.json@*/);
 function ARENA(){return!!(UPGM&&UPGM.arena)}
-const ARN={on:false,tab:'fight',n:1,again:true,safe:false,dark:false,wave:[],wT:0,t0:0,lost:0,hp:0,sel:null/* the one being made */,mon:null/* the game's creature being changed */,old:{}/* changed ones not saved, still in the round */,col:null,tex:[]/* the ground textures it can have as its floor */,msg:''};
+const ARN={on:false,tab:'fight',n:1,again:true,safe:false,dark:false,wave:[],wT:0,t0:null/* when the fight began (0 is a time too: the first is set up before the clock runs); null: none on */,lost:0,hp:0,sel:null/* the one being made */,mon:null/* the game's creature being changed */,old:{}/* changed ones not saved, still in the round */,col:null,tex:[]/* the ground textures it can have as its floor */,msg:''};
 /* what can be put in: [id, name, how]. how: a small bug's kind (s:), a big one's (b:), or a creature with its own list */
 const ARN_KINDS=[
   ['In the game',[['slick','Mite','s'],['milli','Millipede','s'],['gmilli','Forest centipede','s'],['helm','Helm bug','s'],['pill','Pill bug','s'],['slug','Slime slug','s'],['moth','Ember moth','s'],['ghop','Grasshopper','s'],['ghoul','Ghoul'],['dfly','Dragonfly'],['sala','Giant salamander'],['roll','Eyeball rollers (a pair)'],['homun','Homunculus']]],
@@ -25,19 +25,20 @@ function arenaPut(id,at){const[x,y]=at||arenaSpot();
 /* one of his own (@id) or a variant (~id), saved or still being changed */
 function arenaDef(id){const k=id.slice(1);return id[0]==='@'?(ARN.sel&&ARN.sel.id===k?ARN.sel:(PRL||[]).find(q=>q.id===k)||ARN.old[k]):(ARN.mon&&ARN.mon.id===k?ARN.mon:MON.vars.find(q=>q.id===k)||ARN.old[k])}
 const arenaName=id=>id[0]==='@'||id[0]==='~'?(arenaDef(id)||{name:'?'}).name:ARN_HOW[id][1];
+/* one of his own is remembered as it goes in (ARN.old), so it comes back even if the panel has since moved on to another copy of it */
 /* put n of one in, together if they are a pack, and remember them for the next round */
-function arenaAdd(id,n){const pack=n>3?arenaSpot():null;for(let i=0;i<n;i++)arenaPut(id,pack&&arenaSpot(pack[0],pack[1]));const w=ARN.wave.find(q=>q[0]===id);if(w)w[1]+=n;else ARN.wave.push([id,n]);if(!ARN.t0){ARN.t0=t;ARN.lost=0}ARN.wT=0}
+function arenaAdd(id,n){if(id[0]==='@'||id[0]==='~'){const q=arenaDef(id);if(q)ARN.old[id.slice(1)]=q}const pack=n>3?arenaSpot():null;for(let i=0;i<n;i++)arenaPut(id,pack&&arenaSpot(pack[0],pack[1]));const w=ARN.wave.find(q=>q[0]===id);if(w)w[1]+=n;else ARN.wave.push([id,n]);if(ARN.t0==null){ARN.t0=t;ARN.lost=0}ARN.wT=0}
 function arenaLive(){return mites.filter(m=>!m.dead).length+beetles.filter(b=>!b.dead).length+foes.filter(f=>!f.dead).length+cents.filter(c=>!c.dead).length+ghouls.filter(g=>g.st!=='die').length+bogFoes().filter(e=>bogFoeLive(e)).length}
-function arenaClear(){mites=[];beetles=[];foes=[];cents=[];ghouls=[];for(const p of crOrd())if(p.foe)p.foe.list().length=0;webs=[];globs=[];prShots=[];wallBugs=[];P.gheld=null;P.gx=[];P.webbed=0;ARN.t0=0;ARN.wT=0}
+function arenaClear(){mites=[];beetles=[];foes=[];cents=[];ghouls=[];for(const p of crOrd())if(p.foe)p.foe.list().length=0;webs=[];globs=[];prShots=[];wallBugs=[];P.gheld=null;P.gx=[];P.webbed=0;ARN.t0=null;ARN.wT=0}
 /* a new round of the same */
 function arenaRound(){const W0=ARN.wave;ARN.wave=[];arenaClear();for(const[id,n]of W0)arenaAdd(id,n)}
 function arenaStart(){arenaClear();arenaTexs();ARN.wave=[];ARN.hp=P.hp;protoSprite(HOMUN);protoAll().then(()=>{for(const d of PRL)protoSprite(d);if(ARN.on)arenaDraw()});arenaUI();arenaOpen(true)}
 /* each frame: the fight's clock and what it cost you; the round again once it is won */
 function arenaTick(dt){if(P.hp<ARN.hp)ARN.lost+=ARN.hp-P.hp;ARN.hp=P.hp;if(!ARN.wave.length||arenaLive())return;
-  if(ARN.t0){showBanner('CLEARED',(t-ARN.t0).toFixed(1)+' s · '+(Math.round(ARN.lost*10)/10)+' life lost','#a0d078');ARN.t0=0;ARN.wT=2.4;P.hp=ARN.hp=P.max;return}
+  if(ARN.t0!=null){showBanner('CLEARED',(t-ARN.t0).toFixed(1)+' s · '+(Math.round(ARN.lost*10)/10)+' life lost','#a0d078');ARN.t0=null;ARN.wT=2.4;P.hp=ARN.hp=P.max;return}
   if(ARN.again&&ARN.wT>0&&(ARN.wT-=dt)<=0)arenaRound()}
 /* down: no game over here, he is back on his feet in the middle and the round starts again */
-function arenaDeath(){if(!ARENA())return false;if(ARN.safe){P.hp=ARN.hp=P.max;return true}const s=ARN.t0?(t-ARN.t0).toFixed(1)+' s':'';arenaClear();P.hp=ARN.hp=P.max;P.x=L1.start[0];P.y=L1.start[1];P.vx=P.vy=0;P.inv=1.5;camX=P.x;camY=P.y;sfx('lose');showBanner('DOWN',s,'#e0603a');if(ARN.again)ARN.wT=2.4;return true}
+function arenaDeath(){if(!ARENA())return false;if(ARN.safe){P.hp=ARN.hp=P.max;return true}const s=ARN.t0!=null?(t-ARN.t0).toFixed(1)+' s':'';arenaClear();P.hp=ARN.hp=P.max;P.x=L1.start[0];P.y=L1.start[1];P.vx=P.vy=0;P.inv=1.5;camX=P.x;camY=P.y;sfx('lose');showBanner('DOWN',s,'#e0603a');if(ARN.again)ARN.wT=2.4;return true}
 /* the game waits while the panel is up */
 function arenaHeld(){return ARN.on&&ARENA()&&state==='play'}
 // ---- the panel
@@ -171,6 +172,6 @@ function arenaMonClick(A,v,b){const m=ARN.mon,q=m||ARN.sel;
   if(A==='mvar'){const n=arenaNew(q.name);if(m){const id='v'+Date.now().toString(36);MON.vars.push(monReadVar({...m,id,name:n}));arenaSaved(monSave(),'Saved as '+n);arenaEdit('~'+id)}
     else{const d=JSON.parse(JSON.stringify(q));delete d.game;d.id=protoNew().id;d.name=n;PRL=PRL||[];PRL.push(d);arenaSel(d);arenaSaved(protoSave(d),'Saved as '+n)}return true}
   if(A==='mdel'&&m){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Really delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete'},3000);return true}
-    MON.vars=MON.vars.filter(x=>x.id!==m.of);ARN.wave=ARN.wave.filter(w=>w[0]!=='~'+m.of);ARN.mon=null;ARN.tab='fight';arenaSaved(monSave(),'Deleted');return true}
+    MON.vars=MON.vars.filter(x=>x.id!==m.of);ARN.wave=ARN.wave.filter(w=>w[0]!=='~'+m.of&&w[0]!=='~'+m.id);ARN.mon=null;ARN.tab='fight';arenaSaved(monSave(),'Deleted');return true}
   return false}
 monLoad();

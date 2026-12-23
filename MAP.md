@@ -437,6 +437,6 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `editor/ed-swarm.js` | 28 | ED_SWZ, edSwarms, edSwGround, edSwAt, edSwSnap |
 | `editor/ed-check.js` | 13 | edCheckRun, edLook |
 | `ui/lights-switch.js` | 6 | looksOn, looksBtn |
-| `modes/arena.js` | 176 | L1AR, ARENA, ARN, ARN_KINDS, ARN_HOW, arenaSpot, arenaPut, arenaDef, arenaName, arenaAdd, arenaLive, arenaClear, arenaRound, arenaStart, arenaTick, arenaDeath, arenaHeld, ARN_CSS, arenaUI, arenaOpen, arenaDraw, arenaFight, arenaMine, arenaSlot0, ARN_SL, arenaMake, arenaPrev, arenaLimbs, arenaPins, arenaPin, arenaKeep, arenaMsg, arenaPick, arenaPic, arenaSel, arenaClick, arenaRead, arenaInput, arenaTexKey, arenaTexs, arenaFloor, arenaFloors, arenaDrop, arenaEdit, ARN_ML, arenaMon, arenaSaves, arenaColsOf, arenaCols, arenaMonPrev, arenaMonInput, arenaNew, arenaSaved, arenaMonClick |
+| `modes/arena.js` | 177 | L1AR, ARENA, ARN, ARN_KINDS, ARN_HOW, arenaSpot, arenaPut, arenaDef, arenaName, arenaAdd, arenaLive, arenaClear, arenaRound, arenaStart, arenaTick, arenaDeath, arenaHeld, ARN_CSS, arenaUI, arenaOpen, arenaDraw, arenaFight, arenaMine, arenaSlot0, ARN_SL, arenaMake, arenaPrev, arenaLimbs, arenaPins, arenaPin, arenaKeep, arenaMsg, arenaPick, arenaPic, arenaSel, arenaClick, arenaRead, arenaInput, arenaTexKey, arenaTexs, arenaFloor, arenaFloors, arenaDrop, arenaEdit, ARN_ML, arenaMon, arenaSaves, arenaColsOf, arenaCols, arenaMonPrev, arenaMonInput, arenaNew, arenaSaved, arenaMonClick |
 | `debug/frame-guard.js` | 7 | errShow |
 | `core/boot.js` | 5 | — |
