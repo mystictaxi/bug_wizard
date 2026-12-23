@@ -20,10 +20,12 @@ function pmBlot(x,y,s){const v=Math.sin(x*.9+s*3.1)*Math.sin(y*1.3-s*1.7)+Math.s
 /* the grid lit into a canvas: ramp[m] = [black step, shadow, lit, lit+]; base the light's step (-9 none), (rx,ry) toward the light, warm a flame,
    keep: materials drawn as they are (the bug eyes). dith: materials thinned to every other pixel (a wing's membrane): 1 black between, 2 see-through between */
 /* cx: the middle the far side darkens from; {c,band} spreads that step over band px in an ordered dither (big creatures: no hard line down the body) */const PM_BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-function pmLit(G,ramp,base,rx,ry,warm,cx,keep,dith,mir){let band=0;if(cx&&typeof cx==='object'){band=cx.band||0;cx=cx.c}const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W];
+/* a creature's torch rim only when its body is black (Gage, Dec 23): the commonest material's lit step is near black */
+function pmBlackBody(G,ramp){const n={};let b='',bn=0;for(const m of G.M){if(!m||m==='K'||!ramp[m])continue;n[m]=(n[m]||0)+1;if(n[m]>bn){bn=n[m];b=m}}if(!b)return false;const h=ramp[b][2];return Math.max(parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16))<=0x40}
+function pmLit(G,ramp,base,rx,ry,warm,cx,keep,dith,mir){const rimOn=pmBlackBody(G,ramp);let band=0;if(cx&&typeof cx==='object'){band=cx.band||0;cx=cx.c}const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W];
   for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const m=G.M[x+y*G.W];if(!m)continue;let col;
     if(keep&&keep[m])col=keep[m];
-    else if(m==='K'){col='#000000';if(base>-9&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=warm?'#d06a50':'#806bb8'}
+    else if(m==='K'){col='#000000';if(rimOn&&base>-9&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=warm?'#d06a50':'#806bb8'}
     else{const R=ramp[m];if(!R)continue;if(dith&&dith[m]&&(x+y)%2){if(dith[m]===2)continue/* see-through: the ground shows between */;col='#000000'}else{let s=G.S[x+y*G.W]+base;if(rx&&(x-cx)*rx<-4-(band?band*(PM_BAY[(x&3)+(y&3)*4]+.5)/16:0))s-=1;col=s<0?R[0]:R[Math.min(3,s)]}}
     g.fillStyle=col;g.fillRect(mir?G.W-1-x:x,y,1,1)}
   return c}

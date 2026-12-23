@@ -290,6 +290,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `world/ladders.js` | 98 | LAD, LADS, ladReset, ladFade, ladFoot, ladHatch, LAD_SAY, ladTarget, ladGo, ladPin, ladDone, ladJet, ladTick, ladLights, ladPal, ladArt, ladDraw, ladFlames, LADP, ladLit, ladHatchArt, ladHatchDraw, ladHole, ladQueue, ladNes |
 | `props/furniture/stair_steps.js` | 15 | STEP, stairArt, stairQueue |
 | `world/interior.js` | 147 | INM, IN_WALLS, INK, IN_CLOTH, inOf, inRects, IN_FLIGHT, inCompile, inRoomAt, inWallOk, inHearths, inStep, inStairs, inThings, inCols, inDecor, inDressed, IN_COLD, candHeat, altarHeat, inWater, inCobwebs, inHs, inWoodF, inFloor, inWallWear, INST, stairTick, stairGo, stairPin, stairArrive, inNewDoc, inDemo, inCheck |
+| `world/interior-furnish.js` | 47 | IN_USE, IN_FIRES, inFurnish |
 | `world/crumble.js` | 77 | CRUM, CRUMS, crumReset, crumAdd, crumBomb, crumBreak, crumH, crumTell, crumGrit, crumFace, crumHeapArt, crumHeapDraw, crumFootDraw, crumBitsDraw, crumQueue |
 | `props/furniture/fountain.js` | 26 | — |
 | `props/furniture/big_bed.js` | 19 | — |
@@ -376,7 +377,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/grab.js` | 21 | GRAB_MAX, grabHolds, grabTry, grabLetGo, grabLetGoAll, grabOn, grabTick |
 | `creatures/undead/ghoul.js` | 163 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, GH_GAP, ghoulPlace, ghoulRing, GH_LURE, ghoulLights, ghoulLureFind, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulUpdate, ghoulStudio |
 | `creatures/undead/ghoul-pack.js` | 34 | GPACK, ghoulPackChaser, ghoulPackTick, ghoulWalkClr, ghoulPackSteer |
-| `creatures/pixel-model.js` | 38 | pmGrid, pmBlot, pmLit, pmYaw, pmFacing, PM_ANG, pmLight |
+| `creatures/pixel-model.js` | 40 | pmGrid, pmBlot, pmBlackBody, pmLit, pmYaw, pmFacing, PM_ANG, pmLight |
 | `creatures/sprite-sheet.js` | 16 | sprKey, sprSheet |
 | `player/wizard.js` | 89 | WZ_RAMP, WZ_W, WZ_COLS, WZ, WZ_BCOLS, wizGrid, wizBall, wizLit, wizNear, wizPackRim, wizArt, wizRed, WIZP, BOTH, wizWind, wizTalk, WZ_RS, wizBladeTone, wizRestSword, WZ_GLOVE, WZ_WH, wizPlayerCol, wizSword, wizPlayer, wizRoom |
 | `player/shield.js` | 43 | SHD, guardUp, guardWeight, guardStops, guardTick, SHD_ART, SHD_REST, shieldAt, shieldCell, shieldLayer |
@@ -421,7 +422,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/cart-ride.js` | 192 | RIDE_TALK, RIDE_CRAWL, RIDE_CRAWL_COL, RIDE_STOP, RIDE_WHO, RIDE_K, RIDE, rideStart, rideInit, rideSeat, rideBars, rideCamX, rideCamY, rideSay, rideLine, rideAdvance, rideCrawlEnd, rideLogoEnd, rideOn, rideSkip, rideEnd, rideClop, rideZoom, rideTick, RIDEP, RIDE_W, rideArt, rideOutline, rideBack, rideDriver, rideSnail, rideFrontArt, RIDE_LAMP, rideLampDraw, rideLights, rideBlit, rideDraw1, rideQueue, rideFront, rideCanvas, rideDraw, rideCrawlDraw, RIDE_LOGO, rideLogoDraw |
 | `studio/studio.js` | 117 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioAsP, studioPre, studioPin, studioLights, studioStart, studioInit |
 | `ui/play-maps.js` | 7 | PLAYMAPS, playPainted |
-| `editor/editor.js` | 226 | ED_KEY, ED_COL, ED_TOOLS, ED, edNew, edLoad, edSave, ED_SNAPK, edSnap, edPush, edRestore, edUndo, edChanged, edFill, edPieces, edHit, edEdits, edOwn, edDelete, ED_GROUPS, edToolGroups, ED_TIP, edTipSet, edUI, edFileSave, edFileOpen, edFileName, edBox, edMsg, edTool, edToolPanel, edOnly, edBrush, edFit, edTile, edInside, edZv, ED_LTOOLS, edIsBrush, edSet, edPaintAt, edStamp, edSnap8, edLineEnd, edNearLine, edDown, edMove, edUp, edPlaying, edKey, edDraw, edOpen, edClose, edPlay, edBack, edReal, edBakeOn, edBakeOff, edBakeGrab, edBake, edBakeHim, edWipeLay, edEraseAt, edBldMove |
+| `editor/editor.js` | 227 | ED_KEY, ED_COL, ED_TOOLS, ED, edNew, edLoad, edSave, ED_SNAPK, edSnap, edPush, edRestore, edUndo, edChanged, edFill, edPieces, edHit, edEdits, edOwn, edDelete, ED_GROUPS, edToolGroups, ED_TIP, edTipSet, edUI, edFileSave, edFileOpen, edToolCol, edFileName, edBox, edMsg, edTool, edToolPanel, edOnly, edBrush, edFit, edTile, edInside, edZv, ED_LTOOLS, edIsBrush, edSet, edPaintAt, edStamp, edSnap8, edLineEnd, edNearLine, edDown, edMove, edUp, edPlaying, edKey, edDraw, edOpen, edClose, edPlay, edBack, edReal, edBakeOn, edBakeOff, edBakeGrab, edBake, edBakeHim, edWipeLay, edEraseAt, edBldMove |
 | `editor/ed-store.js` | 40 | EDS, edsOpen, edsTx, edsGet, edsAll, edsId, edsLoadCur, edsSave, edsCanDir, edsDirPick, edsFile, edsB64, edsUrl, edsImgs, edsDirSave, edsDirLoad, edsWatch |
 | `editor/ed-panels.js` | 54 | ED_LAY, ED_VIS, ED_PANELS, edLayLoad, edLaySave, edHid, edSide, edSideDraw, edBarSync, edSideClick, edSideInput, edEsc, edMapsRefresh, edResize, edKeys, ED_DRAW, ED_TOOLPANEL |
 | `editor/ed-assets.js` | 60 | edImg, edAssetsLoad, edAssetsChanged, edSaveFile, edAssets, edPickPng, edTexCanvas, edTexBi, edTexBox, edTexDirty, edSideDraw0, edTexPrev |
@@ -431,8 +432,10 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `editor/ed-buildings.js` | 70 | edBlds, edBldNew, edBldAt, ED_DECK, edPartAt, edBldDel, edDecName, edBldList, edDecThumbs |
 | `editor/ed-area.js` | 57 | edIn, edCopy, edPasteAt, edStamps, edStampsLoad |
 | `editor/ed-play.js` | 76 | edPlayD, ED_TM, ED_EVK, ED_ACT, ED_FACE, edPickK, edPlL, edPlAt, edPlMove, edPlUp, edProtoDef, edPlSelQ |
+| `editor/ed-interior.js` | 218 | edInn, ED_IN_T, edTools, ED_IN_COL, edGap, edFloorGo, edFloorAdd, edFloorDel, edInRoomY, edInRows, edFloorTabs, edInMode, edRm, edInFl, edDig, edInD, ED_IN_L, edInQ, edTBox, edInAt, edInDel, edInPick, edInTidy, edNWall, edRoomDel, edRoomNew, edBoxOf, edInStart, edHallSegs, edDoorOk, edDoorAt, edStairAt, edTFit, edTOk, edFurnNew, edCOk, edInMove, edRoomMove, edInCopy, edFurnish, edUnfill, edOpt, edInHead, edOwnF, edTor, edRoomForm, edRoomPanel, edSetRoom, edInStep, edInOn, edFurnForm, edSelP, edInResize, ED_IN_SIZES, edInDraw, edThumbs, edThumbMake, edForces, edInFill |
 | `editor/ed-swarm.js` | 28 | ED_SWZ, edSwarms, edSwGround, edSwAt, edSwSnap |
 | `editor/ed-check.js` | 13 | edCheckRun, edLook |
+| `ui/lights-switch.js` | 6 | looksOn, looksBtn |
 | `modes/arena.js` | 164 | L1AR, ARENA, ARN, ARN_KINDS, ARN_HOW, arenaSpot, arenaPut, arenaDef, arenaName, arenaAdd, arenaLive, arenaClear, arenaRound, arenaStart, arenaTick, arenaDeath, arenaHeld, ARN_CSS, arenaUI, arenaOpen, arenaDraw, arenaFight, arenaMine, arenaSlot0, ARN_SL, arenaMake, arenaPrev, arenaLimbs, arenaPins, arenaPin, arenaKeep, arenaMsg, arenaPick, arenaPic, arenaSel, arenaClick, arenaRead, arenaInput, arenaDrop, arenaEdit, ARN_ML, arenaMon, arenaSaves, arenaColsOf, arenaCols, arenaMonPrev, arenaMonInput, arenaNew, arenaSaved, arenaMonClick |
 | `debug/frame-guard.js` | 7 | errShow |
 | `core/boot.js` | 5 | — |

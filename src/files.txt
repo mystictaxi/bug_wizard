@@ -137,6 +137,7 @@ world/world-keep.js
 world/ladders.js
 props/furniture/stair_steps.js
 world/interior.js
+world/interior-furnish.js
 world/crumble.js
 props/furniture/fountain.js
 props/furniture/big_bed.js
@@ -278,8 +279,10 @@ editor/ed-lines.js
 editor/ed-buildings.js
 editor/ed-area.js
 editor/ed-play.js
+editor/ed-interior.js
 editor/ed-swarm.js
 editor/ed-check.js
+ui/lights-switch.js
 modes/arena.js
 debug/frame-guard.js
 core/boot.js
