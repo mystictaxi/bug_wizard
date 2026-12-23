@@ -1,5 +1,5 @@
 // ---------- room floors: each a tileable 64x64-texel (4x4 tile) pattern, kept dark and cold so the lighting stays in charge ----------
-const FLOORK=['flag','run','brick','dirt','plank','drain','checker','tile','cobble','inlaid','nave','turf','path','litter','mud','water','litter1','litter2','litter3'];/* new kinds go on the end: indices are stored per tile */
+const FLOORK=['flag','run','brick','dirt','plank','drain','checker','tile','cobble','inlaid','nave','turf','path','litter','mud','water','litter1','litter2','litter3','sand'];/* new kinds go on the end: indices are stored per tile */
 /* flagstones (every cobbled floor, in and out): big flat slabs of many shapes set in dark earth, NES style: each slab one flat tone with a lit
    rim on its top-left and a dark step on its bottom-right, the earth showing black in the joints, a few gone. The slabs are the cells of a
    wrapped Voronoi pattern over the 64 px tile (seeds thrown at random, each with its own room K.d*K.v, so big slabs lie among small ones and
@@ -33,10 +33,10 @@ function cobEdge(c,tx,ty,drop){const k=tx+','+ty+':'+drop.join(',');c.ce=c.ce||n
   e=document.createElement('canvas');e.width=e.height=16;const g=e.getContext('2d');g.drawImage(c,x0,y0,16,16,0,0,16,16);const im=g.getImageData(0,0,16,16),D=im.data;
   for(let y=0;y<16;y++)for(let x=0;x<16;x++){const q=C.id[(x0+x)+(y0+y)*S];if(q>=0&&drop.includes(q)){const o=(x+y*16)*4;D[o]=C.earth[0];D[o+1]=C.earth[1];D[o+2]=C.earth[2]}}
   g.putImageData(im,0,0);c.ce.set(k,e);return e}
-const WILDG=new Set(['litter','mud','water','litter1','litter2','litter3']),WILDI=new Set([...WILDG].map(f=>2+FLOORK.indexOf(f)));/* the forest grounds: no grass grows through them */
+const WILDG=new Set(['litter','mud','water','litter1','litter2','litter3','sand']),WILDI=new Set([...WILDG].map(f=>2+FLOORK.indexOf(f)));/* the forest grounds: no grass grows through them */
 function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),id=g.createImageData(S,S),D=id.data,MK=new Uint8Array(S*S);let h=7;for(const ch of kind)h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0;const rn=()=>(h=(Math.imul(h,1103515245)+12345)>>>0)/4294967296;
   if(kind==='cobble'||kind==='path'){cobTex(kind,c,D,S,rn);g.putImageData(id,0,0);return c}/* cobbles: round stones set in the earth (cobTex) */
-  if(kind.startsWith('litter')||kind==='mud'||kind==='water'){if(kind!=='litter'){h=7;for(const ch of'litter')h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0}/* the thinning litter: the same leaves, fewer of them (a subset, so neighbours match) */wildTex(kind,D,S,rn);g.putImageData(id,0,0);return c}
+  if(kind.startsWith('litter')||kind==='mud'||kind==='water'||kind==='sand'){if(kind!=='litter'){h=7;for(const ch of'litter')h=(Math.imul(h,31)+ch.charCodeAt(0))>>>0}/* the thinning litter: the same leaves, fewer of them (a subset, so neighbours match) */wildTex(kind,D,S,rn);g.putImageData(id,0,0);return c}
   const wrap=v=>((v%S)+S)%S,grid=(w,hh,off)=>(x,y)=>{const r=Math.floor(wrap(y)/hh);return r*100+Math.floor(wrap(x+(r%2)*off)/w)%(S/w)};
   let own,base=[28,32,68],mort=[10,11,26],tv=10,alt=null,post=null,wood=false;
   if(kind==='flag')own=grid(16,16,8);
@@ -104,6 +104,9 @@ function wildTex(kind,D,S,rn){if(kind==='water')kind='mud';const LDN={litter:.55
   if(kind==='litter'){fill([2,2,4]);for(let y=0;y<S;y+=2)for(let x=0;x<S;x+=2)if(rn()<.08)px(x+(rn()*2|0),y,[14,8,22]);/* crumbs of earth */
     const LV=[[50,20,82],[70,30,108],[38,16,62],[100,46,140]];for(let q=0;q<150;q++){const x=rn()*S,y=rn()*S,a=rn()*Math.PI,L=3+rn()*2.5,ca=Math.cos(a),sa=Math.sin(a)*.6/* lying flat: foreshortened */,c=LV[rn()<.12?3:rn()<.3?2:rn()<.55?1:0];if(LDN<1&&((Math.imul(q+1,2654435761)>>>0)/4294967296)>LDN)continue;
       for(let s=-L/2;s<=L/2;s+=.5){const wd=Math.max(0,1-Math.abs(s)/(L/2))*1.2;for(let o=-wd;o<=wd;o+=.5){const X0=Math.round(x+ca*s-sa*o),Y0=Math.round(y+sa*s+ca*o*.6);px(X0,Y0,c)}}px(Math.round(x+ca*L/2),Math.round(y+sa*L/2),[2,2,4])/* the stalk's dark tip */}return}
+  if(kind==='sand'){fill([34,32,50]);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const n=rn();if(n<.08)px(x,y,[24,22,38]);else if(n>.94)px(x,y,[46,44,68])}/* the beach round the sea: pale grey sand under the moon, grainy */
+    for(let r=0;r<4;r++){const y0=4+r*16+rn()*6;for(let x=0;x<S;x++){const y=Math.round(y0+Math.sin(x*.19+r*2)*1.5);if(rn()<.8)px(x,y,[26,24,40]);if(rn()<.5)px(x,y-1,[42,40,62])}}/* soft ripples the wind left */
+    for(let q=0;q<6;q++){const x=rn()*S|0,y=rn()*S|0;px(x,y,[58,52,74]);px(x+1,y,[30,28,44])}/* a few bits of shell */return}
   if(kind==='mud'&&CGM){for(let y=0;y<S;y++)for(let x=0;x<S;x++)px(x,y,bogPeatTex(x,y,S));return}/* the bog: peat under its soft mud (drawn over it, bogGround) */
   if(kind==='mud'){fill([8,8,18]);for(let y=0;y<S;y++)for(let x=0;x<S;x++){const n=rn();if(n<.06)px(x,y,[2,2,6]);else if(n>.97)px(x,y,[18,18,36])}
     for(let r=0;r<3;r++){const y0=6+r*20+rn()*8;for(let x=0;x<S;x++){const y=Math.round(y0+Math.sin(x*.12+r)*2);px(x,y,[2,2,6]);if(rn()<.5)px(x,y-1,[22,22,44])}}/* ruts: a dark groove, its far lip catching a little light */

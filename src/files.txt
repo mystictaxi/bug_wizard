@@ -36,6 +36,7 @@ debug/perf-report.js
 debug/bot-hook.js
 debug/dbg-helpers.js
 debug/inspect.js
+debug/wall-debug.js
 combat/streak-mods-pickups.js
 combat/mana.js
 creatures/small-bugs-kill.js

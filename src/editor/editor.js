@@ -30,8 +30,8 @@ function edChanged(pc){clearTimeout(ED.dirty);ED.dirty=setTimeout(edSave,300);if
 function edFill(){if(!ED.doc)return;edSave();const d=JSON.parse(JSON.stringify(ED.doc)),ps=ED.sel;
   for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE','TWRFORCE','MAZESTART'])window[f]=0;
   window.EDMAP=levelIn(d);window.L1FORCE=1;window.EXPLOREFORCE=1;window.BOTWATCH=false;MODE='flame';mapSeed=d.paint.seed||1;
-  const RV=ED.real,K=RV&&edBakeOn();try{if(RV)start();else reset();const G=gard,wi=2+FLOORK.indexOf('water'),mi=2+FLOORK.indexOf('mud'),T=new Uint8Array(N);
-    for(let k=0;k<N;k++)T[k]=G.creep&&G.creep[k]?1:G.wet&&G.wet[k]||flOv[k]===wi?2:G.path[k]?3:flOv[k]===mi?4:0;
+  const RV=ED.real,K=RV&&edBakeOn();try{if(RV)start();else reset();const G=gard,wi=2+FLOORK.indexOf('water'),mi=2+FLOORK.indexOf('mud'),si=2+FLOORK.indexOf('sand'),T=new Uint8Array(N);
+    for(let k=0;k<N;k++)T[k]=G.creep&&G.creep[k]?1:G.wet&&G.wet[k]||flOv[k]===wi?2:G.path[k]?3:flOv[k]===mi||flOv[k]===si?4:0;
     const RK=PM_ROCKS();ED.fill={W,H,T,ts0:G.ts0&&G.ts0.slice(),trees:G.trees.map(t=>({k:'t',x:t.x,y:t.y,v:pmTreeLook(G,t),add:t.pmAdd,cu:t.cust&&t.cust.id})),bush:G.bushes.filter(b=>b.pmAdd!=null).map(b=>({k:'b',x:b.x,y:b.y,w:b.w,d:1,add:b.pmAdd})),cust:(G.cust||[]).filter(p=>p.pmAdd!=null).map(p=>({k:'c',x:p.x,y:p.y,id:p.q.id,add:p.pmAdd,...edCustHit(p.q)})),lights:(d.paint.items||[]).filter(it=>it.k==='light').map(it=>({k:'L',x:it.x,y:it.y,w:1,d:1,it})),rocks:G.rocks.map(R=>({k:'r',x:R.x,y:R.y,w:R.w,d:R.d,v:Math.max(0,RK.findIndex(r=>r[3]===R.sd)),add:R.pmAdd})),skel:G.skelAt||[],gr:G.grass?Uint8Array.from(G.grass,v=>v>0?1:0):null/* where grass grew, for the plants view */};if(RV)ED.fill.pic=edBake()}
   catch(e){console.error(e);edMsg('The fill failed: '+e.message);ED.fill=null}finally{window.EDMAP=null;if(K)edBakeOff();ED.fill&&(ED.fill.img=null)}ED.sel=ps&&edPieces().find(q=>q.k===ps.k&&q.x===ps.x&&q.y===ps.y)||null;edDraw()}
 function edPieces(){const F=ED.fill;return F?[...F.trees,...F.rocks,...F.bush||[],...F.cust||[],...F.lights||[]]:[]}
