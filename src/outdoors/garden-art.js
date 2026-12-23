@@ -237,7 +237,7 @@ function gBushArt(Bu){if(Bu.art)return Bu.art;const rn=gRng(Bu.sd),W0=Bu.w*16+10
   return Bu.art={fr,W0,H0}}
 // tall weeds: a few long stalks standing out of the grass, seed heads and ragged leaves; one sprite per bend, like the grass
 let GWS=null;
-/* each plant's heights, entry by entry (the same shape grown shorter or taller) */const GPH=[1,.8,1.2,.9,1.1];
+/* each plant's heights, entry by entry (the same shape grown shorter or taller) */const GPH=[1,.55,1.45,.75,1.25];
 const gKindSeed=k=>[...k].reduce((h,c)=>(h*31+c.charCodeAt(0))%9973,7);
 function gWeedSpr(){if(GWS)return GWS;const tint=(c,col)=>{const d=document.createElement('canvas');d.width=c.width;d.height=c.height;const x=d.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,d.width,d.height);return d};
   GWS=[];for(let v=0;v<5;v++){const rn=gRng(31)/* one plant, one shape (Gage, Dec 22): the five differ only in height */,hs=GPH[v%GPH.length],n=3+Math.floor(rn()*3),st=[];for(let q=0;q<n;q++){const sx=Math.round((rn()-.5)*10);st.push({x:sx,dy:Math.round(rn()*4*(1-Math.abs(sx)/6)),h:(15+rn()*10)*.62*hs,l:(rn()-.5)*.4,c:rn(),head:rn()<.7?1:2,lf:1+Math.floor(rn()*3)})}
