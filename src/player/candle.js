@@ -36,7 +36,7 @@ function cndDeath(){if(deathT>0)return true;P.deaths=(P.deaths||0)+1;stkReset();
   if(flameG)flameG.gain.value=0;if(rollG)rollG.gain.value=0;sfx('hurt');return true}
 function cndWake(){const d=CNDL[0];let x,y;if(d&&d.n>0){x=d.x;y=d.y+.7;if(!cndGround(x,y)&&!cndGround(x,y-.7+.01)){x=d.x+.8;y=d.y}else if(!cndGround(x,y)){y=d.y}d.n--;
     if(d.n<=0){/* its last: it burns out as he wakes */CNDL.length=0;burst(d.x,d.y-.3,10,'#4a4448',2)}}else{x=CNDHOME[0];y=CNDHOME[1]}
-  for(const o of ghoulLetGoAll()){o.st='rec';o.k=0;o.cd=2.2}for(const e of skulls)skullLetGo(e);
+  for(const o of grabLetGoAll()){o.st='rec';o.k=0;o.cd=2.2}for(const e of skulls)skullLetGo(e);
   rsWake(x,y);/* the common enemies and the map's boosts as they were */
   P.x=x;P.y=y;P.vx=P.vy=0;camX=P.x;camY=P.y;P.hp=P.max;P.mana=100;P.inv=3;P.d8=6;/* facing on, the candle at his back */
   P.webbed=0;P.snare=0;P.glue=0;P.glueT=0;P.stagger=0;P.grabbed=null;P.fly=null;P.slide=0;P.heat=0;P.shield=0;P.sink=0;P.stk=0;P.onShell=null;P.eaten=null;P.z=0;P.plank=0;P.ghN=0;
