@@ -4,7 +4,7 @@
 // paints poison mist (the veil ring takes him through). Click a mark with its tool to pick it and change it in the panel; drag it to move it;
 // Ctrl+click deletes it. All of it lives in paint.play (and the danger layer dz). Read by src/outdoors/painted-play.js.
 ED_LAY.push('dz');ED_VIS.push(['dz','Danger zones']);if(!ED_SNAPK.includes('play'))ED_SNAPK.push('play');
-ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['nest','Enemy spawner','D'],['pick','Pickup','P'],['event','Event','L'],['npc','Character','Z'],['danger','Danger','5']);ED_SIDEB.push(['play','Play']);
+ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['nest','Enemy spawner','D','Spawner'/* on its button, where the whole name doesn't fit */],['pick','Pickup','P'],['event','Event','L'],['npc','Character','Z'],['danger','Danger','5']);ED_SIDEB.push(['play','Play']);
 ED_GROUPS.splice(ED_GROUPS.findIndex(g=>g[0]==='Marks')+1,0,['Play','#e0705a',['nest','pick','event','npc','danger']]);
 Object.assign(ED_ICON,{nest:'👾',pick:'💎',event:'🚪',npc:'🧙',danger:'☠'});Object.assign(ED_TOOLPANEL,{nest:'play',pick:'play',event:'play',npc:'play',danger:'play'});
 {const t0=edTool;edTool=function(t){const was=ED.tool;t0(t);if(t!==was&&ED_TOOLPANEL[t]==='play'&&ED.side==='play')edSideDraw()}}

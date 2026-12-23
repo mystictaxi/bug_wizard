@@ -2641,7 +2641,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'3980d95d',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'1bbf8e8d',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -19115,7 +19115,7 @@ function edUI(){if(document.getElementById('ed'))return;const st=document.create
 async function edFileSave(){edSave();await edSaveFile(edFileName(),JSON.stringify(ED.doc));edMsg('Saved '+edFileName())}
 function edFileOpen(){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const fl=f.files[0];if(!fl)return;const r=new FileReader();
   r.onload=()=>{try{edSave();const nd=JSON.parse(r.result);if(!nd||typeof nd!=='object'||!nd.paint)throw new Error('no map in it');nd._id=edsId();edLoad(nd);edSave();edMapsRefresh();edMsg('Opened '+(nd.name||fl.name))}catch(err){edMsg('That is not a map file: '+err.message)}};r.readAsText(fl)};f.click()}
-function edToolCol(){return edToolGroups().map(([g,c,L])=>`<div class="grp" style="--c:${c}"><b>${g}</b>${L.map(([k,n,h])=>`<button data-t="${k}" title="${n} (${h})"><span class="ic">${ED_ICON[k]||'•'}</span>${n}<i>${h}</i></button>`).join('')}</div>`).join('')}
+function edToolCol(){return edToolGroups().map(([g,c,L])=>`<div class="grp" style="--c:${c}"><b>${g}</b>${L.map(([k,n,h,sh])=>`<button data-t="${k}" title="${n} (${h})"><span class="ic">${ED_ICON[k]||'•'}</span>${sh||n}<i>${h}</i></button>`).join('')}</div>`).join('')}
 function edFileName(){return(ED.doc.name||'forest').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.json'}
 function edBox(m){const $=id=>document.getElementById(id);edSave();$('edBox').hidden=false;$('edBoxT').textContent=m==='exp'?'Export: send me this file (Download), or Copy it and paste it':'Import: open a map file or paste one here';
   $('edTxt').value=m==='exp'?JSON.stringify(ED.doc,null,1):'';$('edOk').hidden=m==='exp';$('edFile').hidden=m==='exp';$('edDl').hidden=m!=='exp'||window.top!==window;$('edCopy').hidden=m!=='exp'}
@@ -19740,7 +19740,7 @@ ED_TIP.area=()=>ED.area?'Box: '+ED.area[2]+'×'+ED.area[3]+' · Ctrl+C copies it
 // paints poison mist (the veil ring takes him through). Click a mark with its tool to pick it and change it in the panel; drag it to move it;
 // Ctrl+click deletes it. All of it lives in paint.play (and the danger layer dz). Read by src/outdoors/painted-play.js.
 ED_LAY.push('dz');ED_VIS.push(['dz','Danger zones']);if(!ED_SNAPK.includes('play'))ED_SNAPK.push('play');
-ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['nest','Enemy spawner','D'],['pick','Pickup','P'],['event','Event','L'],['npc','Character','Z'],['danger','Danger','5']);ED_SIDEB.push(['play','Play']);
+ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['nest','Enemy spawner','D','Spawner'/* on its button, where the whole name doesn't fit */],['pick','Pickup','P'],['event','Event','L'],['npc','Character','Z'],['danger','Danger','5']);ED_SIDEB.push(['play','Play']);
 ED_GROUPS.splice(ED_GROUPS.findIndex(g=>g[0]==='Marks')+1,0,['Play','#e0705a',['nest','pick','event','npc','danger']]);
 Object.assign(ED_ICON,{nest:'👾',pick:'💎',event:'🚪',npc:'🧙',danger:'☠'});Object.assign(ED_TOOLPANEL,{nest:'play',pick:'play',event:'play',npc:'play',danger:'play'});
 {const t0=edTool;edTool=function(t){const was=ED.tool;t0(t);if(t!==was&&ED_TOOLPANEL[t]==='play'&&ED.side==='play')edSideDraw()}}
