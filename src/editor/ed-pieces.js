@@ -5,7 +5,7 @@ ED.pick={tree:'t-1',rock:'r-1',bush:'b0',prop:null,plant:null,light:'L:fire'};ED
 ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['piece','Prop','K'],['plant','Plants','J']);ED_SIDEB.push(['pcs','Props']);
 /* Gage: picking Tree, Rock or Plants on the left opens straight to its own pictures (no second pick of the kind in the panel); Prop holds the rest (bushes, objects, lights) */
 const ED_PCOWN={tree:'tree',rock:'rock',plant:'plant'};Object.assign(ED_TOOLPANEL,{tree:'pcs',rock:'pcs'});
-{const t0=edTool;edTool=function(t){const was=ED.tool;if(ED_PCOWN[t])ED.pcTab=ED_PCOWN[t];else if(t==='piece'&&Object.values(ED_PCOWN).includes(ED.pcTab))ED.pcTab='bush';t0(t);if(t!==was&&ED.side==='pcs'&&(ED_PCOWN[t]||t==='piece'||ED_PCOWN[was]||was==='piece'))edSideDraw()}}
+{const t0=edTool;edTool=function(t){const was=ED.tool;if(ED_PCOWN[t])ED.pcTab=ED_PCOWN[t];else if(t==='piece'&&Object.values(ED_PCOWN).includes(ED.pcTab))ED.pcTab='bush';t0(t);if(t!==was&&(ED.side==='pcs'||ED_TOOLPANEL[ED.side]==='pcs')&&(ED_PCOWN[t]||t==='piece'||ED_PCOWN[was]||was==='piece'))edSideDraw()}}
 const ED_PCK=[['tree','Trees'],['rock','Rocks'],['bush','Bushes'],['prop','Objects'],['plant','Plants'],['light','Lights']],
   ED_LIGHTS=[['fire','Campfire'],['glow','Glow caps']],ED_PLK=[['pg','Grass'],['pr','Reeds'],['pf','Flowers, weeds'],['pm','Broad leaves']];
 const edPcs=()=>edAssets().pieces||(edAssets().pieces=[]),edPc=id=>edPcs().find(q=>q.id===id)||null;
@@ -124,5 +124,5 @@ function edUpSave(){const U=ED.up,L=edPcs();edPush();let Q=U.id&&edPc(U.id);if(!
   if(ED.fill)for(const p of ED.fill.cust)if(p.id===Q.id)Object.assign(p,edCustHit(Q));edTool(Q.kind==='tree'?'tree':Q.kind==='rock'?'rock':'piece');edAssetsChanged()}
 // thumbnails and the setup picture, drawn after the panel's HTML
 const edSideDraw1=edSideDraw;edSideDraw=function(){edSideDraw1();if(ED.side!=='pcs')return;let miss=0;for(const c of document.querySelectorAll('#edSide canvas[data-th]')){const s=edThumb(c.dataset.th);if(s)c.getContext('2d').drawImage(s,0,0);else miss=1}
-  if(miss&&!edSideDraw.re){edSideDraw.re=setTimeout(()=>{edSideDraw.re=null;if(ED.side==='pcs'&&!ED.up)edSideDraw()},600)}edUpWire()};
+  if(miss&&!edSideDraw.re){edSideDraw.re=setTimeout(()=>{edSideDraw.re=null;if((ED.side==='pcs'||ED_TOOLPANEL[ED.side]==='pcs')&&!ED.up)edSideDraw()},600)}edUpWire()};
 ED_TIP.plant='Paint plants of the kind picked in Props (Plants tab): thin at the brush\'s edge · Ctrl+drag rubs them out';

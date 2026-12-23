@@ -9,14 +9,15 @@ ED_LTOOLS.hill={k:'hl',vis:'hl',v:()=>ED.hlUp?ED.hlAmt:20+ED.hlAmt};
 ED_LTOOLS.ramp={k:'h',vis:'h',v:()=>10,set(k,v){const A=ED.lay.h;A[k]=pmHV(pmHL(A[k]),!!v);pmBehindFix(A,ED.doc.W)}};
 const edHStep=d=>{ED.hLv=Math.max(0,Math.min(PMH_MAX,ED.hLv+d));if(ED.tool!=='height')edTool('height');edMsg('Height '+ED.hLv);edSideDraw();edDraw()};
 ED_KEYS[',']=()=>{if(ED.tool!=='height')return false;edHStep(-1)};ED_KEYS['.']=()=>{if(ED.tool!=='height')return false;edHStep(1)};
-ED_PANELS.hts={title:'Heights',html(){const A=edAssets();return`<p class="note">Height (H) paints ground up to level 10 (a hop down past 5 hurts, more each level; off 10 is a fatal fall); a drop going south grows a rock face, a row per level. Ramp (R) over a one-level step makes a way up; chain them for more. Ctrl+drag paints back down / takes a ramp away. , and . step the level.</p>
+ED_PANELS.hts={title:'Heights',html(){const A=edAssets();return`${edOnly('height')?`<p class="note">Height (H) paints ground up to level 10 (a hop down past 5 hurts, more each level; off 10 is a fatal fall); a drop going south grows a rock face, a row per level. Ctrl+drag paints back down. , and . step the level.</p>
   <p class="note">A plateau hides the ground behind it: as many rows north of it as its level play level with the ground beyond them (hatched red): base ground behind its back edge, filled up between higher steps. Whatever is painted there doesn't count.</p>
-  <div class="row">${[0,1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-x="lv" data-v="${v}"${v===ED.hLv?' style="border-color:#c9a14a"':''}>${v}</button>`).join('')}</div>
-  <p class="note">Hills (I): soft rises and hollows, no ledge, always walkable; the edges blend by themselves. Full strength is about one level. Ctrl+drag flattens.</p>
+  <div class="row">${[0,1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-x="lv" data-v="${v}"${v===ED.hLv?' style="border-color:#c9a14a"':''}>${v}</button>`).join('')}</div>`:''}
+  ${edOnly('ramp')?`<p class="note">Ramp (R) over a one-level step makes a way up; chain them for more. Ctrl+drag takes a ramp away.</p>`:''}
+  ${edOnly('hill')?`<p class="note">Hills (I): soft rises and hollows, no ledge, always walkable; the edges blend by themselves. Full strength is about one level. Ctrl+drag flattens.</p>
   <div class="row"><button data-x="hup"${ED.hlUp?' style="border-color:#c9a14a"':''}>Rise</button><button data-x="hdn"${!ED.hlUp?' style="border-color:#c9a14a"':''}>Dip</button>
-  <label>Amount <input id="edHA" type="range" min="1" max="10" step="1" value="${ED.hlAmt}"></label></div>
-  <p class="note">Cliff face: the built-in rock, or your own PNG (16–64 px wide, repeats across the face and down it).</p>
-  <div class="row">${A.cliff?`<img src="${A.cliff}" style="width:48px;height:48px;image-rendering:pixelated;object-fit:contain;background:#000"><button data-x="cexp">Export</button><button data-x="cdel">Use built-in</button>`:''}<button data-x="cload">Load PNG…</button></div>`},
+  <label>Amount <input id="edHA" type="range" min="1" max="10" step="1" value="${ED.hlAmt}"></label></div>`:''}
+  ${edOnly('height')?`<p class="note">Cliff face: the built-in rock, or your own PNG (16–64 px wide, repeats across the face and down it).</p>
+  <div class="row">${A.cliff?`<img src="${A.cliff}" style="width:48px;height:48px;image-rendering:pixelated;object-fit:contain;background:#000"><button data-x="cexp">Export</button><button data-x="cdel">Use built-in</button>`:''}<button data-x="cload">Load PNG…</button></div>`:''}`},
   on(x,b){const A=edAssets();if(x==='lv'){ED.hLv=+b.dataset.v;edTool('height');edSideDraw()}
     else if(x==='hup'||x==='hdn'){ED.hlUp=x==='hup'?1:0;edTool('hill');edSideDraw()}
     else if(x==='cload')edPickPng().then(L=>{const q=L[0];if(!q)return;edPush();A.cliff=q.u;edAssetsChanged()});

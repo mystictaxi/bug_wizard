@@ -2631,7 +2631,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'98a29abd',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'0ba7725b',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -18387,13 +18387,13 @@ function edUI(){if(document.getElementById('ed'))return;const st=document.create
   #ed button,#ed select,#ed input{background:#262a35;color:#e4e6ee;border:1px solid #3a3f50;border-radius:5px;padding:5px 9px;font:inherit}
   #ed button:hover{background:#30354a}#ed button.on{background:#c9a14a;color:#1a1208;border-color:#c9a14a;font-weight:700}#ed button i{font-style:normal;opacity:.55;margin-left:4px;font-size:11px}
   #ed .sep{width:1px;height:24px;background:#3a3f50;margin:0 4px}#ed input#edName{width:150px}#edMain{flex:1;display:flex;min-height:0}#edWrap{flex:1;position:relative;overflow:hidden}
-  #edTools{width:158px;overflow:auto;background:#15171c;border-right:1px solid #2a2d38;padding:6px;display:flex;flex-direction:column;gap:6px}#edTools .grp{border-left:3px solid var(--c);padding-left:5px;display:flex;flex-direction:column;gap:2px}#edTools .grp b{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--c);margin:2px 0}#edTools button{display:flex;align-items:center;gap:6px;text-align:left;padding:3px 6px}#edTools button .ic{width:18px;text-align:center;font-size:14px}#edTools button i{margin-left:auto}#edTools button.on{background:var(--c);border-color:var(--c);color:#111}
+  #edTools{width:212px;overflow:auto;background:#15171c;border-right:1px solid #2a2d38;padding:6px;display:flex;flex-direction:column;gap:6px}#edTools .grp{border-left:3px solid var(--c);padding-left:5px;display:grid;grid-template-columns:1fr 1fr;gap:2px}/* two to a row: every tool on screen, no scrolling (Gage) */#edTools .grp b{grid-column:1/-1;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--c);margin:2px 0}#edTools button{display:flex;align-items:center;gap:3px;text-align:left;padding:3px 4px;font-size:12px;min-width:0;white-space:nowrap;overflow:hidden}#edTools button .ic{width:16px;flex:none;text-align:center;font-size:13px}#edTools button i{margin-left:auto}#edTools button.on{background:var(--c);border-color:var(--c);color:#111}
   #edBar .grow{flex:1}#edC{position:absolute;left:0;top:0;width:100%;height:100%;cursor:crosshair}
   #edHelp{padding:5px 10px;background:#1a1c22;border-top:1px solid #2a2d38;color:#b9bdcc;font-size:12px;display:flex;gap:14px;align-items:center}#edTip{flex:1}#edPos,#edBrW{color:#8b90a4}#edBrW button{padding:0 7px}#edMsg{color:#e8c870}
   #edBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1a1c22;border:1px solid #3a3f50;border-radius:8px;padding:12px;width:min(560px,92vw);display:flex;flex-direction:column;gap:8px}
   #edSide{position:absolute;right:8px;top:8px;bottom:8px;width:280px;overflow:auto;background:#1a1c22ee;border:1px solid #3a3f50;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}#edSide[hidden]{display:none}
   #edSide .hd{display:flex;justify-content:space-between;align-items:center}#edSide label{display:flex;flex-direction:column;gap:3px}#edSide .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#edSide input[type=number]{width:64px}
-  #edSide .note{margin:0;color:#8b90a4;font-size:11px}#edSide .list{display:flex;flex-direction:column;gap:3px}#edSide .it{display:flex;gap:4px}#edSide .it button:first-child{flex:1;text-align:left}#edSide .it.cur button:first-child{border-color:#c9a14a}#edSide i{opacity:.55;margin-left:6px;font-style:normal}
+  #edSide .note{margin:0;color:#8b90a4;font-size:13px;line-height:1.35}#edSide .list{display:flex;flex-direction:column;gap:3px}#edSide .it{display:flex;gap:4px}#edSide .it button:first-child{flex:1;text-align:left}#edSide .it.cur button:first-child{border-color:#c9a14a}#edSide i{opacity:.55;margin-left:6px;font-style:normal}
   #edSide table.lay td,#edSide table.lay th{padding:2px 6px;text-align:left}#edSide .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#edSide .grid button{padding:2px;display:flex;flex-direction:column;align-items:center;font-size:10px}#edSide .grid button.on{outline:2px solid #c9a14a}#edSide .grid img,#edSide .grid canvas{width:52px;height:52px;image-rendering:pixelated;object-fit:contain}
   #edKeys{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#1a1c22;border:1px solid #3a3f50;border-radius:8px;padding:12px;max-height:80%;overflow:auto}#edKeys td{padding:2px 8px}#edKeys kbd{background:#262a35;border:1px solid #3a3f50;border-radius:4px;padding:1px 5px}
   #edBox textarea{height:220px;background:#0f1014;color:#cfd3e0;border:1px solid #3a3f50;border-radius:5px;font:11px/1.3 monospace}#edBox[hidden]{display:none}#edBox .row{display:flex;gap:6px;justify-content:flex-end}
@@ -18423,7 +18423,13 @@ function edFileName(){return(ED.doc.name||'forest').toLowerCase().replace(/[^a-z
 function edBox(m){const $=id=>document.getElementById(id);edSave();$('edBox').hidden=false;$('edBoxT').textContent=m==='exp'?'Export: send me this file (Download), or Copy it and paste it':'Import: open a map file or paste one here';
   $('edTxt').value=m==='exp'?JSON.stringify(ED.doc,null,1):'';$('edOk').hidden=m==='exp';$('edFile').hidden=m==='exp';$('edDl').hidden=m!=='exp'||window.top!==window;$('edCopy').hidden=m!=='exp'}
 function edMsg(t){const m=document.getElementById('edMsg');if(m){m.textContent=t;clearTimeout(edMsg.t);edMsg.t=setTimeout(()=>m.textContent='',4000)}}
-function edTool(t){if(ED.line&&t!==ED.tool)edLineEnd();if(t!=='select')ED.lSel=null;ED.tool=t;const P=ED_TOOLPANEL[t];if(P&&ED.side!==P&&ED_PANELS[P])edSide(P)/* a tool with settings opens its panel */;edDraw()}
+function edTool(t){if(ED.line&&t!==ED.tool)edLineEnd();if(t!=='select')ED.lSel=null;ED.tool=t;const P=edToolPanel(t);if(P&&ED.side!==P)edSide(P)/* every tool opens its own panel (Gage, Dec 22) */;edDraw()}
+/* each tool its own panel (Gage, Dec 22: "so in case we want to add options it's already ready"): named after the tool, showing only that tool's part of the
+   panel its settings live in (ED_TOOLPANEL; shared panels test edOnly), else the tool's tip and room for options to come */
+function edToolPanel(t){const T=ED_TOOLS.find(q=>q[0]===t);if(!T)return null;const src=ED_TOOLPANEL[t];if(src===t&&ED_PANELS[t])return t;
+  if(!ED_PANELS[t]||!ED_PANELS[t].tp){const S=()=>src&&ED_PANELS[src];ED_PANELS[t]={tp:1,title:T[1]+' ('+T[2]+')',html(){const P=S();return P?P.html():`<p class="note">${edEsc(ED_TIP[t]||'')}</p><p class="note">No options for this tool yet.</p>`},on(x,b,e){const P=S();if(P&&P.on)P.on(x,b,e)},input(el){const P=S();if(P&&P.input)P.input(el)},after(){const P=S();if(P&&P.after)P.after()}}}return t}
+/* inside a panel several tools share: true where this part belongs to the tool whose panel is open (all parts when the shared panel itself is open) */
+const edOnly=(...ts)=>!ED_TOOLS.some(q=>q[0]===ED.side)||ts.includes(ED.side);
 function edBrush(d){const i=Math.max(0,Math.min(ED_BR.length-1,ED_BR.indexOf(ED.br)+d));ED.br=ED_BR[i];edDraw()}
 function edFit(){const cv=document.getElementById('edC');if(!cv)return;const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight-80,d=ED.doc;ED.zoom=Math.max(2,Math.min(24,Math.min(w/d.W,h/d.H)*.95));ED.ox=(w-d.W*ED.zoom)/2;ED.oy=(h-d.H*ED.zoom)/2}
 // screen -> tile (f: keep the fraction)
@@ -18632,7 +18638,7 @@ function edKeys(){let el=document.getElementById('edKeys');if(el){el.remove();re
   el.innerHTML=`<b>Keys</b><table>${rows.map(([a,b])=>`<tr><td><kbd>${edEsc(a)}</kbd></td><td>${edEsc(b)}</td></tr>`).join('')}</table><button>Close</button>`;el.addEventListener('click',e=>{if(e.target.tagName==='BUTTON')el.remove()});document.getElementById('edWrap').appendChild(el)}
 // hooks the later tools fill in: overlays drawn over the map, keys, pointer-down handlers, side-panel buttons
 const ED_DRAW=[],ED_KEYS={},ED_TOOLDOWN={},ED_SIDEB=[],ED_CTRL={}/* Ctrl+key */;
-const ED_TOOLPANEL={tex:'tex',piece:'pcs',plant:'pcs',height:'hts',ramp:'hts',hill:'hts',edge:'edg',fence:'edg',bridge:'edg',fall:'edg',build:'blds',deco:'blds',area:'area'}/* tool -> the panel holding its settings */;
+const ED_TOOLPANEL={tex:'tex',piece:'pcs',plant:'pcs',height:'hts',ramp:'hts',hill:'hts',edge:'edg',fence:'edg',bridge:'edg',fall:'edg',stream:'edg',build:'blds',deco:'blds',start:'play',area:'area'}/* tool -> the panel holding its settings */;
 // the cleared mist: pale hatching over those tiles
 ED_DRAW.push((g,X,Y,z,d)=>{if(edHid('mc'))return;const A=ED.lay.mc,on=(ED.doc.paint.mist||{}).on!==0;if(!on&&ED.tool!=='mistc')return;g.fillStyle=on?'rgba(150,190,255,.28)':'rgba(150,190,255,.12)';
   for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++)if(A[x+y*d.W]){g.fillRect(X(x),Y(y),z,z)}});
@@ -18703,7 +18709,7 @@ ED.pick={tree:'t-1',rock:'r-1',bush:'b0',prop:null,plant:null,light:'L:fire'};ED
 ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['piece','Prop','K'],['plant','Plants','J']);ED_SIDEB.push(['pcs','Props']);
 /* Gage: picking Tree, Rock or Plants on the left opens straight to its own pictures (no second pick of the kind in the panel); Prop holds the rest (bushes, objects, lights) */
 const ED_PCOWN={tree:'tree',rock:'rock',plant:'plant'};Object.assign(ED_TOOLPANEL,{tree:'pcs',rock:'pcs'});
-{const t0=edTool;edTool=function(t){const was=ED.tool;if(ED_PCOWN[t])ED.pcTab=ED_PCOWN[t];else if(t==='piece'&&Object.values(ED_PCOWN).includes(ED.pcTab))ED.pcTab='bush';t0(t);if(t!==was&&ED.side==='pcs'&&(ED_PCOWN[t]||t==='piece'||ED_PCOWN[was]||was==='piece'))edSideDraw()}}
+{const t0=edTool;edTool=function(t){const was=ED.tool;if(ED_PCOWN[t])ED.pcTab=ED_PCOWN[t];else if(t==='piece'&&Object.values(ED_PCOWN).includes(ED.pcTab))ED.pcTab='bush';t0(t);if(t!==was&&(ED.side==='pcs'||ED_TOOLPANEL[ED.side]==='pcs')&&(ED_PCOWN[t]||t==='piece'||ED_PCOWN[was]||was==='piece'))edSideDraw()}}
 const ED_PCK=[['tree','Trees'],['rock','Rocks'],['bush','Bushes'],['prop','Objects'],['plant','Plants'],['light','Lights']],
   ED_LIGHTS=[['fire','Campfire'],['glow','Glow caps']],ED_PLK=[['pg','Grass'],['pr','Reeds'],['pf','Flowers, weeds'],['pm','Broad leaves']];
 const edPcs=()=>edAssets().pieces||(edAssets().pieces=[]),edPc=id=>edPcs().find(q=>q.id===id)||null;
@@ -18822,7 +18828,7 @@ function edUpSave(){const U=ED.up,L=edPcs();edPush();let Q=U.id&&edPc(U.id);if(!
   if(ED.fill)for(const p of ED.fill.cust)if(p.id===Q.id)Object.assign(p,edCustHit(Q));edTool(Q.kind==='tree'?'tree':Q.kind==='rock'?'rock':'piece');edAssetsChanged()}
 // thumbnails and the setup picture, drawn after the panel's HTML
 const edSideDraw1=edSideDraw;edSideDraw=function(){edSideDraw1();if(ED.side!=='pcs')return;let miss=0;for(const c of document.querySelectorAll('#edSide canvas[data-th]')){const s=edThumb(c.dataset.th);if(s)c.getContext('2d').drawImage(s,0,0);else miss=1}
-  if(miss&&!edSideDraw.re){edSideDraw.re=setTimeout(()=>{edSideDraw.re=null;if(ED.side==='pcs'&&!ED.up)edSideDraw()},600)}edUpWire()};
+  if(miss&&!edSideDraw.re){edSideDraw.re=setTimeout(()=>{edSideDraw.re=null;if((ED.side==='pcs'||ED_TOOLPANEL[ED.side]==='pcs')&&!ED.up)edSideDraw()},600)}edUpWire()};
 ED_TIP.plant='Paint plants of the kind picked in Props (Plants tab): thin at the brush\'s edge · Ctrl+drag rubs them out';
 // MAP EDITOR HEIGHTS: the Height brush (H, levels 0..10; Ctrl paints back to 0; the strip a plateau hides, its level in rows north of it, plays as base ground: pmBehind) and the Ramp tool (R, a way up a one-level step; Ctrl deletes it).
 // Layer h: level + 10 where a ramp is painted (the game reads it in src/outdoors/painted-heights.js). His own cliff face picture: paint.assets.cliff.
@@ -18835,14 +18841,15 @@ ED_LTOOLS.hill={k:'hl',vis:'hl',v:()=>ED.hlUp?ED.hlAmt:20+ED.hlAmt};
 ED_LTOOLS.ramp={k:'h',vis:'h',v:()=>10,set(k,v){const A=ED.lay.h;A[k]=pmHV(pmHL(A[k]),!!v);pmBehindFix(A,ED.doc.W)}};
 const edHStep=d=>{ED.hLv=Math.max(0,Math.min(PMH_MAX,ED.hLv+d));if(ED.tool!=='height')edTool('height');edMsg('Height '+ED.hLv);edSideDraw();edDraw()};
 ED_KEYS[',']=()=>{if(ED.tool!=='height')return false;edHStep(-1)};ED_KEYS['.']=()=>{if(ED.tool!=='height')return false;edHStep(1)};
-ED_PANELS.hts={title:'Heights',html(){const A=edAssets();return`<p class="note">Height (H) paints ground up to level 10 (a hop down past 5 hurts, more each level; off 10 is a fatal fall); a drop going south grows a rock face, a row per level. Ramp (R) over a one-level step makes a way up; chain them for more. Ctrl+drag paints back down / takes a ramp away. , and . step the level.</p>
+ED_PANELS.hts={title:'Heights',html(){const A=edAssets();return`${edOnly('height')?`<p class="note">Height (H) paints ground up to level 10 (a hop down past 5 hurts, more each level; off 10 is a fatal fall); a drop going south grows a rock face, a row per level. Ctrl+drag paints back down. , and . step the level.</p>
   <p class="note">A plateau hides the ground behind it: as many rows north of it as its level play level with the ground beyond them (hatched red): base ground behind its back edge, filled up between higher steps. Whatever is painted there doesn't count.</p>
-  <div class="row">${[0,1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-x="lv" data-v="${v}"${v===ED.hLv?' style="border-color:#c9a14a"':''}>${v}</button>`).join('')}</div>
-  <p class="note">Hills (I): soft rises and hollows, no ledge, always walkable; the edges blend by themselves. Full strength is about one level. Ctrl+drag flattens.</p>
+  <div class="row">${[0,1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-x="lv" data-v="${v}"${v===ED.hLv?' style="border-color:#c9a14a"':''}>${v}</button>`).join('')}</div>`:''}
+  ${edOnly('ramp')?`<p class="note">Ramp (R) over a one-level step makes a way up; chain them for more. Ctrl+drag takes a ramp away.</p>`:''}
+  ${edOnly('hill')?`<p class="note">Hills (I): soft rises and hollows, no ledge, always walkable; the edges blend by themselves. Full strength is about one level. Ctrl+drag flattens.</p>
   <div class="row"><button data-x="hup"${ED.hlUp?' style="border-color:#c9a14a"':''}>Rise</button><button data-x="hdn"${!ED.hlUp?' style="border-color:#c9a14a"':''}>Dip</button>
-  <label>Amount <input id="edHA" type="range" min="1" max="10" step="1" value="${ED.hlAmt}"></label></div>
-  <p class="note">Cliff face: the built-in rock, or your own PNG (16–64 px wide, repeats across the face and down it).</p>
-  <div class="row">${A.cliff?`<img src="${A.cliff}" style="width:48px;height:48px;image-rendering:pixelated;object-fit:contain;background:#000"><button data-x="cexp">Export</button><button data-x="cdel">Use built-in</button>`:''}<button data-x="cload">Load PNG…</button></div>`},
+  <label>Amount <input id="edHA" type="range" min="1" max="10" step="1" value="${ED.hlAmt}"></label></div>`:''}
+  ${edOnly('height')?`<p class="note">Cliff face: the built-in rock, or your own PNG (16–64 px wide, repeats across the face and down it).</p>
+  <div class="row">${A.cliff?`<img src="${A.cliff}" style="width:48px;height:48px;image-rendering:pixelated;object-fit:contain;background:#000"><button data-x="cexp">Export</button><button data-x="cdel">Use built-in</button>`:''}<button data-x="cload">Load PNG…</button></div>`:''}`},
   on(x,b){const A=edAssets();if(x==='lv'){ED.hLv=+b.dataset.v;edTool('height');edSideDraw()}
     else if(x==='hup'||x==='hdn'){ED.hlUp=x==='hup'?1:0;edTool('hill');edSideDraw()}
     else if(x==='cload')edPickPng().then(L=>{const q=L[0];if(!q)return;edPush();A.cliff=q.u;edAssetsChanged()});
@@ -18869,13 +18876,13 @@ ED.esV=1;ED.fenceSt='wood';ED_LINES.push('fence','bridge');ED_VIS.push(['es','Ed
 ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['edge','Edge','Q'],['fence','Fence','F'],['bridge','Bridge','N'],['fall','Waterfall','W']);ED_SIDEB.push(['edg','Edges, fences']);
 ED_LTOOLS.edge={k:'es',vis:'es',any:1,v:()=>ED.esV};
 const ED_ES=[[0,'Trees'],[1,'Rock cliff'],[2,'Deep water']];
-ED_PANELS.edg={title:'Edges, fences, bridges',html(){return`<p class="note">Edge (Q) paints what the wood's wall is along a stretch of the map's edge: paint it over the wall itself, next to your ground. Ctrl+drag puts the trees back.</p>
-  <div class="row">${ED_ES.slice(1).map(([v,n])=>`<button data-x="es" data-v="${v}"${ED.esV===v&&ED.tool==='edge'?' style="border-color:#c9a14a"':''}>${n}</button>`).join('')}<button data-x="es" data-v="0"${ED.esV===0&&ED.tool==='edge'?' style="border-color:#c9a14a"':''}>Trees</button></div>
-  <p class="note">Fence (F): click points like a trail, double-click or Enter to end. He can walk behind it.</p>
-  <div class="row">${[['wood','Wooden fence'],['stone','Low stone wall']].map(([k,n])=>`<button data-x="fs" data-k="${k}"${ED.fenceSt===k?' style="border-color:#c9a14a"':''}>${n}</button>`).join('')}</div>
-  <p class="note">Bridge (N): click one bank, then the other. Planks two tiles wide; the water doesn't hold him or poison him on it.</p>
-  <p class="note">Waterfall (W): paint a small pond on raised ground and another at its foot, then click one and the other. A stream (S) drawn over a cliff's south face gets a fall by itself; one that meets higher ground anywhere else stops at the foot, as if it ran out of the rock.</p>
-  <p class="note">A stream (S) can now run on into the wood and off the map's edge: it cuts a channel through the trees, its banks stay the wall.</p>`},
+ED_PANELS.edg={title:'Edges, fences, bridges',html(){return`${edOnly('edge')?`<p class="note">Edge (Q) paints what the wood's wall is along a stretch of the map's edge: paint it over the wall itself, next to your ground. Ctrl+drag puts the trees back.</p>
+  <div class="row">${ED_ES.slice(1).map(([v,n])=>`<button data-x="es" data-v="${v}"${ED.esV===v&&ED.tool==='edge'?' style="border-color:#c9a14a"':''}>${n}</button>`).join('')}<button data-x="es" data-v="0"${ED.esV===0&&ED.tool==='edge'?' style="border-color:#c9a14a"':''}>Trees</button></div>`:''}
+  ${edOnly('fence')?`<p class="note">Fence (F): click points like a trail, double-click or Enter to end. He can walk behind it.</p>
+  <div class="row">${[['wood','Wooden fence'],['stone','Low stone wall']].map(([k,n])=>`<button data-x="fs" data-k="${k}"${ED.fenceSt===k?' style="border-color:#c9a14a"':''}>${n}</button>`).join('')}</div>`:''}
+  ${edOnly('bridge')?`<p class="note">Bridge (N): click one bank, then the other. Planks two tiles wide; the water doesn't hold him or poison him on it.</p>`:''}
+  ${edOnly('fall')?`<p class="note">Waterfall (W): paint a small pond on raised ground and another at its foot, then click one and the other. A stream (S) drawn over a cliff's south face gets a fall by itself.</p>`:''}
+  ${edOnly('stream')?`<p class="note">Stream (S): click points, double-click or Enter to end. Drawn over a cliff's south face it gets a waterfall by itself; where it meets higher ground anywhere else it stops at the foot, as if it ran out of the rock. It can run on into the wood and off the map's edge: it cuts a channel through the trees, its banks stay the wall. Pick one with Select to change it.</p>`:''}`},
   on(x,b){if(x==='es'){ED.esV=+b.dataset.v;edTool('edge')}else if(x==='fs'){ED.fenceSt=b.dataset.k;edTool('fence')}edSideDraw()}};
 ED_DRAW.push((g,X,Y,z,d,RV)=>{if(edHid('es'))return;g.globalAlpha=RV?.35:1;const A=ED.lay.es;if(!A||!A.some(v=>v))return;for(let y=0;y<d.H;y++)for(let x=0;x<d.W;x++){const v=A[x+y*d.W];if(!v)continue;g.fillStyle=v===1?'rgba(150,140,130,.55)':'rgba(40,80,170,.6)';g.fillRect(X(x),Y(y),z,z);if(z>=6){g.fillStyle='rgba(0,0,0,.35)';g.fillRect(X(x),Y(y)+z*.45,z,z*.1)}}g.globalAlpha=1});
 ED_TIP.edge='Paint how the map\'s edge looks here: trees, rock cliff or deep water (pick in Edges, fences) · paints past the map\'s edge too';
@@ -18927,20 +18934,21 @@ ED_TOOLDOWN.deco=(e,fx,fy,x,y)=>{const part=ED_PARTK.some(p=>p[0]===ED.bDec);
   else{for(let i=L.length-1;i>=0;i--)if(L[i].x===x&&(L[i].f||0)===ED.bF)L.splice(i,1);L.push({k:ED.bDec,x,f:ED.bF})}ED.bSel=h.i;edChanged();edSideDraw()};
 ED_PANELS.blds={title:'Buildings',after(){edDecThumbs()},html(){const L=edBlds(),B=L[ED.bSel],sel=(f,v,opts)=>`<select data-f="${f}">${opts.map(([k,n])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${n}</option>`).join('')}</select>`,decs=[...ED_DECK,...edPcs().filter(q=>q.kind==='decal').map(q=>['c:'+q.id,q.name||'mine'])];
   return`<div class="row"><button data-x="bnew">New building</button>${L.length?sel('bsel',ED.bSel,L.map((b,i)=>[i,edEsc(b.name)])):''}</div>
-  ${B?`<p class="note">Paint its footprint with Building (Y); Ctrl+drag rubs it out. A storey is ${BLD.floor} levels, the same levels as the Height brush: a level-3 cliff meets the eaves of a one-storey house.</p>
+  ${B?`${edOnly('build')?`<p class="note">Paint its footprint with Building (Y); Ctrl+drag rubs it out. A storey is ${BLD.floor} levels, the same levels as the Height brush: a level-3 cliff meets the eaves of a one-storey house.</p>
   <label>Name<input data-f="name" value="${edEsc(B.name)}"></label>
   <div class="row"><label>Wall height${sel('wh',B.wh,[...([3,6].includes(+B.wh)?[]:[[B.wh,B.wh+' levels (old)']]),[3,'1 storey (3 levels)'],[6,'2 storeys (6 levels)']])}</label><label>Roof${sel('roof',B.roof,[['pitched','Pitched'],['flat','Flat'],['cone','Cone'],['collapsed','Fallen in'],['none','None (open)']])}</label></div>
   <div class="row"><label>Walls${sel('wall',B.wimg?'own':B.wall,[['stone','Stone'],['plank','Planks'],['plaster','Plaster and timber'],...(B.wimg?[['own','Your PNG']]:[])])}</label><button data-x="wload">Own PNG…</button><button data-x="wexp">Export</button></div>
   <div class="row"><label>Roofing${sel('rm',B.rimg?'own':B.rm,[['slate','Slate'],['thatch','Thatch'],['tile','Clay tiles'],...(B.rimg?[['own','Your PNG']]:[])])}</label><button data-x="rload">Own PNG…</button><button data-x="rexp">Export</button></div>
   <label>Weathering (ivy, moss, cracks, rubble)<input type="range" min="0" max="1" step=".05" data-f="weather" value="${B.weather||0}"></label>
   <label><span><input type="checkbox" data-f="auto"${B.auto!==0?' checked':''}> dress it by the wall rhythm rule (door, windows, lantern)</span></label>
-  <p class="note">Decorate (O): pick one, choose the storey, click the building at a tile column. Ctrl+click takes yours away. Never stretched. Parts (chimney, balcony, porch, stairs) stand out: click the tile just outside the wall they go against (a chimney also on the roof).</p>
+  <div class="row"><button data-x="bdel">Delete building</button></div>`:''}
+  ${edOnly('deco')?`<p class="note">Decorate (O): pick one, choose the storey, click the building at a tile column. Ctrl+click takes yours away. Never stretched. Parts (chimney, balcony, porch, stairs) stand out: click the tile just outside the wall they go against (a chimney also on the roof).</p>
   <div class="grid" id="edDecG">${[...decs,...ED_PARTK].map(([k,n])=>`<button data-x="bpick" data-k="${edEsc(k)}"${k===ED.bDec?' class="on"':''}><canvas data-dec="${edEsc(k)}" width="24" height="36"></canvas>${edEsc(n)}</button>`).join('')}</div>
   <div class="row"><label>Storey${sel('bf',ED.bF,[[0,'Ground'],[1,'First'],[2,'Second']])}</label></div>
   <p class="note">On this building (yours; the automatic dressing comes from the tick box):</p><div class="list">${[...(B.dec||[]).map((D,i)=>['dec',i,D]),...(B.parts||[]).map((D,i)=>['parts',i,D])].map(([L,i,D])=>`<div class="it"><button data-x="bgo" data-x0="${D.x}">${edEsc(edDecName(D.k))}<i>${L==='dec'?'column '+(D.x-PM_M)+', '+['ground','first','second'][D.f||0]+' storey':D.s?({r:'on the roof',s:'south wall',n:'north wall',e:'east wall',w:'west wall'}[D.s]):'column '+(D.x-PM_M)}</i></button><button data-x="brm" data-l="${L}" data-i="${i}" title="Remove">✕</button></div>`).join('')||'<p class="note">Nothing yet.</p>'}</div>
   <p class="note">Your own decorations: Props, Decals tab (pure magenta #ff00ff shows as the dark inside).</p>
-  <div class="row"><button data-x="bclr">Clear yours</button><button data-x="bdel">Delete building</button></div>`:'<p class="note">No buildings yet.</p>'}
-  <p class="note">A whole building as one picture: Props, Landmarks tab. Walk behind either and a see-through circle opens round him.</p>`},
+  <div class="row"><button data-x="bclr">Clear yours</button></div>`:''}`:'<p class="note">No buildings yet.</p>'}
+  ${edOnly('build')?'<p class="note">A whole building as one picture: Props, Landmarks tab. Walk behind either and a see-through circle opens round him.</p>':''}`},
   on(x,b){const L=edBlds(),B=L[ED.bSel];
     if(x==='bnew'){edPush();edBldNew();edTool('build');edSideDraw()}
     else if(x==='wload'||x==='rload')edPickPng().then(P=>{const q=P[0];if(!q||!B)return;edPush();B[x==='wload'?'wimg':'rimg']=q.u;edChanged();edSideDraw()});
@@ -19063,13 +19071,13 @@ function edPlUp(){const D=ED.drag;if(!D)return false;if(D.plm){ED.drag=null;edCh
 const edProtoDef=k=>{if(k[0]!=='@')return{};const d=(typeof PRL!=='undefined'&&PRL||[]).find(q=>q.id===k.slice(1));return d?{def:JSON.parse(JSON.stringify(d))}:{}}/* a creature of his own goes into the map whole: it lives only in his browser */;
 const edPlSelQ=()=>{const S=ED.plSel;if(!S)return null;const L=edPlL(S.t);return L&&L[S.i]?L[S.i]:null};
 ED_PANELS.play={title:'Play: nests, pickups, events, characters, danger',html(){const P=edPlayD(),S=edPlSelQ(),t=ED.plSel&&ED.plSel.t,sel=(f,v,opts)=>`<select data-f="${f}">${opts.map(([k,n])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${edEsc(n)}</option>`).join('')}</select>`,num=(f,v,a,b)=>`<input type="number" data-f="${f}" value="${v}" min="${a}" max="${b}" style="width:4em">`,txt=(f,v)=>`<input data-f="${f}" value="${edEsc(v||'')}">`,resp=(p,q)=>`<div class="row">comes back ${sel(p+'re',q.re?1:0,[[0,'never'],[1,'forever']])}${q.re?` ${num(p+'rt',q.rt??20,1,600)} s after one dies`:''}</div>`,
-    kinds=pmNestKinds().map(k=>[k[0],k[1]]),evs=P.ev.filter(v=>v.k==='door').map(v=>[v.name,v.name]),Q=S||null;
-    let h=`<p class="note">Nest (D), Pickup (P), Event (L), Character (Z): click to put one down, click one to pick it and change it here, drag to move it, Ctrl+click deletes it. Danger (5) paints poison mist; Ctrl+drag rubs it out.</p>
+    kinds=pmNestKinds().map(k=>[k[0],k[1]]),evs=P.ev.filter(v=>v.k==='door').map(v=>[v.name,v.name]),Q=S&&edOnly(ED.plSel.t)?S:null/* a picked mark shows in its own tool's panel */;
+    let h=`${edOnly('nest','pick','event','npc')?'<p class="note">Click to put one down, click one to pick it and change it here, drag to move it, Ctrl+click deletes it.</p>':''}${edOnly('danger')?'<p class="note">Danger (5) paints poison mist; Ctrl+drag rubs it out. The Veil ring gets him through it.</p>':''}${edOnly('start')?'<p class="note">Start (X): click where he starts.</p>':''}
   ${Q?'':`${ED.tool==='nest'?`<p class="note"><b>New nest</b></p><div class="row">${sel('nk',ED.plNest.k,kinds)} ${num('nn',ED.plNest.n,1,20)} in it</div><div class="row">territory ${num('nr',ED.plNest.r,2,20)} tiles ${sel('ntm',ED.plNest.tm,ED_TM)}</div>${resp('n',ED.plNest)}`:''}
   ${ED.tool==='pick'?`<p class="note"><b>New pickup</b></p><div class="row">${sel('pk',ED.plPick,edPickK())}${ED.plPick==='chest'?' holding '+sel('pin',ED.plChest,edPickK().filter(k=>k[0]!=='chest')):''}</div>`:''}
   ${ED.tool==='event'?`<p class="note"><b>New event</b>: pick one, then click (or drag a box)</p><div class="row">${ED_EVK.map(([k,n])=>`<button data-x="ek" data-v="${k}"${ED.plEv===k?' style="border-color:#c9a14a"':''}>${edEsc(n)}</button>`).join('')}</div>`:''}`}
-  <p class="note"><b>Start</b>: he faces ${sel('sface',P.face??2,ED_FACE)}. Wild creatures besides your nests: ${sel('wild',P.wild??(P.nests.length?0:1),[[1,'yes'],[0,'no']])}</p>`;
-    if(Q){const map=h.slice(h.indexOf('<p class="note"><b>Start</b>'));h=`<p class="note" style="color:#ffcf5a"><b>Editing this ${t==='nest'?'nest':t==='pick'?'pickup':t==='npc'?'character':ED_EVK.find(e=>e[0]===Q.k)[1]}</b> (the one ringed in gold on the map). Done goes back to putting down new ones.</p>`;
+  <i hidden data-m></i>${edOnly('start')?`<p class="note">He faces ${sel('sface',P.face??2,ED_FACE)}</p>`:''}${edOnly('nest')?`<p class="note">Wild creatures besides your nests: ${sel('wild',P.wild??(P.nests.length?0:1),[[1,'yes'],[0,'no']])}</p>`:''}`;
+    if(Q){const map=h.slice(h.indexOf('<i hidden data-m></i>'));h=`<p class="note" style="color:#ffcf5a"><b>Editing this ${t==='nest'?'nest':t==='pick'?'pickup':t==='npc'?'character':ED_EVK.find(e=>e[0]===Q.k)[1]}</b> (the one ringed in gold on the map). Done goes back to putting down new ones.</p>`;
       if(t==='nest')h+=`<div class="row">${sel('q.k',Q.k,kinds)} ${num('q.n',Q.n,1,20)}</div><div class="row">territory ${num('q.r',Q.r,2,20)} ${sel('q.tm',Q.tm,ED_TM)}</div>${resp('q.',Q)}`;
       if(t==='pick')h+=`<div class="row">${sel('q.k',Q.k,edPickK())}${Q.k==='chest'?' holding '+sel('q.in',Q.in||'mana',edPickK().filter(k=>k[0]!=='chest')):''}</div>`;
       if(t==='npc')h+=`<label>Name${txt('q.name',Q.name)}</label><label>Lines (one a line; each press of Action beside him shows the next)<textarea data-f="q.lines" rows="5">${edEsc((Q.lines||[]).join('\n'))}</textarea></label>`;
@@ -19084,7 +19092,7 @@ ED_PANELS.play={title:'Play: nests, pickups, events, characters, danger',html(){
           if(Q.act==='lock'||Q.act==='unlock')h+=`<div class="row">door ${sel('q.door',Q.door||'',[['','(pick one)'],...evs])}</div>`}}
       h+=`<div class="row"><button data-x="pldone">Done</button> <button data-x="pldel">Delete ${t==='nest'?'nest':t==='pick'?'pickup':t==='npc'?'character':'event'}</button></div><hr>`+map}
     return h},
-  after(){if(typeof protoAll==='function'&&!edPlayD.pr){edPlayD.pr=1;protoAll().then(()=>{if(ED.side==='play')edSideDraw()})}if(!ED.mapList&&typeof edsAll==='function')edsAll().then(L=>{ED.mapList=L;if(ED.side==='play')edSideDraw()})},
+  after(){if(typeof protoAll==='function'&&!edPlayD.pr){edPlayD.pr=1;protoAll().then(()=>{if(ED.side==='play'||ED_TOOLPANEL[ED.side]==='play')edSideDraw()})}if(!ED.mapList&&typeof edsAll==='function')edsAll().then(L=>{ED.mapList=L;if(ED.side==='play'||ED_TOOLPANEL[ED.side]==='play')edSideDraw()})},
   on(x,b){if(x==='pldone'){ED.plSel=null;edDraw();edSideDraw();return}if(x==='ek'){ED.plEv=b.dataset.v;edTool('event');edSideDraw();return}if(x==='pldel'){const S=ED.plSel;if(!S)return;edPush();edPlL(S.t).splice(S.i,1);ED.plSel=null;edChanged(1);edSideDraw()}},
   input(t){const f=t.dataset.f,v=t.value,P=edPlayD();if(!f)return;
     if(f==='nk'){ED.plNest.k=v;edTool('nest')}else if(f==='nn')ED.plNest.n=+v;else if(f==='nr')ED.plNest.r=+v;else if(f==='ntm'){ED.plNest.tm=v;edTool('nest')}else if(f==='nre'){ED.plNest.re=+v;edSideDraw()}else if(f==='nrt')ED.plNest.rt=+v;

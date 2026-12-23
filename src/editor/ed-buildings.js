@@ -23,20 +23,21 @@ ED_TOOLDOWN.deco=(e,fx,fy,x,y)=>{const part=ED_PARTK.some(p=>p[0]===ED.bDec);
   else{for(let i=L.length-1;i>=0;i--)if(L[i].x===x&&(L[i].f||0)===ED.bF)L.splice(i,1);L.push({k:ED.bDec,x,f:ED.bF})}ED.bSel=h.i;edChanged();edSideDraw()};
 ED_PANELS.blds={title:'Buildings',after(){edDecThumbs()},html(){const L=edBlds(),B=L[ED.bSel],sel=(f,v,opts)=>`<select data-f="${f}">${opts.map(([k,n])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${n}</option>`).join('')}</select>`,decs=[...ED_DECK,...edPcs().filter(q=>q.kind==='decal').map(q=>['c:'+q.id,q.name||'mine'])];
   return`<div class="row"><button data-x="bnew">New building</button>${L.length?sel('bsel',ED.bSel,L.map((b,i)=>[i,edEsc(b.name)])):''}</div>
-  ${B?`<p class="note">Paint its footprint with Building (Y); Ctrl+drag rubs it out. A storey is ${BLD.floor} levels, the same levels as the Height brush: a level-3 cliff meets the eaves of a one-storey house.</p>
+  ${B?`${edOnly('build')?`<p class="note">Paint its footprint with Building (Y); Ctrl+drag rubs it out. A storey is ${BLD.floor} levels, the same levels as the Height brush: a level-3 cliff meets the eaves of a one-storey house.</p>
   <label>Name<input data-f="name" value="${edEsc(B.name)}"></label>
   <div class="row"><label>Wall height${sel('wh',B.wh,[...([3,6].includes(+B.wh)?[]:[[B.wh,B.wh+' levels (old)']]),[3,'1 storey (3 levels)'],[6,'2 storeys (6 levels)']])}</label><label>Roof${sel('roof',B.roof,[['pitched','Pitched'],['flat','Flat'],['cone','Cone'],['collapsed','Fallen in'],['none','None (open)']])}</label></div>
   <div class="row"><label>Walls${sel('wall',B.wimg?'own':B.wall,[['stone','Stone'],['plank','Planks'],['plaster','Plaster and timber'],...(B.wimg?[['own','Your PNG']]:[])])}</label><button data-x="wload">Own PNG…</button><button data-x="wexp">Export</button></div>
   <div class="row"><label>Roofing${sel('rm',B.rimg?'own':B.rm,[['slate','Slate'],['thatch','Thatch'],['tile','Clay tiles'],...(B.rimg?[['own','Your PNG']]:[])])}</label><button data-x="rload">Own PNG…</button><button data-x="rexp">Export</button></div>
   <label>Weathering (ivy, moss, cracks, rubble)<input type="range" min="0" max="1" step=".05" data-f="weather" value="${B.weather||0}"></label>
   <label><span><input type="checkbox" data-f="auto"${B.auto!==0?' checked':''}> dress it by the wall rhythm rule (door, windows, lantern)</span></label>
-  <p class="note">Decorate (O): pick one, choose the storey, click the building at a tile column. Ctrl+click takes yours away. Never stretched. Parts (chimney, balcony, porch, stairs) stand out: click the tile just outside the wall they go against (a chimney also on the roof).</p>
+  <div class="row"><button data-x="bdel">Delete building</button></div>`:''}
+  ${edOnly('deco')?`<p class="note">Decorate (O): pick one, choose the storey, click the building at a tile column. Ctrl+click takes yours away. Never stretched. Parts (chimney, balcony, porch, stairs) stand out: click the tile just outside the wall they go against (a chimney also on the roof).</p>
   <div class="grid" id="edDecG">${[...decs,...ED_PARTK].map(([k,n])=>`<button data-x="bpick" data-k="${edEsc(k)}"${k===ED.bDec?' class="on"':''}><canvas data-dec="${edEsc(k)}" width="24" height="36"></canvas>${edEsc(n)}</button>`).join('')}</div>
   <div class="row"><label>Storey${sel('bf',ED.bF,[[0,'Ground'],[1,'First'],[2,'Second']])}</label></div>
   <p class="note">On this building (yours; the automatic dressing comes from the tick box):</p><div class="list">${[...(B.dec||[]).map((D,i)=>['dec',i,D]),...(B.parts||[]).map((D,i)=>['parts',i,D])].map(([L,i,D])=>`<div class="it"><button data-x="bgo" data-x0="${D.x}">${edEsc(edDecName(D.k))}<i>${L==='dec'?'column '+(D.x-PM_M)+', '+['ground','first','second'][D.f||0]+' storey':D.s?({r:'on the roof',s:'south wall',n:'north wall',e:'east wall',w:'west wall'}[D.s]):'column '+(D.x-PM_M)}</i></button><button data-x="brm" data-l="${L}" data-i="${i}" title="Remove">✕</button></div>`).join('')||'<p class="note">Nothing yet.</p>'}</div>
   <p class="note">Your own decorations: Props, Decals tab (pure magenta #ff00ff shows as the dark inside).</p>
-  <div class="row"><button data-x="bclr">Clear yours</button><button data-x="bdel">Delete building</button></div>`:'<p class="note">No buildings yet.</p>'}
-  <p class="note">A whole building as one picture: Props, Landmarks tab. Walk behind either and a see-through circle opens round him.</p>`},
+  <div class="row"><button data-x="bclr">Clear yours</button></div>`:''}`:'<p class="note">No buildings yet.</p>'}
+  ${edOnly('build')?'<p class="note">A whole building as one picture: Props, Landmarks tab. Walk behind either and a see-through circle opens round him.</p>':''}`},
   on(x,b){const L=edBlds(),B=L[ED.bSel];
     if(x==='bnew'){edPush();edBldNew();edTool('build');edSideDraw()}
     else if(x==='wload'||x==='rload')edPickPng().then(P=>{const q=P[0];if(!q||!B)return;edPush();B[x==='wload'?'wimg':'rimg']=q.u;edChanged();edSideDraw()});
