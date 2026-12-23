@@ -41,6 +41,7 @@ Mirrors the bible's Checklists tab (its first tab). Which apply: any character, 
 17. Editor maps (Dec 21): maps made in the map editor are handed in as a folder and taken in with `python3 tools/import-map.py` (levels/README.md); they play the painted-map code as they are, no per-map code.
 
 16. New maps live on main from day one (Dec 19), test ideas included: build on the latest main behind its own title-screen button (WIP is fine), push as it goes, never a long side branch or a separate test page. One map = its own files plus `levels/` JSON, plugged in through hooks like the creature template; shared files get one hook call, never map-specific branches. Reuse the shared terrain templates; a new kind of terrain is built as a template. Add it to the pieces audit and clip check when it's created. (The highlands test broke this and couldn't be brought in without a port.)
+18. Interiors (Dec 22): made in the map editor (New map indoors; `paint.inn`, `levels/README.md`). Aging is cracks, stains, dust and broken boards, never green algae. Fires, wall torches and candles come lit and unlit. Floors join by stairs in north walls with a quick fade. Rooms start empty; Furnish fills them by purpose and leaves hand-placed pieces alone. A new piece of furniture is one entry in `INK` (`src/world/interior.js`), and goes in the test hall.
 
 **Enemies and bosses**
 1. Gross, scary, a little goofy; bosses needn't be animals; fresh ideas over genre staples.
