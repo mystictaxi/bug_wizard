@@ -103,7 +103,7 @@ function drawProto(e){const sp=protoSprite(e.def);if(!sp)return;const rad=(Math.
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),f=pmFacing(e.h),c=protoArt(sp,f,Math.cos(e.h-pmYaw())<-.05?-1:Math.cos(e.h-pmYaw())>.05?1:e.sx||1,pmLight(e),limbPose(e)),foot=sp.foot/* rows of it below the ground line */,sh=e.st==='wind'&&!sp.arm?(Math.floor(e.k*24)%2?1:-1):0,bob=e.mv&&!sp.up&&!(e.z>0)?Math.floor((e.fr||0))%2:0,z=Math.round(e.z||0)+bob;
   const px=gx0+Math.round((X(e.x)-gx0)/u)*u+sh*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u;ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */ctx.drawImage(c,px-(c.width>>1)*u,fy-(c.height-1-foot+z)*u,c.width*u,c.height*u);ctx.restore();
   if(e.hp<e.max&&e.st!=='die')(draw.fbars||(draw.fbars=[])).push([px,fy-(sp.G[0].H+sp.up+3+z)*u,Math.max(0,e.hp/e.max)])}
-function protoQueue(vis){for(const e of protos)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e)){const sp=protoSprite(e.def);if(!sp)continue;const w=Math.max(...sp.G.map(g=>g.W))+sp.out*2;draw.dq.push([depthRow(e.x,e.y)+(e.z>0?.5:0),()=>drawProto(e),e.x,e.y,[w/32+.3,(sp.G[0].H+sp.up+(sp.arm?sp.out:0)+(e.z||0))/16+.8,.8]])}
+function protoQueue(vis){for(const e of protos)if(vis(e.x,e.y)&&SEEN(e.x,e.y,e)){const sp=protoSprite(e.def);if(!sp)continue;const w=Math.max(...sp.G.map(g=>g.W))+sp.out*2+(sp.bow&&/^(rush|air|hold)$/.test(e.st)?sp.G[2].H*2*Math.sin(sp.bow.a):0);draw.dq.push([depthRow(e.x,e.y)+(e.z>0?.5:0),()=>drawProto(e),e.x,e.y,[w/32+.3,(sp.G[0].H+sp.up+(sp.arm?sp.out:0)+(e.z||0))/16+.8,.8]])}
   for(const s of prShots)if(vis(s.x,s.y))draw.dq.push([depthRow(s.x,s.y),()=>drawPrShot(s),s.x,s.y,[.5,1.2,.4]])}
 // ---- in the map
 function protoSpawn(d,x,y){const sp=protoSprite(d),e={kind:'proto',def:d,x,y,h:Math.atan2(P.y-y,P.x-x),st:'go',k:0,hp:d.hp,max:d.hp,flash:0,cd:rnd(.6,1.4),r:sp?sp.r:.5,z:(PRB[d.beh]||PRB.walk).z||0,fr:0,sx:1,tm:0,sd:Math.random()<.5?1:-1,ph:rnd(0,6.28)};if(d.beh==='lurk')e.st='lurk';protos.push(e);return e}
@@ -114,7 +114,7 @@ function protoStep(e,vx,vy,dt){const x=e.x+vx*dt,y=e.y+vy*dt;e.x=x;e.y=y;pushSol
 /* the room its limbs take beside its body, tiles */
 function protoReach(e){const sp=protoSprite(e.def);return sp?sp.out/64:0}
 /* it reaches you: the blow, once an attack; true if it landed or was stopped on the shield ('guard'). With arms it takes hold instead ('held') */
-function protoHit(e,reach=.35){const sp=protoSprite(e.def),arm=sp?sp.arm:0;if(e.hit||Math.hypot(P.x-e.x,P.y-e.y)>Math.max(e.r+reach,arm/16+.3,e.r*.8+PTOUCH/* as near as the crowd spacing lets it come */)||P.hp<=0)return 0;
+function protoHit(e,reach=.35){const sp=protoSprite(e.def),arm=sp?sp.arm:0;if(e.hit||Math.hypot(P.x-e.x,P.y-e.y)>Math.max(e.r+reach,arm/16+.3,sp?sp.hand/16:0/* a tall one bows down over him (limbBow) */,e.r*.8+PTOUCH/* as near as the crowd spacing lets it come */)||P.hp<=0)return 0;
   if(arm&&e.st!=='go'){const g=grabTry(e);if(g===1){e.hit=1;return'held'}if(g){e.hit=1;return g}return 0}e.hit=1;return hurtPlayer(e.def.dmg,e)?'guard':1}
 /* one that hunts as part of a group: the ones that come up to him (a flyer and a spitter keep their own distance) */
 function protoPacks(e){const ok=(e.def.pack||'round')==='round'&&!(e.terr&&!e.on)&&!e.pin&&!e.studio&&e.st!=='die'&&e.st!=='lurk'&&!/^(fly|shoot|still)$/.test(e.def.beh)&&Math.hypot(P.x-e.x,P.y-e.y)<PACK.SEE;if(!ok){e.pk=null;e.tok=0}return ok}
@@ -130,7 +130,7 @@ function protoUpdate(dt){
     const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||.01,toP=Math.atan2(dy,dx),live=state==='play'&&P.hp>0,see=sightClr(e.x,e.y,P.x,P.y),V=D.sp,to=s=>{e.st=s;e.k=0;e.hit=0},lunge=(v,a)=>{e.ux=Math.cos(a)*v;e.uy=Math.sin(a)*v},
       [px,py]=see?[dx/d,dy/d]:steerH(e.x,e.y,P.x,P.y),walk=(ax,ay,v)=>{const l=Math.hypot(ax,ay);if(l<.01)return 0;const w=protoStep(e,ax/l*v,ay/l*v,dt);e.h=Math.atan2(ay,ax);return w};
     e.cd-=dt;
-    if(e.st==='hold'){/* it has you: it clings on at its arms' reach, never into a wall */if(!grabHolds(e)){to('rec');e.cd=2;continue}e.h=toP;const q=Math.max(.45,e.r+.15),hx=P.x-dx/d*q,hy=P.y-dy/d*q;if(ghoulFree(hx,hy)){e.x=hx;e.y=hy}continue}
+    if(e.st==='hold'){/* it has you: it clings on at its arms' reach, never into a wall */if(!grabHolds(e)){to('rec');e.cd=2;continue}e.h=toP;const sp=protoSprite(e.def),q=d+clamp(Math.max(.45,e.r+.15,sp?sp.hand/16:0)-d,-8*dt,8*dt),hx=P.x-dx/d*q,hy=P.y-dy/d*q;if(ghoulFree(hx,hy)){e.x=hx;e.y=hy}continue}
     if(!live)continue;
     const awake=protoAwake(e,d,see);
     if(B==='still'){e.h=toP;continue}
