@@ -268,12 +268,23 @@ def frame(v,col,q,ts=(0,0),bare=False):
     elif not far:carry()
     return cell
 
+def outline_handle(cell):
+    # the torch's handle ringed in black on its own, over empty cells and cloth (never the hand or the flame's ball)
+    H=len(cell);Wd=len(cell[0]);ring=[]
+    for y in range(H):
+        for x in range(Wd):
+            if cell[y][x]=='W':
+                for ex,ey in ((1,0),(-1,0),(0,1),(0,-1)):
+                    X,Y=x+ex,y+ey
+                    if 0<=X<Wd and 0<=Y<H and cell[Y][X] in '.CcBbEe':ring.append((X,Y))
+    for X,Y in ring:cell[Y][X]='K'
+    return cell
 # the diagonals: turned 3 px (1 px read as the straight view), the torch carried part way toward the side view's (SW: half way, in front of him; NE: held out beside him, clear of his body)
 ROWS=[('E',0,(0,0)),('S',3,(0,1)),('S',0,(0,0)),('S',-3,(-12,1)),('W',0,(0,0)),('N',3,(0,1)),('N',0,(0,0)),('N',-3,(0,1))]
 sheet=Image.new('RGBA',(CW*len(COLS),CH*len(ROWS)+12),(0,0,0,0));P=sheet.load()
 for r,(v,q,ts) in enumerate(ROWS):
     for ci,col in enumerate(COLS):
-        cell=frame(v,col,q,ts)
+        cell=outline_handle(frame(v,col,q,ts))
         for y in range(CH):
             for x in range(CW):
                 c=cell[y][x]

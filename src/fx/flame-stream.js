@@ -88,12 +88,9 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   FJ.bb=[x0,y0,bw,bh]}
 // the torch on the end of the flamethrower burns with the stream's own look: a small heat field of rising blobs, the same scrolling noise,
 // ordered dither and palette (no darkest step), at the stream's pixel size. base = the top of the wrapping, in screen px.
-/* Worb's torch fire (trial): four drawn frames, three colours (orange, amber, pale yellow), stepped at 8 a second; the tip leans with his walk and the wind a pixel at a time. Rows run tip to base; the last row sits on the ball. */
-const WZF=[["...1...","...1...","..11...","..121..","..121..",".1221..",".12221.",".12321.",".12321.",".12321.","..121.."],
- [".......","....1..","...11..","..121..",".1221..",".1221..",".12221.",".12321.",".12321.",".12321.","..121.."],
- ["...1...","...1...","..111..","..121..",".12221.",".12221.",".12321.",".12321.",".12321.",".12321.","..121.."],
- [".......","..1....","..11...","..121..",".1221..",".1221..",".12221.",".12321.",".12321.",".12321.","..121.."]];
-function wizFlame(bx,by,lean){const g=TS*dpr/16,fr=WZF[Math.floor(t*8)%4],n=fr.length,cols=['',FIRE4H[1],FIRE4H[2],FIRE4H[3]],x0=Math.round(bx*dpr-3.5*g),y0=Math.round(by*dpr-(n-2)*g),ex=v=>Math.round(v*g);ctx.save();ctx.imageSmoothingEnabled=false;
+/* Worb's torch fire (trial): four drawn frames in the fire's own four colours (red edge, orange, amber, pale core), stepped at 8 a second; the tip leans with his walk and the wind a pixel at a time. Rows run tip to base; the last row sits on the ball. */
+const WZF=[["...1...", "...1...", "..11...", "..121..", "..121..", ".1221..", ".12221.", ".12321.", ".12421.", ".12421.", "..121.."], [".......", "....1..", "...11..", "..121..", ".1221..", ".1221..", ".12221.", ".12321.", ".12421.", ".12421.", "..121.."], ["...1...", "...1...", "..111..", "..121..", ".12221.", ".12221.", ".12321.", ".12321.", ".12421.", ".12421.", "..121.."], [".......", "..1....", "..11...", "..121..", ".1221..", ".1221..", ".12221.", ".12321.", ".12421.", ".12421.", "..121.."]];
+function wizFlame(bx,by,lean){const g=TS*dpr/16,fr=WZF[Math.floor(t*8)%4],n=fr.length,cols=['',FIRE4H[0],FIRE4H[1],FIRE4H[2],FIRE4H[3]],x0=Math.round(bx*dpr-3.5*g),y0=Math.round(by*dpr-(n-2)*g),ex=v=>Math.round(v*g);ctx.save();ctx.imageSmoothingEnabled=false;
   for(let r=0;r<n;r++){const sh=Math.round(lean*(n-1-r)/(n-1)*1.6),row=fr[r];for(let c=0;c<7;c++){const k=+row[c]||0;if(!k)continue;const px=c+sh;ctx.fillStyle=cols[k];const a=x0+ex(px),b=x0+ex(px+1),y=y0+ex(r),h=y0+ex(r+1)-y;ctx.fillRect(a/dpr,y/dpr,(b-a)/dpr,h/dpr)}}ctx.restore()}
 function torchFire(bx,by,lean,o){const gp=TS*dpr/16*(o&&o.s||1),Wd=Math.ceil(16*gp),Hd=Math.ceil(24*gp),cc=torchFire.cs||(torchFire.cs={}),ce=cc[Wd+'x'+Hd]||(cc[Wd+'x'+Hd]={c:document.createElement('canvas'),H:new Float32Array(Wd*Hd)}),c=ce.c;if(c.width!==Wd||c.height!==Hd){c.width=Wd;c.height=Hd}/* one canvas per size: the pilot light and the cressets */
   const H=ce.H,ok=o?o.k:0;H.fill(0);const ox=Math.round(bx*dpr-Wd/2),oy=Math.round(by*dpr-Hd+3*gp),cx=Wd/2,cy=Hd-3*gp;
