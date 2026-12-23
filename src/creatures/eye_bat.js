@@ -39,8 +39,8 @@ function ebatParts(fr,shut){const P=[];
   return P}
 function ebatGrid(v,fr,shut,big){const k=v+'|'+fr+'|'+shut+'|'+big;let G=EB.g.get(k);if(!G){const K=big?EB.BIG:EB.SC,Ps=ebatParts(fr,shut);for(const q of Ps){q.x*=K;q.y*=K;q.z*=K;q.a*=K;q.b*=K;q.c*=K}
   G=pmGrid(Ps,PM_ANG[v],80,64,40,34,{step:1.8});EB.g.set(k,G)}return G}
-function ebatArt(v,mir,fr,shut,big,L){const k=v+'|'+mir+'|'+fr+'|'+shut+'|'+big+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=EB.c.get(k);if(c)return c;if(EB.c.size>600)EB.c.clear();
-  c=pmLit(ebatGrid(v,fr,shut,big),EB_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:40,band:6},null,null,mir);EB.c.set(k,c);return c}
+function ebatArt(v,mir,fr,shut,big,L){const k=v+'|'+mir+'|'+fr+'|'+shut+'|'+big+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(L.sw?'|'+L.sw.k:'');let c=EB.c.get(k);if(c)return c;if(EB.c.size>600)EB.c.clear();
+  c=pmLit(ebatGrid(v,fr,shut,big),monRamp(EB_RAMP,L.sw),L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:40,band:6},null,null,mir);EB.c.set(k,c);return c}
 function drawEbat(e){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawEbat(e),TS*1.2,1.8);if(NESA&&!drawEbat.k){drawEbat.k=1;try{nesKeep(()=>drawEbat(e))}finally{drawEbat.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
   const z=Math.round(e.z??EB.Z),fr=e.fr!=null?e.fr:Math.floor(t*8+(e.ph||0))%3;

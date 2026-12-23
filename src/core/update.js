@@ -106,7 +106,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
   const litH=litSrc();
   const NFIGHT=nests.some(n=>NESTB(n)&&n.state==='active');
   /* bugs keep apart from neighbours found through a grid of .6-tile cells (positions from the start of the step; a bug moves far less than that a step), not by checking every pair: that grew with the square of the swarm (Dec 5) */const SEPC=.6,SEPG=new Map();for(let i=0;i<mites.length;i++){const o=mites[i];o._ix=i;if(o.dead||o.air||o.dig)continue;const key=Math.floor(o.x/SEPC)*65536+Math.floor(o.y/SEPC);let A=SEPG.get(key);if(!A)SEPG.set(key,A=[]);A.push(o)}
-  updMites(dt,sr,litH,NFIGHT,SEPC,SEPG);
+  monPre();updMites(dt,sr,litH,NFIGHT,SEPC,SEPG);
   // spiders + bombardiers
   if(L1SPI.length&&nests&&nests.some(n=>n.state==='dead'))L1SPI=L1SPI.filter(f=>{if(Math.hypot(f.x-P.x,f.y-P.y)<14&&sightClr(P.x,P.y,f.x,f.y))return true;/* never pops in where you can see */foes.push(f);return false});
    const NRS=nestRoomSet();
@@ -121,7 +121,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
   bodyTick(dt);tblFallTick(dt);for(const b of booms)b.t+=dt;booms=booms.filter(b=>b.t<.8);for(const d of debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=20*dt;d.spin+=dt*12;if(d.z<0){d.z=0;d.vz*=-.35;d.vx*=.5;d.vy*=.5}d.life-=dt}debris=debris.filter(d=>d.life>0);
   runnerFire(dt);for(const c of scorch)c.life-=dt;scorch=scorch.filter(c=>c.life>0);for(const c of cracks)c.life-=dt;cracks=cracks.filter(c=>c.life>0);burrows=burrows.filter(h=>t<h.t1+HOLE_SHUT);flashA=Math.max(0,flashA-dt*2.5);redA=Math.max(0,redA-dt*1.2);
   for(const hh of hearths)if(hh.lit&&Math.random()<.5)parts.push({x:hh.x+rnd(-.5,.5),y:hh.y+rnd(-.2,.2),vx:rnd(-.3,.3),vy:-rnd(.4,1),life:.5,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.09});
-  ghoulUpdate(dt);bogFoeUpdate(dt);grabTick(dt);skullUpdate(dt);skGasTick(dt);pmPlayTick(dt);skullLarvaTick(dt);skBugUpdate(dt);if(CRM){crySwarmTick(dt);cryptChestTick(dt);cryptSecretTick(dt);cryptFlotTick(dt);cryptChurchTick();cryptHordeRefill(dt);cryptMazeRise(dt);cryptTollTick(dt)}upgTick(dt);ladTick(dt);twInTick(dt);crowdApart(dt);mites=mites.filter(m=>!m.dead);beetles=beetles.filter(b=>!b.dead);cents=cents.filter(c=>!c.dead);foes=foes.filter(f=>!f.dead);
+  ghoulUpdate(dt);bogFoeUpdate(dt);monPost();grabTick(dt);skullUpdate(dt);skGasTick(dt);pmPlayTick(dt);skullLarvaTick(dt);skBugUpdate(dt);if(CRM){crySwarmTick(dt);cryptChestTick(dt);cryptSecretTick(dt);cryptFlotTick(dt);cryptChurchTick();cryptHordeRefill(dt);cryptMazeRise(dt);cryptTollTick(dt)}upgTick(dt);ladTick(dt);twInTick(dt);crowdApart(dt);mites=mites.filter(m=>!m.dead);beetles=beetles.filter(b=>!b.dead);cents=cents.filter(c=>!c.dead);foes=foes.filter(f=>!f.dead);
   for(const p of parts){if(p.wind){/* a spore: rises slowly and rides the wind, wobbling like dandelion fluff */p.ph=(p.ph||0)+dt*2.3;p.vx+=(windAt(p.x,p.y)*.75+Math.sin(p.ph)*.25-p.vx)*Math.min(1,dt*1.5);p.vy+=(-.32+Math.cos(p.ph*.8)*.12-p.vy)*Math.min(1,dt*2);p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);
   for(const f of fog){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92;f.r+=dt*(f.smoke?.7:1.3);f.life-=dt}fog=fog.filter(f=>f.life>0);
   for(const x of texts){x.y-=dt*.9;x.life-=dt}texts=texts.filter(x=>x.life>0);for(const f of feed)f.life-=dt;feed=feed.filter(f=>f.life>0);

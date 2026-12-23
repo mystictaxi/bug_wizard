@@ -45,8 +45,8 @@ function salCol(pose,fr,sd){return pose==='bwind'?3:pose==='bite'?4:pose==='twin
 function salSpot(x,y){const CW=6.6,CH=5.6,i0=Math.floor(x/CW),j0=Math.floor(y/CH);for(let i=i0-1;i<=i0+1;i++)for(let j=j0-1;j<=j0+1;j++){const h=Math.sin(i*127.1+j*311.7)*43758.5453,f=h-Math.floor(h),g=(f*7.13)%1,r=1.9+((f*13.7)%1)*.8;
   const cx=(i+.2+.6*f)*CW,cy=(j+.2+.6*g)*CH;if((x-cx)**2+((y-cy)*1.1)**2<r*r)return 1}return 0}
 function salGrid(v,pose,fr,sd){if(SL_SHEET.ready&&!SL.code)return SL_SHEET.G[v*SL_COLS+salCol(pose,fr,sd)];/* SL.code: built from the parts (the bake, a before/after) */const k=v+'|'+pose+'|'+fr+'|'+sd;let G=SL.g.get(k);if(!G){G=pmGrid(salParts(pose,fr,sd),PM_ANG[v],68,80,34,46,{step:1.3,blot:.5,bf:salSpot});SL.g.set(k,G)}return G}
-function salArt(v,mir,pose,fr,sd,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+sd+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(SL.code?'|c':'');let c=SL.c.get(k);if(c)return c;if(SL.c.size>500)SL.c.clear();
-  c=pmLit(salGrid(v,pose,fr,mir?-sd:sd),SL_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,34,{E:'#39ff14'}/* bright green eyes, kept as they are */,null,mir);SL.c.set(k,c);return c}
+function salArt(v,mir,pose,fr,sd,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+sd+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(L.sw?'|'+L.sw.k:'')+(SL.code?'|c':'');let c=SL.c.get(k);if(c)return c;if(SL.c.size>500)SL.c.clear();
+  c=pmLit(salGrid(v,pose,fr,mir?-sd:sd),monRamp(SL_RAMP,L.sw),L.base,mir?-L.rx:L.rx,L.ry,L.warm,34,{E:'#39ff14'}/* bright green eyes, kept as they are */,null,mir);SL.c.set(k,c);return c}
 function salWet(e){const G=gard,k=Math.floor(e.x)+Math.floor(e.y)*W;return!!(G&&G.wet&&G.wet[k]&&!(G.bwT&&G.bwT[k]))}
 function drawSala(e){if(e.st==='hide')return;if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawSala(e),TS*1.2,1.4);if(NESA&&!drawSala.k){drawSala.k=1;try{nesKeep(()=>drawSala(e))}finally{drawSala.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
