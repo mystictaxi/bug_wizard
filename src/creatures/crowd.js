@@ -1,0 +1,16 @@
+/* Crowd spacing: every walking creature (crawlers, beetles, spiders and the other foes, the template creatures) keeps its body apart from every other, whatever the kinds, so none stand on top of another. A heavier body gives way less. Flyers, the dug-in and the rolled-up are left out; so are the dead and the ghoul packs (they space themselves). Run once a step after the creatures have moved. */
+const CROWD={CELL:1.4,GAP:1.05,BEETLE:[.5,5],BEETLE_BIG:[.75,8],GIVE:30};
+function crowdBodies(){const B=[];
+  for(const m of mites){if(m.dead||m.fly||m.air||m.dig||m.drop||m.pin||m.ball>0||m.climb>0||m.ring||m.form)continue;B.push({o:m,r:m.r,w:m.r*m.r*10,m:1})}
+  for(const b of beetles){if(b.dead)continue;const k=b.big?CROWD.BEETLE_BIG:CROWD.BEETLE;B.push({o:b,r:k[0],w:k[1],m:0})}
+  for(const f of foes){if(f.dead)continue;B.push({o:f,r:f.r||.3,w:(f.r||.3)*(f.r||.3)*10,m:0})}
+  for(const p of crOrd()){const F=p.foe;if(!F||F.air)continue;for(const e of F.list()){if(e.fly||e.air||e.dead||!F.live(e)||(e.z||0)>.5||(e.def&&e.def.fly))continue;B.push({o:e,r:F.r(e)*.8,w:F.r(e)*F.r(e)*10,m:0})}}
+  return B}
+function crowdApart(dt){if(STUDIO)return;const B=crowdBodies();if(B.length<2)return;const C=CROWD.CELL,G=new Map(),k=Math.min(1,dt*CROWD.GIVE);
+  for(let i=0;i<B.length;i++){const o=B[i].o;const key=Math.floor(o.x/C)*65536+Math.floor(o.y/C);let A=G.get(key);if(!A)G.set(key,A=[]);A.push(i)}
+  const open=(x,y)=>!isSolid(Math.floor(x),Math.floor(y))&&!(gard&&gard.wet&&wetTile(x,y));
+  for(let i=0;i<B.length;i++){const a=B[i],ao=a.o,gx=Math.floor(ao.x/C),gy=Math.floor(ao.y/C);
+    for(let y=gy-1;y<=gy+1;y++)for(let x=gx-1;x<=gx+1;x++){const A=G.get(x*65536+y);if(!A)continue;for(const j of A){if(j<=i)continue;const b=B[j],bo=b.o;if(a.m&&b.m)continue;/* crawler pairs are spaced in updMites */
+      const ex=ao.x-bo.x,ey=ao.y-bo.y,d0=(a.r+b.r)*CROWD.GAP,e2=ex*ex+ey*ey;if(e2>=d0*d0)continue;let e=Math.sqrt(e2),ux,uy;if(e<1e-3){const q=Math.random()*6.283;ux=Math.cos(q);uy=Math.sin(q);e=0}else{ux=ex/e;uy=ey/e}
+      const f=(d0-e)*k,wa=b.w/(a.w+b.w),wb=1-wa,ax=ao.x+ux*f*wa,ay=ao.y+uy*f*wa,bx=bo.x-ux*f*wb,by=bo.y-uy*f*wb;
+      if(open(ax,ay)){ao.x=ax;ao.y=ay}if(open(bx,by)){bo.x=bx;bo.y=by}}}}}
