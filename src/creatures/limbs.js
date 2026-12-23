@@ -26,10 +26,10 @@ function limbPose(e){return[e.mv||e.st==='rush'?LIMB_STEP[Math.floor(e.fr||0)&3]
    left shuffling on a short one's feet. From LIMB_LONG up a pair walks with a knee (limbStride) */
 const LIMB_TALL=22,LIMB_LONG=7;
 function limbGrow(l,h){const k=clamp(h/LIMB_TALL,1,3);return l.k!=='legs'||k===1?l:{...l,len:Math.min(20,Math.round(l.len*k)),thick:Math.min(LIMB_THICK[1],Math.round(l.thick*Math.sqrt(k)))}}
-/* a long leg: thigh and shin of one length, the knee wherever they meet. Standing, a slight bend; stepping, one foot forward and off the ground under a
-   raised knee, the other pushing off behind, nearly straight. A pair of hind legs bends the other way, and four legs stay low */
+/* a long leg: thigh and shin of one length, the knee wherever they meet. Standing, a slight bend; stepping, one foot reaches forward just clear of the
+   ground, its knee low and barely bent, the other pushes off behind. A pair of hind legs bends the other way */
 const limbReach=(l,four)=>Math.round(l.len*(four?.35:.5));
-function limbStride(l,s,at,w,hind,four){const[x,y,z]=at,F=limbReach(l,four),up=w>0?four?2:Math.round(l.len*.4):0,foot=[x+w*F,y+s,l.thick/2+up],dx=foot[0]-x,dy=foot[1]-y,dz=foot[2]-z,D=Math.hypot(dx,dy,dz)||1,
+function limbStride(l,s,at,w,hind,four){const[x,y,z]=at,F=limbReach(l,four),up=w>0?Math.max(1,Math.round(l.len*.1)):0,foot=[x+w*F,y+s,l.thick/2+up],dx=foot[0]-x,dy=foot[1]-y,dz=foot[2]-z,D=Math.hypot(dx,dy,dz)||1,
     half=Math.hypot(z-l.thick/2,1)*.53,b=Math.sqrt(Math.max(0,half*half-D*D/4)),dir=hind?-1:1,/* the knee goes out square to the leg, forward and a little to the side */kx=-dz/D*dir,kz=dx/D*dir;
   return[at,[x+dx/2+kx*b*.92,y+dy/2+s*b*.4,z+dz/2+kz*b*.92],foot]}
 /* a limb's circles [x,y,z] for one side (s 1 its right, -1 its left), from where it is fixed on */
