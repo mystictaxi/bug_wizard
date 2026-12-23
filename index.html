@@ -2631,7 +2631,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'74ffbf56',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'e5246855',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -10422,7 +10422,7 @@ function pmGrass(G){const Z=G.pz;for(let k=0;k<N;k++)if(Z[k]===2&&G.grass[k]&&!G
 function pmTreeN(G){let n=0;for(let k=0;k<N;k++){n+=PM.trees[G.pz[k]]||0;if(G.pz[k]&&G.edgeF[k]>=1.4&&G.edgeF[k]<2.4)n+=PM.rim}return Math.round(n)}/* the woods' trees, and a ragged row along the edge (the rectangle's treeline) */
 function pmTreeOk(G,x,y,rn){const k=x+y*W,z=G.pz[k],F=G.edgeF[k];if(F<1.4||!PM.trees[z])return false;return z===1||rn()<.5}
 // the painted ponds: each patch of pond tiles is its water, its shore smoothed round; G.pools gets one entry a pond (pt) so trees and rocks keep clear
-const PM_WATER={3:'pond',4:'lake',5:'sea'},PMWD={wade:2.2/* tiles of shallows round a lake or the sea before it is too deep to wade */};
+const PM_WATER={3:'pond',4:'lake',5:'sea'},PMWD={wade:5/* tiles of shallows round a lake or the sea before it is too deep to wade (Gage: further out) */,clear:3/* tiles of bare shore round them: no grass, weeds or plants (Gage) */};
 function pmPonds(G,mark){const Z=G.pz,M=new Uint8Array(N);for(let k=0;k<N;k++)M[k]=PM_WATER[Z[k]]?1:0;const F=pmField(M,.1,.5,((G.pm.seed||1)+17)%997),wi=2+FLOORK.indexOf('water'),seen=new Uint8Array(N);
   for(let k=0;k<N;k++)if(F[k]>0&&!solid[k]&&!G.path[k]){flOv[k]=wi;G.grass[k]=0;if(G.strmId&&G.strmId[k]){G.strmId[k]=0;G.strm[k]=0}}/* a stream runs into the pond: inside it the pond's water, the stream joining its shore */
   if(G.streams)for(const S of G.streams)S.stones=S.stones.filter(T=>F[Math.floor(T.x)+Math.floor(T.y)*W]<=0);
@@ -10431,6 +10431,12 @@ function pmPonds(G,mark){const Z=G.pz,M=new Uint8Array(N);for(let k=0;k<N;k++)M[
     mark(x0,y0,x1-x0+1,y1-y0+1,1);const kc={};for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const z=PM_WATER[Z[x+y*W]];if(z)kc[z]=(kc[z]||0)+1}const kind=Object.keys(kc).sort((a,b)=>kc[b]-kc[a])[0]||'pond'/* the kind most of it was painted as */;
     G.pools.push({x:(x0+x1+1)/2,y:(y0+y1+1)/2,r:Math.max(x1-x0+1,y1-y0+1)/2,sx:1,tiled:1,pt:1,b:[x0,y0,x1,y1],kind})}
   pmDeep(G)}
+/* round a lake and the sea the shore is bare (Gage): no grass, weeds or plants within PMWD.clear tiles of the water (ragged), nor in its shallows; run after the plant brushes */
+function pmShoreClear(G){if(!G.pools)return;const wi=2+FLOORK.indexOf('water'),R=PMWD.clear,Z=G.pz,C=new Uint8Array(N);let any=0;
+  for(const Q of G.pools){if(!Q.pt||Q.kind==='pond')continue;const[x0,y0,x1,y1]=Q.b;for(let y=Math.max(0,y0-R-1);y<=Math.min(H-1,y1+R+1);y++)for(let x=Math.max(0,x0-R-1);x<=Math.min(W-1,x1+R+1);x++){const k=x+y*W;if(C[k])continue;
+    let d=9;for(let b=-R-1;b<=R+1;b++)for(let a=-R-1;a<=R+1;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;const q=xx+yy*W;if(flOv[q]===wi&&(Z[q]===4||Z[q]===5))d=Math.min(d,Math.hypot(a,b))}
+    if(d<R+(gVN(x*.6,y*.6,913)-.5)*1.4){C[k]=1;any=1;G.grass[k]=0;if(G.weed)G.weed[k]=0}}}
+  if(any&&G.cust)G.cust=G.cust.filter(p=>!(p.q&&p.q.kind==='plant'&&C[Math.floor(p.x)+Math.floor(p.y)*W]))}
 /* a lake's or the sea's middle: past PMWD.wade tiles from any shore it is too deep to wade (held like a low wall, as the deep-water edge is) */
 function pmDeep(G){const wi=2+FLOORK.indexOf('water'),D=new Float32Array(N).fill(1e9),q=[];for(let k=0;k<N;k++)if(flOv[k]!==wi){D[k]=0;q.push(k)}
   for(let i=0;i<q.length;i++){const k=q[i],x=k%W;for(const n of[k-1,k+1,k-W,k+W]){if(n<0||n>=N||(n===k-1&&x===0)||(n===k+1&&x===W-1))continue;if(D[n]>D[k]+1){D[n]=D[k]+1;q.push(n)}}}
@@ -10440,8 +10446,8 @@ function pmWaterEdge(G){const[rx,ry,rw,rh]=G.rect,Z=G.pz;let es=G.pL.es;const we
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=x+y*W;if(Z[k])continue;const out=x<rx||y<ry||x>=rx+rw||y>=ry+rh,cx=Math.max(rx,Math.min(rx+rw-1,x)),cy=Math.max(ry,Math.min(ry+rh-1,y)),edge=Math.min(cx-rx,cy-ry,rx+rw-1-cx,ry+rh-1-cy)<=3;
     if(!(out||edge))continue;if(!wet(cx,cy))continue;if(!es)es=G.pL.es=new Uint8Array(N);if(!es[k])es[k]=2}}
 // a painted pond's muddy rim: a ragged tile or so round its water
-function pmPondRim(G,Q,q){const[x0,y0,x1,y1]=Q.b,wi=2+FLOORK.indexOf('water'),mi=2+FLOORK.indexOf(Q.kind==='lake'?'dirt':'mud')/* a lake's shore: bare earth, its stones in the shallows (pools.js); a pond's and the sea's: mud */;for(let y=y0-2;y<=y1+2;y++)for(let x=x0-2;x<=x1+2;x++){if(x<1||y<1||x>=W-1||y>=H-1)continue;const k=x+y*W;if(flOv[k]===wi||solid[k]||G.path[k])continue;
-  let d=9;for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)if(flOv[k+a+b*W]===wi)d=Math.min(d,Math.hypot(a,b));if(d<1.2+(gVN(x*.7,y*.7,q*31+11)-.5)*1.2){flOv[k]=mi;G.grass[k]=0}}}
+function pmPondRim(G,Q,q){const[x0,y0,x1,y1]=Q.b,wi=2+FLOORK.indexOf('water'),big=Q.kind==='lake'||Q.kind==='sea',mi=2+FLOORK.indexOf(big?'dirt':'mud')/* a lake's and the sea's shore: bare earth, a wide band of it (the sea's beach); a pond's: mud */,R=big?3:2;for(let y=y0-R;y<=y1+R;y++)for(let x=x0-R;x<=x1+R;x++){if(x<1||y<1||x>=W-1||y>=H-1)continue;const k=x+y*W;if(flOv[k]===wi||solid[k]||G.path[k])continue;
+  let d=9;for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const q=k+a+b*W;if(q>=0&&q<N&&flOv[q]===wi)d=Math.min(d,Math.hypot(a,b))}if(d<(big?2.2:1.2)+(gVN(x*.7,y*.7,q*31+11)-.5)*1.2){flOv[k]=mi;G.grass[k]=0}}}
 // the drawn streams: the stream template through the drawn points, run on a few tiles at each end so it goes out under the wood
 function pmStreams(G,rn,mark){for(const Ln of G.pm.lines||[]){if(Ln.k!=='stream'&&Ln.k!=='fall'||!Ln.p||Ln.p.length<2)continue;const fl=Ln.k==='fall'/* the Waterfall tool: a short run of water from a pond on the top to one at the foot, over the face (a fall) or down a slope (a cascade) */;const ext=(a,b)=>{const dx=a[0]-b[0],dy=a[1]-b[1],l=Math.hypot(dx,dy)||1;return[a[0]+dx/l*4,a[1]+dy/l*4]};
   /* on raised ground (painted heights) a stream keeps to its own level: where it crosses a south face it goes over it as a waterfall; where it
@@ -11357,7 +11363,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
     const RK=G.rocks.slice().sort(()=>rn()-.5);let nr=0;for(const R of RK){if(nr>=Math.round(2*G.fs))break;const x=R.x+Math.floor(R.w/2),y=R.y+R.d;if(x<rx+1||!fine(x,y,0)||near(x+.5,y))continue;G.skel.push({x:x+.5,y:y+.3,p:'slump',ch:1,fx:rn()<.5?1:-1});clr(x,y);nr++}
     const PS=['sprawl','prone','curl'];for(let q=0,tr=0;q<Math.max(3,Math.round(rw*rh/900))&&tr<2000;tr++){const x=rx+3+Math.floor(rn()*(rw-6)),y=ry+3+Math.floor(rn()*(rh-6));if(!fine(x,y,-1)||near(x+.5,y+.5))continue;G.skel.push({x:x+.5,y:y+.5,p:PS[q%3],ch:1,fx:rn()<.5?1:-1});clr(x,y);q++}}
   gLooseBones(G);/* no lying skeletons: each one is a skull and a couple of loose bones you can kick about (the abbey's own, crypt-flotsam.js) */
-  if(G.pz){pmPlants(G);pmEdits(G);pcFillSwap(G);pmLinesAfter(G);pmBreath(G)}/* a painted map's hand edits: trees and rocks taken out, moved or added (src/outdoors/painted.js) */
+  if(G.pz){pmPlants(G);pmShoreClear(G);pmEdits(G);pcFillSwap(G);pmLinesAfter(G);pmBreath(G)}/* a painted map's hand edits: trees and rocks taken out, moved or added (src/outdoors/painted.js) */
   // moon shadows: the high north wall throws a long band, the west wall a narrow one; trees, statues and columns throw theirs toward you
   const stamp=(x0,y0,ax,ay,a)=>{for(let y=Math.floor(y0-ay);y<=y0+ay;y++)for(let x=Math.floor(x0-ax);x<=x0+ax;x++){if(x<0||y<0||x>=W||y>=H)continue;const d=Math.hypot((x+.5-x0)/ax,(y+.5-y0)/ay);if(d<1){const k=x+y*W;G.sh[k]=Math.max(G.sh[k],a*Math.min(1,(1-d)*1.6))}}};
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const dN=y-ry+.5,dW=x-rx+.5;G.sh[x+y*W]=Math.max(dN<4?Math.pow(1-dN/4,.7):0,dW<1.8?1-dW/1.8:0)*.9}
@@ -12411,7 +12417,7 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
         for(let i=AC.length-1;i>=0;i--){const a=AC[i];if(a.s<.003&&a.vx<.002&&a.vx>-.002&&a.vy<.002&&a.vy>-.002&&a.dx<.05&&a.dx>-.05&&a.dy<.05&&a.dy>-.05){a.vx=a.vy=a.s=0;a.on=0;AC[i]=AC[AC.length-1];AC.pop();continue}/* at rest again */
           const k=.0012*(1-a.s)*(1-a.s);a.vx=(a.vx-a.dx*k)*.95;a.vy=(a.vy-a.dy*k)*.95;const nx=Math.round(a.x+a.dx+a.vx),ny=Math.round(a.y+a.dy+a.vy);if(nx<0||ny<0||nx>=Pl.W0||ny>=Pl.H0||Pl.F[nx+ny*Pl.W0]<=.5){a.vx*=-.3;a.vy*=-.3}else{a.dx+=a.vx;a.dy+=a.vy}a.s*=.993}}
       if(!Pl.aI){Pl.aI=new ImageData(Pl.W0,Pl.H0);Pl.aU=new Uint32Array(Pl.aI.data.buffer)}const AK=gDrawPools.ac||(gDrawPools.ac=document.createElement('canvas'));if(AK.width<vw||AK.height<vh){AK.width=Math.max(AK.width,vw);AK.height=Math.max(AK.height,vh)}
-      {const U=Pl.aU,W0=Pl.W0,H0=Pl.H0,F=Pl.F,CR=gard.crag||!!Pl.st||Pl.kind==='sea'/* the bog's, the streams' and the sea's: toxic */,ST=Pl.st,CS=ST&&STRM_PURPLE?0xffb8508a:CR&&!ST?0xff30c0bc:0xff1e4a1e,CA=ST&&STRM_PURPLE?0xff90306a:CR&&!ST?0xff10a08c:0xff0e260c,CB=ST&&STRM_PURPLE?0xff68204e:CR&&!ST?0xff088c6e:0xff103010/* a stream's bank scum a step darker: the drifting bits are its bright ones *//* the bog's: toxic yellow scum *//* #1e4a1e, #0c260e, #103010 as ABGR; the crags': the mist's own yellow-green */;for(let y=vy0;y<vy1;y++)U.fill(0,y*W0+vx0,y*W0+vx1);const AB=algB(Pl);for(let cy=(vy0-24)>>3;cy<=(vy1+24)>>3;cy++)for(let cx=(vx0-24)>>3;cx<=(vx1+24)>>3;cx++){const AL=algCell(Pl,cx,cy);if(AL)for(const a of AL){/* only the bits near the view, found by their resting cell */const x=Math.round(a.x+a.dx+Math.sin(t*.4+a.y*.3)*.6),y=Math.round(a.y+a.dy);if(x<vx0||y<vy0||x>=vx1||y>=vy1)continue;const q=x+y*W0;if(F[q]<=(CR?.02:.5))continue;const c=a.s>.35?CS:a.c?CA:CB;U[q]=c;if(a.s>.5&&(a.x&1)){const x2=x+(a.vx>0?-1:1);if(x2>=0&&x2<W0)U[x2+y*W0]=c}/* a stirred wisp trails */}}
+      {const U=Pl.aU,W0=Pl.W0,H0=Pl.H0,F=Pl.F,CR=gard.crag||!!Pl.st/* the bog's and the streams': toxic */,ST=Pl.st,CS=ST&&STRM_PURPLE?0xffb8508a:CR&&!ST?0xff30c0bc:0xff1e4a1e,CA=ST&&STRM_PURPLE?0xff90306a:CR&&!ST?0xff10a08c:0xff0e260c,CB=ST&&STRM_PURPLE?0xff68204e:CR&&!ST?0xff088c6e:0xff103010/* a stream's bank scum a step darker: the drifting bits are its bright ones *//* the bog's: toxic yellow scum *//* #1e4a1e, #0c260e, #103010 as ABGR; the crags': the mist's own yellow-green */;for(let y=vy0;y<vy1;y++)U.fill(0,y*W0+vx0,y*W0+vx1);const AB=algB(Pl);for(let cy=(vy0-24)>>3;cy<=(vy1+24)>>3;cy++)for(let cx=(vx0-24)>>3;cx<=(vx1+24)>>3;cx++){const AL=algCell(Pl,cx,cy);if(AL)for(const a of AL){/* only the bits near the view, found by their resting cell */const x=Math.round(a.x+a.dx+Math.sin(t*.4+a.y*.3)*.6),y=Math.round(a.y+a.dy);if(x<vx0||y<vy0||x>=vx1||y>=vy1)continue;const q=x+y*W0;if(F[q]<=(CR?.02:.5))continue;const c=a.s>.35?CS:a.c?CA:CB;U[q]=c;if(a.s>.5&&(a.x&1)){const x2=x+(a.vx>0?-1:1);if(x2>=0&&x2<W0)U[x2+y*W0]=c}/* a stirred wisp trails */}}
         AK.getContext('2d').putImageData(Pl.aI,-vx0,-vy0,vx0,vy0,vw,vh);g.drawImage(AK,0,0,vw,vh,vx0,vy0,vw,vh)}}
     if(0&&gard.crag){if(!Pl.stn)Pl.stn=crgShoreStones(Pl);g.drawImage(Pl.stn,vx0,vy0,vw,vh,vx0,vy0,vw,vh)}/* the crags' stones sunk along the shores: off in the bog */
     for(const L of Pl.gl){const s=Math.sin(t*(L.lone?2.3:1.4)+L.ph);if(L.lone&&s<.55)continue;/* lone glints come and go */const len=Math.max(1,Math.round(L.L*(.6+.4*s)*(1+w*.3))),x=Math.round(L.x+Math.sin(t*1.1+L.ph+L.y*.2)*(1+w*1.5));
@@ -12441,13 +12447,13 @@ function gDrawPools(i0,i1,j0,j1){const G=gard;if(!G.pl)gPoolsInit();if(!G.pl.len
           for(let a=0,ai=0;a<6.283;a+=.9/r,ai++){if(((ai*7919+sd*31)%97)/97>fd*1.1)continue;/* fading slowly as it spreads, dot by dot */const qx=Math.round(px+Math.cos(a)*r),qy=Math.round(py+Math.sin(a)*r*.42);if(qx>=0&&qy>=0&&qx<Pl.W0&&qy<Pl.H0&&Pl.F[qx+qy*Pl.W0]>.5)g.fillRect(qx,qy,1,1)}/* only on the water */}}}
     if(G.striders&&G.striders.length)striders(Pl,g);/* water striders skating on the scum (src/creatures/bugs/water_strider.js) */
     g.globalCompositeOperation='destination-in';g.drawImage(Pl.mask,vx0,vy0,vw,vh,vx0,vy0,vw,vh);g.globalCompositeOperation='source-over';
-    ctx.drawImage(SC,0,0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);if(NESA&&CMK&&G.striders&&G.stE&&G.stE.length){/* the striders' eyes into the keep mask: bright red whatever the light (owner, Dec 9) */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());if(G.stB)for(let i=0;i<G.stB.length;i+=3){g2.fillStyle=G.stB[i+2];g2.fillRect(X0+G.stB[i]*u,Y0+G.stB[i+1]*u,u,u)}g2.fillStyle=EYE_RED;for(let i=0;i<G.stE.length;i+=2)g2.fillRect(X0+G.stE[i]*u,Y0+G.stE[i+1]*u,u,u);g2.restore();CMK.any=1}}
+    ctx.drawImage(SC,0,0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u);if(Pl.kind==='sea')gPoolTide(Pl,vx0,vy0,vx1,vy1,vw,vh,X0,Y0,u);/* the tide over the beach */if(NESA&&CMK&&G.striders&&G.stE&&G.stE.length){/* the striders' eyes into the keep mask: bright red whatever the light (owner, Dec 9) */const g2=CMK.g;g2.save();g2.setTransform(ctx.getTransform());if(G.stB)for(let i=0;i<G.stB.length;i+=3){g2.fillStyle=G.stB[i+2];g2.fillRect(X0+G.stB[i]*u,Y0+G.stB[i+1]*u,u,u)}g2.fillStyle=EYE_RED;for(let i=0;i<G.stE.length;i+=2)g2.fillRect(X0+G.stE[i]*u,Y0+G.stE[i+1]*u,u,u);g2.restore();CMK.any=1}}
   ctx.restore()}
 piece('pool',{kind:'terrain',label:'Pool (water and algae)',studio:['pool'],drawnBy:'gDrawPools (src/outdoors/pools.js): water, algae (full scum or a fringe), baked by gPoolBake; gard.pools'});
 
 /* a pool's scum and its lit rim, worked out once from its shape (tfWarm builds them a slice a frame before the pool is first seen) */
 function gPoolAlg(Pl){if(Pl.alg)return;const g=Pl._ag||(Pl._ag=gPoolAlgGen(Pl));while(!g.next().done);Pl._ag=null}
-function* gPoolAlgGen(Pl){if(Pl.kind==='lake'){Pl.alg=[];return}/* a lake runs clean */const F=Pl.F,W0=Pl.W0,H0=Pl.H0,at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0],A=[];let s=(Pl.x0*131+Pl.y0*977)|0;const r=()=>(s=(s*16807+11)%2147483647)/2147483647;
+function* gPoolAlgGen(Pl){if(Pl.kind==='sea'){Pl.alg=[];return}/* the sea carries no scum (Gage); a lake has its algae like a pond */const F=Pl.F,W0=Pl.W0,H0=Pl.H0,at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0],A=[];let s=(Pl.x0*131+Pl.y0*977)|0;const r=()=>(s=(s*16807+11)%2147483647)/2147483647;
         /* scum: a patchy fringe hugging the shore, thick at the edge, thinning out a few pixels in (owner, Dec 9) */
         if(Pl.full){const OP=Pl.Q&&Pl.Q.open;for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(at(x,y)<=.5||r()>.82)continue;if(gard.crag&&gPondD(Pl.Q,Pl.x0+x/16,Pl.y0+y/16)>1)continue;/* the crags' streams run clear: scum on the pond only */if(OP){/* the crags' pond's open water, where Worb works (owner, Dec 10): no scum, its edge ragged */const wx=Pl.x0+x/16-OP.x,wy=Pl.y0+y/16-OP.y,an=Math.atan2(wy,wx),d=Math.hypot(wx/1.5,wy)/(OP.r*(1+.14*Math.sin(3*an+1.3)+.08*Math.sin(5*an)));if(d<1||d<1.35&&r()<(1.35-d)/.35)continue}const n=Math.sin(x*.21+y*.37)+Math.sin(x*.07-y*.13+Pl.ph);A.push({x,y,dx:0,dy:0,vx:0,vy:0,s:0,c:n>.3?1:0})}}else{
         const DR=[[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]];let DT=null;if(gard.crag||Pl.st){/* the crags' water is huge: the distance to the shore by a two-pass chamfer (a step down counts 1/.6, as the rays are squashed), not by casting rays from every pixel */
@@ -12459,24 +12465,30 @@ function* gPoolAlgGen(Pl){if(Pl.kind==='lake'){Pl.alg=[];return}/* a lake runs c
 function gPoolRim(Pl){const F=Pl.F,W0=Pl.W0,H0=Pl.H0,at=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:F[x+y*W0];Pl.rim=[];for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){if(at(x,y)<=.5||at(x,y-1)<=.5&&at(x,y-2)<=.5)continue;let dn=0;for(let d=1;d<=3;d++)if(at(x,y+d)<=.5){dn=d;break}const sd=at(x-1,y)<=.5||at(x+1,y)<=.5||at(x-2,y)<=.5||at(x+2,y)<=.5;if(dn===2||(!dn&&sd&&at(x,y-3)>.5))Pl.rim.push(x,y,dn?0:1);else if(dn===3&&(x&1))Pl.rim.push(x,y,2)}}
 
 /* LAKES AND THE SEA (painted, Gage Dec 22): all three waters black like the night sky, each its own life.
-   Lake: clean (no scum), long slow ripples on open water, small waves lapping in and out at the shore, stones sunk along it.
-   Sea: the poison sea: the scum sickly, lines of foam rolling in to the shore, long swells on open water, and now and then something moving under the surface (a hump and its wake) */
-const PWV={lap:12/* px from the shore the lake's lapping reaches */,foam:44/* the sea's */,foamGap:14,foamV:5/* px a second toward the shore */,mon:[10,22]/* s between sightings under the sea */,monT:5};
-function gPoolDT(Pl){if(Pl.DT)return Pl.DT;const W0=Pl.W0,H0=Pl.H0,F=Pl.F,D=new Float32Array(W0*H0),cY=1/.6,cD=Math.hypot(1,cY)*.7+.3;for(let q=0;q<W0*H0;q++)D[q]=F[q]<=.5?0:99;
+   Lake: its algae fringe like a pond's, slow ripples rolling in that follow the shape of the shore, small waves lapping at it, stones sunk along it.
+   Sea: no scum; lines of foam and swells rolling in, every one following the shore's shape (Gage: no straight lines), the tide coming in and going out over the beach,
+   and now and then something moving under the surface (a hump and its wake) */
+const PWV={lap:12/* px from the shore the lake's lapping reaches */,lakeR:48,seaR:84/* px out from the shore the rolling lines reach */,lakeGap:18,seaGap:14,lakeV:2,seaV:5/* px a second toward the shore */,
+  tide:12/* px the tide climbs up the beach */,tideT:30/* s for it to come in and go out again */,mon:[10,22]/* s between sightings under the sea */,monT:5};
+/* chamfer distance (px) from the zeros of D, rows squashed as the shore field is */
+function gPoolCham(D,W0,H0){const cY=1/.6,cD=Math.hypot(1,cY)*.7+.3;
   for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const q=x+y*W0;let v=D[q];if(!v)continue;if(x>0)v=Math.min(v,D[q-1]+1);else v=1;if(y>0){v=Math.min(v,D[q-W0]+cY);if(x>0)v=Math.min(v,D[q-W0-1]+cD);if(x<W0-1)v=Math.min(v,D[q-W0+1]+cD)}else v=Math.min(v,1);D[q]=v}
-  for(let y=H0-1;y>=0;y--)for(let x=W0-1;x>=0;x--){const q=x+y*W0;let v=D[q];if(!v)continue;if(x<W0-1)v=Math.min(v,D[q+1]+1);else v=1;if(y<H0-1){v=Math.min(v,D[q+W0]+cY);if(x<W0-1)v=Math.min(v,D[q+W0+1]+cD);if(x>0)v=Math.min(v,D[q+W0-1]+cD)}else v=Math.min(v,1);D[q]=v}
-  /* the shore band, row by row (only the rows in view are walked each frame) */const lim=Pl.kind==='sea'?PWV.foam:PWV.lap,L=[],RS=new Int32Array(H0+1);for(let y=0;y<H0;y++){RS[y]=L.length/3;for(let x=0;x<W0;x++){const d=D[x+y*W0];if(d>0&&d<=lim)L.push(x,y,d)}}RS[H0]=L.length/3;Pl.band=new Float32Array(L);Pl.bandR=RS;
-  /* open-water marks: the lake's long ripples, the sea's swells */const rn=gRng((Pl.x0*131+Pl.y0*977)|0),M=[],n=Math.round(W0*H0/(Pl.kind==='sea'?420:700));for(let i=0;i<n*3;i++){const x=Math.floor(rn()*W0),y=Math.floor(rn()*H0);if(D[x+y*W0]<(Pl.kind==='sea'?16:9))continue;M.push({x,y,L:Pl.kind==='sea'?12+rn()*18:8+rn()*14,ph:rn()*6.283,sp:.25+rn()*.35});if(M.length>=n)break}Pl.om=M;
+  for(let y=H0-1;y>=0;y--)for(let x=W0-1;x>=0;x--){const q=x+y*W0;let v=D[q];if(!v)continue;if(x<W0-1)v=Math.min(v,D[q+1]+1);else v=1;if(y<H0-1){v=Math.min(v,D[q+W0]+cY);if(x<W0-1)v=Math.min(v,D[q+W0+1]+cD);if(x>0)v=Math.min(v,D[q+W0-1]+cD)}else v=Math.min(v,1);D[q]=v}return D}
+function gPoolDT(Pl){if(Pl.DT)return Pl.DT;const W0=Pl.W0,H0=Pl.H0,F=Pl.F,sea=Pl.kind==='sea',D=new Float32Array(W0*H0),sd=(Pl.x0*131+Pl.y0*977)|0;for(let q=0;q<W0*H0;q++)D[q]=F[q]<=.5?0:999;gPoolCham(D,W0,H0);
+  /* the water band, row by row (only the rows in view are walked each frame): x, y, distance, where its lines break, how they wobble */const lim=sea?PWV.seaR:PWV.lakeR,L=[],RS=new Int32Array(H0+1);
+  for(let y=0;y<H0;y++){RS[y]=L.length/5;for(let x=0;x<W0;x++){const d=D[x+y*W0];if(d>0&&d<=lim)L.push(x,y,d,gVN(x*.06,y*.1,sd+3),(gVN(x*.025,y*.04,sd+7)-.5)*7)}}RS[H0]=L.length/5;Pl.band=new Float32Array(L);Pl.bandR=RS;
+  if(sea){/* the beach the tide climbs: land px near the water */const DL=new Float32Array(W0*H0);for(let q=0;q<W0*H0;q++)DL[q]=F[q]>.5?0:999;gPoolCham(DL,W0,H0);const T=[],TR=new Int32Array(H0+1),lm=PWV.tide+5;
+    for(let y=0;y<H0;y++){TR[y]=T.length/3;for(let x=0;x<W0;x++){const d=DL[x+y*W0];if(d>0&&d<=lm)T.push(x,y,d)}}TR[H0]=T.length/3;Pl.tb=new Float32Array(T);Pl.tbR=TR}
   return Pl.DT=D}
 function gPoolWaves(Pl,g,vx0,vy0,vx1,vy1,w){const D=gPoolDT(Pl),W0=Pl.W0,H0=Pl.H0,sea=Pl.kind==='sea',B=Pl.band,RS=Pl.bandR,ph=Pl.ph;
-  // open water: long slow ripples on the lake, longer swells rising and sinking on the sea
-  for(const M of Pl.om){if(M.y<vy0||M.y>=vy1||M.x+M.L<vx0||M.x>vx1)continue;const s=Math.sin(t*M.sp+M.ph);if(s<(sea?-.2:.1))continue;const len=Math.max(2,Math.round(M.L*(.45+.55*s))),x=Math.round(M.x-len/2+Math.sin(t*.3+M.ph)*(2+w*2)),y=sea?Math.round(M.y+Math.sin(t*.45+M.ph)*2):M.y;
-    g.fillStyle=s>.8?'#2c3678':'#1e2860';for(let xx=x;xx<x+len;xx++)if(xx>=0&&xx<W0&&D[xx+y*W0]>3)g.fillRect(xx,y,1,1);if(sea&&s>.6&&len>8){g.fillStyle='#1e2860';for(let xx=x+2;xx<x+len-2;xx+=2)if(xx>=0&&xx<W0&&y+1<H0&&D[xx+(y+1)*W0]>3)g.fillRect(xx,y+1,1,1)}/* a swell's soft back */}
-  // the shore: a wave running in and drawing back; on the sea, lines of foam rolling in from out past the shallows
-  const sp=sea?1.3:.7;for(let y=Math.max(0,vy0);y<Math.min(H0,vy1);y++)for(let i=RS[y];i<RS[y+1];i++){const x=B[i*3];if(x<vx0||x>=vx1)continue;const d=B[i*3+2],h=ghs(x,y,77),f=2.5+3*(.5+.5*Math.sin(t*sp+x*.045+y*.02+ph));
-    if(d<=f+.6&&d>f-.6&&h>.12){g.fillStyle=sea?'#6a74c0':'#424c98';g.fillRect(x,y,1,1);continue}/* the wave's edge */
-    if(d<f-1&&h>.8&&((x+y+Math.floor(t*4))&3)===0){g.fillStyle='#2c3678';g.fillRect(x,y,1,1);continue}/* the wet sheen it leaves */
-    if(sea&&d>f+1){const p=((d+t*PWV.foamV+Math.sin(x*.03+ph)*5)%PWV.foamGap+PWV.foamGap)%PWV.foamGap;if(p<1.1&&h<1-d/(PWV.foam+4)){g.fillStyle=d<14?'#5a64b0':d<28?'#424c98':'#2c3678';g.fillRect(x,y,1,1)}}}
+  // the shore: a wave running in and drawing back; out past it, lines rolling in toward the shore, each one the shore's own shape, broken and fading further out
+  const sp=sea?1.3:.7,gap=sea?PWV.seaGap:PWV.lakeGap,v=sea?PWV.seaV:PWV.lakeV,lim=sea?PWV.seaR:PWV.lakeR,tide=sea?PWV.tide*(.5+.5*Math.sin(t*6.283/PWV.tideT+ph)):0;
+  for(let y=Math.max(0,vy0);y<Math.min(H0,vy1);y++)for(let i=RS[y];i<RS[y+1];i++){const x=B[i*5];if(x<vx0||x>=vx1)continue;const d=B[i*5+2];
+    if(d<12){const h=ghs(x,y,77),f=2.5+3*(.5+.5*Math.sin(t*sp+x*.045+y*.02+ph))+(sea?tide*.25:0);
+      if(d<=f+.6&&d>f-.6&&h>.12){g.fillStyle=sea?'#6a74c0':'#424c98';g.fillRect(x,y,1,1);continue}/* the wave's edge */
+      if(d<f-1){if(h>.8&&((x+y+Math.floor(t*4))&3)===0){g.fillStyle='#2c3678';g.fillRect(x,y,1,1)}continue}/* the wet sheen it leaves */}
+    const p=((d+t*v+B[i*5+4])%gap+gap)%gap;if(p>=1.1)continue;const e=d/lim;if(B[i*5+3]<(sea?.3:.42)+e*.45)continue;/* broken into long runs, fewer further out */
+    g.fillStyle=sea?(d<16?'#5a64b0':d<36?'#424c98':d<60?'#2c3678':'#1e2860'):(d<20?'#2c3678':'#1e2860');g.fillRect(x,y,1,1)}
   if(!sea){if(!Pl.stn)Pl.stn=crgShoreStones(Pl);g.drawImage(Pl.stn,vx0,vy0,vx1-vx0,vy1-vy0,vx0,vy0,vx1-vx0,vy1-vy0);return}/* the lake's stones along its shore (the crags' own) */
   // the sea: now and then something big moves under the surface, a dark hump and the V of its wake
   let Mo=Pl.mon;if(!Mo||t>Mo.t1+Mo.wait){const r=gRng(((t*1000)|0)^(Pl.x0*7)),deep=[];for(let i=0;i<40;i++){const x=Math.floor(r()*W0),y=Math.floor(r()*H0);if(D[x+y*W0]>22)deep.push([x,y])}
@@ -12484,6 +12496,12 @@ function gPoolWaves(Pl,g,vx0,vy0,vx1,vy1,w){const D=gPoolDT(Pl),W0=Pl.W0,H0=Pl.H
   if(t>=Mo.t0&&t<Mo.t1){const e=(t-Mo.t0)/PWV.monT,fd=Math.min(1,e*4,(1-e)*4),ux=Math.cos(Mo.a),uy=Math.sin(Mo.a)*.5,hx=Mo.x+ux*(t-Mo.t0)*9,hy=Mo.y+uy*(t-Mo.t0)*9,at=(x,y)=>{x=Math.round(x);y=Math.round(y);return x>=0&&y>=0&&x<W0&&y<H0&&D[x+y*W0]>4};
     if(at(hx,hy)){for(let a=Math.PI;a<=2*Math.PI;a+=.18){const x=hx+Math.cos(a)*7,y=hy+Math.sin(a)*2.6;if(at(x,y)&&ghs(Math.round(a*10),3,5)<fd){g.fillStyle='#2c3678';g.fillRect(Math.round(x),Math.round(y),1,1)}}/* the hump's back breaking the surface */
       for(let i=2;i<16;i++){if(ghs(i,Math.floor(t*6),9)>fd*(1-i/18))continue;for(const sd of[-1,1]){const x=hx-ux*i*2+(-uy)*sd*i*.9,y=hy-uy*i*2+ux*sd*i*.45;if(at(x,y)){g.fillStyle=i<6?'#424c98':'#1e2860';g.fillRect(Math.round(x),Math.round(y),1,1)}}}/* its wake */}}}
+/* the sea's tide (Gage): it climbs the beach and draws back again over PWV.tideT seconds, foam at its edge, the sand it leaves wet and dark; drawn over the land round the sea */
+function gPoolTide(Pl,vx0,vy0,vx1,vy1,vw,vh,X0,Y0,u){gPoolDT(Pl);const B=Pl.tb,RS=Pl.tbR;if(!B||!B.length)return;const a=t*6.283/PWV.tideT+Pl.ph,T=PWV.tide*(.5+.5*Math.sin(a)),out=Math.cos(a)<0;
+  const TC=gPoolTide.c||(gPoolTide.c=document.createElement('canvas'));if(TC.width<vw||TC.height<vh){TC.width=Math.max(TC.width,vw);TC.height=Math.max(TC.height,vh)}const g=TC.getContext('2d');g.setTransform(1,0,0,1,-vx0,-vy0);g.clearRect(vx0,vy0,vw,vh);let n=0;
+  for(let y=Math.max(0,vy0);y<Math.min(Pl.H0,vy1);y++)for(let i=RS[y];i<RS[y+1];i++){const x=B[i*3];if(x<vx0||x>=vx1)continue;const d=B[i*3+2],e=T+Math.sin(x*.09+y*.05+t*.6)*1.2+Math.sin(x*.023+Pl.ph)*1.5;
+    if(d<e-.6){g.fillStyle='#000';g.fillRect(x,y,1,1);n++}else if(d<e+.5){if(ghs(x,y,78)>.15){g.fillStyle='#6a74c0';g.fillRect(x,y,1,1);n++}}else if(out&&d<e+4&&((x+y)&1)===0&&ghs(x,y,79)>.25){g.fillStyle='#000';g.fillRect(x,y,1,1);n++}}
+  if(n)ctx.drawImage(TC,0,0,vw,vh,X0+vx0*u,Y0+vy0*u,vw*u,vh*u)}
 // POISON STREAMS (Dec 16): streams of poisoned water cut across the overworld, entering a map at one edge and leaving by another.
 // One template for every map (strmLay): a centre line through a few fixed points, meandering between them, its water painted as tiles
 // ('water' in flOv, gard.wet) so the pools code draws it (gPoolBake bakes its shore and depth from the centre line, gDrawPools draws the
