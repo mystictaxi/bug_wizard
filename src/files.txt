@@ -68,6 +68,7 @@ cart/cart-menu.js
 cart/cart-art.js
 cart/cart-hud-studio.js
 zones/zone-arc.js
+zones/nest-lane.js
 zones/payout-theft.js
 cart/hawk.js
 cart/thieves.js

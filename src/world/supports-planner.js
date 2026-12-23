@@ -13,7 +13,7 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
     for(const d of doors)for(let q=0;q<d.w;q++){const x=d.horiz?d.x+q:d.x,y=d.horiz?d.y:d.y+q;dm[x+y*W]=1;if(d.horiz)dhH[x+y*W]=wallH[(d.x-1)+d.y*W]||4;for(let p=-2;p<=2;p++)d.horiz?setc(x,y+p):setc(x+p,y)}
     for(const hh of hearths)for(let b=1;b<=2;b++)for(let a=0;a<(hh.wide||2);a++)setc(hh.tx+a,hh.ty+b);
     for(const[px,py]of keep)for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)setc(Math.floor(px)+a,Math.floor(py)+b);
-    for(const q of(CARTM?NEST_KEEP:[])){const R=q.R+1.5;for(let b=-Math.ceil(R);b<=R;b++)for(let a=-Math.ceil(R);a<=R;a++)if(a*a+b*b<=R*R)setc(q.x+a,q.y+b)}
+    for(const q of(CARTM?NEST_KEEP:[])){for(let y=q.y-3;y<=q.y1+1;y++)for(let x=Math.floor(q.x-q.hw)-1;x<=q.x+q.hw+1;x++)setc(x,y)}
     const STY=r=>r.id==='yard'?'cobble':r.wing==='guard'?'masonry':r.kind==='hall'?'pilaster':r.id==='great'?'fluted':r.id==='hub'?'pier':r.wing==='chapel'?'clustered':r.wing==='kitchen'||r.wing==='household'?'timber':'pier';
     const fits=(x,y,s,h,ri)=>{for(let b=-1;b<=s;b++)for(let a=-1;a<=s;a++){const xx=x+a,yy=y+b;if(xx<1||yy<1||xx>=W-1||yy>=H-1)return false;const k=xx+yy*W,v=solid[k];
         if(a>=0&&b>=0&&a<s&&b<s){if(v||room[k]!==ri||lvl[k]||stair[k]||dc[k])return false}else if(!(v===1||v===12||(!v&&!lvl[k]&&!stair[k])))return false}

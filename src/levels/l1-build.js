@@ -56,9 +56,11 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   // barricades: furniture wedged against the doors; it doesn't burn, blow or let anything through
   {const PILE=[FT.CRATE,FT.TABLE,FT.BARREL,FT.CHAIR,FT.SHELF,FT.CRATE,FT.PEW,FT.BED];
    for(const[dx,dy,rows]of L1.piles){const bi=doors.find(d=>d.x===dx&&d.y===dy).bi;for(const[x,y,len]of rows)for(let q=0;q<len;q++){const k=x+q+y*W;if(solid[k]||room[k]<0)continue;if((q===0||q===len-1)&&Math.random()<.5)continue;solid[k]=11;furn[k]=PILE[Math.floor(Math.random()*PILE.length)];fdir[k]=Math.floor(Math.random()*4);blockOf[k]=bi}}}
-  // a hearth in the north wall of most rooms
+  /* nests: three of the four rooms that can hold one, picked before the hearths and furniture: each takes the middle of its room's north wall and the floor before it (nest-lane.js) */
+  NESTR=SWR?['arena']:QTM?[]:window.NESTFORCE||shuffle(['kitchen','guard','nave','servants']).slice(0,3);NEST_KEEP=[];if(CARTM)for(const id of NESTR){const r=L1R.find(q=>q.id===id),s=r&&nestSpotN(r);if(s)NEST_KEEP.push(nestKeep(r,s))}
+  // a hearth in the north wall of most rooms (beside the nest, where there is one)
   hearths=[];for(const r of L1R){if(!/^(kitchen|servants|guard|captain|pub)$/.test(r.id))continue;/* fireplaces only where people cooked, ate, kept watch or lived */const[rx,ry,rw]=r.rects[0],wy=ry-1,segs=[];let s0=-1;
-    for(let x=rx-1;x<=rx+rw;x++){const good=x>=rx&&x<rx+rw&&solid[x+wy*W]===1&&wallH[x+wy*W]>2&&!solid[x+ry*W]&&!lvl[x+ry*W];if(good&&s0<0)s0=x;if(!good&&s0>=0){segs.push([s0,x-1]);s0=-1}}
+    for(let x=rx-1;x<=rx+rw;x++){const good=x>=rx&&x<rx+rw&&solid[x+wy*W]===1&&wallH[x+wy*W]>2&&!solid[x+ry*W]&&!lvl[x+ry*W]&&!NEST_KEEP.some(q=>q.id===r.id&&Math.abs(x-q.x)<=4);if(good&&s0<0)s0=x;if(!good&&s0>=0){segs.push([s0,x-1]);s0=-1}}
     segs.sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));
     const NW=r.id==='kitchen'?6:2;for(const[sa,sb]of segs){const len=sb-sa+1;if(len<NW+4)continue;const wx=sa+Math.floor((len-NW)/2);for(let q=0;q<NW;q++)solid[wx+q+wy*W]=6;hearths.push({tx:wx,ty:wy,ax:1,ay:0,side:0,x:wx+NW/2,y:ry+.5,lit:false,heat:0,wide:NW,kitchen:NW>2});break}}
   if(INM){inHearths();inStairs()}SCX=L1.start[0];SCY=L1.start[1];if(CRM&&window.MAZESTART){/* the title's maze button: start at the foot of the maze, just past the long hall, facing north */const r=L1.regions.find(q=>q.id==='ab_north');if(r){const[x,y,w]=r.rects[0];SCX=x+w/2;SCY=y-2.5}}L1SX=L1.supply[0];L1SY=L1.supply[1];SC=0;OTHERC=[];role=[];cellDist=[];
@@ -111,8 +113,6 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
    if(PUBM)pubKit(put,block,run);
    const MR0=Math.random;if(CGM)Math.random=gRng(BOG_SEED)/* the bog's layout is fixed for now (one seed), so it plays the same every time */;
    if(INM)inThings(room);if(CYM)gardenLayout(L1R);else gard=null;
-   /* nests: three of the four rooms that can hold one, picked now so no column stands in a nest's clearing */
-   NESTR=SWR?['arena']:QTM?[]:window.NESTFORCE||shuffle(['kitchen','guard','nave','servants']).slice(0,3);NEST_KEEP=[];if(CARTM)for(const id of NESTR){const r=L1R.find(q=>q.id===id);if(!r)continue;const[rx,ry,rw,rh]=r.rects[0];NEST_KEEP.push({id,x:rx+Math.floor(rw/2),y:ry+Math.floor(rh/2)+1,R:Math.max(NEST_CLEAR,Math.min(rw,rh)/2-3)/* furniture goes back to the walls: the floor is the swarm's */})}
    if(INM)inCols(room);if(!SWR&&!PUBM&&!QTM)placeSupports(L1R.filter(r=>r.role!=='forest'&&!(r.role==='abbey'&&!/^ab_(gatep|slype|night)$/.test(r.id)))/* no columns in a forest, nor in the abbey's furnished rooms (the cloister and the nave have their own piers) */,room,[[SCX,SCY],[L1SX,L1SY]]);
    if(gard)gardenProps();Math.random=MR0;
    /* ground painted in the level file (an editor's floor brush): its floor pattern over the region's, patch by patch, last one on top, after the auto-dress so what you paint wins; nothing grows through litter, mud or water */
