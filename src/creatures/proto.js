@@ -115,7 +115,11 @@ function protoReach(e){const sp=protoSprite(e.def);return sp?sp.out/64:0}
 function protoHit(e,reach=.35){const sp=protoSprite(e.def),arm=sp?sp.arm:0;if(e.hit||Math.hypot(P.x-e.x,P.y-e.y)>Math.max(e.r+reach,arm/16+.3,e.r*.8+PTOUCH/* as near as the crowd spacing lets it come */)||P.hp<=0)return 0;
   if(arm&&e.st!=='go'){const g=grabTry(e);if(g===1){e.hit=1;return'held'}if(g){e.hit=1;return g}return 0}e.hit=1;return hurtPlayer(e.def.dmg,e)?'guard':1}
 /* one that hunts as part of a group: the ones that come up to him (a flyer and a spitter keep their own distance) */
-function protoPacks(e){const ok=(e.def.pack||'round')==='round'&&!e.pin&&!e.studio&&e.st!=='die'&&e.st!=='lurk'&&!/^(fly|shoot|still)$/.test(e.def.beh)&&Math.hypot(P.x-e.x,P.y-e.y)<PACK.SEE;if(!ok){e.pk=null;e.tok=0}return ok}
+function protoPacks(e){const ok=(e.def.pack||'round')==='round'&&!(e.terr&&!e.on)&&!e.pin&&!e.studio&&e.st!=='die'&&e.st!=='lurk'&&!/^(fly|shoot|still)$/.test(e.def.beh)&&Math.hypot(P.x-e.x,P.y-e.y)<PACK.SEE;if(!ok){e.pk=null;e.tok=0}return ok}
+/* one with ground of its own (put down by a spawner): e.on while it hunts, from when it sees him on its ground until he is well off it. A harmless one never does */
+function protoAwake(e,d,see){const T=e.terr;if(!T)return true;if(e.harmless||terrLost(e))e.on=0;else if(!e.on&&see&&(Math.hypot(P.x-T.x,P.y-T.y)<T.r&&d<PACK.SEE||e.flash>0))e.on=1;return!!e.on}
+/* until then it potters about its ground: a short toddle, a stand, another way */
+function protoPotter(e,dt,walk,V){if((e.pt=(e.pt||0)-dt)<=0){e.pw=!e.pw;e.pt=e.pw?rnd(.8,2):rnd(.8,2.6);if(e.pw)e.pa=Math.random()*6.283}if(!e.pw)return;e.pa=terrFar(e)>1?Math.atan2(e.terr.y-e.y,e.terr.x-e.x):terrWander(e,e.pa||0,dt);if(walk(Math.cos(e.pa),Math.sin(e.pa),V*.4))e.pa+=2.2}
 function protoUpdate(dt){
   for(const s of prShots){s.k+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.k>2.5||isSolid(Math.floor(s.x),Math.floor(s.y))){s.gone=1;burst(s.x,s.y,4,s.c[2],2);continue}if(Math.hypot(P.x-s.x,P.y-s.y)<.45&&P.hp>0){s.gone=1;hurtPlayer(s.dmg,{x:s.x-s.vx*.05,y:s.y-s.vy*.05,beam:1});burst(s.x,s.y,6,s.c[2],3)}}
   if(prShots.length)prShots=prShots.filter(s=>!s.gone);if(!protos.length)return;
@@ -127,15 +131,17 @@ function protoUpdate(dt){
     e.cd-=dt;
     if(e.st==='hold'){/* it has you: it clings on at its arms' reach, never into a wall */if(!grabHolds(e)){to('rec');e.cd=2;continue}e.h=toP;const q=Math.max(.45,e.r+.15),hx=P.x-dx/d*q,hy=P.y-dy/d*q;if(ghoulFree(hx,hy)){e.x=hx;e.y=hy}continue}
     if(!live)continue;
+    const awake=protoAwake(e,d,see);
     if(B==='still'){e.h=toP;continue}
     if(e.st==='rec'||e.st==='stun'){if(e.k>(e.st==='stun'?1.2:.55))to('go')}
-    else if(e.st==='lurk'){if(d<3.4&&see){sfx('skit');lunge(Math.max(8,V*2.5),toP);e.h=toP;to('rush');e.T=.4}}
+    else if(e.st==='lurk'){if(d<3.4&&see&&awake){sfx('skit');lunge(Math.max(8,V*2.5),toP);e.h=toP;to('rush');e.T=.4}}
     else if(e.st==='wind'){/* the tell: it stops dead, shivering, facing you */e.h=toP;if(e.k>=e.T){if(B==='shoot'){const sp=protoSprite(D),R=sp&&Object.values(sp.G[0].ramp)[0]||['','#3f263f','#7c3a5a'];prShots.push({x:e.x+Math.cos(toP)*e.r,y:e.y+Math.sin(toP)*e.r,vx:Math.cos(toP)*7,vy:Math.sin(toP)*7,k:0,dmg:D.dmg,c:R});sfx('whoosh');e.cd=rnd(1.4,2.2);to('rec')}
         else if(B==='hop'){const l=Math.min(d,1.5+V);e.hx=[e.x,e.y,e.x+Math.cos(toP)*l,e.y+Math.sin(toP)*l];to('air');sfx('skit')}
         else{lunge(B==='charge'?Math.max(6,V*3):B==='fly'?Math.max(9,V*3.2):Math.max(5,V*2.6),toP);e.T=B==='charge'?1.5:B==='fly'?.5:.26;to('rush');sfx(B==='charge'?'rumble':'whoosh')}}}
     else if(e.st==='rush'){/* the lunge, the charge, the dive: straight, along the line it took */const w=protoStep(e,e.ux,e.uy,dt),h=protoHit(e);
       if(h==='held')to('hold');else if(h){e.cd=rnd(1,1.8);to(h==='guard'?'stun':'rec')}else if(w){if(B==='charge'){shake=Math.max(shake,.3);sfx('thud');e.cd=1;to('stun')}else to('rec')}else if(e.k>e.T){e.cd=rnd(.8,1.6);to('rec')}if(B==='fly'&&e.st==='rec')e.tx=null}
     else if(e.st==='air'){const u=Math.min(1,e.k/.45),q=e.hx,ox=e.x,oy=e.y;protoStep(e,(q[0]+(q[2]-q[0])*u-ox)/Math.max(dt,1e-3),(q[1]+(q[3]-q[1])*u-oy)/Math.max(dt,1e-3),dt);e.z=u<1?4*18*u*(1-u):0;if(u>.7&&protoHit(e)==='held'){e.z=0;to('hold');continue}if(u>=1){e.z=0;e.cd=rnd(.35,.9);to('go')}}
+    else if(!awake)protoPotter(e,dt,walk,V);
     else if(e.pk&&!e.tok&&see){/* in a pack, waiting its turn: round to its place, watching him */packMove(e,dt,(vx,vy)=>protoStep(e,vx,vy,dt));e.h=toP}
     else if(B==='swarm'){const wv=Math.sin(t*4+e.ph)*.8+(d<2.5?e.sd*.7:0);if(d>e.r*.8+PBODY)walk(px-py*wv,py+px*wv,V);e.h=d<1.5?toP:e.h;const h=e.cd<=0&&protoHit(e,.4);if(h)e.cd=.9;e.hit=0;if(h==='held')to('hold')}
     else if(B==='fly'){/* a dart, a hang, another dart */if(e.tx==null||(e.tm-=dt)<=0){const a=toP+Math.PI+rnd(-1.1,1.1),r=rnd(2.4,3.6)+e.r;e.tx=P.x+Math.cos(a)*r;e.ty=P.y+Math.sin(a)*r;e.tm=rnd(.5,1.1)}const ax=e.tx-e.x,ay=e.ty-e.y,l=Math.hypot(ax,ay);if(l>.1)protoStep(e,ax/l*Math.min(V*2,l/dt),ay/l*Math.min(V*2,l/dt),dt);e.h=toP;if(e.cd<=0&&d<4.6+e.r&&see){e.T=.38;to('wind')}}

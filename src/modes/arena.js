@@ -6,9 +6,8 @@ function ARENA(){return!!(UPGM&&UPGM.arena)}
 const ARN={on:false,tab:'fight',n:1,again:true,safe:false,dark:false,wave:[],wT:0,t0:0,lost:0,hp:0,sel:null/* the one being made */,mon:null/* the game's creature being changed */,old:{}/* changed ones not saved, still in the round */,col:null,tex:[]/* the ground textures it can have as its floor */,msg:''};
 /* what can be put in: [id, name, how]. how: a small bug's kind (s:), a big one's (b:), or a creature with its own list */
 const ARN_KINDS=[
-  ['In the game',[['slick','Mite','s'],['milli','Millipede','s'],['gmilli','Forest centipede','s'],['helm','Helm bug','s'],['pill','Pill bug','s'],['slug','Slime slug','s'],['moth','Ember moth','s'],['ghop','Grasshopper','s'],['ghoul','Ghoul'],['dfly','Dragonfly'],['sala','Giant salamander'],['roll','Eyeball rollers (a pair)']]],
-  ['Cut or shelved',[['big','Big mite','s'],['sticky','Sticky grub','s'],['acid','Fume tick','s'],['ram','Ram bug','s'],['ebat','Eye bat'],['spider','Spider','b'],['beetle','Rhino beetle','b'],['bomber','Bombardier','b'],['skull','Skull crab','b'],['centipede','Centipede','b']]],
-  ['Trying out',[['homun','Homunculus (limbs)']]]];
+  ['In the game',[['slick','Mite','s'],['milli','Millipede','s'],['gmilli','Forest centipede','s'],['helm','Helm bug','s'],['pill','Pill bug','s'],['slug','Slime slug','s'],['moth','Ember moth','s'],['ghop','Grasshopper','s'],['ghoul','Ghoul'],['dfly','Dragonfly'],['sala','Giant salamander'],['roll','Eyeball rollers (a pair)'],['homun','Homunculus']]],
+  ['Cut or shelved',[['big','Big mite','s'],['sticky','Sticky grub','s'],['acid','Fume tick','s'],['ram','Ram bug','s'],['ebat','Eye bat'],['spider','Spider','b'],['beetle','Rhino beetle','b'],['bomber','Bombardier','b'],['skull','Skull crab','b'],['centipede','Centipede','b']]]];
 const ARN_HOW={};for(const[,L]of ARN_KINDS)for(const k of L)ARN_HOW[k[0]]=k;
 /* a free spot to put one: 5 to 8 tiles from him, on the floor, clear of the rest */
 function arenaSpot(cx,cy){const[x,y,w,h]=upgRect();for(let i=0;i<200;i++){const a=Math.random()*6.283,r=cx!=null?rnd(.6,1.6+i*.02):rnd(5,8),px=(cx??P.x)+Math.cos(a)*r,py=(cy??P.y)+Math.sin(a)*r;if(px<x+1.5||px>x+w-1.5||py<y+1.5||py>y+h-1.5||isSolid(Math.floor(px),Math.floor(py))||Math.hypot(px-P.x,py-P.y)<4)continue;return[px,py]}return[x+w/2,y+4]}
