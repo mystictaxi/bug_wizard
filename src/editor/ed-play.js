@@ -7,6 +7,7 @@ ED_LAY.push('dz');ED_VIS.push(['dz','Danger zones']);if(!ED_SNAPK.includes('play
 ED_TOOLS.splice(ED_TOOLS.findIndex(t=>t[0]==='erase'),0,['nest','Nest','D'],['pick','Pickup','P'],['event','Event','L'],['npc','Character','Z'],['danger','Danger','5']);ED_SIDEB.push(['play','Play']);
 ED_GROUPS.splice(ED_GROUPS.findIndex(g=>g[0]==='Marks')+1,0,['Play','#e0705a',['nest','pick','event','npc','danger']]);
 Object.assign(ED_ICON,{nest:'🕳',pick:'💎',event:'🚪',npc:'🧙',danger:'☠'});Object.assign(ED_TOOLPANEL,{nest:'play',pick:'play',event:'play',npc:'play',danger:'play'});
+{const t0=edTool;edTool=function(t){const was=ED.tool;t0(t);if(t!==was&&ED_TOOLPANEL[t]==='play'&&ED.side==='play')edSideDraw()}}
 ED_LTOOLS.danger={k:'dz',vis:'dz',v:()=>1};
 const edPlayD=()=>{const p=ED.doc.paint;return p.play||(p.play={nests:[],picks:[],ev:[],npcs:[]})};
 ED.plNest={k:'milli',n:5,r:6,tm:'hostile'};ED.plPick='mana';ED.plEv='entry';ED.plSel=null;ED.plChest='mana';
@@ -34,9 +35,9 @@ const edPlSelQ=()=>{const S=ED.plSel;if(!S)return null;const L=edPlL(S.t);return
 ED_PANELS.play={title:'Play: nests, pickups, events, characters, danger',html(){const P=edPlayD(),S=edPlSelQ(),t=ED.plSel&&ED.plSel.t,sel=(f,v,opts)=>`<select data-f="${f}">${opts.map(([k,n])=>`<option value="${k}"${String(v)===String(k)?' selected':''}>${edEsc(n)}</option>`).join('')}</select>`,num=(f,v,a,b)=>`<input type="number" data-f="${f}" value="${v}" min="${a}" max="${b}" style="width:4em">`,txt=(f,v)=>`<input data-f="${f}" value="${edEsc(v||'')}">`,
     kinds=pmNestKinds().map(k=>[k[0],k[1]]),evs=P.ev.filter(v=>v.k==='door').map(v=>[v.name,v.name]),Q=S||null;
     let h=`<p class="note">Nest (D), Pickup (P), Event (L), Character (Z): click to put one down, click one to pick it and change it here, drag to move it, Ctrl+click takes it away. Danger (5) paints poison mist; Ctrl+drag rubs it out.</p>
-  <p class="note"><b>New nest</b></p><div class="row">${sel('nk',ED.plNest.k,kinds)} ${num('nn',ED.plNest.n,1,20)} in it</div><div class="row">territory ${num('nr',ED.plNest.r,2,20)} tiles ${sel('ntm',ED.plNest.tm,ED_TM)}</div>
-  <p class="note"><b>New pickup</b></p><div class="row">${sel('pk',ED.plPick,edPickK())}${ED.plPick==='chest'?' holding '+sel('pin',ED.plChest,edPickK().filter(k=>k[0]!=='chest')):''}</div>
-  <p class="note"><b>New event</b> (boxes: drag one out)</p><div class="row">${sel('ek',ED.plEv,ED_EVK)}</div>
+  ${ED.tool==='nest'?`<p class="note"><b>New nest</b></p><div class="row">${sel('nk',ED.plNest.k,kinds)} ${num('nn',ED.plNest.n,1,20)} in it</div><div class="row">territory ${num('nr',ED.plNest.r,2,20)} tiles ${sel('ntm',ED.plNest.tm,ED_TM)}</div>`:''}
+  ${ED.tool==='pick'?`<p class="note"><b>New pickup</b></p><div class="row">${sel('pk',ED.plPick,edPickK())}${ED.plPick==='chest'?' holding '+sel('pin',ED.plChest,edPickK().filter(k=>k[0]!=='chest')):''}</div>`:''}
+  ${ED.tool==='event'?`<p class="note"><b>New event</b>: pick one, then click (or drag a box)</p><div class="row">${ED_EVK.map(([k,n])=>`<button data-x="ek" data-v="${k}"${ED.plEv===k?' style="border-color:#c9a14a"':''}>${edEsc(n)}</button>`).join('')}</div>`:''}
   <p class="note"><b>Start</b>: he faces ${sel('sface',P.face??2,ED_FACE)}. Wild creatures besides your nests: ${sel('wild',P.wild??(P.nests.length?0:1),[[1,'yes'],[0,'no']])}</p>`;
     if(Q){h+=`<hr><p class="note"><b>Picked: ${t==='nest'?'nest':t==='pick'?'pickup':t==='npc'?'character':ED_EVK.find(e=>e[0]===Q.k)[1]}</b></p>`;
       if(t==='nest')h+=`<div class="row">${sel('q.k',Q.k,kinds)} ${num('q.n',Q.n,1,20)}</div><div class="row">territory ${num('q.r',Q.r,2,20)} ${sel('q.tm',Q.tm,ED_TM)}</div>`;
@@ -54,7 +55,7 @@ ED_PANELS.play={title:'Play: nests, pickups, events, characters, danger',html(){
       h+=`<div class="row"><button data-x="pldel">Take it away</button></div>`}
     return h},
   after(){if(typeof protoAll==='function'&&!edPlayD.pr){edPlayD.pr=1;protoAll().then(()=>{if(ED.side==='play')edSideDraw()})}if(!ED.mapList&&typeof edsAll==='function')edsAll().then(L=>{ED.mapList=L;if(ED.side==='play')edSideDraw()})},
-  on(x){if(x==='pldel'){const S=ED.plSel;if(!S)return;edPush();edPlL(S.t).splice(S.i,1);ED.plSel=null;edChanged(1);edSideDraw()}},
+  on(x,b){if(x==='ek'){ED.plEv=b.dataset.v;edTool('event');edSideDraw();return}if(x==='pldel'){const S=ED.plSel;if(!S)return;edPush();edPlL(S.t).splice(S.i,1);ED.plSel=null;edChanged(1);edSideDraw()}},
   input(t){const f=t.dataset.f,v=t.value,P=edPlayD();if(!f)return;
     if(f==='nk'){ED.plNest.k=v;edTool('nest')}else if(f==='nn')ED.plNest.n=+v;else if(f==='nr')ED.plNest.r=+v;else if(f==='ntm'){ED.plNest.tm=v;edTool('nest')}
     else if(f==='pk'){ED.plPick=v;edTool('pick');edSideDraw()}else if(f==='pin')ED.plChest=v;else if(f==='ek'){ED.plEv=v;edTool('event')}

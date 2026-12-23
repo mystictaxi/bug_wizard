@@ -415,7 +415,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `editor/ed-lines.js` | 39 | ED_ES, ED_LNAME, edSegD, edLineSelDown, edLineDel, edLineTip |
 | `editor/ed-buildings.js` | 69 | edBlds, edBldNew, edBldAt, ED_DECK, edPartAt, edBldDel, edDecName, edBldList, edDecThumbs |
 | `editor/ed-area.js` | 57 | edIn, edCopy, edPasteAt, edStamps, edStampsLoad |
-| `editor/ed-play.js` | 75 | edPlayD, ED_TM, ED_EVK, ED_ACT, ED_FACE, edPickK, edPlL, edPlAt, edPlMove, edPlUp, edProtoDef, edPlSelQ |
+| `editor/ed-play.js` | 76 | edPlayD, ED_TM, ED_EVK, ED_ACT, ED_FACE, edPickK, edPlL, edPlAt, edPlMove, edPlUp, edProtoDef, edPlSelQ |
 | `editor/ed-check.js` | 13 | edCheckRun, edLook |
 | `modes/arena.js` | 99 | L1AR, ARENA, ARN, ARN_KINDS, ARN_HOW, arenaSpot, arenaPut, arenaAdd, arenaLive, arenaClear, arenaRound, arenaStart, arenaTick, arenaDeath, arenaHeld, ARN_CSS, arenaUI, arenaOpen, arenaDraw, arenaFight, arenaMine, arenaSlot0, ARN_SL, arenaMake, arenaPrev, arenaKeep, arenaMsg, arenaPick, arenaPic, arenaSel, arenaClick, arenaRead, arenaInput |
 | `debug/frame-guard.js` | 7 | errShow |
