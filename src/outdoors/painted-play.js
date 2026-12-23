@@ -8,6 +8,7 @@
 //                          text (a line, as a banner), pan (the view looks at a spot a moment), wave (n of a kind come in from its edges), lock / unlock a door
 //          {k:'shelter',w,h}  a box he can sit down in and smoke his pipe (src/player/pipe.js)
 //   npcs   {x,y,name,look,lines}  someone standing; come close and they say their lines in turn, a bubble over them
+//   swarm  {x,y,z}       a bug nest that sends formations down at him, its back to a north wall, tree line or cliff (src/outdoors/painted-nest.js)
 //   dz     poison mist: still puffs of the head's gas cloud (skull-burp.js) over it; it stings and tires him unless he wears the veil ring
 const PMP={talkR:2.4,talkT:3.4,pan:[.7,1.6]/* s: the view's swing out, its hold */,gasGap:1.3/* tiles between mist puffs */,chunk:6/* tiles: the mist is drawn in pieces this size (each its own cloud) */};
 // the nest kinds: the creatures in the game, made the way the monster arena makes them (ARN_KINDS, arenaPut: src/modes/arena.js), and the
@@ -82,7 +83,7 @@ function pmGoMap(name,at){if(pmGoMap.busy)return;pmGoMap.busy=1;const keep={hp:P
   pmFindMap(name).then(d=>{pmGoMap.busy=0;if(!d){showBanner('NO MAP CALLED',name,'#c9a0a0');return}const E=d.paint&&d.paint.play&&(d.paint.play.ev||[]).find(v=>v.k==='entry'&&v.name===at);if(E){d.start=[E.x,E.y];d.paint.play.face=E.face??2}
     playPainted(d);P.hp=keep.hp;P.mana=keep.mana;charges=keep.charges;P.kits=keep.kits;P.tired=keep.tired;Object.assign(GEAR,keep.G);updBtns&&updBtns()})}
 // at the map's build (reset) and again after a death (death-reset): his facing, the nests, the things, the people, the mist
-function pmPlayReset(){if(!pmDoc()||STUDIO)return;PMCAM=null;const P_=pmPlay();if(P_&&P_.face!=null)P.d8=P_.face;for(const q of(P_&&P_.ev)||[])q._s=null;pmNestsPlace();pmPicksPlace();pmNpcsPlace();pmDangerGas()}
+function pmPlayReset(){if(!pmDoc()||STUDIO)return;PMCAM=null;const P_=pmPlay();if(P_&&P_.face!=null)P.d8=P_.face;for(const q of(P_&&P_.ev)||[])q._s=null;swarmNestsPlace();pmNestsPlace();pmPicksPlace();pmNpcsPlace();pmDangerGas()}
 function pmPlayTick(dt){if(!pmDoc())return;pmChestTick(dt);pmNpcTick(dt);pmNestTick(dt);pmEvTick(dt)}
 
 /* a portrait in its frame: until portraits are drawn, the character's head and shoulders, lit, from its own figure */
