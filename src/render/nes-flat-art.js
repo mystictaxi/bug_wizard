@@ -78,7 +78,7 @@ function nesCritPx(D,w,h,o,P){const{sdx,sdy,rimOn,lit,back,fl}=P;
     const fx=x-sdx,fy=y-sdy,away=(sdx||sdy)&&(fx<0||fy<0||fx>=w||fy>=h||K[fy*w+fx]<0);
     if(!soft){r=0;gg=0;b=0}/* a bug: solid black, only the torch's rim on its lit edge (owner, Dec 8) */else if(away&&lit>.15){r=r*.55|0;gg=gg*.55|0;b=b*.55|0}else if(back){r=r*.75|0;gg=gg*.75|0;b=b*.75|0}
     if(rimOn&&!gm){const ex=x+sdx,ey=y+sdy,e2x=x+sdx*2,e2y=y+sdy*2,edge=(sdx||sdy)&&(ex<0||ey<0||ex>=w||ey>=h||K[ey*w+ex]<0)&&!away&&(soft||e2x<0||e2y<0||e2x>=w||e2y>=h||K[e2y*w+e2x]<0)&&!(soft&&(y>fy62||(y<h-1&&K[i+w]<0))),bk=soft&&back&&y<h-1&&K[i+w]>=0&&((y>0&&K[i-w]<0)||(x>0&&x<w-1&&K[i-1]<0&&K[i+1]>=0)||(x<w-1&&x>0&&K[i+1]<0&&K[i-1]>=0));/* only on parts at least two pixels thick: a leg lit on both sides would read as bone */if(edge||bk){r=208;gg=106;b=80}}/* a bug: the rim only on the edge facing the flame, never round a backlit outline (thin parts lit on both sides read pale) */
-    if(fl){r=255;gg=254;b=246}/* the hit: one frame of the flame's white */out[q]=r;out[q+1]=gg;out[q+2]=b;out[q+3]=255}
+    if(fl){r=255;gg=58;b=58}/* the hit: a red flash (Gage, Dec 23) */out[q]=r;out[q+1]=gg;out[q+2]=b;out[q+3]=255}
 }
 function nesMoths(vis,sh=1){/* nes: the moths are drawn over the dark as small sprites: blue wings that beat, a pale blue body, a black outline. Kept in the keep mask in their own blue (MOTH_BLUE), so the palette leaves them as drawn and the eye glow gives them its two-step halo (eye-glow.js) */
   const u=Math.max(1,Math.round(TS/16)),SN=v=>Math.round(v*dpr)/dpr/* whole canvas pixels: a part-covered pixel would blend and lose its colour */,OPEN=['.WW.WW.','WWWBWWW','.WWBWW.','..W.W..'],SHUT=['.......','..WBW..','.WWBWW.','..W.W..'];
