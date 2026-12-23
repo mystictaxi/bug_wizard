@@ -13,17 +13,17 @@ from PIL import Image
 root=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # key colours (lit / shadowed side at full light), a little darker than the drawing (Gage: too bright in game); WZ_RAMP must match
 KEY={'K':'#000000','C':'#2f4d80','c':'#182a4a','L':'#654332','l':'#3f271b','B':'#a890d0','b':'#6b5a9c','E':'#544680','e':'#2e2747',
-     'W':'#5e5e66','w':'#3a3a40','O':'#d06a50'}
+     'W':'#5e5e66','w':'#3a3a40','O':'#d06a50','T':'#876d49'}
 # trial (Dec 22): 5 colours and the flame: black, the cloak's two blues, one lavender, one brown; the other shades fold into them
 for _k,_v in (('b','B'),('l','L'),('E','B'),('e','c'),('W','L'),('w','L')):KEY[_k]=KEY[_v]
 rgb=lambda h:tuple(int(h[i:i+2],16) for i in (1,3,5))
 SRC={'K':(0,0,0),'C':(58,94,131),'c':(25,52,65),'L':(124,83,62),'B':(199,172,239),'b':(128,107,184),'F':(136,115,187),
-     'E':(101,84,150),'e':(56,47,86),'O':(208,106,80),'.':(255,255,255)}
+     'E':(101,84,150),'T':(165,133,89),'t':(206,175,130),'e':(56,47,86),'O':(208,106,80),'.':(255,255,255)}
 im=Image.open(os.path.join(root,'art','wizard-design.png')).convert('RGBA')
 def code(p):
     if p[3]<128:return '.'
     k=min(SRC,key=lambda k:sum((a-b)**2 for a,b in zip(SRC[k],p[:3])))
-    return 'b' if k=='F' else k   # the nose and the beard's shade are one tone
+    return 'b' if k=='F' else 'T' if k=='t' else k   # the nose and the beard's shade are one tone
 def grab(x0,y0):return [[code(im.getpixel((x,y))) for x in range(x0,x0+32)] for y in range(y0,y0+31)]
 BASE={'S':grab(37,79),'E':grab(70,79),'W':grab(4,79),'N':grab(36,44)}   # 32 x 31, boots on rows 29-30
 # per view: tb the torch's box (its ball and handle), hand the torch hand's box, split the column between the boots (front/back),
@@ -40,7 +40,7 @@ BOB=[0,1,1,1,0,1,1,1]            # up a pixel while a foot swings
 SCIS=[2,1,0,-1,-2,-1,0,1]        # side on, the legs scissor
 TAT=[1,0,-1,0,1,-1,0,0,-1,1]     # the hem's tatters: a pixel longer or shorter, flicking as he walks
 HEM=(23,29)                      # the cloak's hem rows (above the boots)
-BODY='CcLlBbEeK'
+BODY='CcLlBbEeTK'
 
 def copy(g):return [r[:] for r in g]
 def inbox(x,y,b):return b[0]<=x<=b[2] and b[1]<=y<=b[3]
