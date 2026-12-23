@@ -13,6 +13,8 @@
   "flea": {"sp":[1.2,1.6],"hp":0.35,"r":0.1},
   "slug": {"sp":[0.8,1.1],"hp":4,"r":0.3},
   "milli": {"sp":[1.6,2.1],"hp":4,"r":0.12},
+  "body": {"slick":0.6,"acid":0.6,"big":0.6,"helm":0.55,"ram":0.55,"sticky":0.37,"slug":0.37,"pill":0.32,"ghop":0.35,"flea":0.25,"milli":0.25,"moth":0.2},
+  "_body": "each kind's body radius (tiles), measured off its drawn art, legs and all (Gage, Dec 23: colliders as big as the bug looks): the room it keeps from other creatures and from you. For a millipede it is each body segment's. r stays the small core that walls and shots use",
   "_notes": "The small bugs (mites[]): sp a speed range in tiles/s (each one picks a random speed in it), hp its life, r its size in tiles. mite: every kind starts from these; big: a big mite. The flea also keeps its first stats in code (small-bugs-spawn.js)."
  },
  "salamander": {
