@@ -268,4 +268,4 @@ function arenaMonClick(A,v,b){const m=ARN.mon,q=m||ARN.sel;
   if(A==='mdel'&&m){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Really delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete'},3000);return true}
     MON.vars=MON.vars.filter(x=>x.id!==m.of);monGone('v:'+m.of);ARN.wave=ARN.wave.filter(w=>w[0]!=='~'+m.of&&w[0]!=='~'+m.id);ARN.mon=null;ARN.tab='fight';arenaSaved(monSave(),'Deleted');return true}
   return false}
-monLoad();protoAll();/* his own, for the maps they are placed on */
+monLoad();protoAll().then(()=>pclSync());/* his own, for the maps they are placed on */

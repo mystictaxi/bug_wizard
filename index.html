@@ -2485,7 +2485,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'21198972',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'8086e44f',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -15856,8 +15856,8 @@ let PRB_FAIL=0;
 /* no two by one name: the second of them is numbered */
 function protoNames(L){const has=new Set(L.map(q=>q.name)),got=new Set();for(const q of L){if(got.has(q.name)){let i=2;while(has.has(q.name+' '+i))i++;q.name+=' '+i;has.add(q.name)}got.add(q.name)}return L}
 function protoKeep(){if(PRB_FAIL||!PRL)return Promise.resolve(0);return edsPut('meta','protos',PRL).then(()=>1).catch(()=>0)}/* 0: the browser wouldn't keep it */
-function protoSave(d){return protoAll().then(L=>{const i=L.findIndex(q=>q.id===d.id);if(i<0)L.push(d);else L[i]=d;return protoKeep()})}
-function protoDel(id){return protoAll().then(()=>{PRL=PRL.filter(q=>q.id!==id);return protoKeep()})}
+function protoSave(d){return protoAll().then(L=>{const i=L.findIndex(q=>q.id===d.id);if(i<0)L.push(d);else L[i]=d;if(typeof pclPut==='function')pclPut(d);return protoKeep()})}
+function protoDel(id){return protoAll().then(()=>{PRL=PRL.filter(q=>q.id!==id);if(typeof pclDel==='function')pclDel(id);return protoKeep()})}
 // ---- the picture: loaded no bigger than PR_MAX across, as pixels
 const PR_MAX=256,PR_IM=new Map();/* data URL -> {w,h,D} or null while it loads */
 function protoPix(u){if(PR_IM.has(u))return PR_IM.get(u);PR_IM.set(u,null);const im=new Image();
@@ -16052,6 +16052,31 @@ function monLoad(){return MON.ready||(MON.ready=(async()=>{let L=null,C=null;try
   const L0=L&&typeof L==='object'?L:null,C0=C&&typeof C==='object'?C:null,top=L0&&C0?((+C0.at||0)>(+L0.at||0)?C0:L0):L0||C0,rest=top===L0?C0:L0;
   if(top){monTake(top);monMerge(rest);MON.gone=[...new Set([...(Array.isArray(top.gone)?top.gone:[]),...MON.gone])]}
   if(top&&rest&&(MON.vars.length||Object.keys(MON.edits).length))edsPut('meta','monsters',monPlain()).catch(()=>{});MON.done=1})())}
+// MY MONSTERS ON EVERY DEVICE: each of his own uploaded monsters (proto.js, PRL) is also kept in the hosted page's database, so one made on the PC shows on the phone.
+//   'protom/<id>'      {id,name,_t,n,len} (or {id,_t,del:1} once deleted, so a device that still has it lets it go)
+//   'protoc/<id>_<i>'  {s} : the monster's JSON cut into pieces (its pictures ride inside as data URLs)
+// The newest save of a monster wins. Played offline there is no database: monsters stay in that browser only.
+const PCL={sent:{},T:{},CH:200000,wait:2500,busy:0};
+const pclDb=()=>monDb();
+function pclPut(d){if(!d||!d.id)return;d._t=Date.now();clearTimeout(PCL.T[d.id]);PCL.T[d.id]=setTimeout(()=>pclSend(d.id),PCL.wait)}
+async function pclSend(id){if(PCL.busy){PCL.T[id]=setTimeout(()=>pclSend(id),PCL.wait);return}const db=await pclDb(),d=(PRL||[]).find(q=>q.id===id);if(!db||!d)return;PCL.busy=1;
+  try{const s=JSON.stringify(d),P=[];for(let i=0;i<s.length;i+=PCL.CH)P.push(s.slice(i,i+PCL.CH));const old=PCL.sent[id]||[];
+    for(let i=0;i<P.length;i++)if(old[i]!==P[i])await db.doc('protoc/'+id+'_'+i).set({s:P[i]});
+    await db.doc('protom/'+id).set({id,name:d.name||'',_t:d._t||Date.now(),n:P.length,len:s.length});
+    for(let i=P.length;i<old.length;i++)await db.doc('protoc/'+id+'_'+i).delete().catch(()=>{});PCL.sent[id]=P}catch(e){}PCL.busy=0}
+async function pclDel(id){clearTimeout(PCL.T[id]);const db=await pclDb();if(!db)return;try{const s=await db.doc('protom/'+id).get(),n=s.exists?(s.data().n||0):0;
+    await db.doc('protom/'+id).set({id,_t:Date.now(),del:1});for(let i=0;i<n;i++)await db.doc('protoc/'+id+'_'+i).delete().catch(()=>{});delete PCL.sent[id]}catch(e){}}
+async function pclGet(db,M){const P=[];for(let i=0;i<M.n;i++){const s=await db.doc('protoc/'+M.id+'_'+i).get();if(!s.exists)return null;P.push(s.data().s)}
+  const t=P.join('');if(t.length!==M.len)return null;try{return{d:JSON.parse(t),P}}catch(e){return null}}
+// bring this browser and the database level: newer monsters come in, newer or unsent local ones go up, deleted ones go
+async function pclSync(){const db=await pclDb();if(!db)return 0;const L=await protoAll();if(PRB_FAIL)return 0;let C;try{C=(await db.collection('protom').get()).docs.map(s=>s.data()).filter(m=>m&&m.id)}catch(e){return 0}
+  const loc=new Map(L.map(d=>[d.id,d]));let ch=0;
+  for(const M of C){const d=loc.get(M.id);loc.delete(M.id);
+    if(M.del){if(d&&(d._t||0)<=M._t){const i=L.indexOf(d);L.splice(i,1);ch++}continue}
+    if(!d||(d._t||0)<M._t){const g=await pclGet(db,M).catch(()=>null);if(g){g.d._t=M._t;const i=L.findIndex(q=>q.id===M.id);i<0?L.push(g.d):L[i]=g.d;PCL.sent[M.id]=g.P;ch++}}
+    else if((d._t||0)>M._t)pclSend(d.id)}
+  for(const d of loc.values())pclPut(d);
+  if(ch){protoNames(L);await protoKeep();if(typeof ARN!=='undefined'&&ARN.on)arenaDraw()}return ch}
 // ---------- Skull chain (the flooded crypt's boss; owner's design, Dec 11) ----------
 // A line of huge ghoul skulls with long scraggly black hair, each following the one ahead like a centipede. Every head turns round and round,
 // snapping its jaw. Kill the lead head and the chain dies; kill a link behind it and the rest break loose, gliding over the floor at you.
@@ -19355,7 +19380,7 @@ function arenaMonClick(A,v,b){const m=ARN.mon,q=m||ARN.sel;
   if(A==='mdel'&&m){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Really delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete'},3000);return true}
     MON.vars=MON.vars.filter(x=>x.id!==m.of);monGone('v:'+m.of);ARN.wave=ARN.wave.filter(w=>w[0]!=='~'+m.of&&w[0]!=='~'+m.id);ARN.mon=null;ARN.tab='fight';arenaSaved(monSave(),'Deleted');return true}
   return false}
-monLoad();protoAll();/* his own, for the maps they are placed on */
+monLoad();protoAll().then(()=>pclSync());/* his own, for the maps they are placed on */
 // ---- a script error mid-frame used to stop the frame loop dead (the game froze on whatever was last drawn). The loop now carries on,
 // and the error shows in a small box in the corner, so it can be read off a screenshot and fixed.
 function errShow(e){try{console.error(e);const m=String(e&&e.message||e),s=String(e&&e.stack||'').split('\n').slice(1,4).map(l=>l.trim().replace(/^at /,'').replace(/\(.*?:(\d+):(\d+)\)/,'(line $1)')).join(' < ');
