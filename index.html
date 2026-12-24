@@ -2485,7 +2485,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'14e8a79d',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'21198972',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -15850,10 +15850,12 @@ function protoAir(e,dt){const w=protoWay(e.def);if(w!=='both')e.air=w==='fly'?1:
 const protoNew=()=>({id:'p'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:'New monster',view:'front',img:{},flip:{},limbs:[],way:'walk',atk:[],pack:'round',cut:.35,tall:30,big:1,beh:'walk',hp:30,dmg:1,sp:2.2,n:1});
 // ---- the saved ones
 let PRL=null;
-function protoAll(){return PRL?Promise.resolve(PRL):edsGet('meta','protos').then(L=>PRL=protoNames(L||[])).catch(()=>PRL=[])}
+/* a failed read is not an empty list: it is tried again, so the next save can't write over what is kept */
+function protoAll(){return PRL?Promise.resolve(PRL):edsGet('meta','protos').then(L=>PRL=protoNames(L||[])).catch(()=>edsGet('meta','protos').then(L=>PRL=protoNames(L||[])).catch(()=>{PRB_FAIL=1;return[]}))}
+let PRB_FAIL=0;
 /* no two by one name: the second of them is numbered */
 function protoNames(L){const has=new Set(L.map(q=>q.name)),got=new Set();for(const q of L){if(got.has(q.name)){let i=2;while(has.has(q.name+' '+i))i++;q.name+=' '+i;has.add(q.name)}got.add(q.name)}return L}
-function protoKeep(){return edsPut('meta','protos',PRL).then(()=>1).catch(()=>0)}/* 0: the browser wouldn't keep it */
+function protoKeep(){if(PRB_FAIL||!PRL)return Promise.resolve(0);return edsPut('meta','protos',PRL).then(()=>1).catch(()=>0)}/* 0: the browser wouldn't keep it */
 function protoSave(d){return protoAll().then(L=>{const i=L.findIndex(q=>q.id===d.id);if(i<0)L.push(d);else L[i]=d;return protoKeep()})}
 function protoDel(id){return protoAll().then(()=>{PRL=PRL.filter(q=>q.id!==id);return protoKeep()})}
 // ---- the picture: loaded no bigger than PR_MAX across, as pixels
@@ -16035,11 +16037,21 @@ function monTake(o){if(!o||typeof o!=='object')return;MON.at=+o.at||0;MON.edits=
 // ---- kept: in this browser, and with the hosted page; whichever is newer is the one used
 let monDbP=null;
 function monDb(){return monDbP||(monDbP=(async()=>{try{const h=window['claude'];return h&&h.use?await h.use('db'):null}catch(e){return null}})())}
-const monPlain=()=>JSON.parse(JSON.stringify({at:MON.at,edits:MON.edits,vars:MON.vars}));
-/* true once this browser or the page has it */
-async function monSave(){MON.at=Date.now();const o=monPlain();let ok=await edsPut('meta','monsters',o).then(()=>1).catch(()=>0);const page=monDb().then(db=>db?db.doc('monsters/saved').set(o).then(()=>1):0).catch(()=>0);return!!(ok||await page)}
-async function monLoad(){try{const o=await edsGet('meta','monsters');if(o&&(+o.at||0)>MON.at)monTake(o)}catch(e){}
-  try{const db=await monDb();if(!db)return;const s=await db.doc('monsters/saved').get();const o=s.exists&&s.data();if(o&&(+o.at||0)>MON.at){monTake(o);edsPut('meta','monsters',monPlain()).catch(()=>{})}}catch(e){}}
+const monPlain=()=>JSON.parse(JSON.stringify({at:MON.at,edits:MON.edits,vars:MON.vars,gone:MON.gone}));
+/* what was deleted on purpose, so a merge with another device's copy does not bring it back */
+MON.gone=[];MON.ready=null;
+const monGone=k=>{if(!MON.gone.includes(k))MON.gone.push(k)};
+/* the other copies (this browser, the hosted page) folded in: nothing saved there is lost to a copy that was older or hadn't loaded */
+function monMerge(o){if(!o||typeof o!=='object')return;const gone=new Set([...MON.gone,...(Array.isArray(o.gone)?o.gone:[])]);MON.gone=[...gone];
+  for(const id in o.edits||{})if(!gone.has('e:'+id)&&!(id in MON.edits)){if(id==='homun')MON.edits.homun=o.edits.homun;else if(Object.hasOwn(MONK,id))MON.edits[id]=monRead(o.edits[id],id)}
+  const have=new Set(MON.vars.map(v=>v.id));for(const v of Array.isArray(o.vars)?o.vars:[]){if(!v||have.has(v.id)||gone.has('v:'+v.id))continue;const r=monReadVar(v);if(r)MON.vars.push(r)}}
+async function monSave(){if(!MON.done){const mine=monPlain();await monLoad();/* changes made while it was still loading win */for(const id in mine.edits)MON.edits[id]=id==='homun'?mine.edits[id]:monRead(mine.edits[id],id);for(const v of mine.vars){const r=monReadVar(v),i=MON.vars.findIndex(x=>x.id===v.id);if(r)i<0?MON.vars.push(r):MON.vars[i]=r}}MON.at=Date.now();const o=monPlain();let ok=await edsPut('meta','monsters',o).then(()=>1).catch(()=>0);const page=monDb().then(db=>db?db.doc('monsters/saved').set(o).then(()=>1):0).catch(()=>0);return!!(ok||await page)}
+/* once: reads both copies, takes the newer as the base, and folds the other in */
+function monLoad(){return MON.ready||(MON.ready=(async()=>{let L=null,C=null;try{L=await edsGet('meta','monsters')}catch(e){}
+  try{const db=await monDb();if(db){const s=await db.doc('monsters/saved').get();C=s.exists&&s.data()}}catch(e){}
+  const L0=L&&typeof L==='object'?L:null,C0=C&&typeof C==='object'?C:null,top=L0&&C0?((+C0.at||0)>(+L0.at||0)?C0:L0):L0||C0,rest=top===L0?C0:L0;
+  if(top){monTake(top);monMerge(rest);MON.gone=[...new Set([...(Array.isArray(top.gone)?top.gone:[]),...MON.gone])]}
+  if(top&&rest&&(MON.vars.length||Object.keys(MON.edits).length))edsPut('meta','monsters',monPlain()).catch(()=>{});MON.done=1})())}
 // ---------- Skull chain (the flooded crypt's boss; owner's design, Dec 11) ----------
 // A line of huge ghoul skulls with long scraggly black hair, each following the one ahead like a centipede. Every head turns round and round,
 // snapping its jaw. Kill the lead head and the chain dies; kill a link behind it and the rest break loose, gliding over the floor at you.
@@ -18190,7 +18202,7 @@ function edsId(){return'm'+Date.now().toString(36)+Math.floor(Math.random()*1296
 async function edsLoadCur(){try{const id=await edsGet('meta','cur');if(id){const d=await edsGet('maps',id);if(d)return d}
     const old=JSON.parse(localStorage.getItem(ED_KEY)||'null');if(old&&old.paint){old._id=old._id||edsId();await edsPut('maps',old._id,old);await edsPut('meta','cur',old._id);return old}}catch(e){}
   try{return JSON.parse(localStorage.getItem(ED_KEY)||'null')}catch(e){return null}}
-function edsSave(doc){doc._id=doc._id||edsId();doc._t=Date.now();edsPut('maps',doc._id,doc).then(()=>{if(typeof edcPut==='function')edcPut(doc);return edsPut('meta','cur',doc._id)}).catch(()=>{try{localStorage.setItem(ED_KEY,JSON.stringify(doc))}catch(e){edMsg('Could not save: the browser refused')}});if(EDS.dir)edsDirSave(doc)}
+function edsSave(doc){doc._id=doc._id||edsId();doc._t=Date.now();doc._dev=edDevice();edsPut('maps',doc._id,doc).then(()=>{if(typeof edcPut==='function')edcPut(doc);return edsPut('meta','cur',doc._id)}).catch(()=>{try{localStorage.setItem(ED_KEY,JSON.stringify(doc))}catch(e){edMsg('Could not save: the browser refused')}});if(EDS.dir)edsDirSave(doc)}
 // ---- the project folder
 function edsCanDir(){return!!window.showDirectoryPicker&&window.top===window}
 async function edsDirPick(){if(!edsCanDir()){edMsg('Folders work in Chrome or Edge with the game file opened from your computer (not inside the hosted page)');return}
@@ -18266,14 +18278,26 @@ function edSide(name){const el=document.getElementById('edSide');if(!el)return;i
 function edSideDraw(){const el=document.getElementById('edSide'),P=ED_PANELS[ED.side];if(!el||!P||el.hidden)return;el.innerHTML=`<div class="hd"><b>${P.title}</b><button data-x="close">✕</button></div>`+P.html();if(P.after)P.after()}
 function edBarSync(){for(const b of document.querySelectorAll('#edBar [data-side]'))b.classList.toggle('on',b.dataset.side===ED.side)}
 function edSideClick(e){const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='close')return edSide(null);const P=ED_PANELS[ED.side];if(P&&P.on)P.on(b.dataset.x,b,e)}
-function edSideInput(e){const P=ED_PANELS[ED.side];if(P&&P.input)P.input(e.target)}
+function edSideInput(e){if(e.type==='change'&&e.target.id==='edSN'){const u=edUniqName(e.target.value||'Untitled',ED.doc._id);if(u!==e.target.value){e.target.value=u;ED.doc.name=u;edChanged(1);edMapsRefresh();edMsg('Another map already had that name: this one is now "'+u+'"')}}const P=ED_PANELS[ED.side];if(P&&P.input)P.input(e.target)}
 const edEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 // ---- maps: every map in this browser
-ED_PANELS.maps={title:'Maps',html(){const L=ED.mapList||[];return`<div class="row"><select id="edNs">${ED_SIZES.map(([n,w,h],i)=>`<option value="${i}"${i===1?' selected':''}>${n} ${w}×${h}</option>`).join('')}</select><button data-x="new">New map</button></div>
+// a name no other saved map uses: "New forest", then "New forest 2", "New forest 3"...
+function edUniqName(base,id){const used=new Set((ED.mapList||[]).filter(m=>m._id!==id).map(m=>(m.name||'Untitled').toLowerCase()));base=String(base).trim()||'Untitled';
+  if(!used.has(base.toLowerCase()))return base;const root=base.replace(/ \d+$/,'');for(let i=2;;i++){const n=root+' '+i;if(!used.has(n.toLowerCase()))return n}}
+// where this save was made, so the same map opened on two devices can be told apart
+function edDevice(){const u=navigator.userAgent||'';return/iPhone|iPad|Android|Mobile/i.test(u)?'phone or tablet':/Windows/i.test(u)?'Windows PC':/Mac/i.test(u)?'Mac':/Linux/i.test(u)?'Linux PC':'this device'}
+function edWhen(t){if(!t)return'never saved';const d=new Date(t),n=new Date(),same=d.toDateString()===n.toDateString(),h=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return same?'today '+h:d.toLocaleDateString([],{month:'short',day:'numeric'})+' '+h}
+const ED_KINDS=[['Outdoors',()=>ED_SIZES],['Indoors',()=>ED_IN_SIZES]];
+function edSizeOpts(k){return ED_KINDS[k][1]().map(([n,w,h],i)=>`<option value="${i}"${i===1?' selected':''}>${n} ${w}×${h}</option>`).join('')}
+ED_PANELS.maps={title:'Maps',html(){const L=ED.mapList||[],cnt={};for(const m of L){const k=(m.name||'Untitled').toLowerCase();cnt[k]=(cnt[k]||0)+1}
+  return`<div class="row"><select id="edNk"><option value="0">Outdoors</option><option value="1">Indoors</option></select><select id="edNs">${edSizeOpts(0)}</select><button data-x="new">New map</button></div>
   <div class="row"><button data-x="dup">Duplicate this one</button><button data-x="folder">Project folder…</button></div>${EDS.dir?`<p class="note">Saving to folder “${edEsc(EDS.dir.name)}”</p>`:''}
-  <div class="list">${L.map(m=>`<div class="it${m._id===ED.doc._id?' cur':''}"><button data-x="open" data-id="${m._id}">${edEsc(m.name||'Untitled')}<i>${m.W-2*PM_M}×${m.H-2*PM_M}</i></button>${m._id===ED.doc._id?'':`<button data-x="del" data-id="${m._id}" title="Delete (click twice)">🗑</button>`}</div>`).join('')||'<p class="note">Loading…</p>'}</div>`},
-  on(x,b){if(x==='new'){edSave();const[n,w,h]=ED_SIZES[+document.getElementById('edNs').value];edLoad(edNew(w,h,'New '+n.toLowerCase()+' forest'));edSave();edMapsRefresh();edFill();edMsg('New map started')}
-    else if(x==='dup'){edSave();const d=JSON.parse(JSON.stringify(ED.doc));d._id=edsId();d.name=(d.name||'Map')+' copy';edLoad(d);edSave();edMapsRefresh();edMsg('Duplicated')}
+  <div class="list">${L.map(m=>{const cur=m._id===ED.doc._id,nm=edEsc(m.name||'Untitled'),dup=cnt[(m.name||'Untitled').toLowerCase()]>1;return`<div class="it${cur?' cur':''}"><button data-x="open" data-id="${m._id}">${nm}<i>${m.paint&&m.paint.inn?'indoors ':''}${m.W-2*PM_M}×${m.H-2*PM_M}</i>${dup?'<i class="dupn">same name as another</i>':''}<br><i class="when">${cur?'open now · ':''}saved ${edWhen(m._t)}${m._dev?' on '+edEsc(m._dev):''}</i></button>${cur?'':`<button data-x="del" data-id="${m._id}" title="Delete “${nm}” (click twice)">🗑</button>`}</div>`}).join('')||'<p class="note">Loading…</p>'}</div>`},
+  input(t){if(t.id==='edNk')document.getElementById('edNs').innerHTML=edSizeOpts(+t.value)},
+  on(x,b){if(x==='new'){edSave();const k=+document.getElementById('edNk').value,i=+document.getElementById('edNs').value;let d;
+      if(k===1){const[,w,h]=ED_IN_SIZES[i];d=inNewDoc(w,h,'New interior')}else{const[n,w,h]=ED_SIZES[i];d=edNew(w,h,'New '+n.toLowerCase()+' forest')}
+      d.name=edUniqName(d.name);edLoad(d);edSave();edMapsRefresh();if(k===1){edTool('room');edMsg('A new interior: drag a box to make the first room')}else{edFill();edMsg('New map started: '+d.name)}}
+    else if(x==='dup'){edSave();const d=JSON.parse(JSON.stringify(ED.doc));d._id=edsId();d.name=edUniqName((d.name||'Map')+' copy');edLoad(d);edSave();edMapsRefresh();edMsg('Duplicated as '+d.name)}
     else if(x==='open'){edSave();edsGet('maps',b.dataset.id).then(d=>{if(d){edLoad(d);edSave();edMapsRefresh();edFill()}})}
     else if(x==='del'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='🗑'},3000);return}edcDel(b.dataset.id);edsDel('maps',b.dataset.id).then(edMapsRefresh)}
     else if(x==='folder')edsDirPick().then(edSideDraw)}};
@@ -18962,8 +18986,6 @@ function edInResize(w,h){const d=ED.doc,I=edInn(),f0=I.fh,W0=d.W,W1=w+2*PM_M,n0=
   for(let i=J.rooms.length;i>0;i--)if(!ED.lay.rm.includes(i))edRoomDel(i-1,1);edInTidy();edFit();edChanged();edSideDraw()}
 {const rz=edResize;edResize=function(w,h){return edInn()?edInResize(w,h):rz(w,h)}}
 const ED_IN_SIZES=[['Small',32,22],['Medium',52,36],['Large',80,56]];
-{const M=ED_PANELS.maps,h0=M.html,o0=M.on;M.html=function(){return h0.call(M).replace('<button data-x="new">New map</button></div>','<button data-x="new">New map outdoors</button></div>'+`<div class="row"><select id="edNi">${ED_IN_SIZES.map(([n,w,h],i)=>`<option value="${i}"${i===1?' selected':''}>${n} ${w}×${h}</option>`).join('')}</select><button data-x="newin">New map indoors</button></div>`)};
-  M.on=function(x,b){if(x!=='newin')return o0.call(M,x,b);edSave();const[n,w,h]=ED_IN_SIZES[+document.getElementById('edNi').value];edLoad(inNewDoc(w,h,'New interior'));edSave();edMapsRefresh();edTool('room');edMsg('A new interior: drag a box to make the first room')}}
 // ---- drawing
 function edInDraw(g,X,Y,z,d,RV){const I=edInn();if(!I)return;const W0=d.W,M=ED.lay.rm,y0=edBandY(ED.fl),box=(x,y,w,h)=>g.strokeRect(X(x),Y(y),w*z,h*z),sel=ED.inSel,live=!RV||ED.peek;
   if(!RV){/* the floor below, ghosted under this one */if(ED.fl>0){g.fillStyle='rgba(120,130,170,.13)';const o=I.fh+edGap;for(let y=y0;y<y0+I.fh;y++)for(let x=PM_M;x<W0-PM_M;x++)if(M[x+(y-o)*W0])g.fillRect(X(x),Y(y),z+.5,z+.5);g.fillStyle='rgba(224,176,112,.3)';for(const S of I.stairs)if(edFloorOf(S.a[1])===ED.fl-1)g.fillRect(X(S.a[0]),Y(S.a[1]+o-IN_FLIGHT+1),(S.w||2)*z,IN_FLIGHT*z)}
@@ -19324,14 +19346,14 @@ function arenaMonClick(A,v,b){const m=ARN.mon,q=m||ARN.sel;
   if(A==='mcol2'||A==='mcol0'){const c=q.col||(q.col={});if(A==='mcol0'||v===ARN.col)delete c[ARN.col];else c[ARN.col]=v;if(!m)arenaKeep();arenaDraw();return true}
   if(A==='mwatch'){arenaWatch((m?'~':'@')+q.id);return true}
   if(A==='mtry'){arenaClear();ARN.wave=[];P.hp=ARN.hp=P.max;arenaAdd((m?'~':'@')+q.id,ARN.n);arenaOpen(false);return true}
-  if(A==='mown'){if(m){ARN.mon={...m,...monOwn(m.base)};delete MON.edits[m.base]}else{for(const k of HOMUN_ED)q[k]=JSON.parse(JSON.stringify(HOMUN0[k]??null));delete MON.edits.homun;monHomun(null);arenaKeep()}arenaSaved(monSave(),'Back to the original, on every map');return true}
-  if(A==='msave'){if(!m){const e={};for(const k of HOMUN_ED)e[k]=q[k];MON.edits.homun=JSON.parse(JSON.stringify(e));monHomun(MON.edits.homun)}
-    else if(m.of){const i=MON.vars.findIndex(x=>x.id===m.of);if(i>=0)MON.vars[i]=monReadVar({...m,id:m.of})}else MON.edits[m.base]=monRead(m,m.base);
+  if(A==='mown'){if(m){ARN.mon={...m,...monOwn(m.base)};delete MON.edits[m.base];monGone('e:'+m.base)}else{for(const k of HOMUN_ED)q[k]=JSON.parse(JSON.stringify(HOMUN0[k]??null));delete MON.edits.homun;monGone('e:homun');monHomun(null);arenaKeep()}arenaSaved(monSave(),'Back to the original, on every map');return true}
+  if(A==='msave'){if(!m){const e={};for(const k of HOMUN_ED)e[k]=q[k];MON.edits.homun=JSON.parse(JSON.stringify(e));MON.gone=MON.gone.filter(k=>k!=='e:homun');monHomun(MON.edits.homun)}
+    else if(m.of){const i=MON.vars.findIndex(x=>x.id===m.of);if(i>=0)MON.vars[i]=monReadVar({...m,id:m.of})}else{MON.edits[m.base]=monRead(m,m.base);MON.gone=MON.gone.filter(k=>k!=='e:'+m.base)}
     arenaSaved(monSave(),m&&m.of?'Saved':'Saved: this is what it is now, on every map');return true}
   if(A==='mvar'){const n=arenaNew(q.name);if(m){const id='v'+Date.now().toString(36);MON.vars.push(monReadVar({...m,id,name:n}));arenaSaved(monSave(),'Saved as '+n);arenaEdit('~'+id)}
     else{const d=JSON.parse(JSON.stringify(q));delete d.game;d.id=protoNew().id;d.name=n;PRL=PRL||[];PRL.push(d);arenaSel(d);arenaSaved(protoSave(d),'Saved as '+n)}return true}
   if(A==='mdel'&&m){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Really delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete'},3000);return true}
-    MON.vars=MON.vars.filter(x=>x.id!==m.of);ARN.wave=ARN.wave.filter(w=>w[0]!=='~'+m.of&&w[0]!=='~'+m.id);ARN.mon=null;ARN.tab='fight';arenaSaved(monSave(),'Deleted');return true}
+    MON.vars=MON.vars.filter(x=>x.id!==m.of);monGone('v:'+m.of);ARN.wave=ARN.wave.filter(w=>w[0]!=='~'+m.of&&w[0]!=='~'+m.id);ARN.mon=null;ARN.tab='fight';arenaSaved(monSave(),'Deleted');return true}
   return false}
 monLoad();protoAll();/* his own, for the maps they are placed on */
 // ---- a script error mid-frame used to stop the frame loop dead (the game froze on whatever was last drawn). The loop now carries on,

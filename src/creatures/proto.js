@@ -37,10 +37,12 @@ function protoAir(e,dt){const w=protoWay(e.def);if(w!=='both')e.air=w==='fly'?1:
 const protoNew=()=>({id:'p'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:'New monster',view:'front',img:{},flip:{},limbs:[],way:'walk',atk:[],pack:'round',cut:.35,tall:30,big:1,beh:'walk',hp:30,dmg:1,sp:2.2,n:1});
 // ---- the saved ones
 let PRL=null;
-function protoAll(){return PRL?Promise.resolve(PRL):edsGet('meta','protos').then(L=>PRL=protoNames(L||[])).catch(()=>PRL=[])}
+/* a failed read is not an empty list: it is tried again, so the next save can't write over what is kept */
+function protoAll(){return PRL?Promise.resolve(PRL):edsGet('meta','protos').then(L=>PRL=protoNames(L||[])).catch(()=>edsGet('meta','protos').then(L=>PRL=protoNames(L||[])).catch(()=>{PRB_FAIL=1;return[]}))}
+let PRB_FAIL=0;
 /* no two by one name: the second of them is numbered */
 function protoNames(L){const has=new Set(L.map(q=>q.name)),got=new Set();for(const q of L){if(got.has(q.name)){let i=2;while(has.has(q.name+' '+i))i++;q.name+=' '+i;has.add(q.name)}got.add(q.name)}return L}
-function protoKeep(){return edsPut('meta','protos',PRL).then(()=>1).catch(()=>0)}/* 0: the browser wouldn't keep it */
+function protoKeep(){if(PRB_FAIL||!PRL)return Promise.resolve(0);return edsPut('meta','protos',PRL).then(()=>1).catch(()=>0)}/* 0: the browser wouldn't keep it */
 function protoSave(d){return protoAll().then(L=>{const i=L.findIndex(q=>q.id===d.id);if(i<0)L.push(d);else L[i]=d;return protoKeep()})}
 function protoDel(id){return protoAll().then(()=>{PRL=PRL.filter(q=>q.id!==id);return protoKeep()})}
 // ---- the picture: loaded no bigger than PR_MAX across, as pixels

@@ -12,14 +12,26 @@ function edSide(name){const el=document.getElementById('edSide');if(!el)return;i
 function edSideDraw(){const el=document.getElementById('edSide'),P=ED_PANELS[ED.side];if(!el||!P||el.hidden)return;el.innerHTML=`<div class="hd"><b>${P.title}</b><button data-x="close">✕</button></div>`+P.html();if(P.after)P.after()}
 function edBarSync(){for(const b of document.querySelectorAll('#edBar [data-side]'))b.classList.toggle('on',b.dataset.side===ED.side)}
 function edSideClick(e){const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='close')return edSide(null);const P=ED_PANELS[ED.side];if(P&&P.on)P.on(b.dataset.x,b,e)}
-function edSideInput(e){const P=ED_PANELS[ED.side];if(P&&P.input)P.input(e.target)}
+function edSideInput(e){if(e.type==='change'&&e.target.id==='edSN'){const u=edUniqName(e.target.value||'Untitled',ED.doc._id);if(u!==e.target.value){e.target.value=u;ED.doc.name=u;edChanged(1);edMapsRefresh();edMsg('Another map already had that name: this one is now "'+u+'"')}}const P=ED_PANELS[ED.side];if(P&&P.input)P.input(e.target)}
 const edEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 // ---- maps: every map in this browser
-ED_PANELS.maps={title:'Maps',html(){const L=ED.mapList||[];return`<div class="row"><select id="edNs">${ED_SIZES.map(([n,w,h],i)=>`<option value="${i}"${i===1?' selected':''}>${n} ${w}×${h}</option>`).join('')}</select><button data-x="new">New map</button></div>
+// a name no other saved map uses: "New forest", then "New forest 2", "New forest 3"...
+function edUniqName(base,id){const used=new Set((ED.mapList||[]).filter(m=>m._id!==id).map(m=>(m.name||'Untitled').toLowerCase()));base=String(base).trim()||'Untitled';
+  if(!used.has(base.toLowerCase()))return base;const root=base.replace(/ \d+$/,'');for(let i=2;;i++){const n=root+' '+i;if(!used.has(n.toLowerCase()))return n}}
+// where this save was made, so the same map opened on two devices can be told apart
+function edDevice(){const u=navigator.userAgent||'';return/iPhone|iPad|Android|Mobile/i.test(u)?'phone or tablet':/Windows/i.test(u)?'Windows PC':/Mac/i.test(u)?'Mac':/Linux/i.test(u)?'Linux PC':'this device'}
+function edWhen(t){if(!t)return'never saved';const d=new Date(t),n=new Date(),same=d.toDateString()===n.toDateString(),h=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return same?'today '+h:d.toLocaleDateString([],{month:'short',day:'numeric'})+' '+h}
+const ED_KINDS=[['Outdoors',()=>ED_SIZES],['Indoors',()=>ED_IN_SIZES]];
+function edSizeOpts(k){return ED_KINDS[k][1]().map(([n,w,h],i)=>`<option value="${i}"${i===1?' selected':''}>${n} ${w}×${h}</option>`).join('')}
+ED_PANELS.maps={title:'Maps',html(){const L=ED.mapList||[],cnt={};for(const m of L){const k=(m.name||'Untitled').toLowerCase();cnt[k]=(cnt[k]||0)+1}
+  return`<div class="row"><select id="edNk"><option value="0">Outdoors</option><option value="1">Indoors</option></select><select id="edNs">${edSizeOpts(0)}</select><button data-x="new">New map</button></div>
   <div class="row"><button data-x="dup">Duplicate this one</button><button data-x="folder">Project folder…</button></div>${EDS.dir?`<p class="note">Saving to folder “${edEsc(EDS.dir.name)}”</p>`:''}
-  <div class="list">${L.map(m=>`<div class="it${m._id===ED.doc._id?' cur':''}"><button data-x="open" data-id="${m._id}">${edEsc(m.name||'Untitled')}<i>${m.W-2*PM_M}×${m.H-2*PM_M}</i></button>${m._id===ED.doc._id?'':`<button data-x="del" data-id="${m._id}" title="Delete (click twice)">🗑</button>`}</div>`).join('')||'<p class="note">Loading…</p>'}</div>`},
-  on(x,b){if(x==='new'){edSave();const[n,w,h]=ED_SIZES[+document.getElementById('edNs').value];edLoad(edNew(w,h,'New '+n.toLowerCase()+' forest'));edSave();edMapsRefresh();edFill();edMsg('New map started')}
-    else if(x==='dup'){edSave();const d=JSON.parse(JSON.stringify(ED.doc));d._id=edsId();d.name=(d.name||'Map')+' copy';edLoad(d);edSave();edMapsRefresh();edMsg('Duplicated')}
+  <div class="list">${L.map(m=>{const cur=m._id===ED.doc._id,nm=edEsc(m.name||'Untitled'),dup=cnt[(m.name||'Untitled').toLowerCase()]>1;return`<div class="it${cur?' cur':''}"><button data-x="open" data-id="${m._id}">${nm}<i>${m.paint&&m.paint.inn?'indoors ':''}${m.W-2*PM_M}×${m.H-2*PM_M}</i>${dup?'<i class="dupn">same name as another</i>':''}<br><i class="when">${cur?'open now · ':''}saved ${edWhen(m._t)}${m._dev?' on '+edEsc(m._dev):''}</i></button>${cur?'':`<button data-x="del" data-id="${m._id}" title="Delete “${nm}” (click twice)">🗑</button>`}</div>`}).join('')||'<p class="note">Loading…</p>'}</div>`},
+  input(t){if(t.id==='edNk')document.getElementById('edNs').innerHTML=edSizeOpts(+t.value)},
+  on(x,b){if(x==='new'){edSave();const k=+document.getElementById('edNk').value,i=+document.getElementById('edNs').value;let d;
+      if(k===1){const[,w,h]=ED_IN_SIZES[i];d=inNewDoc(w,h,'New interior')}else{const[n,w,h]=ED_SIZES[i];d=edNew(w,h,'New '+n.toLowerCase()+' forest')}
+      d.name=edUniqName(d.name);edLoad(d);edSave();edMapsRefresh();if(k===1){edTool('room');edMsg('A new interior: drag a box to make the first room')}else{edFill();edMsg('New map started: '+d.name)}}
+    else if(x==='dup'){edSave();const d=JSON.parse(JSON.stringify(ED.doc));d._id=edsId();d.name=edUniqName((d.name||'Map')+' copy');edLoad(d);edSave();edMapsRefresh();edMsg('Duplicated as '+d.name)}
     else if(x==='open'){edSave();edsGet('maps',b.dataset.id).then(d=>{if(d){edLoad(d);edSave();edMapsRefresh();edFill()}})}
     else if(x==='del'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='🗑'},3000);return}edcDel(b.dataset.id);edsDel('maps',b.dataset.id).then(edMapsRefresh)}
     else if(x==='folder')edsDirPick().then(edSideDraw)}};
