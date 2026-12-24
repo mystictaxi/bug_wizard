@@ -12,7 +12,7 @@ let INM=false;
 const IN_WALLS=[['stone','Castle stone'],['crypt','Abbey stone'],['boards','Old boards']],
   IN_FLOORS=[['flag','Flagstones'],['plank','Planks'],['brick','Brick'],['cobble','Cobbles'],['tile','Tiles'],['checker','Checkered'],['inlaid','Inlaid stone'],['nave','Church paving'],['run','Hall paving'],['dirt','Bare earth']],
   IN_HT=[['chamber','Low'],['bridge','Tall'],['arena','Very tall'],['outer','Great']],
-  IN_COLS=[['fluted','Fluted'],['clustered','Clustered'],['pier','Square pier'],['pilaster','Pilaster'],['masonry','Masonry'],['timber','Timber post'],['cobble','Cobble']];
+  IN_COLS=[['fluted','Fluted'],['pier','Square pier'],['pilaster','Pilaster']];
 /* what can be put in a room. f its furniture type; w, h its tiles; rs: it can be made longer or deeper; v what it stops (the solid kinds); dir its
    facings; ev: always an even number across; top: things stand on it (TBL_TOPS, src/props/tables.js); lit: it burns, and can be put down cold; cover: several tiles drawn as one piece; wall: it goes on a north wall (x,y the wall's tile) */
 const INK={
@@ -37,7 +37,7 @@ function inRects(M,v,w,h){const B=[];let x0=w,y0=h,x1=-1,y1=-1;for(let k=0;k<M.l
   return B}
 const IN_FLIGHT=3/* tiles a flight runs into the wall */;
 /* a map from when there were five tables: each becomes the one table, its candles lit, as near its old size as an even width allows (never wider than it was, but for the one-tile ones) */
-function inTables(I){if(I.tv)return I;I.tv=1;const OLD={feast:[2,6,2],small:[2,2,2],tipped:[2,2,1],grand:[4,2,2],table:[3,2,2]};
+function inTables(I){for(const q of I.cols||[])q.st=inColK(q.st);if(I.tv)return I;I.tv=1;const OLD={feast:[2,6,2],small:[2,2,2],tipped:[2,2,1],grand:[4,2,2],table:[3,2,2]};
   for(const q of I.things){const o=OLD[q.k];if(!o)continue;const w=q.w||o[0];q.w=Math.max(2,w-w%2);q.h=q.h||o[1];q.top=q.top||o[2];if(q.k!=='table')delete q.d;q.k='table'}return I}
 function inCompile(J){const I=inTables(J.paint.inn),w=J.W,h=J.H,M=pmUnrle(J.paint.L&&J.paint.L.rm||'',w*h),at=(x,y)=>x>=0&&y>=0&&x<w&&y<h?M[x+y*w]:0,R=[];
   I.rooms.forEach((r,i)=>{const rects=inRects(M,i+1,w,h);if(!rects.length)return;const g=GRADE[r.h]?r.h:'chamber';
@@ -70,10 +70,12 @@ function inThings(room){L1.candles=[];const fl=k=>k>=0&&k<N&&!solid[k]&&room[k]>
       if(f===FT.HALTAR){L1.altar={x:q.x+3.5,y:q.y+.6};if(q.lit!==0)altars.push({x:q.x+3.5,y:q.y+.8,c:c.id})}continue}
     for(const k of K){solid[k]=D.v||2;furn[k]=f;fdir[k]=D.d||q.d||0;if(D.top)tabTop[k]=(q.top||2)|(q.lit===0?4:8)}
     if(D.lit&&!D.top){const k=K[0],x=q.x+.5,y=q.y+.5;if(q.lit===0)fdir[k]=IN_COLD;else if(f===FT.CANDST)altars.push({x,y:y-.2});else L1.candles.push({x,y})}}}
+/* a map from when there were seven kinds of column: a round one becomes the fluted one, a square one the pier */
+const inColK=st=>IN_COLS.some(c=>c[0]===st)?st:/^(clustered|cobble)$/.test(st)?'fluted':'pier';
 /* columns stand where they were put; a big one fades out over the walls' height, as the castle's do */
 function inCols(room){L1C=[];colAt=new Int16Array(N).fill(-1);for(const q of L1.inn.cols||[]){const s=q.s||1,K=[];for(let b=0;b<s;b++)for(let a=0;a<s;a++)K.push(q.x+a+(q.y+b)*W);if(K.some(k=>solid[k]||room[k]<0||furn[k]||coverOf[k]>=0||runAt[k]>=0)){inOff(q);continue}
   const n=L1C.length,r=room[K[0]],h=L1R[r].H,side=d=>{for(let b=0;b<s;b++)if(solid[(d<0?q.x-1:q.x+s)+(q.y+b)*W]!==1)return false;return true};
-  L1C.push({x:q.x,y:q.y,s,h,st:q.st||'pier',r,ew:side(-1)?-1:side(1)?1:0,sd:(q.x*73856093^q.y*19349663)>>>0});for(const k of K){solid[k]=7;wallH[k]=h;colAt[k]=n}}}
+  L1C.push({x:q.x,y:q.y,s,h,st:q.st,r,ew:side(-1)?-1:side(1)?1:0,sd:(q.x*73856093^q.y*19349663)>>>0});for(const k of K){solid[k]=7;wallH[k]=h;colAt[k]=n}}}
 /* what hangs on the walls: placed by hand, before a dressed room's own dressing fills what is left (placeDecor) */
 function inDecor(){for(const q of L1.inn.things){const D=INK[q.k];if(!D||!D.wall||/hearth/.test(q.k))continue;if(!inWallOk(q)){inOff(q);continue}const h=wallH[q.x+q.y*W],r=cellOf[q.x+(q.y+1)*W],v=q.d||0,w=D.w;if(D.mh&&h<D.mh){inOff({...q,low:1});continue}let ok=true;for(let a=0;a<w;a++)if(decoOf[q.x+a+q.y*W]>=0||doorMask[q.x+a+q.y*W])ok=false;if(!ok){inOff(q);continue}
     const d={kind:q.k,x:q.x,y:q.y,w,h,rot:0,cl:IN_CLOTH[q.k==='banner'?v:0],wing:'center',v,lit:false,room:r,big:false};

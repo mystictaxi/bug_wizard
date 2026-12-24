@@ -14,7 +14,7 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
     for(const hh of hearths)for(let b=1;b<=2;b++)for(let a=0;a<(hh.wide||2);a++)setc(hh.tx+a,hh.ty+b);
     for(const[px,py]of keep)for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)setc(Math.floor(px)+a,Math.floor(py)+b);
     for(const q of(CARTM?NEST_KEEP:[])){for(let y=q.y-3;y<=q.y1+1;y++)for(let x=Math.floor(q.x-q.hw)-1;x<=q.x+q.hw+1;x++)setc(x,y)}
-    const STY=r=>r.id==='yard'?'cobble':r.wing==='guard'?'masonry':r.kind==='hall'?'pilaster':r.id==='great'?'fluted':r.id==='hub'?'pier':r.wing==='chapel'?'clustered':r.wing==='kitchen'||r.wing==='household'?'timber':'pier';
+    const STY=r=>r.kind==='hall'?'pilaster':r.id==='great'||r.wing==='chapel'?'fluted':'pier';
     const fits=(x,y,s,h,ri)=>{for(let b=-1;b<=s;b++)for(let a=-1;a<=s;a++){const xx=x+a,yy=y+b;if(xx<1||yy<1||xx>=W-1||yy>=H-1)return false;const k=xx+yy*W,v=solid[k];
         if(a>=0&&b>=0&&a<s&&b<s){if(v||room[k]!==ri||lvl[k]||stair[k]||dc[k])return false}else if(!(v===1||v===12||(!v&&!lvl[k]&&!stair[k])))return false}
       for(const o of L1C){if(Math.max(o.x-(x+s),x-(o.x+o.s))>=1)continue;if(Math.max(o.y-(y+s),y-(o.y+o.s))<1)return false;const lo=o.y>y?o:{y,s,h},hi=o.y>y?{y,s}:o;if(lo.y+lo.s-(hi.y+hi.s)<lo.h+1)return false}
@@ -75,9 +75,9 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
   // ruin: now and then a column has snapped, leaving a stump with a jagged break and its drums lying beside it
   // the fallen part is a section of that same column (its own diameter), lying beside the stump on real floor with a clear tile round it; it's solid.
   // No room for it: the stump gets a scatter of chips instead (never a little column piece beside a big one)
-  const SUPWD={fluted:.62,clustered:.72,cobble:.72,pilaster:.8,timber:.46,masonry:.74,pier:.74};
+  const SUPWD={fluted:.62,pilaster:.8,pier:.74};
   for(let n=0;n<L1C.length;n++){const S=L1C[n];if(!S.fallMe&&Math.random()>BROKEN_COLS)continue;if(!S.fallMe)S.hv=Math.min(S.h-1,Math.max(S.s+.7,S.h*(.2+Math.random()*.3)));S.rub=[];
-    const D=S.s>1?S.s*(S.st==='timber'?.8:S.st==='pilaster'?.6:.88):SUPWD[S.st]||.7,len=Math.min(S.h-S.hv,D*(.7+Math.random()*.6)),horiz=Math.random()<.6,
+    const D=S.s>1?S.s*(S.st==='pilaster'?.6:.88):SUPWD[S.st]||.7,len=Math.min(S.h-S.hv,D*(.7+Math.random()*.6)),horiz=Math.random()<.6,
       fw=Math.max(1,Math.ceil(horiz?len:D)),fh=Math.max(1,Math.ceil(horiz?D*.8:len)),ri=room[S.x+S.y*W];
     const ok=(x,y)=>{for(let b=-1;b<=fh;b++)for(let a=-1;a<=fw;a++){const xx=x+a,yy=y+b;if(xx<1||yy<1||xx>=W-1||yy>=H-1)return false;const k=xx+yy*W,v=solid[k];
         if(a>=0&&b>=0&&a<fw&&b<fh){if(v||room[k]!==ri||lvl[k]||stair[k]||dc[k])return false}else if(!(v===1||v===12||(!v&&!lvl[k]&&!stair[k])))return false}for(let a=0;a<fw;a++)for(let b=1;b<=9;b++){const k=x+a+(y+fh-1+b)*W;if(k>=N)break;const v=solid[k],hh=dhH[k]||((v===1||v===6||v===8||v===10)?wallH[k]||4:0);if(hh&&hh+.6>=b)return false}return true};

@@ -69,12 +69,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `hearth` | hearth | Fireplace | `props/hearths.js` | `hearth` |
 | `hearth_kitchen` | hearth | Walk-in hearth (kitchen) | `props/hearths.js` | `hearth_kitchen` |
 | `column_fluted` | column fluted | Column (fluted) | `props/columns.js` | `column_fluted`, `col_gallery` |
-| `column_clustered` | column clustered | Column (clustered) | `props/columns.js` | `column_clustered` |
 | `column_pier` | column pier | Column (pier) | `props/columns.js` | `column_pier` |
 | `column_pilaster` | column pilaster | Column (pilaster) | `props/columns.js` | `column_pilaster`, `col_wall`, `col_side` |
-| `column_masonry` | column masonry | Column (masonry) | `props/columns.js` | `column_masonry` |
-| `column_timber` | column timber | Column (timber post) | `props/columns.js` | `column_timber` |
-| `column_cobble` | column cobble | Column (cobble) | `props/columns.js` | `column_cobble` |
 | `building` | terrain | Building (map editor kit) | `outdoors/painted-buildings.js` | `building` |
 | `boulder` | prop | Boulder | `outdoors/garden-art.js` | `boulder` |
 | `bush` | prop | Bush | `outdoors/garden-art.js` | — |
@@ -287,7 +283,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `world/world-keep.js` | 24 | WK, WK_SKIP, wkScan, wkDiff, wkKey, wkSave, wkLoad, wkForce, wkPrebuild, wkReset |
 | `world/ladders.js` | 98 | LAD, LADS, ladReset, ladFade, ladFoot, ladHatch, LAD_SAY, ladTarget, ladGo, ladPin, ladDone, ladJet, ladTick, ladLights, ladPal, ladArt, ladDraw, ladFlames, LADP, ladLit, ladHatchArt, ladHatchDraw, ladHole, ladQueue, ladNes |
 | `props/furniture/stair_steps.js` | 15 | STEP, stairArt, stairQueue |
-| `world/interior.js` | 151 | INM, IN_WALLS, INK, IN_CLOTH, inOf, inRects, IN_FLIGHT, inTables, inCompile, inRoomAt, inWallOk, inHearths, inStep, inStairs, inThings, inCols, inDecor, inDressed, IN_COLD, candHeat, altarHeat, inWater, inCobwebs, inHs, inWoodF, inFloor, inWallWear, INST, stairTick, stairGo, stairPin, stairArrive, inNewDoc, inDemo, inCheck |
+| `world/interior.js` | 153 | INM, IN_WALLS, INK, IN_CLOTH, inOf, inRects, IN_FLIGHT, inTables, inCompile, inRoomAt, inWallOk, inHearths, inStep, inStairs, inThings, inColK, inCols, inDecor, inDressed, IN_COLD, candHeat, altarHeat, inWater, inCobwebs, inHs, inWoodF, inFloor, inWallWear, INST, stairTick, stairGo, stairPin, stairArrive, inNewDoc, inDemo, inCheck |
 | `world/interior-furnish.js` | 47 | IN_USE, IN_FIRES, inFurnish |
 | `world/crumble.js` | 77 | CRUM, CRUMS, crumReset, crumAdd, crumBomb, crumBreak, crumH, crumTell, crumGrit, crumFace, crumHeapArt, crumHeapDraw, crumFootDraw, crumBitsDraw, crumQueue |
 | `props/furniture/fountain.js` | 26 | — |
@@ -321,7 +317,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `fx/forest-mist.js` | 119 | FMIST, fmOn, msForest, gMistPoison, MM, msMask, MS_N, msCache, msDen, msBank, fmGL, fmTiltOn, fmGeo, fmProg, fmLight, fmTiltDraw, fmEdge, msGround, msHook, msErase, msFlush |
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
 | `props/bones.js` | 67 | BSPR, SKM, skmCode, boneSpr, drawBones, boneSprite |
-| `props/columns.js` | 204 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
+| `props/columns.js` | 190 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
 | `outdoors/painted.js` | 140 | PM_CH, PM, pmDecode, pmEncode, PM_RL, pmRle, pmUnrle, pmSamples, pmField, pmF, pmN, pmLayout, PM_WE, wallPush, pmGrass, pmTreeN, pmTreeOk, PM_WATER, pmPonds, pmWallBare, pmShoreClear, pmDeepField, deepAt, deepPush, pmDeep, pmWaterEdge, pmPondRim, pmStreams, pmStreamCut, PMW, pmWall, pmCanopy, pmPush, PM_TK, PM_ROCKS, pmTreeLook, pmTreeOf, pmTrunk, pmEdits |
 | `outdoors/painted-ground.js` | 49 | PMG, PMG_B, PMG_IMG, pmImg, PMG_BI, pmTexSrc, pmTexBake, pmGroundCells, pmGroundDraw, pmSheetDraw, pmFloorDraw |
 | `outdoors/painted-pieces.js` | 55 | PC_PLANT, pcFind, PC_C, pcCanvas, pcCells, pcPlace, pcDrawAt, pcDraw, pcBox, pcWide, pcFillSwap, PC_LIGHT, pcLights, pcLightDraw, PC_PL, pmPlants |

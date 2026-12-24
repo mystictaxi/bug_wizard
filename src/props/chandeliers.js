@@ -12,7 +12,7 @@ function chandInit(){if(NESA)return[];/* nes: no chandeliers for now (owner, Dec
         const fx=x-dir;if(solid[fx+iy*W]||lvl[fx+iy*W])continue;// the player has to be able to stand at the knot
         const ci=colAt?colAt[x+iy*W]:-1;let best0hz=0;let bx=dir<0?x+1.15:x-.15;
         // on a column the knot sits right against the drawn shaft, not the edge of its footprint
-        if(ci>=0){const S=L1C[ci],ss=S.s,st=S.st,round=st==='fluted'||st==='clustered'||st==='cobble',f=S.half==='w'||S.half==='e'?HALF_D:ss>1?ss*(st==='timber'?.8:st==='pilaster'?.6:round?.88:.9):round?Math.min(.62,SUPW[st]):SUPW[st]||.7;bx=S.x+ss/2-dir*(f/2+.04);best0hz=S.h-.4}
+        if(ci>=0){const S=L1C[ci],ss=S.s,st=S.st,round=st==='fluted',f=S.half==='w'||S.half==='e'?HALF_D:ss>1?ss*(st==='pilaster'?.6:round?.88:.9):round?Math.min(.62,SUPW[st]):SUPW[st]||.7;bx=S.x+ss/2-dir*(f/2+.04);best0hz=S.h-.4}
         const L=Math.abs(cx-bx);if(L<2||L>11)continue;const sc=Math.abs(iy+.5-cy)+L*.15;if(sc<bs){bs=sc;best={x:cx,y:iy+.5,bx,by:iy+.5};if(best0hz)best.hz=Math.max(4.9,best0hz)}}}
     if(!best)continue;const lit=chandLit();
     out.push({...best,anchor:-1,state:'up',heat:0,t:0,z:3.4,vz:0,sw:Math.random()*6,lit,litF:lit.filter(Boolean).length/14})}
