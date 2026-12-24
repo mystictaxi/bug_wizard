@@ -92,7 +92,7 @@ function drgGrid(v,q,neck){const k=v+'|'+(neck?q.nk:q.bk);let G=DRG.g.get(k);if(
 function drgStance(o,mir){const s=mir?-1:1,q={fr:0,wing:'fold',tail:'',sd:0,neck:'idle',aim:0,sw:0,dead:0,...o};q.sd*=s;q.aim*=s;q.sw*=s;q.bk=[q.fr,q.wing,q.tail,q.tail?q.sd:0,q.dead].join();q.nk=['n',q.wing,q.dead,q.neck,q.aim,q.sw].join();return q}
 /* the two pictures, each [canvas, across and down to the ground under its middle] */
 function drgArt(v,mir,o,L){const q=drgStance(o,mir),lk='|'+mir+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(L.sw?'|'+L.sw.k:'')+SHB.on;return[0,1].map(n=>{const G=drgGrid(v,q,n),k=v+'|'+(n?q.nk:q.bk)+lk;let c=DRG.c.get(k);
-  if(!c){c=pmLit(G,monRamp(DRG_RAMP,L.sw),L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:G.x,band:24,off:Math.round(62*DRG.SC)/* only its far end in shade */},{E:EYE_RED},null,mir);drgCap(DRG.c,120);DRG.c.set(k,c)}return[c,mir?G.W-1-G.x:G.x,G.y]})}
+  if(!c){c=pmLit(G,monRamp(DRG_RAMP,L.sw),L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:0,off:1e4}/* its shade is painted on: so long a thing gets no dark half */,{E:EYE_RED},null,mir);drgCap(DRG.c,120);DRG.c.set(k,c)}return[c,mir?G.W-1-G.x:G.x,G.y]})}
 /* how far it reaches from its middle, art px: [to the sides, up, down] */
 function drgBox(v,o,mir){const q=drgStance(o,mir),B=[drgGrid(v,q,0),drgGrid(v,q,1)];return[Math.max(...B.map(G=>Math.max(G.x,G.W-G.x))),Math.max(...B.map(G=>G.y)),Math.max(...B.map(G=>G.H-G.y))]}
 /* both as one, for the arena's panel */
@@ -159,7 +159,7 @@ function dragonShove(a,v){P.vx=Math.cos(a)*v;P.vy=Math.sin(a)*v;P.stagger=.35;P.
 function dragonPick(e,d,dif,to){const f=Math.abs(dif),L=[];e.aT=0;if(f>1.75){if(d<DRG.TAIL-.4)L.push('twind')}else if(f<1.15){if(d<DRG.REACH)L.push('bwind','bwind');if(d<9.5&&d>2.6)L.push('pwind')}if(d<3.6&&f<2)L.push('gwind');
   const Q=L.filter(k=>k!==e.was);const k=(Q.length?Q:L)[Math.floor(Math.random()*(Q.length||L.length))];if(!k)return;e.was=k;e.sd=dif>0?1:-1;to(k);if(k==='bwind')sfx('hgroan')}
 // ---- the studio's: turned to him, the chosen action looped
-function dragonPin(e,ca,sa){const S=STUDIO,a=S.anim||'idle';e.x=S.cx;e.y=S.cy;e.h=Math.atan2(sa,ca);e.hp=e.max;e.near=0;e.sd=1;if(S.pause)return;const T=e.k=((e.sk0=(e.sk0===undefined?0:e.sk0)+S.dt)%2.6);e.mv=0;
+function dragonPin(e,ca,sa){const S=STUDIO,a=S.anim||'idle';e.x=S.cx;e.y=S.cy;e.h=Math.atan2(sa,ca);e.hp=e.max;e.near=0;e.sd=1;{/* he stands off its shoulder, so both are on the screen whichever way it faces */const h=e.h+.8;P.x=S.cx+Math.cos(h)*5.4;P.y=S.cy+Math.sin(h)*5.4}if(S.pause)return;const T=e.k=((e.sk0=(e.sk0===undefined?0:e.sk0)+S.dt)%2.6);e.mv=0;
   if((e.nT-=S.dt)<=0){e.nT=.16;e.nN=(e.nN||0)+1;e.sw=[0,1,1,0,-1,-1][Math.floor(e.nN/2)%6];const w=[0,1,2,1,0,-1,-2,-1][Math.floor(e.nN/8)%8];e.aim=a==='idle'?w:0}
   const by=(L)=>{let q=T;for(const[s,l]of L){if(q<l){e.k=q;return s}q-=l}e.k=0;return'walk'};
   e.st=a==='bite'?by([['bwind',.7],['bite',.8]]):a==='breath'?by([['pwind',.8],['breath',1.2]]):a==='wings'?by([['gwind',.5],['gust',.9]]):a==='tail'?by([['twind',.6],['whip',.5]]):a==='die'?'die':'walk';if(a==='die')e.k=0;if(a==='walk'){e.mv=1;e.fr=(e.fr||0)+S.dt*4}}
