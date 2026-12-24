@@ -161,7 +161,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   for(const d of doors)if(d.wd&&d.horiz){const w=wdPlace(d.x,d.y,d.w,{locked:d.wd==='locked',sw:-1,pal:d.wd==='iron'?'iron':d.pal});w.to=d.to;if(d.iron)w.iron=1;if(d.wd==='iron'){/* bound in iron: won't burn, barred on its north side */w.iron=1;w.bar=-1;w.out=[d.x+d.w/2,d.y-.55]}}/* wooden doors hung in the arches: they swing north, into the room beyond */
   if(CRM)cryptWalls();placeDecor(L1R);cryptDecorMirror();if(APM)for(const d of decor)d.lift=3;/* the ground floor is up the front steps: its windows sit higher */
   mkGhost();
-  dripSpots=[];fallers=[];splashes=[];for(let q=0,tr=0;q<32&&tr<3000;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;if(solid[k]||pit[k]||lvl[k]||stair[k])continue;dripSpots.push({x:x+.2+Math.random()*.6,y:y+.2+Math.random()*.6,t:Math.random()*6,per:rnd(6,16),wet:0});q++}
+  dripSpots=[];fallers=[];splashes=[];/* none scattered indoors: an interior's rooms start empty (32 packed into a room or two read as a floor crawling with bugs) */for(let q=0,tr=0;q<32&&!INM&&tr<3000;tr++){const x=1+Math.floor(Math.random()*(W-2)),y=1+Math.floor(Math.random()*(H-2)),k=x+y*W;if(solid[k]||pit[k]||lvl[k]||stair[k])continue;dripSpots.push({x:x+.2+Math.random()*.6,y:y+.2+Math.random()*.6,t:Math.random()*6,per:rnd(6,16),wet:0});q++}
   if(gard)gardenDrips();
   // gargoyles that drip: water from the mouth, falling from its height a little out from the wall, wetting the floor under it
   for(const d of decor)if(d.kind==='gargoyle'&&d.drip)dripSpots.push({x:d.x+d.mx/16,y:d.y+1.4,z:d.mz/16-.4,t:Math.random()*8,per:rnd(4,11),wet:0,garg:d});
