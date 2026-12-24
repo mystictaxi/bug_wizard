@@ -5,7 +5,7 @@
 // (the editor's Objects: Stump, Low rock; paint.edits.add {k:'s', x, y, v}).
 //   v     the looks: [stump or not, seed]    cut  a stump's height, art px     gap  tiles between two     path  how near the trail one stands (tiles)
 //   start the first is within this far of where he comes in      per  floor tiles for each one
-const SEATS={v:[[1,5],[1,12],[0,77],[0,23]],cut:9,gap:20,path:[2,5],start:26,per:900};
+const SEATS={v:[[1,5],[1,12],[0,77],[0,23]],cut:12,gap:20,path:[2,5],start:26,per:900};
 function seatOf(x,y,v,o){const[st,sd]=SEATS.v[v%SEATS.v.length];return Object.assign({x,y,w:st?2:3,d:2,seat:1,sv:v%SEATS.v.length,sd},st?{stump:1}:{type:'seat'},o)}
 function seatPut(G,R){for(let b=-1;b<=R.d+1;b++)for(let a=-1;a<=R.w;a++){const k=R.x+a+(R.y+b)*W;if(k<0||k>=N)continue;const on=a>=0&&a<R.w&&b>=0&&b<R.d;if(on)solid[k]=11;if(G.grass[k])G.grass[k]=on?0:1;if(G.weed)G.weed[k]=0}/* short turf round it, or the tall grass buries it */G.rocks.push(R);return R}
 function seatLists(G){const L=G.rocks.filter(R=>R.seat);G.sitStumps=L.filter(R=>R.stump);G.sitRocks=L.filter(R=>!R.stump)}

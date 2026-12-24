@@ -5,7 +5,7 @@
 // What he can sit on: the stumps and low rocks outdoors (src/outdoors/seats.js) and any chair on its legs that isn't turned away from us.
 //   rate  bar per second while he smokes     near  tiles from its edge     hurt  times the harm     puff  s between two puffs     out  s of a puff spent breathing out
 //   up    how high his boots hang over the floor at its front, art px, sat on: a stump, a rock, a chair (its own top row's height, wizPlayer)
-const PIPE={rate:9,near:.95,hurt:2,puff:2.6,out:1,up:{stump:9,rock:12,chair:13}};
+const PIPE={rate:9,near:.95,hurt:2,puff:2.6,out:1,up:{stump:13,rock:12,chair:13}};
 piece('wizard_pipe',{kind:'char',label:'Wizard smoking his pipe',studio:['wizard_pipe'],asPlayer:1,play:'wizard',anims:[['idle','Smoking']],drawnBy:'wizPlayer (src/player/wizard.js), art/wiz-pipe.png'});
 /* the sheet: one row (facing us), pipe at his mouth and breathing out, with the torch stood by him; then the same two without it */
 const WZ_PIPE=sprSheet(/*@PNG art/wiz-pipe.png@*/,WZ_W,WZ_H,1,4,WZ_KEY,()=>WZ.c.clear());
