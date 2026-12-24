@@ -199,7 +199,7 @@ function pieceArt(){FURN_ART=[];COVER_ART=[];WALL_ART={};DOOR_ART={};
 //   bestiary:{after,name,blurb,notes}  its Bestiary page (after: the kind it follows)
 // The bot still needs its threats() entry (bot/bot.js). Existing creatures move onto these hooks as they are touched.
 // creature stats (data/creatures.json): each creature's knobs start from its section there, CR.<section>
-const CR={"mites":{"TERR":6,"mite":{"sp":[1.5,2.8],"hp":1,"r":0.2},"big":{"sp":[1.1,1.5],"hp":2.5,"r":0.3},"ram":{"sp":[1.5,1.9],"hp":5,"r":0.3},"sticky":{"sp":[1,1.5],"hp":2,"r":0.26},"helm":{"sp":[1.3,1.6],"hp":7,"r":0.32},"acid":{"sp":[2,2.5],"hp":1.5},"moth":{"sp":[2.3,2.9],"hp":1,"r":0.2},"flea":{"sp":[1.2,1.6],"hp":0.35,"r":0.1},"slug":{"sp":[0.8,1.1],"hp":4,"r":0.3},"milli":{"sp":[1.6,2.1],"hp":4,"r":0.12},"body":{"slick":0.6,"acid":0.6,"big":0.6,"helm":0.55,"ram":0.55,"sticky":0.37,"slug":0.37,"pill":0.32,"ghop":0.35,"flea":0.25,"milli":0.25,"moth":0.2}},"salamander":{"TERR":7,"SC":0.7,"HP":90,"V":2.7,"FLEE":2.9,"TURN":2.6,"WAKE":6,"BITE":1.4,"WHIP":2},"dragon":{"SC":1.15,"HP":400,"R":1.3,"V":2,"TURN":0.95,"BEAT":1.7,"WAKE":13,"NEAR":5.2,"REACH":7.4,"CLOSE":5.2,"JAW":1.1,"DMG":2,"LOW":44,"FACE":2,"BWIND":0.7,"DOWN":0.95,"PWIND":0.9,"BREATH":1.4,"PUFF":0.1,"PV":7,"SWEEP":0.6,"TWIND":0.6,"TAIL":7,"GWIND":0.5,"GUST":6,"REC":0.5,"REST":[0.8,1.6],"DIE":1.6},"dragonfly":{"HP":1.5,"Z":13,"AGGRO":6.5,"LEASH":12,"DIVE":12,"REACH":0.62,"AIM":0.38,"MAX_AT":2},"great_dragonfly":{"SMASH":1.3,"HP":260,"AIR":0.25,"BOMB":6,"R":0.95,"RUN":9,"RHIGH":300,"RFOL":7,"RSEEK":1,"RLOCK":0.75,"DROP":0.28,"STABZ":150,"SR":1.2,"STUCK":0.4,"CLIMB":0.5,"LAPR":11,"LAPV":1.4,"LAPT":3.5,"FLY":6.5,"SEE":30,"STAB":0.28,"SWIND":0.8,"GWIND":0.5,"GUST":0.7,"GPUSH":4.6,"BWIND":0.45,"BITE":0.3,"TWIND":0.6,"WHIP":0.35,"SINK":1.6,"CALL":[0.6666666666666666,0.3333333333333333],"CALLN":8,"RAILT":[0.9,1.6],"DART":26,"DARC":26,"SWARM":6},"grasshopper":{"SHARE":0.12,"KID":1,"SMALL_SC":0.6,"HP":2,"R":0.2,"WALK":0.55,"CROUCH":0.13,"LEAP":[3,4.5],"AIR":0.42,"HIGH":0.85,"SMALL":[1,1.8],"SAIR":0.28,"SHIGH":0.4,"REST":[1.5,4.5],"SCARE":2},"forest_centipede":{"TERR":10,"N":5,"LIFT":0.22,"TURN":1.8,"BODY":0.6,"HEAD":0.6,"JAW":[0.55,0.4],"HEAR":16,"SC":3,"ART":1.5,"HP":60,"BOMB":40,"FLAME":0.25,"SP":1.35,"HUNT":1.9,"SEE":8,"LOSE":20,"REACH":2,"WIND":0.45,"STRIKE":0.22,"LUNGE":9.5,"BITE":2,"CD":1.6,"BACK":0.7,"START":24,"GAP":30},"eye_bat":{"HP":3,"PERCH":38,"WAKE":1.6,"HOME":14,"SC":1,"BIG":1.3,"Z":12},"wander":{"ways":{"walker":["some","slow","short"],"snake":["some","slow","long"],"bug":["some","quick","short"],"flyer":["some","quick","dart"],"crawler":["always","quick","long"],"lurker":["still","slow","short"]},"kinds":{"milli":"crawler","gmilli":"crawler","slug":"crawler","dfly":"flyer","sala":"lurker","dragon":"walker"}}};
+const CR={"mites":{"TERR":6,"mite":{"sp":[1.5,2.8],"hp":1,"r":0.2},"big":{"sp":[1.1,1.5],"hp":2.5,"r":0.3},"ram":{"sp":[1.5,1.9],"hp":5,"r":0.3},"sticky":{"sp":[1,1.5],"hp":2,"r":0.26},"helm":{"sp":[1.3,1.6],"hp":7,"r":0.32},"acid":{"sp":[2,2.5],"hp":1.5},"moth":{"sp":[2.3,2.9],"hp":1,"r":0.2},"flea":{"sp":[1.2,1.6],"hp":0.35,"r":0.1},"slug":{"sp":[0.8,1.1],"hp":4,"r":0.3},"milli":{"sp":[1.6,2.1],"hp":4,"r":0.12},"body":{"slick":0.6,"acid":0.6,"big":0.6,"helm":0.55,"ram":0.55,"sticky":0.37,"slug":0.37,"pill":0.32,"ghop":0.35,"flea":0.25,"milli":0.25,"moth":0.2}},"salamander":{"TERR":7,"SC":0.7,"HP":90,"V":2.7,"FLEE":2.9,"TURN":2.6,"WAKE":6,"BITE":1.4,"WHIP":2},"dragon":{"SC":1.15,"HP":400,"R":1.3,"V":2,"TURN":0.95,"BEAT":1.7,"WAKE":13,"NEAR":7,"REACH":9.2,"CLOSE":6.6,"JAW":1.1,"DMG":2,"LOW":44,"FACE":2,"BWIND":0.2,"DOWN":0.95,"PWIND":1.1,"BREATH":2.2,"FIRE_R":5.5,"FIRE_V":13,"FIRE_W":2.1,"BURN":2,"FAR":12.5,"TWIND":0.14,"TAIL":8.5,"GWIND":0.65,"GUST":7,"GUSTS":0.9,"BEATS":7,"BLOW":17,"FLY":[14,20],"LIFT":0.8,"CLIMB":0.8,"HIGH":330,"GLIDE":13,"RUN":9,"PASSES":2,"LINE":0.75,"PASS":12,"DROP":5,"SEEK":7.5,"LOCK":0.75,"SLAM":0.22,"STOMP":2.6,"CRUSH":4,"LAND":1.7,"REC":0.5,"REST":[0.8,1.6],"DIE":1.6},"dragonfly":{"HP":1.5,"Z":13,"AGGRO":6.5,"LEASH":12,"DIVE":12,"REACH":0.62,"AIM":0.38,"MAX_AT":2},"great_dragonfly":{"SMASH":1.3,"HP":260,"AIR":0.25,"BOMB":6,"R":0.95,"RUN":9,"RHIGH":300,"RFOL":7,"RSEEK":1,"RLOCK":0.75,"DROP":0.28,"STABZ":150,"SR":1.2,"STUCK":0.4,"CLIMB":0.5,"LAPR":11,"LAPV":1.4,"LAPT":3.5,"FLY":6.5,"SEE":30,"STAB":0.28,"SWIND":0.8,"GWIND":0.5,"GUST":0.7,"GPUSH":4.6,"BWIND":0.45,"BITE":0.3,"TWIND":0.6,"WHIP":0.35,"SINK":1.6,"CALL":[0.6666666666666666,0.3333333333333333],"CALLN":8,"RAILT":[0.9,1.6],"DART":26,"DARC":26,"SWARM":6},"grasshopper":{"SHARE":0.12,"KID":1,"SMALL_SC":0.6,"HP":2,"R":0.2,"WALK":0.55,"CROUCH":0.13,"LEAP":[3,4.5],"AIR":0.42,"HIGH":0.85,"SMALL":[1,1.8],"SAIR":0.28,"SHIGH":0.4,"REST":[1.5,4.5],"SCARE":2},"forest_centipede":{"TERR":10,"N":5,"LIFT":0.22,"TURN":1.8,"BODY":0.6,"HEAD":0.6,"JAW":[0.55,0.4],"HEAR":16,"SC":3,"ART":1.5,"HP":60,"BOMB":40,"FLAME":0.25,"SP":1.35,"HUNT":1.9,"SEE":8,"LOSE":20,"REACH":2,"WIND":0.45,"STRIKE":0.22,"LUNGE":9.5,"BITE":2,"CD":1.6,"BACK":0.7,"START":24,"GAP":30},"eye_bat":{"HP":3,"PERCH":38,"WAKE":1.6,"HOME":14,"SC":1,"BIG":1.3,"Z":12},"wander":{"ways":{"walker":["some","slow","short"],"snake":["some","slow","long"],"bug":["some","quick","short"],"flyer":["some","quick","dart"],"crawler":["always","quick","long"],"lurker":["still","slow","short"]},"kinds":{"milli":"crawler","gmilli":"crawler","slug":"crawler","dfly":"flyer","sala":"lurker","dragon":"walker"}}};
 let CRK=null;/* kind (m.kind / e.kind) -> piece */
 function kindP(k){if(!CRK){CRK={};for(const p of Object.values(PIECES))if(p.bug&&!CRK[p.bug])CRK[p.bug]=p}return CRK[k]}
 let STP=null;/* studio subject -> the first piece that lists it */
@@ -212,11 +212,11 @@ function bogFoes(){const o=[];for(const p of crOrd())if(p.foe)for(const e of p.f
 function bogFoeLive(e){return!e.pin&&!e.studio&&foeP(e).live(e)}/* one held for a picture is left alone */
 function bogFoeAt(e){return foeP(e).at(e)}
 function hurtBogFoe(e,d,bomb){const was=bogFoeLive(e);if(e.harmless===2)e.harmless=0/* calm till hurt */;foeP(e).hurt(e,d,bomb);foeKillCheck(e,was)}
-/* calm (till it's hurt) or harmless: he never goes for one by himself (auto-aim, auto-swing, the bot); his own aim still hits it */function leftBe(e){return!!(e.calm||e.harmless)}
+/* calm (till it's hurt) or harmless: he never goes for one by himself (auto-aim, auto-swing, the bot); his own aim still hits it */function leftBe(e){return!!(e.calm||e.harmless||e.high)}/* e.high: up out of reach, only its shadow left */
 function bogFoeR(e){return foeP(e).r(e)}
 /* a blow of any kind on one: test(x, y, r) says whether it reaches a spot (or how hard: a number). One with a weak spot (foe.weak(e) -> [x, y, r,
    how many times the damage]) is tried there first. What test gave back, or 0 for a miss */
-function bogFoeStrike(e,D,test){const w=foeP(e).weak&&foeP(e).weak(e),k=w&&test(w[0],w[1],w[2]);if(k){if(!(t-(e.wkT||-9)<.2)){e.wkT=t;burst(w[0],w[1],7,'#b01830',3.2);sfx('squish')}hurtBogFoe(e,D*w[3]*k);return k}
+function bogFoeStrike(e,D,test){if(e.high)return 0;const w=foeP(e).weak&&foeP(e).weak(e),k=w&&test(w[0],w[1],w[2]);if(k){if(!(t-(e.wkT||-9)<.2)){e.wkT=t;burst(w[0],w[1],7,'#b01830',3.2);sfx('squish')}hurtBogFoe(e,D*w[3]*k);return k}
   const[x,y]=bogFoeAt(e);let q=test(x,y,bogFoeR(e));const B=!q&&foeP(e).body;if(B)for(const[bx,by,br]of B(e))if(q=test(bx,by,Math.max(br,.3)))break;/* anywhere along a long one */
   if(q)hurtBogFoe(e,D*q);return q||0}
 function foesPlace(map){for(const p of crOrd())if(p.place&&p.place[map])p.place[map]()}
@@ -229,7 +229,7 @@ const CR_LAY={lay:1};
 function bogFoeJet(j){
   for(const e of bogFoes()){if(!bogFoeLive(e))continue;bogFoeStrike(e,.25,(x,y,r)=>{if(Math.hypot(x-j.x,y-j.y)>=r+.2)return 0;e._fh=t;const s=foeP(e).splash;if(s){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*s[0],y+Math.sin(a)*s[1],s[2],s[3])}return 1})}}
 /* a bomb: 12, as it is for the ghouls; a dragonfly in the blast is gone */
-function bogFoeBomb(tx,ty){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,12,1)}}
+function bogFoeBomb(tx,ty){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLive(e)&&!e.high){const[x,y]=[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,12,1)}}
 // Territories: every roaming enemy has a home (where it was placed) and a radius from its stats (TERR, data/creatures.json).
 // It wanders inside it, bending back as it nears the edge, and chases you only while you're inside it (plus TERR_PAD tiles):
 // once you're past its border it gives up and goes home. Spaced homes keep a fight to the one whose ground you're on.
@@ -2077,20 +2077,20 @@ function fjN(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*x
 // The flame in flight rides with the nozzle: whatever the player moved since last frame, airborne stream and jets move too, so walking with (or against)
 // the aim never stretches or shortens the reach. Big jumps (respawn, map change) aren't carried.
 function nozCarry(o){const dx=P.x-(o.lx??P.x),dy=P.y-(o.ly??P.y);o.lx=P.x;o.ly=P.y;return Math.abs(dx)+Math.abs(dy)>1.5?[0,0]:[dx,dy]}
-function fjReset(){FJ.P=[];FJ.W=[];FJ.pud=[];FJ.sc=[];FJ.sp=[];FJ.sm=[];FJ.acc=FJ.sacc=FJ.on=0;FJ.tip=null;FJ.empty=true;FJ.key=-1;FJ.ba=null;FJ.bt=[]}
-function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm=.85+((P.fW||P.flame)-1)*.06,T=.3,WZB=WIZ()&&P._wizB/* the wizard: the fire leaves his torch's ball (kept in tiles, so no view can move it) */,WS=!WZB&&WORBP&&P._pilot,z0=WZB?Math.max(FJ_Z0,WZB.h):WS?Math.max(FJ_Z0,(Y(P.y)+FJ_FOOT*TS-P._pilot[1])/TS):FJ_Z0,vz0=2/16,gz=-2*FJ_RISE/(T*T)/* hot flame rises: it leaves near level and lifts as it goes */,a=P.aim,ca=Math.cos(a),sa=Math.sin(a),nx=WZB?WZB.x:WS?P.x+(P._pilot[0]-X(P.x))/TS:P.x+ca*13/16,ny=WZB||WS?P.y+sa*.15:P.y+sa*11/16/* Worb: the fire leaves the orb at the top of his staff */,Pp=FJ.P,Wp=FJ.W;
-  {const[cx,cy]=nozCarry(FJ);if(cx||cy)for(const p of Pp)if(p.land<0){p.x+=cx;p.y+=cy}}
-  FJ.on-=dt;const on=FJ.on>0;
+function fjReset(){FJ.P=[];FJ.W=[];FJ.pud=[];FJ.sc=[];FJ.sp=[];FJ.sm=[];FJ.acc=FJ.sacc=FJ.on=FJ.foeOn=0;foeJets=[];FJ.tip=null;FJ.empty=true;FJ.key=-1;FJ.ba=null;FJ.bt=[]}
+function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm0=.85+((P.fW||P.flame)-1)*.06,wm=wm0,T=.3,WZB=WIZ()&&P._wizB/* the wizard: the fire leaves his torch's ball (kept in tiles, so no view can move it) */,WS=!WZB&&WORBP&&P._pilot,z0=WZB?Math.max(FJ_Z0,WZB.h):WS?Math.max(FJ_Z0,(Y(P.y)+FJ_FOOT*TS-P._pilot[1])/TS):FJ_Z0,vz0=2/16,gz=-2*FJ_RISE/(T*T)/* hot flame rises: it leaves near level and lifts as it goes */,a=P.aim,ca=Math.cos(a),sa=Math.sin(a),nx=WZB?WZB.x:WS?P.x+(P._pilot[0]-X(P.x))/TS:P.x+ca*13/16,ny=WZB||WS?P.y+sa*.15:P.y+sa*11/16/* Worb: the fire leaves the orb at the top of his staff */,Pp=FJ.P,Wp=FJ.W;
+  {const[cx,cy]=nozCarry(FJ);if(cx||cy)for(const p of Pp)if(p.land<0&&!p.foe){p.x+=cx;p.y+=cy}}
+  FJ.on-=dt;FJ.foeOn=Math.max(0,(FJ.foeOn||0)-dt);const on=FJ.on>0;
   if(on){const whip=(fjN(7.7,t*4)-.5)*.4*ch;FJ.acc+=dt*240*(1+.4*MOD('fork'))*(1+.6*Math.min(1,MOD('back'))+.25*Math.max(0,MOD('back')-1))*Math.max(.6,1+ch*(fjN(5.1,t*6)-.4)*.9);
     if(FJ.tip&&Math.random()<dt*1.6*ch)for(let b=0;b<6;b++)Wp.push({x:FJ.tip.x+rnd(-5,5)/16,y:FJ.tip.y,h:FJ.tip.h+rnd(-3,3)/16,vx:rnd(-12,12)/16,vy:0,vh:rnd(25,55)/16,age:0,life:rnd(.22,.4),r0:rnd(1.6,2.6)*wm});
     while(FJ.acc>=1){FJ.acc--;const v=R/T*(1.04-(.34+.22*ch)*Math.random()**2),aa=a+whip+rnd(-.05,.05)*(1+1.5*ch)+(MOD('fork')?(()=>{const n=MOD('fork')+1,w=Math.min(.9,.3*MOD('fork'));FJ.fk=((FJ.fk||0)+1)%n;return-w+2*w*FJ.fk/(n-1)})():0)/* fork n: n+1 streams fanned out */+(MOD('back')&&(FJ.bk=!FJ.bk)?Math.PI+(MOD('back')>1?(FJ.bs=((FJ.bs||0)+1)%MOD('back'),(FJ.bs-(MOD('back')-1)/2)*.45):0):0)/* back jet n: n jets fanned behind */,bkj=Math.cos(aa-a)<0;Pp.push({x:bkj?P.x-ca*.4:nx,y:bkj?P.y-sa*.3:ny,z:z0,vz:vz0*(1+rnd(-.1,.1)*(1+2*ch)),vx:Math.cos(aa)*v,vy:Math.sin(aa)*v,age:0,d:0,id:Math.random()*100,o:0,land:-1,rl:.09,em:0})}}
   else FJ.acc=0;
-  for(const p of Pp){p.age+=dt;const k=Math.min(1.3,p.d/R);
-    if(p.land<0){const sp=Math.hypot(p.vx,p.vy);p.x+=p.vx*dt;p.y+=p.vy*dt;p.d+=sp*dt;p.vz-=gz*dt;p.z+=p.vz*dt;
+  for(const p of Pp){p.age+=dt;/* a creature's fire (fx/foe-flame.js) brings its own reach, width and time in the air */const fo=p.foe,k=Math.min(1.3,p.d/(fo?fo.R:R)),wm=fo?fo.wm:wm0;
+    if(p.land<0){const sp=Math.hypot(p.vx,p.vy);p.x+=p.vx*dt;p.y+=p.vy*dt;p.d+=sp*dt;if(fo){p.z=Math.max(fo.low,p.z+p.vz*dt)/* down from its mouth, then along the floor */}else{p.vz-=gz*dt;p.z+=p.vz*dt}
       if(skulls.length&&skullFlameHit(p)){/* the stream splashes on the great head instead of running on under it */p.dead=1;const kk=Math.min(1,k);for(let b=0;b<3;b++)Wp.push({x:p.x+rnd(-.3,.3),y:p.y,h:Math.max(.4,p.z)+rnd(0,6)/16,vx:rnd(-12,12)/16,vy:0,vh:rnd(20,40)/16,age:0,life:rnd(.22,.4),r0:(1.5+1.4*kk)*rnd(.85,1.2)*wm,hh:1.05});continue}
       if(isSolid(Math.floor(p.x),Math.floor(p.y))&&!(NB_SINK(Math.floor(p.x),Math.floor(p.y))&&(p.nin=(p.nin||0)+sp*dt)<NEST_SINK-.45*Math.abs(p.vy)/(sp||1))){/* the drawn stream runs into a nest's footprint as far as the hit does (NEST_SINK), so it reaches the heap */p.dead=1;{const tx=Math.floor(p.x),ty=Math.floor(p.y),hk=tx+ty*W,sv=solid[hk];if(sv===2||sv===3||sv===8||(furn&&furn[hk]&&sv!==1)){const sp=Math.hypot(p.vx,p.vy)||1,ux=p.vx/sp,uy=p.vy/sp,kk=Math.min(1,k);for(let b=0;b<4;b++){const sd=rnd(-1,1);Wp.push({x:Math.min(tx+1.1,Math.max(tx-.1,p.x-ux*.15)),y:ty+rnd(.45,.8),h:.35+rnd(0,5)/16,vx:(-uy*sd*rnd(14,32)-ux*rnd(-4,8))/16,vy:0,vh:rnd(20,40)/16,age:0,life:rnd(.26,.44),r0:(1.6+1.4*kk)*rnd(.85,1.2)*wm,hh:1.05})}if(Math.random()<.3)FJ.sp.push({x:p.x-ux*.2,y:ty+.7,h:.5,vx:(-uy*rnd(-14,14)-ux*rnd(2,10))/16,vy:0,vh:rnd(14,28)/16,age:0,life:rnd(.3,.6),nb:1});continue}}for(let b=0;b<2;b++)Wp.push({x:p.x-p.vx*dt,y:p.y-p.vy*dt,h:Math.max(0,p.z),vx:rnd(-4,4)/16,vy:0,vh:rnd(20,36)/16,age:0,life:rnd(.16,.3),r0:(1+1.3*Math.min(1,k))*wm});continue}
       p.em+=dt*40*(1+.6*ch)*Math.pow(Math.max(0,k-.3),1.3);while(p.em>=1){p.em--;Wp.push({x:p.x+rnd(-1.5,1.5)*(1+ch)/16,y:p.y,h:p.z+rnd(-1,1)/16,vx:p.vx*.3+rnd(-4,4)*(1+2*ch)/16,vy:p.vy*.3,vh:rnd(20,36)*(1+.5*ch)/16,age:0,life:rnd(.16,.3),r0:(1+1.3*Math.min(1,k))*rnd(.8,1.2)*(1+.1*ch)*wm})}
-      if(p.z<=0||p.age>=T){const gd=p.z<=0;if(gd)p.z=0;p.land=p.age;p.vx*=.3;p.vy*=.3;/* burns out at its reach, in the air */if(gd&&FJ_PUD&&!isSolid(Math.floor(p.x),Math.floor(p.y))&&!FJ.pud.some(q=>Math.abs(q.x-p.x)<3.5/16&&Math.abs(q.y-p.y)<2.5/16&&q.age<q.life*.6))FJ.pud.push({x:p.x,y:p.y,age:0,life:rnd(1,1.6),em:0})}}
+      if(p.z<=0||p.age>=(fo?fo.T:T)){const gd=p.z<=0;if(gd)p.z=0;p.land=p.age;p.vx*=.3;p.vy*=.3;/* burns out at its reach, in the air */if(gd&&FJ_PUD&&!isSolid(Math.floor(p.x),Math.floor(p.y))&&!FJ.pud.some(q=>Math.abs(q.x-p.x)<3.5/16&&Math.abs(q.y-p.y)<2.5/16&&q.age<q.life*.6))FJ.pud.push({x:p.x,y:p.y,age:0,life:rnd(1,1.6),em:0})}}
     else{const f=Math.exp(-dt*5);p.vx*=f;p.vy*=f;p.x+=p.vx*dt;p.y+=p.vy*dt}
     p.o=(fjN(p.id,t*7*(1+ch))-.5)*2*k*k*6*(1+1.2*ch)}
   FJ.P=Pp.filter(p=>!p.dead&&(p.land<0||p.age-p.land<p.rl));
@@ -2112,19 +2112,20 @@ function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm=.85+((P.fW||P.flame)-1)
   for(const s of FJ.sp){s.age+=dt;const f=Math.exp(-dt*2.5);s.vx*=f;s.vy*=f;s.vh=s.vh*f+40/16*dt;s.px=s.x;s.py=s.y;s.ph=s.h;s.x+=s.vx*dt;s.y+=s.vy*dt;s.h+=s.vh*dt;if(!s.nb&&isSolid(Math.floor(s.x),Math.floor(s.y)))s.age=s.life}FJ.sp=FJ.sp.filter(s=>s.age<s.life);
   if(on&&FJ.tip){FJ.sacc+=dt*12*(1+ch);while(FJ.sacc>=1){FJ.sacc--;const f=rnd(-.25,.05);FJ.sm.push({x:FJ.tip.x+ca*R*f+rnd(-3,3)/16,y:FJ.tip.y+sa*R*f,h:rnd(13,19)/16,vx:ca*8/16+rnd(-4,4)/16,vh:rnd(14,22)/16,age:0,life:rnd(1.1,1.7),r0:rnd(2,3.2)})}}
   for(const m of FJ.sm){m.age+=dt;m.x+=m.vx*dt;m.h+=m.vh*dt}FJ.sm=FJ.sm.filter(m=>m.age<m.life);
-  let fd=-1;FJ.tip=null;for(const p of FJ.P)if(p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}
+  let fd=-1;FJ.tip=null;for(const p of FJ.P)if(!p.foe&&p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}
   FJ.empty=!(FJ.bt.length||FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length)}
 /* the stream in front of the player's own figure (his torch held out toward the camera): those parts are laid in row FJ_ME, drawn by the player after himself */
 const FJ_ME=-2,FJ_OVER=()=>!!(WIZ()&&P._wizB&&P._wizB.front);
 function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.width,h=cv.height;
   if(!FJ.cv||FJ.cv.width!==w||FJ.cv.height!==h){FJ.cv=document.createElement('canvas');FJ.cv.width=w;FJ.cv.height=h;FJ.g=FJ.cv.getContext('2d');FJ.H=new Float32Array(w*h);FJ.S=new Float32Array(w*h);FJ.B=new Float32Array(w*h);FJ.M=new Float32Array(w*h);FJ.O=new Int32Array(w*h);FJ.G=new Float32Array(w*h)}
-  const H=FJ.H,S=FJ.S,B=FJ.B,M=FJ.M,O=FJ.O,G=FJ.G;H.fill(0);S.fill(0);B.fill(0);M.fill(0);G.fill(0);const ch=(P.flame-1)/7,blu=0/* no blue core: the fire is FIRE4 only, at every level */,R=flameR(),wm=.85+((P.fW||P.flame)-1)*.06,pal=P.flame>=7?FJ_HOT:FJ_PAL,gp=TS*dpr/16;
+  /* nes: the stream is worked out once per art pixel on the ground's grid and laid in hard steps (no dither between bands), so it reads as stepped sprite fire. Only each art pixel's first corner is ever read, so only that is filled */const gp=TS*dpr/16,GQ=Math.max(1,Math.round(gp)),gx0=((Math.round(X(0)*dpr)%GQ)+GQ)%GQ,gy0=((Math.round(Y(0)*dpr)%GQ)+GQ)%GQ,on0=(a,g)=>a<=0?0:a+((g-a)%GQ+GQ)%GQ/* the first corner from a on; the screen's edge is one too */;
+  const H=FJ.H,S=FJ.S,B=FJ.B,M=FJ.M,O=FJ.O,G=FJ.G;H.fill(0);S.fill(0);B.fill(0);M.fill(0);G.fill(0);const ch=(P.flame-1)/7,blu=0/* no blue core: the fire is FIRE4 only, at every level */,R=flameR(),wm0=.85+((P.fW||P.flame)-1)*.06,pal=P.flame>=7?FJ_HOT:FJ_PAL;
   let x0=w,y0=h,x1=-1,y1=-1;FJ.lift=0;FJ.rows=[];
   /* fire, sparks and smoke on or in a nest heap are drawn in front of it (the heap is drawn at its base row and would hide them) */const NB=nests.filter(n=>NESTB(n)&&n.state!=='dead'&&Math.abs(n.fx-camX)<VW/TS/2+6),nRow=(x,y,r)=>{for(const n of NB)if(x>n.tx-3.2&&x<n.tx+4.2&&y>n.ty-2.8&&y<n.ty+1.1)return Math.max(r,n.ty+1);return r};
   const me=FJ_OVER(),pr=me?depthRow(P.x,P.y):0;const scr=(x,y,hh)=>{const lf=l1Lift(x,y);if(lf>0)FJ.lift=1;const r=lf>0?-1:nRow(x,y,depthRow(x,y));return[X(x)*dpr,(Y(y)+(FJ_FOOT-hh-lf)*TS)*dpr,me&&r>=pr&&r<=pr+1&&Math.abs(x-P.x)<1?FJ_ME:r]};
   const stamp=(A,x,y,r,v,row,ow=1)=>{r*=gp;if(r<.5)r=.5;const a0=Math.max(0,Math.floor(x-r)),a1=Math.min(w-1,Math.ceil(x+r)),b0=Math.max(0,Math.floor(y-r)),b1=Math.min(h-1,Math.ceil(y+r)),r2=r*r;if(a0>a1||b0>b1)return;
-    if(a0<x0)x0=a0;if(a1>x1)x1=a1;if(b0<y0)y0=b0;if(b1>y1)y1=b1;for(let yy=b0;yy<=b1;yy++)for(let xx=a0;xx<=a1;xx++){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r2){const i=yy*w+xx,c=v*(1-d2/r2);A[i]+=c;if(c*ow>M[i]){M[i]=c*ow;O[i]=row}}}};
-  for(const p of FJ.P){const k=Math.min(1.3,p.d/R),sp=Math.hypot(p.vx,p.vy)||1,[sx,sy,rw]=scr(p.x,p.y,p.z),ox=-p.vy/sp*p.o*gp,oy=p.vx/sp*p.o*gp;let r=(.7+5.2*Math.pow(k,1.05))*wm,v=(1.25-.75*Math.min(1,k))*(1+ch*2.2*Math.max(0,1-k*2.2));
+    if(a0<x0)x0=a0;if(a1>x1)x1=a1;if(b0<y0)y0=b0;if(b1>y1)y1=b1;for(let yy=on0(b0,gy0);yy<=b1;yy+=yy?GQ:gy0||GQ)for(let xx=on0(a0,gx0);xx<=a1;xx+=xx?GQ:gx0||GQ){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r2){const i=yy*w+xx,c=v*(1-d2/r2);A[i]+=c;if(c*ow>M[i]){M[i]=c*ow;O[i]=row}}}};
+  for(const p of FJ.P){const fo=p.foe,k=Math.min(1.3,p.d/(fo?fo.R:R)),wm=fo?fo.wm:wm0,sp=Math.hypot(p.vx,p.vy)||1,[sx,sy,rw]=scr(p.x,p.y,p.z),ox=-p.vy/sp*p.o*gp,oy=p.vx/sp*p.o*gp;let r=(.7+5.2*Math.pow(k,1.05))*wm,v=(1.25-.75*Math.min(1,k))*(1+ch*2.2*Math.max(0,1-k*2.2));
     {const e=Math.max(0,Math.min(1,(k-.55)/.4)),sm=e*e*(3-2*e);v*=1-.72*sm;r*=1-.3*sm}if(p.land>=0)v*=1-(p.age-p.land)/p.rl;stamp(H,sx+ox,sy+oy,r,v*.55,rw);if(blu&&p.land<0&&k<.7)stamp(B,sx+ox,sy+oy,r*.95,blu*.85*(1-k/.7),rw,0)}
   for(const q of FJ.W){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,q.h);stamp(H,sx,sy,q.r0*(1+u*1.1),(q.hh||.62)*(1-u),rw)}
   for(const[i,j,fur,f]of FJ.bt){const yb=j+(fur?.9:.65)-FJ_FOOT,hh=fur?.45:0;for(const ox of[.3,.7]){const[sx,sy,rw]=scr(i+ox,yb,hh);stamp(H,sx,sy,4*(.6+.4*f),.7*f,rw)}}
@@ -2137,12 +2138,12 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   // each pixel belongs to the floor row of whatever put the most heat there: one layer per row, so the walls' depth pass can slot each between the right walls
   const bw=x1-x0+1,bh=y1-y0+1,L=new Map(),lay=r=>{let o=L.get(r);if(!o){o={r,img:new ImageData(bw,bh),a:1e9,b:-1}; L.set(r,o)}return o};
   const gain=.36*(1-.38*ch),ns=.21/gp,nv=66*(1+.5*ch)*gp,na=1+.35*ch,cx=camX*TS*dpr,cy=camY*TS*dpr,tv=t*nv,sc=[98,96,110],/* smoke: a cool grey that reads on the blue floor and against the brown nests */put=(o,x,y,c,al)=>{const q=((y-y0)*bw+x-x0)*4,d=o.img.data;d[q]=c[0];d[q+1]=c[1];d[q+2]=c[2];d[q+3]=al;if(x<o.a)o.a=x;if(x>o.b)o.b=x};
-  /* nes: the stream is worked out once per art pixel on the ground's grid and laid in hard steps (no dither between bands), so it reads as stepped sprite fire */const GQ=Math.max(1,Math.round(gp)),gx0=((Math.round(X(0)*dpr)%GQ)+GQ)%GQ,gy0=((Math.round(Y(0)*dpr)%GQ)+GQ)%GQ;
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const ax=Math.max(0,gx0+Math.floor((x-gx0)/GQ)*GQ),ay=Math.max(0,gy0+Math.floor((y-gy0)/GQ)*GQ),i=ay*w+ax,bz=FJ_B4[((ay/GQ|0)&3)*4+((ax/GQ|0)&3)];if(M[i]<=0)continue;let v=H[i];
+    const blk=(c,al,r,ax,ay)=>{const o=lay(r),xe=Math.min(x1,(ax<gx0?gx0:ax+GQ)-1),ye=Math.min(y1,(ay<gy0?gy0:ay+GQ)-1);for(let y=Math.max(y0,ay);y<=ye;y++)for(let x=Math.max(x0,ax);x<=xe;x++)put(o,x,y,c,al)},c0=g=>v=>Math.max(0,g+Math.floor((v-g)/GQ)*GQ);
+  for(let ay=c0(gy0)(y0);ay<=y1;ay=ay<gy0?gy0:ay+GQ)for(let ax=c0(gx0)(x0);ax<=x1;ax=ax<gx0?gx0:ax+GQ){const i=ay*w+ax,bz=FJ_B4[((ay/GQ|0)&3)*4+((ax/GQ|0)&3)];if(M[i]<=0)continue;let v=H[i];
     if(v>.01){const wx=ax+cx,wy=ay+cy+tv,n=fjN(wx*ns,wy*ns)*.65+fjN(wx*ns*2.3+9,(ay+cy+tv*1.4)*ns*2.3)*.35;v*=1-na*.5+na*n;v=1-Math.exp(-v*gain*3)}else v=0;
     let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;// the darkest step (0) is left out: it read as a dark outline round every flame
-    if(ci>=0){let c=pal[ci];put(lay(O[i]),x,y,c,255)}
-    else{const s=S[i]+bz*.25;if(s>.28)put(lay(O[i]),x,y,G[i]>S[i]*.5?ASH_SC:sc,s>.5?225:160)}}
+    if(ci>=0){let c=pal[ci];blk(c,255,O[i],ax,ay)}
+    else{const s=S[i]+bz*.25;if(s>.28)blk(G[i]>S[i]*.5?ASH_SC:sc,s>.5?225:160,O[i],ax,ay)}}
   for(const[a,b,u,kind,rw]of pt){if(a<0||b<0||a>=w||b>=h)continue;const o=lay(rw),q=((b-y0)*bw+a-x0)*4,d=o.img.data;
     if(kind===0){if(H[b*w+a]>.01||d[q+3]>0)continue;if(u>.6)put(o,a,b,FIRE4[1],Math.min(255,(u-.6)*2.2*255)|0);else put(o,a,b,[20,14,22],Math.min(1,u*1.6)*.7*255|0);continue}
     put(o,a,b,kind===2?pal[3]:pal[(u<.4?5:u<.75?4:3)-(P.flame>=7?1:0)],255)}
@@ -2175,8 +2176,8 @@ function torchFire(bx,by,lean,o){const gp=TS*dpr/16*(o&&o.s||1),Wd=Math.ceil(16*
 function fjDraw(row){if(FJ.empty)return;fjRender();if(!FJ.bb)return;const[x0,y0,bw,bh]=FJ.bb;ctx.save();ctx.imageSmoothingEnabled=false;
   for(const o of FJ.rows)if(row===undefined?o.r>=0:o.r===row)ctx.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr);ctx.restore()}
 // queue the stream into the depth pass: one entry per row and column, each laying that row's layer within its column (no overlaps, so smoke isn't doubled)
-const FJ_CARD=[.6,3.5,1.5,1]/* tilted view: one column's card, half a tile each side, 3.5 up, 1.5 down, its depth a tile nearer the camera (the stream lies low over the ground: grass at its own foot no longer covers it) */;function fjQueue(){if(FJ.empty)return;fjRender();if(!FJ.bb)return;const q=draw.dq,[x0,y0,bw,bh]=FJ.bb;
-  for(const o of FJ.rows){if(o.r<0)continue;for(let c=o.c0;c<=o.c1;c++)q.push([skullFlameRow(o.r,c),()=>{ctx.beginPath();{const xa=Math.round(X(c)*dpr)/dpr;ctx.rect(xa,-1e5,Math.round(X(c+1)*dpr)/dpr-xa,2e5)}/* whole device pixels: a soft clip edge left a seam down the flame at every tile line */ctx.clip();ctx.imageSmoothingEnabled=false;ctx.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr)},c+.5,o.r+.5,FJ_CARD])}}
+const FJ_CARD=[.6,3.5,1.5,1]/* tilted view: one column's card, half a tile each side, 3.5 up, 1.5 down, its depth a tile nearer the camera (the stream lies low over the ground: grass at its own foot no longer covers it) */,FJ_CARDF=[.6,6,1.5,1]/* a creature's, poured from high up */;function fjQueue(){if(FJ.empty)return;fjRender();if(!FJ.bb)return;const q=draw.dq,[x0,y0,bw,bh]=FJ.bb,card=FJ.P.some(p=>p.foe)?FJ_CARDF:FJ_CARD;
+  for(const o of FJ.rows){if(o.r<0)continue;for(let c=o.c0;c<=o.c1;c++)q.push([skullFlameRow(o.r,c),()=>{ctx.beginPath();{const xa=Math.round(X(c)*dpr)/dpr;ctx.rect(xa,-1e5,Math.round(X(c+1)*dpr)/dpr-xa,2e5)}/* whole device pixels: a soft clip edge left a seam down the flame at every tile line */ctx.clip();ctx.imageSmoothingEnabled=false;ctx.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr)},c+.5,o.r+.5,card])}}
 /* the kill: every creature's death gets the same short, classic cue on top of its own splat or collapse.
    A beat of hit-stop, a sharp falling blip, and a star of hot sparks thrown out in the eight facings
    (flat FIRE4 pixels that cool a step at a time, drawn by the parts pass). Big ones stop longer and shake.
@@ -2485,7 +2486,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'ba0ea9b9',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'4451e2e1',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -2602,7 +2603,7 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
       else if(e.st==='wind'||e.st==='rush'||e.st==='air'){const[dx,dy]=e.st==='rush'?tw(e.ux,e.uy):tw(P.x-e.x,P.y-e.y);q.lane={dx,dy,len:5,wid:e.r*2+.6,hold:.35}}o.push(q);continue}
     if(e.kind==='dragon'){/* the green dragon: its strike and its breath run out ahead of it, its tail comes round behind, its wings only push; open while its head is down or it recovers */
       const op=e.st==='rec'||e.st==='bite'&&e.k>.3,q={x:e.x,y:e.y,w:7,big:1,reach:op?2.4:4,open:op,ref:e,bomb:1,kind:'dragon',body:2},[dx,dy]=tw(P.x-e.x,P.y-e.y);
-      if(e.st==='bwind'||e.st==='bite'&&!op)q.lane={dx,dy,len:9,wid:3,hold:.4};else if(e.st==='pwind'||e.st==='breath')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:12,wid:7,hold:.5};else if(e.st==='twind'||e.st==='whip')q.lane={dx:-Math.cos(e.h),dy:-Math.sin(e.h),len:8,wid:12,hold:.4,back:.9};o.push(q);continue}
+      if(e.st==='bwind'||e.st==='bite'&&!op)q.lane={dx,dy,len:9,wid:3,hold:.4};else if(e.st==='pwind'||e.st==='breath')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:12,wid:20,hold:.5};else if(e.high){/* only its shadow: off its line, or out from under it */q.open=false;q.reach=.1;q.minor=1;if(e.st==='line'||e.st==='pass')q.lane={dx,dy,len:22,wid:4,hold:.4};else if(e.st==='seek'||e.st==='lock'||e.st==='slam')q.lane={dx:0,dy:1,len:5,wid:6,hold:.5,x0:e.x,y0:e.y-2.5}}else if(e.st==='twind'||e.st==='whip')q.lane={dx:-Math.cos(e.h),dy:-Math.sin(e.h),len:8,wid:12,hold:.4,back:.9};o.push(q);continue}
     const open=e.st==='rec'||e.st==='rise'||e.st==='flee',q={x:e.x,y:e.y,w:4,big:1,reach:open?1.6:2.6,open,ref:e,bomb:1,kind:'salamander'};
     if(e.st==='bwind'||e.st==='bite')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:2.6,wid:1.6,hold:.45,back:.6};else if(e.st==='twind'||e.st==='whip')q.lane={dx:-Math.cos(e.h),dy:-Math.sin(e.h),len:3,wid:5.5,hold:.4,back:.8};o.push(q)}
   const S=E.ev('typeof gard!=="undefined"&&gard&&gard.striders||[]');for(const q of S)if(q.big&&!q.dead)o.push({x:q.x,y:q.y,w:3,big:1,reach:1.5,ref:q,kind:'strider'});
@@ -5742,7 +5743,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
     P.manaWarn-=dt;if(P.mana>0&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||NOFL(tg)||introT>0))P.jetT-=dt;while(P.mana>0&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||NOFL(tg)||introT>0)&&P.jetT<=0){P.jetT+=.035;const a=P.aim+rnd(-.06,.06),v=rnd(11,12.5);jets.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:flameR()/v,d:0,man:tg.manual?1:0});FJ.on=.06;P.fired=tg.manual?2:1}
     if(false)fog.push({x:P.x+Math.cos(P.aim)*.45,y:P.y+Math.sin(P.aim)*.45,vx:0,vy:0,life:.08,max:.08,r:.14,c:'255,150,40',fl:1})}
   else{P.jetT=0;if(il>.1)P.aim=Math.atan2(iy,ix)}
-  if(AC&&flameG){flameG.gain.setTargetAtTime(tg&&P.mana>0&&!(P.webbed>0||P.swordT>0||NOFL(tg))&&!muted&&state==='play'?.035+P.flame*.003:0,AC.currentTime,.06);flameBP.frequency.setTargetAtTime(650+P.flame*110,AC.currentTime,.1)}
+  if(AC&&flameG){flameG.gain.setTargetAtTime(FJ.foeOn>0&&!muted&&state==='play'?.075/* a creature's fire roars over his */:tg&&P.mana>0&&!(P.webbed>0||P.swordT>0||NOFL(tg))&&!muted&&state==='play'?.035+P.flame*.003:0,AC.currentTime,.06);flameBP.frequency.setTargetAtTime(FJ.foeOn>0?430:650+P.flame*110,AC.currentTime,.1)}
   // segment whip
   if(P.whip){P.whipT-=dt;const WR=whipR();
     if(P.wh){const w=P.wh;w.t+=dt;
@@ -5972,21 +5973,35 @@ function crowdHold(ox,oy){if(STUDIO||P.hp<=0)return;const hold=(x0,y0,r)=>{const
   for(const[o,q]of crowdLong())if(!off(o))hold(q[0],q[1],q[2])}
 /* the flame stream in flight: called from update() */
 /* the flame stream's jets: flight, hits, fades */
-const JET_CARRY={};function updJets(dt){const[cx,cy]=nozCarry(JET_CARRY);for(const j of jets){j.x+=cx;j.y+=cy;const st=Math.hypot(j.vx,j.vy)*dt;j.px=j.x;j.py=j.y;j.x+=j.vx*dt;j.y+=j.vy*dt;if(LADS.length)ladJet(j);j.d+=st;j.life-=dt;/* a cold wall torch catches from any flame that passes close in front of it, not only a dead-on hit */if(!j.sc)for(const c of scons())if(!c.lit&&Math.abs(j.x-c.x-.5)<1.3&&j.y>c.y+.85&&j.y<c.y+2.4){j.sc=1;c.heat+=1;if(c.heat>=SC_HEAT)lightSconce(c);break}
+const JET_CARRY={};function updJets(dt){jetRun(jets,dt,nozCarry(JET_CARRY));if(foeJets.length){jetRun(foeJets,dt,[0,0]);foeJets=foeJets.filter(j=>j.life>0)}}
+/* his, or a creature's (j.foe, fx/foe-flame.js): both burn the same things, but his burns creatures and theirs burns him */
+function jetRun(L,dt,[cx,cy]){for(const j of L){j.x+=cx;j.y+=cy;const st=Math.hypot(j.vx,j.vy)*dt;j.px=j.x;j.py=j.y;j.x+=j.vx*dt;j.y+=j.vy*dt;if(LADS.length)ladJet(j);j.d+=st;j.life-=dt;/* a cold wall torch catches from any flame that passes close in front of it, not only a dead-on hit */if(!j.sc)for(const c of scons())if(!c.lit&&Math.abs(j.x-c.x-.5)<1.3&&j.y>c.y+.85&&j.y<c.y+2.4){j.sc=1;c.heat+=1;if(c.heat>=SC_HEAT)lightSconce(c);break}
     const tx=Math.floor(j.x),ty=Math.floor(j.y);if(halfIn(j.x,j.y)){j.life=0;continue}
     if(CGM&&solid[tx+ty*W]===BOG_BRUSH_S)bogBrushHit(tx+ty*W);/* the bog's dead brush catches (before the stream stops on it) */
     /* a nest's footprint reaches past its sloping sides: the stream runs on into it (NEST_SINK) and splashes on the heap itself, not in the air beside it */if(isSolid(tx,ty)&&NB_SINK(tx,ty)&&(j.nin=(j.nin||0)+st)<NEST_SINK-.45*Math.abs(j.vy)/(Math.hypot(j.vx,j.vy)||1)){}else
-    if(isSolid(tx,ty)&&!(pit&&pit[tx+ty*W])&&!(j.hitF&&(solid[tx+ty*W]===2||solid[tx+ty*W]===8))){{const kk=tx+ty*W,sv=solid[kk];if(furn&&(sv===2||sv===8)){if(furn[kk]===FT.DOOR){const wd=wdOf(kk);if(wd&&wd.iron)sayWhy(WD_SAY.iron)/* the flame finds iron: say so at once */}if(!(fburn[kk]>0))fheat[kk]+=1;if(fheat[kk]>=(sv===8||coverOf[kk]>=0?16:9))heatUp(kk)}else if(sv===3){fheat[kk]+=1;if(fheat[kk]>=5)blowBarrel(tx,ty)}}const ne=nestAtTile(tx,ty);if(ne){ne.hx=j.x;ne.hy=j.y;hurtNest(ne,.08)}if(solid[tx+ty*W]===6){const hh=hearths.find(q=>(q.ty===ty&&tx>=q.tx&&tx<q.tx+(q.wide||2))||(q.tx+q.ax===tx&&q.ty+q.ay===ty));if(hh&&!hh.lit&&j.py>=hh.ty+1&&j.vy<0){hh.heat+=1;if(hh.heat>=14)lightHearth(hh)}}if(j.vy<0&&j.py>=ty+1)for(const s of scons())if(!s.lit&&s.x===tx&&(s.y===ty||ty>s.y&&ty<=s.y+2&&solid[tx+ty*W]>1)){/* a heap or barricade under it: the flame licks up it */s.heat+=1;if(s.heat>=SC_HEAT)lightSconce(s)}const pi=fidx(j.px,j.py);if(pi>=0&&j.d>flameSafe())ignite(pi,'jet');if(solid[tx+ty*W]===2||solid[tx+ty*W]===8){j.hitF=1;j.life=Math.min(j.life,.08)}else{if(licks.length<24&&Math.random()<.6){const ny=ty+1>j.py?0:1,fx=Math.floor(j.px)!==tx;licks.push({x:fx?j.px:j.px+rnd(-.08,.08),y:ny&&!fx?ty+1.02:j.py,s:fx?0:rnd(-1,1),life:.2,max:.2,k:Math.min(1,j.d/flameR())})}j.life=0;continue}}
+    if(isSolid(tx,ty)&&!(pit&&pit[tx+ty*W])&&!(j.hitF&&(solid[tx+ty*W]===2||solid[tx+ty*W]===8))){{const kk=tx+ty*W,sv=solid[kk];if(furn&&(sv===2||sv===8)){if(furn[kk]===FT.DOOR){const wd=wdOf(kk);if(wd&&wd.iron)sayWhy(WD_SAY.iron)/* the flame finds iron: say so at once */}if(!(fburn[kk]>0))fheat[kk]+=1;if(fheat[kk]>=(sv===8||coverOf[kk]>=0?16:9))heatUp(kk)}else if(sv===3){fheat[kk]+=1;if(fheat[kk]>=5)blowBarrel(tx,ty)}}const ne=!j.foe&&nestAtTile(tx,ty);if(ne){ne.hx=j.x;ne.hy=j.y;hurtNest(ne,.08)}if(solid[tx+ty*W]===6){const hh=hearths.find(q=>(q.ty===ty&&tx>=q.tx&&tx<q.tx+(q.wide||2))||(q.tx+q.ax===tx&&q.ty+q.ay===ty));if(hh&&!hh.lit&&j.py>=hh.ty+1&&j.vy<0){hh.heat+=1;if(hh.heat>=14)lightHearth(hh)}}if(j.vy<0&&j.py>=ty+1)for(const s of scons())if(!s.lit&&s.x===tx&&(s.y===ty||ty>s.y&&ty<=s.y+2&&solid[tx+ty*W]>1)){/* a heap or barricade under it: the flame licks up it */s.heat+=1;if(s.heat>=SC_HEAT)lightSconce(s)}const pi=fidx(j.px,j.py);if(pi>=0&&j.d>flameSafe())ignite(pi,'jet');if(solid[tx+ty*W]===2||solid[tx+ty*W]===8){j.hitF=1;j.life=Math.min(j.life,.08)}else{if(licks.length<24&&Math.random()<.6){const ny=ty+1>j.py?0:1,fx=Math.floor(j.px)!==tx;licks.push({x:fx?j.px:j.px+rnd(-.08,.08),y:ny&&!fx?ty+1.02:j.py,s:fx?0:rnd(-1,1),life:.2,max:.2,k:Math.min(1,j.d/flameR())})}j.life=0;continue}}
     {const wk=fidx(j.x,j.y);if(wk>=0&&webT[wk]>.05&&webB[wk]<=0&&j.d>.8){webH[wk]+=.07;if(Math.random()<.3)parts.push({x:j.x,y:j.y,vx:rnd(-.5,.5),vy:-.6,life:.3,c:'#ffd090',s:.05});if(webH[wk]>=1)burnWeb(wk);j.life=Math.min(j.life,.02)}}
-    for(const m of mites){if(m.dead||m.climb>0||Math.hypot(m.x-j.x,m.y-j.y)>m.r+.16+.03*(P.fW||P.flame))continue;if(m.kind==='pill'&&(m.ball>0||curl(m,j.vx,j.vy)))continue;if(m.kind==='helm'&&helmBlock(m,j))continue;m._fh=t;if(oneHit(m)){killMite(m);continue}m.hp-=(.7+.1*(P.flame-1))*(m.kind==='ram'&&(m.rs==='wind'||m.rs==='dash')?.1:m.giant?GMIL.FLAME:1)/* a ram bug's bone shield takes the flame while it rears and charges */;if(m.hp<=0)killMite(m)}
+    if(j.foe)foeJetHit(j);else{for(const m of mites){if(m.dead||m.climb>0||Math.hypot(m.x-j.x,m.y-j.y)>m.r+.16+.03*(P.fW||P.flame))continue;if(m.kind==='pill'&&(m.ball>0||curl(m,j.vx,j.vy)))continue;if(m.kind==='helm'&&helmBlock(m,j))continue;m._fh=t;if(oneHit(m)){killMite(m);continue}m.hp-=(.7+.1*(P.flame-1))*(m.kind==='ram'&&(m.rs==='wind'||m.rs==='dash')?.1:m.giant?GMIL.FLAME:1)/* a ram bug's bone shield takes the flame while it rears and charges */;if(m.hp<=0)killMite(m)}
     for(const b of beetles)if(Math.hypot(b.x-j.x,b.y-j.y)<.6&&(b._fh=t)&&(flSplash(b,j.x,Math.max(j.y,b.y),.45),1))hurtBeetle(b,(b.state==='stun'||b.state==='rest'?.24:.1));
     for(const f of foes)if(Math.hypot(f.x-j.x,f.y-j.y)<.55&&(f._fh=t))hurtFoe(f,.25);
     ghoulJet(j);bogFoeJet(j);for(const e of skulls)if(skullWeakHit(e,j.x,j.y,.1,.25))e._fh=t;else if(Math.hypot(e.x-j.x,e.y-.6-j.y)<1.7&&(e._fh=t)){{const cy=e.y-.6,a=Math.atan2(P.y-cy,P.x-e.x);flSplash(e,e.x+Math.cos(a)*1.5+(j.x-e.x)*.3,cy+Math.sin(a)*1.5,1.1,1.6)/* on its side facing you */};hurtSkull(e,.25)}
     if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead&&Math.hypot(S.x-j.x,S.y-j.y)<.6){flSplash(S,j.x,Math.max(j.y,S.y),.25);stridHurt(S,.12,1)}/* its hard, quick body takes the flame half as well as other foes */
     for(const n of nests)if(n.state!=='dead'&&n.kind==='floor'&&Math.hypot(n.fx-j.x,n.fy-j.y)<.5)hurtNest(n,.08);
-    for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||Math.hypot(sg.x-j.x,sg.y-j.y)>(SEGR*(c.sz||1)))return;flSplash(c,j.x,Math.max(j.y,sg.y),.35*(c.sz||1),c.sz||1);if(i===0){if(!BC(c)||sg.flesh)hurtCent(c,.04,sg)}else if(sg.flesh){hurtCent(c,.12,sg);recoil(c)}if(BC(c)&&sg.flesh&&!sg.burnt&&t>(BF.painT||0)){BF.painT=t+rnd(1.4,2.4);BF.painN=(BF.painN||0)+1;sfx(BF.painN%2?'bsqueal':'roar')}if(BC(c)&&sg.flesh&&Math.random()<.35&&BF.smoke.length<160){BF.smoke.push({x:sg.x+rnd(-.5,.5),y:sg.y+rnd(-.3,.3),z:rnd(.2,.6),vx:rnd(-.25,.25),vz:rnd(.7,1.4),life:rnd(.8,1.4),max:1.4,s:rnd(.14,.26),c:Math.random()<.5?'90,84,88':'60,54,58'});if(Math.random()<.05)sfx('sizzle')}});
+    for(const c of cents)c.segs.forEach((sg,i)=>{if(sg.hidden||Math.hypot(sg.x-j.x,sg.y-j.y)>(SEGR*(c.sz||1)))return;flSplash(c,j.x,Math.max(j.y,sg.y),.35*(c.sz||1),c.sz||1);if(i===0){if(!BC(c)||sg.flesh)hurtCent(c,.04,sg)}else if(sg.flesh){hurtCent(c,.12,sg);recoil(c)}if(BC(c)&&sg.flesh&&!sg.burnt&&t>(BF.painT||0)){BF.painT=t+rnd(1.4,2.4);BF.painN=(BF.painN||0)+1;sfx(BF.painN%2?'bsqueal':'roar')}if(BC(c)&&sg.flesh&&Math.random()<.35&&BF.smoke.length<160){BF.smoke.push({x:sg.x+rnd(-.5,.5),y:sg.y+rnd(-.3,.3),z:rnd(.2,.6),vx:rnd(-.25,.25),vz:rnd(.7,1.4),life:rnd(.8,1.4),max:1.4,s:rnd(.14,.26),c:Math.random()<.5?'90,84,88':'60,54,58'});if(Math.random()<.05)sfx('sizzle')}})}
     const fi=tx+ty*W;if(j.life<=0){if(Math.random()<.25)fog.push({x:j.x,y:j.y,vx:j.vx*.08+rnd(-.3,.3),vy:j.vy*.08-.4,life:.7,max:.7,r:.22,c:'92,90,104',smoke:1});if(j.d>flameSafe())ignite(fi,'jet');continue}
     if(j.d>flameSafe()&&sticky[fi]>.25&&Math.random()<.25)ignite(fi,false)}}
+// A CREATURE'S FIRE: Worb's own flame (flame-stream.js draws it, flame-jets.js does its burning) in another mouth, as big as that creature needs.
+// foeFlame(), called every frame it breathes, pours it out; it runs down from the mouth to the floor and on along it, stops at walls, lights oil, torches,
+// webs and furniture as his does, and burns him where it is low enough to touch him.
+//   o: {x,y,z where it leaves, tiles; a the way it goes; D how far off it comes down; R its reach; V its speed; wm its width (his is about 1); dmg; e whose}
+let foeJets=[];
+const FFL={LOW:.42/* tiles off the floor it runs */,TOP:2.1/* lower than this it burns him: the top of his hat */,N:270/* drawn bits a second */,JET:.035,r:.34};
+function foeFlame(o,dt){const lk=o.e,T=o.R/o.V,sl=Math.max(0,o.z-FFL.LOW)/Math.max(.8,Math.min(o.D,o.R*.8)),fo={R:o.R,T,wm:o.wm,low:FFL.LOW};FJ.foeOn=.08;
+  lk.fA=(lk.fA||0)+dt*FFL.N;while(lk.fA>=1){lk.fA--;const v=o.V*(1.04-.45*Math.random()**2),a=o.a+rnd(-.09,.09);FJ.P.push({foe:fo,x:o.x,y:o.y,z:o.z,vz:-sl*v,vx:Math.cos(a)*v,vy:Math.sin(a)*v,age:0,d:0,id:Math.random()*100,o:0,land:-1,rl:.12,em:0})}
+  lk.fJ=(lk.fJ||0)+dt;while(lk.fJ>=FFL.JET){lk.fJ-=FFL.JET;const v=o.V*rnd(.94,1.04),a=o.a+rnd(-.08,.08);foeJets.push({x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:o.R/v,d:0,man:0,foe:{z:o.z,sl,R:o.R,wm:o.wm,dmg:o.dmg,e:lk}})}}
+/* one bit of it past him: it widens as it goes, like the drawn one */
+function foeJetHit(j){const f=j.foe;if(P.hp<=0||f.z-f.sl*j.d>FFL.TOP||Math.hypot(P.x-j.x,P.y-j.y)>FFL.r+.3*f.wm*Math.min(1,j.d/f.R))return;hurtPlayer(monDmg(f.e,f.dmg),{x:j.x-j.vx*.05,y:j.y-j.vy*.05,beam:1})}
+function foeFlameLights(add){foeJets.forEach((j,k)=>{if(k%4===0)add(j.x,j.y-l1Lift(j.x,j.y),2.8,.6,'255,150,60',null,1)})}
 // ---------- drawing ----------
 const X=v=>VW/2+(v-camX)*TS,Y=v=>VH/2+(v-camY)*TS;
 function legs(s,w,n,len){ctx.beginPath();for(let k=0;k<n;k++){const p=(n===1?0:k/(n-1)-.5)*s;ctx.moveTo(p,0);ctx.lineTo(p+w,-s*len);ctx.moveTo(p,0);ctx.lineTo(p-w,s*len)}ctx.stroke()}
@@ -16065,22 +16080,23 @@ function monLoad(){return MON.ready||(MON.ready=(async()=>{let L=null,C=null;try
   if(top){monTake(top);monMerge(rest);MON.gone=[...new Set([...(Array.isArray(top.gone)?top.gone:[]),...MON.gone])]}
   if(top&&rest&&(MON.vars.length||Object.keys(MON.edits).length))edsPut('meta','monsters',monPlain()).catch(()=>{});MON.done=1})())}
 // THE GREEN DRAGON: the classic kind, and huge: its back stands well over his head and its own head three times his height. A heavy barrel of a body on
-// four short thick legs, a long snake's neck that sways and follows him by itself, a horned and spiny head, bat wings folded along its back and thrown
-// open, a tail as long as the rest of it, a row of red spines from the skull to the tail's end, a pale gold belly in plates. It breathes poison.
-//   It fights with what is nearest: ahead of it the neck strikes down at him (head low and in reach: a blow to the face does double), or it rears and
-//   breathes a sweep of poison clouds; behind it the tail comes round; pressed close, it throws its wings open and the gust drives him off.
+// four short small legs, a very long snake's neck that sways and follows him by itself, a horned and spiny head, great bat wings folded along its back and thrown
+// open, a tail as long as the rest of it, a row of red spines from the skull to the tail's end, a pale gold belly in plates. It breathes fire.
+//   It fights with what is nearest: ahead of it the neck strikes down at him (quick; the head stays low and in reach: a blow to the face does double), behind it
+//   the tail comes round (quick too). The rest give warning: it rears and swings its fire round in front of it in a half circle (his own flame, a dragon's size);
+//   pressed close, its wings throw him several tiles off; and it takes to the air, a shadow on the ground, burns a line across him and comes down on him.
 // Built from parts (pixel-model.js), turned and lit like the salamander. Its neck and head are a picture of their own laid over
 // the body's, so the neck can watch him while the body does something else. Stepped, few frames: walk idle, step, idle,
 // other step; every attack a wind-up and a strike.
 piece('dragon',{kind:'creature',bug:'dragon',ord:9,qord:9,queue:v=>dragonQueue(v),label:'Green dragon',studio:['dragon'],drawnBy:'drawDragon via bogFoeQueue (creatures/bosses/dragon.js)',
   foe:{list:()=>dragons,live:e=>e.st!=='die',at:e=>[e.x,e.y-.4],hurt:(e,d)=>hurtDragon(e,d),r:()=>DRG.R,body:e=>dragonBody(e),weak:e=>dragonFace(e),splash:[.4,.6,.7,1.1],update:dt=>dragonUpdate(dt)},
-  bestiary:{after:'sala',name:'Green dragon',blurb:'Three times your height with its head up, and longer than the room is wide.',notes:['Its neck follows you by itself, whatever its body is doing','It strikes with its head: while it is down, hit it in the face for double','It rears back before it breathes poison: get out of the sweep','Its tail comes round at anything behind it; its wings blow you off your feet']},
-  dd:8.5,anims:[['idle','Idle, neck swaying'],['walk','Walk'],['bite','Rear back and strike'],['breath','Breathe poison'],['wings','Wings thrown open'],['tail','Tail whip'],['die','Dying']],
+  bestiary:{after:'sala',name:'Green dragon',blurb:'Three times your height with its head up, and longer than the room is wide.',notes:['Its neck follows you by itself, whatever its body is doing','It strikes with its head: while it is down, hit it in the face for double','It rears back, its jaws alight, before it breathes: the fire swings round the front of it in a half circle','Its tail comes round at anything behind it; its wings throw you right off','Gone up out of sight, it is a shadow on the ground: when that lines up, get off its line; when it darkens, get out from under it']},
+  dd:10,anims:[['idle','Idle, neck swaying'],['walk','Walk'],['bite','Rear back and strike'],['breath','Breathe fire'],['wings','Wings thrown open'],['tail','Tail whip'],['fly','Up in the air, its shadow, and down on him'],['die','Dying']],
   make:(x,y)=>dragonSpawn(x,y),pin:(e,ca,sa)=>dragonPin(e,ca,sa)});
 let dragons=[];
-const DRG={...CR.dragon,c:new Map(),b:new Map(),g:new Map(),GY:.6/* how far down the screen a pixel toward you is: long as it is, it lies back into the view */,W:340,H:330,OX:170,OY:210};
+const DRG={...CR.dragon,c:new Map(),b:new Map(),g:new Map(),GY:.6/* how far down the screen a pixel toward you is: long as it is, it lies back into the view */,W:480,H:380,OX:240,OY:240};
 const DRG_RAMP={b:['#0a0a14','#1c4124','#559942','#559942']/* its hide */,g:['#0a0a14','#1c4124','#336b37','#336b37']/* and where it turns from the light */,y:['#0a0a14','#7c533e','#b89a52','#b89a52'],o:['#0a0a14','#3f263f','#7c533e','#7c533e']/* belly plates, and the seams between */,
-  w:['#0a0a14','#3f263f','#7c533e','#7c533e'],v:['#0a0a14','#0a0a14','#3f263f','#3f263f']/* the wings' skin, and its folds */,z:LIMB_CLAW,s:['#0a0a14','#5a1841','#be3030','#be3030']/* spines */,r:['#0a0a14','#3a0a14','#761626','#761626']/* its mouth */};
+  w:['#0a0a14','#7c533e','#d06a50','#d06a50'],v:['#0a0a14','#3f263f','#7c533e','#7c533e']/* the wings' skin, and its folds */,z:LIMB_CLAW,s:['#0a0a14','#5a1841','#be3030','#be3030']/* spines */,r:['#0a0a14','#3a0a14','#761626','#761626']/* its mouth */};
 const DRG_WALK=[0,1,0,3];
 // ---- its parts, in its own space (x forward, y to its right, z up, art px before DRG.SC)
 const drgLerp=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f);
@@ -16096,41 +16112,48 @@ function drgPeg(P,a,b,r0,r1,o){const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0]
 function drgTube(P,c,d,run,g,belly,hd){const r=c[3],h=Math.hypot(d[0],d[1])||1,w=hd||[d[0]/h,d[1]/h]/* the way it heads over the ground */,q0=d[0]*w[0]+d[1]*w[1],bk=[-d[2]*w[0],-d[2]*w[1],q0]/* its back: square to the way it runs */;
   P.push({x:c[0],y:c[1],z:c[2],a:r,b:r,c:r,solid:1,g,skin:(x,y,z,nz)=>{const q=x*bk[0]+y*bk[1]+z*bk[2];if(belly&&q<-.3)return[(run%7)<2?'o':'y',2];return drgHide(nz,drgScale(run/4,Math.atan2(x*d[1]-y*d[0],q)*r/3.4))}});return bk}
 /* the red spines down its back: at c, standing along bk, leaning back from the way it runs */
-const drgSpine=(P,c,d,bk,h)=>{const r=c[3]*.85,a=[0,1,2].map(k=>c[k]+bk[k]*r),b=[0,1,2].map(k=>a[k]+bk[k]*h-d[k]*h*.55);drgPeg(P,a,b,Math.max(1.3,h*.24),.55,{m:'s',g:'s'})};
-/* one wing (s: -1 left, 1 right), its skin stretched between the long fingers: fold (along its back), up (raised, the wind-up), open (thrown wide) */
-const DRG_WING={fold:{e:[-8,21,54],w:[14,24,66],t:[[-62,17,50],[-56,24,39],[-42,27,31]],b:[-20,15,38]},
-  up:{e:[2,30,72],w:[8,46,104],t:[[-14,70,126],[-30,72,100],[-34,56,74]],b:[-22,14,40]},
-  open:{e:[4,40,66],w:[12,66,88],t:[[2,116,70],[-12,100,40],[-20,74,26]],b:[-24,15,34]}};
-function drgWing(P,s,pose){const K=DRG.SC,V=DRG_WING[pose],m=q=>[q[0],q[1]*s,q[2]],S=[10,13*s,42],E=m(V.e),Wr=m(V.w),T=V.t.map(m),B=m(V.b),g='w'+s,pts=[],
-    web=(O,A,C,cut)=>{const n=Math.ceil(Math.max(Math.hypot(A[0]-O[0],A[1]-O[1],A[2]-O[2]),Math.hypot(C[0]-O[0],C[1]-O[1],C[2]-O[2]))*K*1.7),w=Math.ceil(Math.hypot(A[0]-C[0],A[1]-C[1],A[2]-C[2])*K*1.7)+2;
-      for(let j=0;j<=w;j++){const u=j/w,e=drgLerp(A,C,u),R=1-cut*Math.sin(Math.PI*u);for(let i=0;i<=n;i++){const q=drgLerp(O,e,i/n*R);pts.push([q[0]*K,q[1]*K,q[2]*K,u<.16||u>.9?'v':'w',2])}}};
-  web(Wr,T[0],T[1],.24);web(Wr,T[1],T[2],.24);web(Wr,T[2],B,.16);web(E,Wr,B,0);web(S,E,B,0);P.push({pts,g});
-  drgPeg(P,S,E,4.6,3.4,{m:'g',g});drgPeg(P,E,Wr,3.4,2.4,{m:'b',g});T.forEach((q,i)=>drgPeg(P,Wr,q,i?1.3:1.9,.8,{m:'g',g}));/* the hook at its wrist */drgPeg(P,Wr,[Wr[0]+7,Wr[1]+2*s,Wr[2]+9],2.2,.8,{m:'z',g:'k'+s})}
+const drgSpine=(P,c,d,bk,h)=>{const r=c[3]*.85,a=[0,1,2].map(k=>c[k]+bk[k]*r),b=[0,1,2].map(k=>a[k]+bk[k]*h-d[k]*h*.55);drgPeg(P,a,b,Math.max(1.2,h*.2),.5,{m:'s',g:'s'})};
+/* one wing (s: -1 left, 1 right): from the shoulder S to the elbow e and the wrist w, high over its back, and from there long bowed fingers t down to
+   clawed tips, the skin hung between them in scallops. o: how far a finger bows out on its way. fold (arched over it, at rest), up (raised, the wind-up), open (thrown wide), down (the beat of it) */
+const DRG_WING={fold:{e:[-6,24,66],w:[10,32,108],t:[[-84,62,44],[-66,50,24],[-42,34,22]],b:[-28,14,34],o:[-12,16,34]},
+  up:{e:[2,34,88],w:[6,54,134],t:[[-22,108,150],[-46,108,106],[-50,78,70]],b:[-28,12,36],o:[4,8,20]},
+  open:{e:[4,50,82],w:[14,92,112],t:[[0,166,58],[-26,140,30],[-36,98,20]],b:[-30,14,32],o:[2,20,26]},
+  down:{e:[4,46,58],w:[12,86,60],t:[[2,142,4],[-20,122,-6],[-34,88,0]],b:[-30,14,30],o:[4,22,12]}};
+const DRG_WK=1.12;
+function drgWing(P,s,pose){const K=DRG.SC,V=DRG_WING[pose],S=[12,11*s,38],m=q=>[12+(q[0]-12)*DRG_WK,(11+(q[1]-11)*DRG_WK)*s,Math.max(3,38+(q[2]-38)*DRG_WK)]/* all of it from the shoulder out */,E=m(V.e),Wr=m(V.w),B=[V.b[0],V.b[1]*s,V.b[2]],bow=[V.o[0],V.o[1]*s,V.o[2]],g='w'+s,pts=[],
+    fg=(A,k)=>f=>drgLerp(Wr,A,f).map((v,i)=>v+bow[i]*k*4*f*(1-f))/* a finger, bowed */,F=V.t.map((q,i)=>fg(m(q),[1,.8,.55][i])),st=(O,A)=>f=>drgLerp(O,A,f),
+    len=(c,n=6)=>{let l=0,p=c(0);for(let i=1;i<=n;i++){const q=c(i/n);l+=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]);p=q}return l},
+    web=(a,c,cut)=>{const n=Math.ceil(Math.max(len(a),len(c))*K*1.6),A=a(1),C=c(1),w=Math.ceil(Math.hypot(A[0]-C[0],A[1]-C[1],A[2]-C[2])*K*1.7)+2;
+      for(let i=0;i<=n;i++){const f=i/n,p=a(f),q=c(f);for(let j=0;j<=w;j++){const u=j/w;if(f>1-cut*Math.sin(Math.PI*u))continue;const e=drgLerp(p,q,u);pts.push([e[0]*K,e[1]*K,e[2]*K,u<.1||u>.93?'v':'w',2])}}};
+  web(F[0],F[1],.3);web(F[1],F[2],.3);web(F[2],st(Wr,B),.2);web(st(E,Wr),st(E,B),0);web(st(S,E),st(S,B),0);P.push({pts,g});
+  const run=(c,r0,r1,o)=>{const n=Math.ceil(len(c)/3);for(let i=0;i<n;i++)drgPeg(P,c(i/n),c((i+1)/n),r0+(r1-r0)*i/n,r0+(r1-r0)*(i+1)/n,o)};
+  drgPeg(P,S,E,5,3.4,{m:'g',g});drgPeg(P,E,Wr,3.4,2.5,{m:'b',g});F.forEach((c,i)=>{run(c,i?1.4:2.2,.9,{m:i?'y':'b',g});/* a claw at its tip */const a=c(.94),b=c(1),d=[0,1,2].map(k=>b[k]+(b[k]-a[k])*1.1);drgPeg(P,b,d,1.5,.5,{m:'z',g:'k'+s})});
+  /* the hook at its wrist */drgPeg(P,Wr,[Wr[0]+9,Wr[1]+2*s,Wr[2]+8],2.4,.6,{m:'z',g:'k'+s})}
 /* the body, legs, tail and wings. fr 0-3 the walk's step; wing; tail: '' or 'tw' curled away, 'wh' swung round (sd: to its right 1, or left -1) */
 function drgBody(fr,wing,tail,sd,dead){const P=[],st=fr===1?1:fr===3?-1:0,dz=dead?-13:0;
-  drgLine([[-31,0,27,15],[-20,0,29,20.5],[-2,0,29.5,20.5],[16,0,33,21],[28,0,36,16]],2.5,(c,f,d,run)=>{c[2]+=dz;P.push({x:c[0],y:c[1],z:c[2],a:c[3]*.7,b:c[3]*1.04,c:c[3],solid:1,g:'b',skin:(x,y,z,nz)=>z<-.52||x>.3&&f>.8&&Math.abs(y)<.5?[(run%7)<2.5?'o':'y',2]:drgHide(nz,drgScale(run/5,Math.atan2(y,z)*c[3]/4))});if(Math.floor(run/2.5)%4===1)drgSpine(P,c,d,[0,0,1],9)});
-  const Y=[0,.5,1,0][fr===3?2:fr]*(fr===3?-1:1)+(fr?0:.35),TL=tail==='tw'?[[-32,0,25,12],[-50,-sd*8,15,9.5],[-66,-sd*26,9,7.5],[-74,-sd*50,6,5.5],[-66,-sd*72,5,3.5],[-52,-sd*84,4,2]]:tail==='wh'?[[-32,0,25,12],[-48,sd*12,15,9.5],[-54,sd*34,9,7.5],[-44,sd*56,7,5.5],[-24,sd*74,6,3.5],[-2,sd*84,6,2]]:[[-32,0,25,12],[-50,0,15,9.5],[-69,Y*9,9,7.5],[-87,Y*24,6,5.5],[-104,Y*32,4.5,3.5],[-120,Y*28,4,2]];
-  drgLine(TL,2.5,(c,f,d,run)=>{c[2]=Math.max(c[3],c[2]+dz*(1-f));const bk=drgTube(P,c,d.map(v=>-v),run,'t',0);if(Math.floor(run/2.5)%4===2&&f<.94)drgSpine(P,c,d.map(v=>-v),bk,8.5-f*4.5)});
-  {/* the barb at its end */const q=TL[5],p=TL[4],l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,u=[(q[0]-p[0])/l,(q[1]-p[1])/l];for(let i=0;i<=8;i++){const f=i/8,w=(1-f)*7;for(const k of[-1,1])drgPeg(P,[q[0]+u[0]*f*13,q[1]+u[1]*f*13,4],[q[0]+u[0]*f*13-u[1]*w*k-u[0]*(1-f)*3,q[1]+u[1]*f*13+u[0]*w*k-u[1]*(1-f)*3,4],1.4,1,{m:'s',g:'p'})}}
-  /* four short thick legs, stepping in diagonal pairs, three claws to a foot */
-  for(const[lx,hind]of[[18,0],[-20,1]])for(const s of[-1,1]){const k=st*(hind?-1:1)*s,g='l'+hind+s,fx=lx+(hind?-1:3)+k*8,up=k>0?4:0,y=s*(dead?27:21),z=(hind?22:24)+dz*.8,sk=(x,y)=>[x>-.25&&y*s>-.55?'b':'g',2]/* lit down its front, so a leg reads as one piece, not rings */;
-    P.push({x:lx,y:s*16,z,a:hind?14:11,b:9,c:hind?14:13,solid:1,g,skin:sk});drgPeg(P,[lx+(hind?-3:1),s*18,z-7],[fx-1,y,6+up],hind?8.6:8.2,7.2,{g,skin:sk});P.push({x:fx+3,y,z:4+up,a:10,b:8.6,c:4.8,solid:1,g,skin:sk});
-    for(const a of[-1,0,1])drgPeg(P,[fx+10.5-Math.abs(a)*1.5,y+a*4.6,3+up],[fx+16.5-Math.abs(a)*2,y+a*5.6,1.2+up],2,.8,{m:'z',g:g+'c'})}
+  /* lean: a deep chest, a narrow waist */drgLine([[-36,0,25,10.5],[-22,0,27,14.5],[-6,0,27,13.5],[12,0,31,17],[27,0,35,13.5]],2.5,(c,f,d,run)=>{c[2]+=dz;P.push({x:c[0],y:c[1],z:c[2],a:c[3]*.7,b:c[3],c:c[3]*1.04,solid:1,g:'b',skin:(x,y,z,nz)=>z<-.52||x>.3&&f>.8&&Math.abs(y)<.5?[(run%7)<2.5?'o':'y',2]:drgHide(nz,drgScale(run/5,Math.atan2(y,z)*c[3]/4))});if(Math.floor(run/2.5)&1)drgSpine(P,c,d,[0,0,1],8)});
+  /* its tail, longer than the rest of it, thinning all the way to a whip's end */const Y=[0,.5,1,0][fr===3?2:fr]*(fr===3?-1:1)+(fr?0:.35),TL=(tail==='tw'?[[-36,0,24,9.5],[-58,-sd*8,16,8],[-80,-sd*30,10,6.8],[-90,-sd*62,7,5.6],[-80,-sd*94,5.5,4.4],[-58,-sd*116,5,3.2],[-32,-sd*124,4,1.6]]:tail==='wh'?[[-36,0,24,9.5],[-56,sd*14,16,8],[-66,sd*42,10,6.8],[-56,sd*74,7,5.6],[-30,sd*100,6,4.4],[2,sd*114,6,3.2],[34,sd*116,6,1.6]]:tail==='up'?[[-36,0,24,9.5],[-60,0,24,8],[-86,3,23,6.8],[-112,-3,22,5.6],[-138,3,22,4.4],[-162,-3,23,3.2],[-184,0,24,1.6]]:[[-36,0,24,9.5],[-58,-Y*4,15,8],[-82,-Y*4,9,6.8],[-106,Y*14,6.5,5.6],[-130,Y*36,5.5,4.4],[-154,Y*44,5,3.2],[-176,Y*30,4,1.6]]);
+  drgLine(TL,2.3,(c,f,d,run)=>{c[2]=Math.max(c[3],c[2]+dz*(1-f));const bk=drgTube(P,c,d.map(v=>-v),run,'t',0);if((Math.floor(run/2.3)&1)&&f<.97)drgSpine(P,c,d.map(v=>-v),bk,7.5-f*4)});
+  /* four short legs, small under so big a body, stepping in diagonal pairs, three claws to a foot */
+  for(const[lx,hind]of[[18,0],[-20,1]])for(const s of[-1,1]){const k=st*(hind?-1:1)*s,g='l'+hind+s,fx=lx+(hind?-1:2)+k*6.5,up=k>0?3.5:0,y=s*(dead?25:19),z=(hind?20:21)+dz*.8,sk=(x,y)=>[x>-.25&&y*s>-.55?'b':'g',2]/* lit down its front, so a leg reads as one piece, not rings */;
+    P.push({x:lx,y:s*15,z,a:hind?10.5:8,b:7.5,c:hind?11:9.5,solid:1,g,skin:sk});drgPeg(P,[lx+(hind?-2:1),s*17,z-6],[fx-1,y,5+up],hind?6:5.6,4.8,{g,skin:sk});P.push({x:fx+2,y,z:3.2+up,a:7,b:6.2,c:3.7,solid:1,g,skin:sk});
+    for(const a of[-1,0,1])drgPeg(P,[fx+7.5-Math.abs(a)*1.2,y+a*3.4,2.4+up],[fx+12-Math.abs(a)*1.6,y+a*4.2,1+up],1.6,.7,{m:'z',g:g+'c'})}
   for(const s of[-1,1])drgWing(P,s,wing);
   return drgScaled(P)}
 /* the whole beast drawn DRG.SC times that */
 function drgScaled(P){const K=DRG.SC;for(const q of P)if(!q.pts)for(const k of['x','y','z','a','b','c'])q[k]*=K;return P}
 // ---- the neck and the head. A pose is how it is held side on, [out from the chest, up, thickness], then its head: p how far it looks down, o how far its jaws are open
-const DRG_NECK={idle:{l:[[0,0],[17,11],[23,27],[16,41],[26,50]],p:.3,o:0}/* no higher: with him at its feet its face must still be on the screen */,wind:{l:[[0,0],[9,18],[4,31],[-8,42],[0,52]],p:.1,o:.75},
-  far:{l:[[0,0],[18,9],[36,8],[48,-4],[58,-17]],p:.3,o:.5},near:{l:[[0,0],[15,13],[28,15],[34,3],[31,-13]],p:.95,o:.5},
-  breath:{l:[[0,0],[14,16],[24,32],[34,38],[47,34]],p:.35,o:.8},roar:{l:[[0,0],[13,17],[15,32],[11,46],[20,56]],p:-.45,o:.9},dead:{l:[[0,-10],[16,-22],[34,-29],[50,-30],[64,-30]],p:.06,o:.2}};
-const DRG_AIM=.5/* radians its head turns a step; two steps to a side */,DRG_ROOT=[23,37];
+const DRG_NECK={idle:{l:[[0,0],[10,18],[17,37],[28,52],[43,55],[55,43]],p:.5,o:0}/* up in an arch and down to him: with him at its feet its face must still be on the screen */,wind:{l:[[0,0],[13,12],[14,29],[2,42],[-6,55],[8,62]],p:.2,o:.75},
+  far:{l:[[0,0],[20,13],[42,15],[61,7],[75,-5],[87,-17]],p:.3,o:.5},near:{l:[[0,0],[17,17],[36,24],[50,18],[55,3],[49,-12]],p:.95,o:.5},
+  breath:{l:[[0,0],[3,18],[9,33],[22,38],[34,26],[42,8]],p:.42,o:.95}/* low, so the fire runs out along the floor */,roar:{l:[[0,0],[16,14],[20,32],[13,48],[14,62],[26,72]],p:-.45,o:.9},
+  fly:{l:[[0,0],[20,4],[40,5],[60,4],[78,2],[94,0]],p:.1,o:.3},dead:{l:[[0,-10],[18,-21],[38,-28],[58,-29],[78,-29],[96,-29]],p:.06,o:.2}};
+const DRG_AIM=.5/* radians its head turns a step; two steps to a side */,DRG_ROOT=[24,36];
 /* where the neck runs: [x, y, z, r] points, and the head's place and the way it looks. sw: its sway, -1 0 1 */
-function drgNeckLine(pose,aim,sw){const V=DRG_NECK[pose],n=V.l.length-1,L=V.l.map(([o,u],i)=>{const f=i/n,a=aim*DRG_AIM*Math.pow(f,.7)*1.05,w=sw*Math.sin(f*4.6)*4.5;return[DRG_ROOT[0]+Math.cos(a)*o-Math.sin(a)*w,Math.sin(a)*o+Math.cos(a)*w,DRG_ROOT[1]+u,13.5-6*Math.pow(f,.75)]});
+function drgNeckLine(pose,aim,sw){const V=DRG_NECK[pose],n=V.l.length-1,L=V.l.map(([o,u],i)=>{const f=i/n,a=aim*DRG_AIM*Math.pow(f,.7)*1.05,w=sw*Math.sin(f*4.6)*4.5;return[DRG_ROOT[0]+Math.cos(a)*o-Math.sin(a)*w,Math.sin(a)*o+Math.cos(a)*w,DRG_ROOT[1]+u,11.5-5*Math.pow(f,.8)]});
   const e=L[n];return{L,at:[e[0],e[1],e[2]],yaw:aim*DRG_AIM*1.15,p:V.p,o:V.o}}
 function drgNeck(pose,aim,sw){const P=[],N=drgNeckLine(pose,aim,sw);
-  drgLine(N.L,2,(c,f,d,run)=>{const a=aim*DRG_AIM*Math.pow(f,.7),bk=drgTube(P,c,d,run,f<.25?'b':'n',1,[Math.cos(a),Math.sin(a)]);if(Math.floor(run/2)%5===2&&f>.06&&f<.95)drgSpine(P,c,d,bk,8.5-f*2)});
-  const cy=Math.cos(N.yaw),sy=Math.sin(N.yaw),HS=1.25,at=(f,r,u,q=N.p)=>{const cp=Math.cos(q),sp=Math.sin(q);f*=HS;r*=HS;u*=HS;const h=f*cp+u*sp;return[N.at[0]+h*cy-r*sy,N.at[1]+h*sy+r*cy,N.at[2]+u*cp-f*sp]},
+  drgLine(N.L,2,(c,f,d,run)=>{const a=aim*DRG_AIM*Math.pow(f,.7),bk=drgTube(P,c,d,run,f<.25?'b':'n',1,[Math.cos(a),Math.sin(a)]);if(Math.floor(run/2)%3===1&&f>.04&&f<.95)drgSpine(P,c,d,bk,8-f*2)});
+  const cy=Math.cos(N.yaw),sy=Math.sin(N.yaw),HS=1.12,at=(f,r,u,q=N.p)=>{const cp=Math.cos(q),sp=Math.sin(q);f*=HS;r*=HS;u*=HS;const h=f*cp+u*sp;return[N.at[0]+h*cy-r*sy,N.at[1]+h*sy+r*cy,N.at[2]+u*cp-f*sp]},
     ball=(q,r,o)=>P.push({x:q[0],y:q[1],z:q[2],a:r*HS,b:r*HS,c:r*HS,solid:1,...o}),peg=(a,b,r0,r1,o)=>drgPeg(P,a,b,r0*HS,r1*HS,o),sk={g:'h',skin:(x,y,z,nz)=>drgHide(nz,0)},jp=N.p+N.o*.62/* the lower jaw swings down */;
   for(const s of[-1,1])ball(at(0,s*2.6,1),8.2,sk);peg(at(5,0,1.5),at(23,0,-1),6.8,4.4,sk);for(const s of[-1,1]){peg(at(7,s*2.4,0),at(22,s*2,-1.6),5,3,sk);ball(at(23.5,s*2.7,1.8),2.1,sk);ball(at(25.4,s*2.8,2.4),.7,{m:'K',g:'h'})}
   peg(at(1,0,-4,jp),at(20,0,-4.6,jp),5.6,3.1,{g:'j',skin:(x,y,z,nz)=>z<-.1?['y',2]:N.o>.3&&nz>.2?['r',2]:drgHide(nz,0)});
@@ -16138,8 +16161,8 @@ function drgNeck(pose,aim,sw){const P=[],N=drgNeckLine(pose,aim,sw);
   /* fangs, the long pair in front */for(const s of[-1,1]){for(const[f,l]of[[21,4.6],[16.5,2.8],[12,2.8]])peg(at(f,s*3.9,-3),at(f+.5,s*4,-3-l),1.05,.5,{m:'z',g:'f'});if(N.o>.3)for(const f of[18.5,13])peg(at(f,s*2.9,-2.4,jp),at(f,s*3,.8,jp),1,.5,{m:'z',g:'f'})}
   for(const s of[-1,1]){/* heavy brows, eyes sunk under them */peg(at(1,s*6.8,7),at(13,s*4.4,4.6),2.5,1.5,{g:'e',skin:(x,y,z,nz)=>drgHide(nz,0)});for(const f of[7.4,9,10.6])ball(at(f,s*(8-f*.13),3),1.35,{m:'E',g:'E'});
     /* two long horns swept back, and three spines off each cheek, shorter as they go down */
-    const H=[at(-4,s*5,6),at(-12,s*9,11.5),at(-21,s*11.5,12.5),at(-28,s*11,17.5)];for(let i=0;i<3;i++)peg(H[i],H[i+1],[3.4,2.7,1.8][i],[2.7,1.8,.6][i],{m:'z',g:'H'+s});
-    for(const[u,l,o]of[[2,15,8],[-2.5,13,8],[-6,9,6]])peg(at(-3,s*7.5,u),at(-3-l,s*(7.5+o),u+(u>0?4:u<-4?-4:-.5)),1.7,.5,{m:'s',g:'c'+s})}
+    const H=[at(-3,s*5,6),at(-9,s*7.5,16),at(-18,s*9.5,24),at(-29,s*10.5,29),at(-40,s*10,30)];for(let i=0;i<4;i++)peg(H[i],H[i+1],[3.3,2.8,2.2,1.5][i],[2.8,2.2,1.5,.6][i],{m:'z',g:'H'+s});
+    for(const[u,l,o]of[[2,12,6],[-2.5,11,6.5],[-6,8,5]])peg(at(-3,s*7.5,u),at(-3-l,s*(7.5+o),u+(u>0?4:u<-4?-4:-.5)),1.7,.5,{m:'s',g:'c'+s})}
   peg(at(18,0,4.5),at(21,0,10.5),2,.6,{m:'z',g:'N'});/* a horn on its nose, spikes under its chin */for(const f of[6,12])peg(at(f,0,-8,jp),at(f-4,0,-13,jp),1.5,.5,{m:'s',g:'ch'});for(const f of[-4,2])peg(at(f,0,8),at(f-5,0,15),1.9,.6,{m:'s',g:'s'});
   return drgScaled(P)}
 // ---- the drawings: its body in its stance, and over it its neck and head in theirs: two pictures, so a few of each make every mix of them and little has to
@@ -16164,17 +16187,28 @@ function drgBox(v,o,mir){const q=drgStance(o,mir),B=[drgGrid(v,q,0),drgGrid(v,q,
 /* both as one, for the arena's panel */
 function drgWhole(v,mir,o,L){const A=drgArt(v,mir,o,L),x=Math.max(...A.map(a=>a[1])),y=Math.max(...A.map(a=>a[2])),c=document.createElement('canvas');c.width=x+Math.max(...A.map(a=>a[0].width-a[1]));c.height=y+Math.max(...A.map(a=>a[0].height-a[2]));for(const a of A)c.getContext('2d').drawImage(a[0],x-a[1],y-a[2]);return[c,x,y]}
 /* what it is doing, as a stance */
+const DRG_AIR=new Set(['climb','away','line','pass','seek','lock','slam'])/* up in the air */;
 function dragonPose(e){const s=e.st,w=e.wide?'open':'fold',b={fr:0,neck:'idle',tail:'',aim:e.aim||0,sw:e.sw||0,wing:w};
   if(s==='die')return{...b,sw:0,neck:'dead',dead:1};if(s==='roar')return{...b,sw:0,neck:'roar',wing:e.k<.3?'up':'open'};
-  if(s==='bwind')return{...b,sw:0,neck:'wind'};if(s==='bite')return{...b,sw:0,neck:e.near?'near':'far'};if(s==='pwind')return{...b,sw:0,neck:'wind',wing:'up'};if(s==='breath')return{...b,sw:0,neck:'breath',wing:'open'};
-  if(s==='gwind')return{...b,wing:'up'};if(s==='gust')return{...b,wing:Math.floor(e.k*7)%2?'up':'open'};if(s==='twind')return{...b,tail:'tw',sd:e.sd};if(s==='whip')return{...b,tail:'wh',sd:e.sd};
+  if(DRG_AIR.has(s))return{...b,sw:0,aim:0,neck:'fly',tail:'up',sd:0,wing:s==='slam'?'open':['up','open','down','open'][Math.floor(e.k*8)&3]};if(s==='lift')return{...b,sw:0,wing:e.k<DRG.LIFT-.24?'up':'down'};if(s==='down')return{...b,sw:0,aim:0,neck:e.k<.35?'near':'idle',wing:'open'};
+  if(s==='bwind')return{...b,sw:0,neck:'wind'};if(s==='bite')return{...b,sw:0,neck:e.near?'near':'far'};if(s==='pwind')return{...b,sw:0,neck:'breath',wing:'up'};if(s==='breath')return{...b,sw:0,neck:'breath'};/* wings at rest, so it is only its neck that turns */
+  if(s==='gwind')return{...b,wing:'up'};if(s==='gust')return{...b,wing:Math.floor(e.k*DRG.BEATS)%2?'up':'down'};if(s==='twind')return{...b,tail:'tw',sd:e.sd};if(s==='whip')return{...b,tail:'wh',sd:e.sd};
   return{...b,fr:e.mv?DRG_WALK[Math.floor(e.fr||0)&3]:0}}
-function drawDragon(e){const u=Math.max(1,Math.round(TS/16));if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDragon(e),TS*8,1.2);if(!drawDragon.k){drawDragon.k=1;try{nesKeep(()=>drawDragon(e))}finally{drawDragon.k=0}return}
-  if(e.st==='die'&&e.k>DRG.DIE&&Math.floor(e.k*14)%2)return;const f=pmFacing(e.h),A=drgArt(Math.abs(f),f<0,dragonPose(e),pmLight(e)),gx=X(0),gy=Y(0),px=gx+Math.round((X(e.x)-gx)/u)*u,fy=gy+Math.round((Y(e.y)+u*4-gy)/u)*u;
+/* so long a thing is lit by how near the light is to the nearest of it, not to its middle */
+function dragonLight(e){const x=e.x,y=e.y;let b=Math.hypot(P.x-x,P.y-y),q=null;for(const p of[dragonHead(e),dragonOut(e,30,0),dragonOut(e,-40,0)]){const l=Math.hypot(P.x-p[0],P.y-p[1]);if(l<b&&!isSolid(Math.floor(p[0]),Math.floor(p[1]))){b=l;q=p}}if(q){e.x=q[0];e.y=q[1]}try{return pmLight(e)}finally{e.x=x;e.y=y}}
+function drawDragon(e){const u=Math.max(1,Math.round(TS/16));if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDragon(e),TS*12,1);if(!drawDragon.k){drawDragon.k=1;try{nesKeep(()=>drawDragon(e))}finally{drawDragon.k=0}return}
+  if(e.st==='die'&&e.k>DRG.DIE&&Math.floor(e.k*14)%2)return;const f=pmFacing(e.h),A=drgArt(Math.abs(f),f<0,dragonPose(e),dragonLight(e)),gx=X(0),gy=Y(0),px=gx+Math.round((X(e.x)-gx)/u)*u,fy=gy+Math.round((Y(e.y)+u*4-gy)/u)*u-Math.round(e.z||0)*u;
   ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */for(const[c,ox,oy]of A)ctx.drawImage(c,px-ox*u,fy-oy*u,c.width*u,c.height*u);ctx.restore();
-  if(e.hp<e.max&&e.st!=='die')(draw.fbars||(draw.fbars=[])).push([px,fy-u*66*DRG.SC,Math.max(0,e.hp/e.max),TS*3])}
-function dragonQueue(vis){for(const e of dragons){let on=0;for(const a of[0,-3,3,-6,6])on=on||vis(e.x+a,e.y)||vis(e.x,e.y+a);if(!on||!SEEN(e.x,e.y,e))continue;const f=pmFacing(e.h),[w,up,dn]=drgBox(Math.abs(f),dragonPose(e),f<0);
-  draw.dq.push([depthRow(e.x,e.y),()=>drawDragon(e),e.x,e.y,[w/16+.4,up/16+.4,dn/16+.6]])}}
+  if(e.hp<e.max&&e.st!=='die')(draw.fbars||(draw.fbars=[])).push([px,fy-u*78*DRG.SC,Math.max(0,e.hp/e.max),TS*3])}
+/* up in the air it is only a shadow on the ground, dithered like the great dragonfly's: its own shape from straight above, wings beating. It darkens and swells as it is about to come down */
+function dragonShade(v,mir,wing){const k=v+'|'+mir+'|'+wing,C=DRG.sh||(DRG.sh=new Map());let c=C.get(k);if(c)return c;const P=[...drgBody(0,wing,'up',0,0),...drgNeck('fly',0,0)];for(const p of P)if(p.pts)for(const q of p.pts)q[2]=0;else p.z=0;
+  const G=drgTrim(pmGrid(P,PM_ANG[v],DRG.W,DRG.H,DRG.OX,DRG.OY,{gy:.62,sq:1}),()=>1);c=[1,2].map(n=>{const q=document.createElement('canvas');q.width=G.W;q.height=G.H;const g=q.getContext('2d');g.fillStyle='#000000';for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++)if(G.M[x+y*G.W]&&(n===2?(x&1)||(y&1):(x+y&1)===0))g.fillRect(mir?G.W-1-x:x,y,1,1);return q});c.x=mir?G.W-1-G.x:G.x;c.y=G.y;drgCap(C,24);C.set(k,c);return c}
+function dragonShadeOf(e){const f=pmFacing(e.h);return dragonShade(Math.abs(f),f<0,dragonPose(e).wing)}
+const dragonSwell=e=>e.st==='lock'?.62+.38*Math.min(1,Math.floor(e.k/DRG.LOCK*5)/4):e.st==='slam'?1:.62+.38*Math.max(0,1-(e.z||0)/DRG.HIGH);
+function drawDragonShade(e){const u=Math.max(1,Math.round(TS/16)),C=dragonShadeOf(e),c=C[e.st==='lock'&&e.k>DRG.LOCK*.4||e.st==='slam'?1:0],k=Math.max(1,Math.round(u*dragonSwell(e)*4)/4);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(X(e.x)-C.x*k),Math.round(Y(e.y)-C.y*k),Math.round(c.width*k),Math.round(c.height*k));ctx.restore()}
+function dragonQueue(vis){for(const e of dragons){let on=0;for(const a of[0,-3,3,-6,6,-9,9])on=on||vis(e.x+a,e.y)||vis(e.x,e.y+a);const z=(e.z||0)/16;if(!on)continue;
+  if(z>0){const C=dragonShadeOf(e);draw.dq.push([depthRow(e.x,e.y)-.3,()=>drawDragonShade(e),e.x,e.y,[C[0].width/16*.6+.4,C.y/16+.4,(C[0].height-C.y)/16+.4]]);if(e.z>=DRG.HIGH)continue/* out of sight up there */}else if(!SEEN(e.x,e.y,e))continue;
+  const f=pmFacing(e.h),[w,up,dn]=drgBox(Math.abs(f),dragonPose(e),f<0);draw.dq.push([depthRow(e.x,e.y)+(z>0?.5:0),()=>drawDragon(e),e.x,e.y,[w/16+.4,up/16+.4+z,Math.max(.4,dn/16+.6-z)]])}}
 // ---- where its parts are in the map
 const dragonOut=(e,x,y)=>{const c=Math.cos(e.h),s=Math.sin(e.h),k=DRG.SC/16;return[e.x+(c*x-s*y)*k,e.y+(s*x+c*y)*k]};
 /* its head: [x, y, how high, art px]. The mouth, f px on from it */
@@ -16185,7 +16219,7 @@ function dragonFace(e){const h=dragonHead(e);return h[2]<DRG.LOW?[h[0],h[1]-h[2]
 function dragonBody(e){const L=[[17,0,1.25],[-17,0,1.25],[-46,0,.7],[-62,0,.5]].map(([x,y,r])=>[...dragonOut(e,x,y),r]),q=dragonPose(e);
   if(q.tail){L.splice(2,2)}for(const c of drgNeckLine(q.neck,q.aim,q.sw).L.slice(1))if(c[2]*DRG.SC<DRG.LOW)L.push([...dragonOut(e,c[0],c[1]),c[3]*DRG.SC/16]);return L}
 // ---- in the map
-function dragonSpawn(x,y){const e={kind:'dragon',x,y,h:Math.atan2(P.y-y,P.x-x),st:'roar',k:0,hp:DRG.HP,max:DRG.HP,r:DRG.R,flash:0,cd:1.4,fr:0,sd:1,aim:0,sw:0,nT:0,was:''};dragons.push(e);return e}
+function dragonSpawn(x,y){const e={kind:'dragon',x,y,h:Math.atan2(P.y-y,P.x-x),st:'roar',k:0,hp:DRG.HP,max:DRG.HP,r:DRG.R,flash:0,cd:1.4,fr:0,sd:1,aim:0,sw:0,nT:0,was:'',z:0,flT:DRG.FLY[0]*.6};dragons.push(e);return e}
 function hurtDragon(e,d){if(e.st==='die')return;e.hp-=d;if(!(e.flash>-.12))e.flash=.08/* flickers under the flame, not one solid red */;if(e.st==='rest'){e.st='roar';e.k=0}
   if(e.hp<=0){e.st='die';e.k=0;bigKills++;manaKillDrop(e.x,e.y);bestNote('dragon');award('dragon');sfx('agony');shake=Math.max(shake,.7);for(const a of[-40,0,30]){const[x,y]=dragonOut(e,a,0);splatter(x,y,2,null);burst(x,y,20,'#336b37',5)}}}
 /* room for the length of it: chest, middle and rump */
@@ -16193,42 +16227,71 @@ function dragonFits(e,x,y,h){const c=Math.cos(h)*DRG.SC/16,s=Math.sin(h)*DRG.SC/
 function dragonTurn(e,to,r,dt){const q=e.h+clamp(angW(to-e.h),-r*dt,r*dt);if(dragonFits(e,e.x,e.y,q)||!dragonFits(e,e.x,e.y,e.h))e.h=q}
 function dragonStep(e,a,v,dt){const x=e.x+Math.cos(a)*v*dt,y=e.y+Math.sin(a)*v*dt,in0=!dragonFits(e,e.x,e.y,e.h);let go=0;if(in0||dragonFits(e,x,e.y,e.h)){e.x=clamp(x,3,W-3);go=1}if(in0||dragonFits(e,e.x,y,e.h)){e.y=clamp(y,3,H-3);go=1}if(go){e.mv=1;const o=Math.floor(e.fr);e.fr+=dt*v*DRG.BEAT;if(Math.floor(e.fr)!==o&&Math.floor(e.fr)&1){sfx('thud');if(Math.hypot(P.x-e.x,P.y-e.y)<8)shake=Math.max(shake,.1)}}return go}
 /* the neck keeps its own time: a step toward him, and its sway, a few times a second */
-function dragonNeck(e,dt,toP,look){if((e.nT-=dt)>0)return;e.nT=.16;e.nN=(e.nN||0)+1;const to=look?clamp(Math.round(angW(toP-e.h)/DRG_AIM),-2,2):0;e.aim+=Math.sign(to-e.aim);e.sw=[0,1,1,0,-1,-1][Math.floor(e.nN/2)%6]}
+function dragonNeck(e,dt,toP,look){if((e.nT-=dt)>0)return;e.nT=.16;e.nN=(e.nN||0)+1;const to=look?clamp(Math.round(angW(toP-e.h)/DRG_AIM),-2,2):0;e.aim=Math.round(e.aim);e.aim+=Math.sign(to-e.aim);e.sw=[0,1,1,0,-1,-1][Math.floor(e.nN/2)%6]}
 /* its commonest drawings made a few at a time as it comes in, while it roars, so its first steps don't stall */
 function dragonWarm(){if(DRG.w>=20||(DRG.wn=(DRG.wn||0)+1)%2)return;const i=DRG.w=DRG.w||0,n=i%4;DRG.w++;drgGrid(i>>2,drgStance({fr:[0,0,1,3][n]},false),n===1)}
 function dragonUpdate(dt){if(!dragons.length)return;dragonWarm();
   for(const e of dragons){e.flash-=dt;if(e.studio||e.pin)continue;e.k+=dt;e.mv=0;if(e.st==='die'){if(e.k>DRG.DIE+.7)e.gone=1;continue}
-    const fi=fidx(e.x,e.y);if(fi>=0&&fire[fi]>0)hurtDragon(e,3*dt);if(e.st==='die')continue;
     const d=Math.hypot(P.x-e.x,P.y-e.y)||.01,toP=Math.atan2(P.y-e.y,P.x-e.x),dif=angW(toP-e.h),live=state==='play'&&P.hp>0,to=s=>{e.st=s;e.k=0;e.hit=0;e.nS=0};e.cd-=dt;
-    const lost=leftBe(e)||terrLost(e)||!live,free=e.st==='walk'||e.st==='rest';if(free||e.st==='twind'||e.st==='gwind'||e.st==='rec')dragonNeck(e,dt,toP,!lost&&d<16);
+    e.flT-=dt;e.high=e.z>24?1:0;e.air=e.z>8?1:0;const lost=e.calm||e.harmless||terrLost(e)||!live,free=e.st==='walk'||e.st==='rest';if(free||e.st==='twind'||e.st==='gwind'||e.st==='rec')dragonNeck(e,dt,toP,!lost&&d<16);
     if(e.st==='rest'){const v=wanStep(e,wanOf(e),dt);if(v){dragonTurn(e,e.wa,DRG.TURN,dt);dragonStep(e,e.h,DRG.V*v,dt)}if(!lost&&d<DRG.WAKE&&sightClr(e.x,e.y,P.x,P.y))to('roar');continue}
     if(e.st==='walk'){if(lost){to('rest');continue}
       dragonTurn(e,toP,DRG.TURN,dt);if(d>DRG.NEAR&&Math.abs(dif)<1.1){const[sx,sy]=sightClr(e.x,e.y,P.x,P.y)?[Math.cos(e.h),Math.sin(e.h)]:steerH(e.x,e.y,P.x,P.y);dragonStep(e,Math.atan2(sy,sx),DRG.V,dt)}else if(Math.abs(dif)>.35){/* it treads round on the spot */e.mv=1;e.fr+=dt*2.4}
       if(e.cd<=0&&sightClr(e.x,e.y,P.x,P.y))dragonPick(e,d,dif,to)}
     else if(e.st==='roar'){if(!e.hit&&e.k>.3){e.hit=1;sfx('roar');shake=Math.max(shake,.5)}if(e.k>1.5){to('walk');e.cd=Math.max(e.cd,.5)}}
-    else if(e.st==='bwind'){/* the head draws back; its line is set for the last of it */if(e.k<DRG.BWIND-.18){dragonTurn(e,toP,DRG.TURN,dt);e.nT-=dt;dragonAim(e,dif);e.near=d<DRG.CLOSE}if(e.k>=DRG.BWIND){to('bite');sfx('whoosh')}}
+    else if(e.st==='bwind'){/* the head draws back *//* quick: no more warning than that */if(e.k<DRG.BWIND-.08){dragonTurn(e,toP,DRG.TURN,dt);dragonAim(e,dif);e.near=d<DRG.CLOSE}if(e.k>=DRG.BWIND){to('bite');sfx('whoosh')}}
     else if(e.st==='bite'){const h=dragonHead(e,14);if(e.k>.05&&!e.hit){/* anywhere along its head */if(live&&[2,12,22].some(f=>{const q=dragonHead(e,f);return Math.hypot(P.x-q[0],P.y-q[1])<DRG.JAW})){e.hit=1;if(!hurtPlayer(DRG.DMG,e)){dragonShove(Math.atan2(P.y-e.y,P.x-e.x),6)}}if(e.k>.16){e.hit=1;sfx('hchomp');shake=Math.max(shake,.3);burst(h[0],h[1],8,'#4a3a2a',3)}}
       /* the head stays down a moment: the time to hit it in the face */if(e.k>=DRG.DOWN){to('rec');e.cd=rnd(...DRG.REST)}}
-    else if(e.st==='pwind'){if(e.k<DRG.PWIND-.2){dragonTurn(e,toP,DRG.TURN,dt);dragonAim(e,dif)}if(!e.hit){e.hit=1;sfx('hgurgle')}if(e.k>=DRG.PWIND){e.sd=Math.random()<.5?1:-1;to('breath');sfx('roar')}}
-    else if(e.st==='breath'){/* clouds of poison, swept across him from one side to the other */const n=Math.floor(e.k/DRG.PUFF);while(e.nS<=n&&e.k<DRG.BREATH-.2){const f=e.nS*DRG.PUFF/(DRG.BREATH-.2),h=dragonHead(e,26),a=e.h+(e.pa||0)+e.sd*(f*2-1)*DRG.SWEEP,D=Math.max(2,Math.hypot(P.x-h[0],P.y-h[1]));e.nS++;prShots.push({x:h[0],y:h[1],vx:Math.cos(a)*DRG.PV,vy:Math.sin(a)*DRG.PV,z0:h[2],T:clamp(D/DRG.PV,.25,.9),k:0,dmg:monDmg(e,1),c:['','#336b37','#80bd5e'],s:DRG_SPIT||(DRG_SPIT=spitRead({g:'puff',fx:['hurt','tired'],v:7}))})}
-      if(e.k>=DRG.BREATH){to('rec');e.cd=rnd(...DRG.REST)}}
+    else if(e.st==='pwind'){/* the tell: it rears, its head drawn round to the side the fire will start from, and fire licks between its teeth */if(e.k<.3)dragonTurn(e,toP,DRG.TURN,dt);dragonLook(e,-e.sd*Math.PI/2);dragonEmber(e,dt);if(!e.hit){e.hit=1;sfx('hgroan')}if(e.k>=DRG.PWIND){to('breath');sfx('roar')}}
+    else if(e.st==='breath'){/* a stream of fire swung round the front of it, a half circle from one side to the other */const f=e.k/DRG.BREATH,w=e.sd*(f-.5)*Math.PI;if(f<1){dragonLook(e,w,1);dragonFire(e,e.h+w,d,dt)}else{to('rec');e.cd=rnd(...DRG.REST)}}
     else if(e.st==='twind'){if(e.k>=DRG.TWIND){to('whip');sfx('whoosh')}}
-    else if(e.st==='whip'){if(!e.hit&&e.k>.05&&live&&d<DRG.TAIL&&Math.cos(dif)<.25&&Math.sign(dif)===e.sd){e.hit=1;if(!hurtPlayer(DRG.DMG,e)){dragonShove(toP,11);sfx('thud')}shake=Math.max(shake,.45)}if(e.k>=.4){to('rec');e.cd=rnd(...DRG.REST)}}
-    else if(e.st==='gwind'){if(e.k>=DRG.GWIND){to('gust');sfx('whoosh')}}
-    else if(e.st==='gust'){/* no harm in it, but it drives him off */const b=Math.floor(e.k*7);if(b!==e.gb){e.gb=b;if(!(b%2)){sfx('whoosh');if(live&&d<DRG.GUST&&!P.gheld){dragonShove(toP,8);shake=Math.max(shake,.2)}for(let i=0;i<4;i++){const a=toP+rnd(-.9,.9);burst(e.x+Math.cos(a)*2.4,e.y+Math.sin(a)*2.4,3,'#4a3a2a',4)}}}if(e.k>=.85){to('rec');e.gb=null;e.cd=rnd(.4,.9)}}
-    else if(e.st==='rec'&&e.k>=DRG.REC)to('walk')}
+    else if(e.st==='whip'){if(!e.hit&&e.k>.05&&live&&d<DRG.TAIL&&Math.cos(dif)<.25&&Math.sign(dif)===e.sd){e.hit=1;if(!hurtPlayer(DRG.DMG,e)){dragonShove(toP,14);sfx('thud')}shake=Math.max(shake,.45)}if(e.k>=.4){to('rec');e.cd=rnd(...DRG.REST)}}
+    else if(e.st==='gwind'){dragonDust(e,dt);if(e.k>=DRG.GWIND){to('gust');sfx('whoosh')}}
+    else if(e.st==='gust'){/* little harm in it, but each beat throws him further off: several tiles in all */const b=Math.floor(e.k*DRG.BEATS);if(b!==e.gb){e.gb=b;if(!(b%2)){sfx('whoosh');if(live&&d<DRG.GUST&&!P.gheld){dragonShove(toP,DRG.BLOW);shake=Math.max(shake,.25)}for(let i=0;i<5;i++){const a=toP+rnd(-.9,.9);burst(e.x+Math.cos(a)*2.4,e.y+Math.sin(a)*2.4,3,'#4a3a2a',5)}}}if(e.k>=DRG.GUSTS){to('rec');e.gb=null;e.cd=rnd(.4,.9)}}
+    else if(dragonAloft(e,dt,d,toP,live,to)){}
+    else if(e.st==='rec'&&e.k>=DRG.REC||e.st==='down'&&e.k>=DRG.LAND)to('walk')}
   dragons=dragons.filter(e=>!e.gone)}
-let DRG_SPIT=null;
-function dragonAim(e,dif){const a=clamp(Math.round(dif/DRG_AIM),-2,2);if(a!==e.aim&&e.k-(e.aT||0)>.08||e.k<.02){e.aim+=Math.sign(a-e.aim);e.aT=e.k}e.pa=clamp(dif,-1.1,1.1)}
+/* its fire, from its mouth as that is held now (fx/foe-flame.js) */
+function dragonFire(e,a,d,dt){const m=e.aim;e.aim=clamp(angW(a-e.h)/(DRG_AIM*1.15),-3,3)/* its mouth as if it turned smoothly, or the stream breaks at every step of the neck */;const h=dragonHead(e,24);e.aim=m;foeFlame({x:h[0],y:h[1],z:h[2]/16,a,D:Math.max(1,Math.hypot(P.x-h[0],P.y-h[1])),R:DRG.FIRE_R,V:DRG.FIRE_V,wm:DRG.FIRE_W,dmg:DRG.BURN,e},dt)}
+/* dust off the ground under its rising wings: the warning of a gust, or that it is off */
+function dragonDust(e,dt){if((e.du=(e.du||0)-dt)>0)return;e.du=.09;const a=Math.random()*6.283;burst(e.x+Math.cos(a)*rnd(2,4),e.y+Math.sin(a)*rnd(2,3.4),3,'#4a3a2a',3)}
+/* its fire licking at its jaws, before it comes */
+function dragonEmber(e,dt){const h=dragonHead(e,20);e.em=(e.em||0)+dt*50*Math.min(1,.3+e.k/DRG.PWIND);while(e.em>=1){e.em--;FJ.W.push({x:h[0]+rnd(-.2,.2),y:h[1]+.05,h:h[2]/16+rnd(-.1,.15),vx:rnd(-6,6)/16,vy:0,vh:rnd(16,34)/16,age:0,life:rnd(.2,.36),r0:rnd(1.6,3),hh:1.05})}}
+/* its head brought round to an angle off its own heading, a step at a time (at once: now) */
+function dragonLook(e,w,now){const q=w/(DRG_AIM*1.15);if(now){e.aim=clamp(Math.round(q*2)/2,-3,3)/* half steps, so the fire comes round unbroken */;return}const a=clamp(Math.round(q),-3,3);if(a!==e.aim&&e.k-(e.aT||0)>.09){e.aim+=Math.sign(a-e.aim);e.aT=e.k}}
+// ---- up in the air. It throws its wings up, beats them and is gone off the top of the screen; only its shadow is left, and nothing of his reaches it. Then it
+// flies over him in a straight line, its fire coming down along it (the tell: the shadow stops and turns to line itself up), and last it comes down
+// on top of him (the tell: the shadow stops over the spot and darkens). It lies winded a while after that
+function dragonAloft(e,dt,d,toP,live,to){const S=e.st;if(S!=='lift'&&!DRG_AIR.has(S))return 0;const go=(x,y,v)=>{const a=Math.atan2(y-e.y,x-e.x),l=Math.hypot(x-e.x,y-e.y),m=Math.min(l,v*dt);e.x=clamp(e.x+Math.cos(a)*m,2,W-2);e.y=clamp(e.y+Math.sin(a)*m,2,H-2);return l},
+    turn=(a,v)=>{e.h+=clamp(angW(a-e.h),-v*dt,v*dt)},flap=()=>{const b=Math.floor(e.k*2);if(b!==e.fb){e.fb=b;sfx('whoosh')}};
+  if(S==='lift'){dragonDust(e,dt);if(!e.hit){e.hit=1;sfx('roar');e.up=[e.x,e.y,e.h]}if(e.k>=DRG.LIFT){to('climb');sfx('whoosh');shake=Math.max(shake,.35);if(live&&d<DRG.GUST&&!P.gheld)dragonShove(toP,DRG.BLOW*.7);for(let i=0;i<14;i++){const a=i/14*6.283;burst(e.x+Math.cos(a)*2,e.y+Math.sin(a)*2,3,'#4a3a2a',5)}}return 1}
+  flap();
+  if(S==='climb'){const f=Math.min(1,e.k/DRG.CLIMB);e.z=DRG.HIGH*f*f;if(f>=1){e.nP=DRG.PASSES;to('away')}}
+  else if(S==='away'){/* off to one end of the line it will fly */if(!e.ln){const a=Math.atan2(e.y-P.y,e.x-P.x)+rnd(-.8,.8);e.ln=a}const x=P.x+Math.cos(e.ln)*DRG.RUN,y=P.y+Math.sin(e.ln)*DRG.RUN;turn(Math.atan2(y-e.y,x-e.x),5);if(go(x,y,DRG.GLIDE)<.6||e.k>2.5)to('line')}
+  else if(S==='line'){turn(toP,7);if(!e.hit){e.hit=1;sfx('roar')}if(e.k>=DRG.LINE){e.h=e.ph0=toP;to('pass')}}
+  else if(S==='pass'){const m=DRG.PASS*dt;e.x+=Math.cos(e.h)*m;e.y+=Math.sin(e.h)*m;const l=DRG.PASS*e.k,out=e.x<2||e.y<2||e.x>W-2||e.y>H-2;
+    /* its fire comes down ahead of it, wide, and runs on along the floor */if(l>1.5&&l<DRG.RUN*2-1)foeFlame({x:e.x+Math.cos(e.h)*2,y:e.y+Math.sin(e.h)*2,z:DRG.DROP,a:e.h+Math.sin(e.k*23)*.16,D:3,R:DRG.FIRE_R,V:DRG.FIRE_V+DRG.PASS*.3,wm:DRG.FIRE_W*1.1,dmg:DRG.BURN,e},dt);
+    if(l>DRG.RUN*2+1||out){e.x=clamp(e.x,2,W-2);e.y=clamp(e.y,2,H-2);e.ln=null;to(--e.nP>0&&live?'away':'seek')}}
+  else if(S==='seek'){turn(toP,3);const on=go(P.x,P.y,DRG.SEEK)<1;e.ov=on?(e.ov||0)+dt:0;if(e.ov>.35||e.k>4||!live){e.ov=0;dragonSpot(e);to('lock')}}
+  else if(S==='lock'){go(e.tg[0],e.tg[1],9);if(!e.hit){e.hit=1;sfx('hgroan')}if(e.k>=DRG.LOCK){[e.x,e.y,e.h]=e.tg;to('slam');sfx('whoosh')}}
+  else if(S==='slam'){const f=Math.min(1,e.k/DRG.SLAM);e.z=DRG.HIGH*(1-f*f);if(f>=1){e.z=0;e.air=e.high=0;to('down');e.cd=rnd(...DRG.REST);e.flT=rnd(...DRG.FLY);sfx('thud');sfx('crack');shake=Math.max(shake,.9);
+      for(let i=0;i<20;i++){const a=i/20*6.283;burst(e.x+Math.cos(a)*2.6,e.y+Math.sin(a)*2.2,3,'#4a3a2a',6)}if(live&&(d<DRG.STOMP||dragonBody(e).some(q=>Math.hypot(P.x-q[0],P.y-q[1])<q[2]+.5))){if(!hurtPlayer(DRG.CRUSH,e))dragonShove(toP,DRG.BLOW)}else if(live&&d<DRG.STOMP+2.5)dragonShove(toP,8)}}
+  return 1}
+/* where it comes down: right under its shadow if the length of it fits there, turned whichever way does; else the nearest place that will take it; else where it took off */
+function dragonSpot(e){for(let r=0;r<=4;r+=.5)for(let i=0;i<(r?12:1);i++){const a=i/12*6.283,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;for(let k=0;k<8;k++){const h=e.h+(k&1?-1:1)*Math.ceil(k/2)*Math.PI/4;if(dragonFits(e,x,y,h)){e.tg=[x,y,h];return}}}e.tg=e.up.slice()}
+function dragonAim(e,dif){e.aim=Math.round(e.aim);const a=clamp(Math.round(dif/DRG_AIM),-2,2);if(a!==e.aim)e.aim+=Math.sign(a-e.aim)}
 function dragonShove(a,v){P.vx=Math.cos(a)*v;P.vy=Math.sin(a)*v;P.stagger=.35;P.hop=Math.max(P.hop||0,.2)}
 /* which one: what he is nearest to, and never the same one three times running */
-function dragonPick(e,d,dif,to){const f=Math.abs(dif),L=[];e.aT=0;if(f>1.75){if(d<DRG.TAIL-.4)L.push('twind')}else if(f<1.15){if(d<DRG.REACH)L.push('bwind','bwind');if(d<9.5&&d>2.6)L.push('pwind')}if(d<3.6&&f<2)L.push('gwind');
-  const Q=L.filter(k=>k!==e.was);const k=(Q.length?Q:L)[Math.floor(Math.random()*(Q.length||L.length))];if(!k)return;e.was=k;e.sd=dif>0?1:-1;to(k);if(k==='bwind')sfx('hgroan')}
+function dragonPick(e,d,dif,to){const f=Math.abs(dif),L=[];e.aT=0;if(e.flT<=0){to('lift');return}if(f>1.75){if(d<DRG.TAIL-.4)L.push('twind')}else if(f<1.15&&d<DRG.REACH)L.push('bwind','bwind');if(f<1.75&&d<DRG.FAR&&d>4)L.push('pwind','pwind');if(d<4.6)L.push('gwind','gwind');
+  const Q=L.filter(k=>k!==e.was);const k=(Q.length?Q:L)[Math.floor(Math.random()*(Q.length||L.length))];if(!k)return;e.was=k;e.sd=k==='pwind'?(Math.random()<.5?1:-1):dif>0?1:-1;to(k);if(k==='gwind')sfx('hgroan')}
 // ---- the studio's: turned to him, the chosen action looped
-function dragonPin(e,ca,sa){const S=STUDIO,a=S.anim||'idle';e.x=S.cx;e.y=S.cy;e.h=Math.atan2(sa,ca);e.hp=e.max;e.near=0;e.sd=1;{/* he stands off its shoulder, so both are on the screen whichever way it faces */const h=e.h+.8;P.x=S.cx+Math.cos(h)*5.4;P.y=S.cy+Math.sin(h)*5.4}if(S.pause)return;const T=e.k=((e.sk0=(e.sk0===undefined?0:e.sk0)+S.dt)%2.6);e.mv=0;
-  if((e.nT-=S.dt)<=0){e.nT=.16;e.nN=(e.nN||0)+1;e.sw=[0,1,1,0,-1,-1][Math.floor(e.nN/2)%6];const w=[0,1,2,1,0,-1,-2,-1][Math.floor(e.nN/8)%8];e.aim=a==='idle'?w:0}
+function dragonPin(e,ca,sa){const S=STUDIO,a=S.anim||'idle';e.x=S.cx;e.y=S.cy;e.h=Math.atan2(sa,ca);e.hp=e.max;e.near=0;e.sd=1;{/* he stands off its shoulder, so both are on the screen whichever way it faces */const h=e.h+.8;P.x=S.cx+Math.cos(h)*5.4;P.y=S.cy+Math.sin(h)*5.4}if(S.pause)return;let T=e.k=((e.sk0=(e.sk0===undefined?0:e.sk0)+S.dt)%(a==='breath'?DRG.PWIND+DRG.BREATH+.6:2.2));e.mv=0;
+  if((e.nT-=S.dt)<=0){e.nT=.16;e.nN=(e.nN||0)+1;e.sw=[0,1,1,0,-1,-1][Math.floor(e.nN/2)%6];const w=[0,1,2,1,0,-1,-2,-1][Math.floor(e.nN/8)%8];if(a!=='breath')e.aim=a==='idle'?w:0}
   const by=(L)=>{let q=T;for(const[s,l]of L){if(q<l){e.k=q;return s}q-=l}e.k=0;return'walk'};
-  e.st=a==='bite'?by([['bwind',.7],['bite',.8]]):a==='breath'?by([['pwind',.8],['breath',1.2]]):a==='wings'?by([['gwind',.5],['gust',.9]]):a==='tail'?by([['twind',.6],['whip',.5]]):a==='die'?'die':'walk';if(a==='die')e.k=0;if(a==='walk'){e.mv=1;e.fr=(e.fr||0)+S.dt*4}}
+  e.z=0;const LF=DRG.LIFT,CL=DRG.CLIMB,LK=DRG.LOCK,SM=DRG.SLAM;if(a==='fly')e.k=T=(e.sk1=((e.sk1||0)+S.dt)%(LF+CL+2+LK+SM+1.2));
+  e.st=a==='bite'?by([['bwind',DRG.BWIND],['bite',.8]]):a==='breath'?by([['pwind',DRG.PWIND],['breath',DRG.BREATH]]):a==='wings'?by([['gwind',DRG.GWIND],['gust',DRG.GUSTS]]):a==='tail'?by([['twind',DRG.TWIND],['whip',.5]]):a==='fly'?by([['lift',LF],['climb',CL],['seek',2],['lock',LK],['slam',SM],['down',1.2]]):a==='die'?'die':'walk';
+  if(DRG_AIR.has(e.st))e.z=DRG.HIGH*(e.st==='climb'?(e.k/CL)**2:e.st==='slam'?1-(e.k/SM)**2:1);if(e.st==='pwind'){e.aT=e.k<.05?0:e.aT;dragonLook(e,-Math.PI/2);dragonEmber(e,S.dt)}
+  if(e.st==='breath'){const w=(e.k/DRG.BREATH-.5)*Math.PI;dragonLook(e,w,1);dragonFire(e,e.h+w,7,S.dt)}if(a==='die')e.k=0;if(a==='walk'){e.mv=1;e.fr=(e.fr||0)+S.dt*4}}
 // MY MONSTERS ON EVERY DEVICE: each of his own uploaded monsters (proto.js, PRL) is also kept in the hosted page's database, so one made on the PC shows on the phone.
 //   'protom/<id>'      {id,name,_t,n,len} (or {id,_t,del:1} once deleted, so a device that still has it lets it go)
 //   'protoc/<id>_<i>'  {s} : the monster's JSON cut into pieces (its pictures ride inside as data URLs)
@@ -16843,7 +16906,7 @@ const TORCH_POOL=[[0,.46],[.25,.38],[.5,.17],[.75,.05],[1,0]]/* [share of his to
 function drawLights0(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl,nc)=>{if(vis(x,y,Math.min(r+1,12)))Ls.push(nc?[x,y,r,i,c,cl,1]:[x,y,r,i,c,cl])};
   for(let j=j0;j<=j1&&Ls.length<70;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(fire[k]>0&&(i+j)%2===0)add(i+.5,j+.5-l1Lift(i+.5,j+.5),1.6,.6,'255,140,50');else if(acid[k]>.35&&(i+j)%2===0)add(i+.5,j+.5,1.2,.28,'240,210,60')}
   if(typeof gard!=='undefined'&&gard&&gard.pm)pcLights(add);/* a painted map's own campfires and glow caps */
-  const fc=FL_COL[P.flame-1];jets.forEach((jt,k)=>{if(k%3===0)add(jt.x,jt.y-l1Lift(jt.x,jt.y),2.4,.6,'255,150,60',null,1)/* nes: the jet lifts the dark steadily and casts no coloured disc */});
+  const fc=FL_COL[P.flame-1];jets.forEach((jt,k)=>{if(k%3===0)add(jt.x,jt.y-l1Lift(jt.x,jt.y),2.4,.6,'255,150,60',null,1)/* nes: the jet lifts the dark steadily and casts no coloured disc */});foeFlameLights(add);
   for(const d of doors)if(d.horiz&&d.st==='front'&&d.ajar>0)add(d.x+d.w/2,d.y-.6,1+d.ajar*3.4,.5*Math.min(1,d.ajar),'110,150,255');/* the night coming in while the great doors close */
   /* a bomb blast casts no light (Gage): it is drawn in its own four flat colours and lights nothing round it */
   KS.tr.forEach((e,q)=>{if(q%3===0)add(e.x,e.y,1.6,.55*Math.min(1,e.life),'255,140,50')});if(MOD('orbit'))for(const[ex,ey]of emberPos())add(ex,ey,1.3,.4,'255,150,60');for(const w of KS.wv){const fd=Math.min(1,((w.max||4.5)-w.r)/1.2);for(let q=0;q<6;q++){const a=q/6*6.283;add(w.x+Math.cos(a)*w.r,w.y+Math.sin(a)*w.r,1.8,.6*fd,'255,140,50')}}for(const b of KS.fb)add(b.x,b.y,1.4,.5,'255,150,60');

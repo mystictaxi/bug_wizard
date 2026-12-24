@@ -30,11 +30,11 @@ function bogFoes(){const o=[];for(const p of crOrd())if(p.foe)for(const e of p.f
 function bogFoeLive(e){return!e.pin&&!e.studio&&foeP(e).live(e)}/* one held for a picture is left alone */
 function bogFoeAt(e){return foeP(e).at(e)}
 function hurtBogFoe(e,d,bomb){const was=bogFoeLive(e);if(e.harmless===2)e.harmless=0/* calm till hurt */;foeP(e).hurt(e,d,bomb);foeKillCheck(e,was)}
-/* calm (till it's hurt) or harmless: he never goes for one by himself (auto-aim, auto-swing, the bot); his own aim still hits it */function leftBe(e){return!!(e.calm||e.harmless)}
+/* calm (till it's hurt) or harmless: he never goes for one by himself (auto-aim, auto-swing, the bot); his own aim still hits it */function leftBe(e){return!!(e.calm||e.harmless||e.high)}/* e.high: up out of reach, only its shadow left */
 function bogFoeR(e){return foeP(e).r(e)}
 /* a blow of any kind on one: test(x, y, r) says whether it reaches a spot (or how hard: a number). One with a weak spot (foe.weak(e) -> [x, y, r,
    how many times the damage]) is tried there first. What test gave back, or 0 for a miss */
-function bogFoeStrike(e,D,test){const w=foeP(e).weak&&foeP(e).weak(e),k=w&&test(w[0],w[1],w[2]);if(k){if(!(t-(e.wkT||-9)<.2)){e.wkT=t;burst(w[0],w[1],7,'#b01830',3.2);sfx('squish')}hurtBogFoe(e,D*w[3]*k);return k}
+function bogFoeStrike(e,D,test){if(e.high)return 0;const w=foeP(e).weak&&foeP(e).weak(e),k=w&&test(w[0],w[1],w[2]);if(k){if(!(t-(e.wkT||-9)<.2)){e.wkT=t;burst(w[0],w[1],7,'#b01830',3.2);sfx('squish')}hurtBogFoe(e,D*w[3]*k);return k}
   const[x,y]=bogFoeAt(e);let q=test(x,y,bogFoeR(e));const B=!q&&foeP(e).body;if(B)for(const[bx,by,br]of B(e))if(q=test(bx,by,Math.max(br,.3)))break;/* anywhere along a long one */
   if(q)hurtBogFoe(e,D*q);return q||0}
 function foesPlace(map){for(const p of crOrd())if(p.place&&p.place[map])p.place[map]()}
@@ -47,4 +47,4 @@ const CR_LAY={lay:1};
 function bogFoeJet(j){
   for(const e of bogFoes()){if(!bogFoeLive(e))continue;bogFoeStrike(e,.25,(x,y,r)=>{if(Math.hypot(x-j.x,y-j.y)>=r+.2)return 0;e._fh=t;const s=foeP(e).splash;if(s){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*s[0],y+Math.sin(a)*s[1],s[2],s[3])}return 1})}}
 /* a bomb: 12, as it is for the ghouls; a dragonfly in the blast is gone */
-function bogFoeBomb(tx,ty){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,12,1)}}
+function bogFoeBomb(tx,ty){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLive(e)&&!e.high){const[x,y]=[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,12,1)}}

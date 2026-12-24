@@ -51,7 +51,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
     P.manaWarn-=dt;if(P.mana>0&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||NOFL(tg)||introT>0))P.jetT-=dt;while(P.mana>0&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||NOFL(tg)||introT>0)&&P.jetT<=0){P.jetT+=.035;const a=P.aim+rnd(-.06,.06),v=rnd(11,12.5);jets.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:flameR()/v,d:0,man:tg.manual?1:0});FJ.on=.06;P.fired=tg.manual?2:1}
     if(false)fog.push({x:P.x+Math.cos(P.aim)*.45,y:P.y+Math.sin(P.aim)*.45,vx:0,vy:0,life:.08,max:.08,r:.14,c:'255,150,40',fl:1})}
   else{P.jetT=0;if(il>.1)P.aim=Math.atan2(iy,ix)}
-  if(AC&&flameG){flameG.gain.setTargetAtTime(tg&&P.mana>0&&!(P.webbed>0||P.swordT>0||NOFL(tg))&&!muted&&state==='play'?.035+P.flame*.003:0,AC.currentTime,.06);flameBP.frequency.setTargetAtTime(650+P.flame*110,AC.currentTime,.1)}
+  if(AC&&flameG){flameG.gain.setTargetAtTime(FJ.foeOn>0&&!muted&&state==='play'?.075/* a creature's fire roars over his */:tg&&P.mana>0&&!(P.webbed>0||P.swordT>0||NOFL(tg))&&!muted&&state==='play'?.035+P.flame*.003:0,AC.currentTime,.06);flameBP.frequency.setTargetAtTime(FJ.foeOn>0?430:650+P.flame*110,AC.currentTime,.1)}
   // segment whip
   if(P.whip){P.whipT-=dt;const WR=whipR();
     if(P.wh){const w=P.wh;w.t+=dt;

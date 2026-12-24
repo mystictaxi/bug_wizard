@@ -74,6 +74,7 @@ core/update-player.js
 creatures/creatures-update.js
 creatures/crowd.js
 fx/flame-jets.js
+fx/foe-flame.js
 render/draw-helpers.js
 render/cam-zoom.js
 fx/webs.js
