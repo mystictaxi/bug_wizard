@@ -80,7 +80,10 @@ function tfWarm(G){if(G.warmQ===undefined){/* the jobs, nearest him first: a sto
     if(!G.pl)gPoolsInit();for(const Pl of G.pl)L.push({x:Pl.x0+Pl.W0/32,y:Pl.y0+Pl.H0/32,f:()=>{if(!Pl.alg){const g=Pl._ag||(Pl._ag=gPoolAlgGen(Pl));if(!g.next().done)return 0;Pl._ag=null}if(!Pl.rim)gPoolRim(Pl);if(Pl.F&&NESA)waterMaskOf(Pl,Pl.F,Pl.W0,Pl.H0,.5);if(Pl.st&&Pl.st.stones.length&&!Pl.stn)Pl.stn=strmStones(Pl);return 1}});
     L.sort((a,b)=>Math.hypot(b.x-P.x,b.y-P.y)-Math.hypot(a.x-P.x,a.y-P.y));G.warmQ=L}
   /* a few ms of it a frame (TFL.warm), so the map never stalls to make them: what comes into view first is made first */
-  const Q=G.warmQ,t0=performance.now();while(Q.length&&performance.now()-t0<TFL.warm){if(Q[Q.length-1].f())Q.pop()}}
+  /* what is near him (coming into view soon) gets its few ms every frame; what is far off only the frame budget's spare time (perf-budget.js), so a map
+     with hundreds of stones doesn't pay for them all, every frame, for a minute. Re-sorted now and then as he walks, nearest first */
+  const Q=G.warmQ,t0=performance.now();if(!Q.length)return;if(!(G.warmN>0)){G.warmN=60;for(const q of Q)q.d=Math.hypot(q.x-P.x,q.y-P.y);Q.sort((a,b)=>b.d-a.d)}G.warmN--;
+  const spare=Math.max(0,Math.min(TFL.warm,PB.bud-(PB.w??PB.bud)-1));while(Q.length){const q=Q[Q.length-1],lim=Math.hypot(q.x-P.x,q.y-P.y)<(TFL.rc||12)+8?TFL.warm:spare;if(performance.now()-t0>=lim)break;if(q.f())Q.pop()}}
 function tfDrops(A){if(draw.dropFn)for(const d of drops)if(!d.hid&&!d.mat&&SEEN(d.x,d.y,d))A(d.x,d.y+.3,()=>draw.dropFn(d),.8,1.6,.5)}/* pickups (bombs, kits, boosts) stand upright on the floor spot */
 function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=tfAdd;tfDrops(A);tfWarm(G);TFL.kk='rocks, bushes, statues';
   for(const R of G.rocks)if(!R.hl)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),...(R.cust?pcBox(R.cust):[R.w/2+2,R.d+6,1]),{see:(R.hut||R.ruin)&&R.w>TFL.wide/* never a rock (Gage): only a hut or ruin among them */});

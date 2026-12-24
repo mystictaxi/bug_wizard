@@ -2664,7 +2664,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'c73ca41d',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'d1d43df2',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4481,7 +4481,7 @@ function tiltLay(c,g,j,wy){const T=TILT,p=T.p,M=p.M,tsd=TS*dpr,fy=M.d*Y(wy!=null
    furthest first, the dearest kinds first: what can hurt you is never thinned. Same on every map, editor maps too; nothing tuned per map. */
 const PB={on:1,lv:1,min:.12,bud:13/* ms of the game's own work a frame: 60 fps is 16.7, the rest is the browser's and the graphics card's */,
   step:.5/* s between turns of the dial */,dn:.12/* the most it drops in one turn */,up:.04/* how much it comes back in a turn with room */,wait:2/* s of room before it comes back */,
-  fade:.45/* s a thinned thing takes to fade out or back in */,near:3/* tiles: a calm bug this close is never thinned */,
+  fade:.45/* s a thinned thing takes to fade out or back in */,near:6.5/* tiles: a calm bug in the torch's light is never thinned (Gage: they faded too soon) */,bugMin:.5/* the share of the calm bugs' cost always kept, even with the dial all the way down */,bugMs:1.5/* ms of calm bugs a frame that are never thinned at all: cheap ones stay */,
   J:[],F:[],t:0,ok:0,kc:{}/* ms each bug kind takes to draw (all its cards), learned while playing */,ka:{},kn:{}/* this frame's: ms and bugs drawn, per kind */};
 function pbFrame(ts,jt,dt){if(!PB.on)return;if(typeof state!=='undefined'&&state!=='play'){PB.J.length=0;PB.F.length=0;PB.t=ts;return}
   if(jt<120)PB.J.push(jt)/* a load's stall is not the steady cost */;if(dt>0&&dt<200)PB.F.push(dt);if(ts-PB.t<PB.step*1000)return;PB.t=ts;
@@ -4493,7 +4493,7 @@ const pbAmb=m=>m.scout&&m.calm&&!m.giant&&!m.nest;
 /* which calm bugs in reach are shown this frame: nearest first, each kind counting what its card costs, until the dial's share of their cost is spent.
    A bug past the line fades out (m.pbA) and one back inside it fades in, so nothing pops; a little slack round the line so none flicker at it */
 function pbBugs(L){for(const k in PB.kn){if(PB.ka[k]!=null){const v=PB.ka[k]/PB.kn[k],o=PB.kc[k];PB.kc[k]=o==null?v:o*.95+v*.05/* a slow average: one odd frame doesn't swing it */}}PB.ka={};PB.kn={};const A=[];let tot=0;for(const m of L){if(!pbAmb(m)){m.pbT=1;continue}const c=PB.kc[m.kind]||.1;m._pd=Math.hypot(m.x-P.x,m.y-P.y);m._pc=c;tot+=c;A.push(m)}
-  if(PB.lv>=1){for(const m of A)m.pbT=1}else{A.sort((a,b)=>a._pd-b._pd);const C=tot*PB.lv*PB.lv;let s=0;for(const m of A){s+=m._pc;if(m._pd<PB.near||s<=C)m.pbT=1;else if(s>C*1.15+.05)m.pbT=0}}
+  if(PB.lv>=1){for(const m of A)m.pbT=1}else{A.sort((a,b)=>a._pd-b._pd);const C=Math.max(PB.bugMs,tot*Math.max(PB.bugMin,PB.lv));let s=0;for(const m of A){s+=m._pc;if(m._pd<PB.near||s<=C)m.pbT=1;else if(s>C*1.15+.05)m.pbT=0}}
   const st=(1/60)/PB.fade;for(const m of L){const a=m.pbA??1,t=m.pbT??1;m.pbA=t>a?Math.min(t,a+st):Math.max(t,a-st)}}
 /* a bug card's draw time, added to its kind's for this frame */
 function pbCost(k,ms){PB.ka[k]=(PB.ka[k]||0)+ms}
@@ -4579,7 +4579,10 @@ function tfWarm(G){if(G.warmQ===undefined){/* the jobs, nearest him first: a sto
     if(!G.pl)gPoolsInit();for(const Pl of G.pl)L.push({x:Pl.x0+Pl.W0/32,y:Pl.y0+Pl.H0/32,f:()=>{if(!Pl.alg){const g=Pl._ag||(Pl._ag=gPoolAlgGen(Pl));if(!g.next().done)return 0;Pl._ag=null}if(!Pl.rim)gPoolRim(Pl);if(Pl.F&&NESA)waterMaskOf(Pl,Pl.F,Pl.W0,Pl.H0,.5);if(Pl.st&&Pl.st.stones.length&&!Pl.stn)Pl.stn=strmStones(Pl);return 1}});
     L.sort((a,b)=>Math.hypot(b.x-P.x,b.y-P.y)-Math.hypot(a.x-P.x,a.y-P.y));G.warmQ=L}
   /* a few ms of it a frame (TFL.warm), so the map never stalls to make them: what comes into view first is made first */
-  const Q=G.warmQ,t0=performance.now();while(Q.length&&performance.now()-t0<TFL.warm){if(Q[Q.length-1].f())Q.pop()}}
+  /* what is near him (coming into view soon) gets its few ms every frame; what is far off only the frame budget's spare time (perf-budget.js), so a map
+     with hundreds of stones doesn't pay for them all, every frame, for a minute. Re-sorted now and then as he walks, nearest first */
+  const Q=G.warmQ,t0=performance.now();if(!Q.length)return;if(!(G.warmN>0)){G.warmN=60;for(const q of Q)q.d=Math.hypot(q.x-P.x,q.y-P.y);Q.sort((a,b)=>b.d-a.d)}G.warmN--;
+  const spare=Math.max(0,Math.min(TFL.warm,PB.bud-(PB.w??PB.bud)-1));while(Q.length){const q=Q[Q.length-1],lim=Math.hypot(q.x-P.x,q.y-P.y)<(TFL.rc||12)+8?TFL.warm:spare;if(performance.now()-t0>=lim)break;if(q.f())Q.pop()}}
 function tfDrops(A){if(draw.dropFn)for(const d of drops)if(!d.hid&&!d.mat&&SEEN(d.x,d.y,d))A(d.x,d.y+.3,()=>draw.dropFn(d),.8,1.6,.5)}/* pickups (bombs, kits, boosts) stand upright on the floor spot */
 function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=tfAdd;tfDrops(A);tfWarm(G);TFL.kk='rocks, bushes, statues';
   for(const R of G.rocks)if(!R.hl)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),...(R.cust?pcBox(R.cust):[R.w/2+2,R.d+6,1]),{see:(R.hut||R.ruin)&&R.w>TFL.wide/* never a rock (Gage): only a hut or ruin among them */});
