@@ -2481,7 +2481,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'ffc98e85',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'4e0ec902',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -3468,7 +3468,7 @@ for(const ev of['pointerdown','pointermove','pointerup','click','contextmenu'])a
 // Drawn over the finished frame; tilted, each point goes through the tilt's own camera (TGL.proj), so it sits on the ground where the ground is drawn.
 let WALLDBG=/(^|[#&])walldbg\b/.test(location.hash);
 function wallDbgDraw(){const G=typeof gard!=='undefined'&&gard;if(!WALLDBG||!G||state!=='play'||STUDIO)return;
-  GP=TILT.act&&typeof TGL!=='undefined'&&TGL.proj,dt4=(r,v)=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3],sp=GP?(x,y)=>{const v=GP.SH(x,y,0),w=dt4(GP.wc,v);return[GP.ox+GP.fz*dt4(GP.xc,v)/w,GP.oy-GP.fz*dt4(GP.yc,v)/w]}:(x,y)=>[X(x),Y(y)]/* tilted: through the tilt's own camera (tglEnd), onto the ground where it draws it */,i0=Math.max(0,Math.floor(camX-VW/TS*.75)),i1=Math.min(W-1,Math.ceil(camX+VW/TS*.75)),j0=Math.max(0,Math.floor(camY-VH/TS*.9)),j1=Math.min(H-1,Math.ceil(camY+VH/TS*.6));
+  const GP=TILT.act&&typeof TGL!=='undefined'&&TGL.proj,dt4=(r,v)=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3],sp=GP?(x,y)=>{const v=GP.SH(x,y,0),w=dt4(GP.wc,v);return[GP.ox+GP.fz*dt4(GP.xc,v)/w,GP.oy-GP.fz*dt4(GP.yc,v)/w]}:(x,y)=>[X(x),Y(y)]/* tilted: through the tilt's own camera (tglEnd), onto the ground where it draws it */,i0=Math.max(0,Math.floor(camX-VW/TS*.75)),i1=Math.min(W-1,Math.ceil(camX+VW/TS*.75)),j0=Math.max(0,Math.floor(camY-VH/TS*.9)),j1=Math.min(H-1,Math.ceil(camY+VH/TS*.6));
   const quad=(x0,y0,x1,y1)=>{const a=sp(x0,y0),b=sp(x1,y0),c=sp(x1,y1),d=sp(x0,y1);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.closePath()};
   const u=GP?1:Math.max(1,TS/16),dt=Math.max(1,Math.round(u*2));ctx.save();if(GP)ctx.setTransform(1,0,0,1,0,0);ctx.lineWidth=u;
   ctx.strokeStyle='rgba(120,140,255,.2)';ctx.beginPath();for(let j=j0;j<=j1+1;j++){const a=sp(i0,j),b=sp(i1+1,j);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}for(let i=i0;i<=i1+1;i++){const a=sp(i,j0),b=sp(i,j1+1);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}ctx.stroke();/* the grid */
