@@ -27,11 +27,14 @@ function snakeSwing(e,g){const N=e.sn,n=N.length,m=snakeFrom(e),p=N[m],K=n-1-m,s
   const w=e.st==='wind';if(w)e.wa=Math.atan2(P.y-p[1],P.x-p[0]);const f=e.k/ATKS.whip,u=w?Math.min(1,e.k/(ATK.tail.T*.8)):1;
   for(let i=m+1;i<n;i++){const q=(i-m)/K,o=w?-1:-1+2*clamp(f*(1+SNW.lag)-SNW.lag*q,0,1),a0=e.sA[i-m-1],a=a0+angW(e.wa+s*SNW.arc*o-a0)*u*Math.min(1,q*2.2);N[i][0]=N[i-1][0]+Math.cos(a)*g;N[i][1]=N[i-1][1]+Math.sin(a)*g}}
 // ---- it constricts (a grab, creatures/grab.js): the head goes round and up him and the body after it, in rings, until he shakes free or it has squeezed its fill (GRAB_DMG)
-const SNC={T:.8/* s to wind on */,high:24/* art px up him */,shake:9/* swings of the stick to be free */,
+const SNC={T:.8/* s to wind on */,rest:6/* s after one lets him go before it or any other may constrict him again */,high:24/* art px up him */,shake:9/* swings of the stick to be free */,
   tell:1/* s: how long it gathers itself first */,aim:.2/* the last of it, s: its line is set, so a step aside gets clear */,back:1/* tiles its head draws back */,fold:.45/* of its length that folds up */,bends:1.5,wide:1.1/* tiles to a side, at most */,face:2/* times the damage a blow to its head does */};
+/* only one can be round him at a time: another has him in its coils, or had him less than SNC.rest ago (P.snT, the last moment of it), or (all) is at it already.
+   The rest use their other attacks, or keep off till then */
+const snakeTaken=(e,all)=>snakeWraps(e)&&(t>=P.snT&&t-P.snT<SNC.rest||protos.some(o=>o!==e&&snakeWraps(o)&&(o.st==='hold'&&grabHolds(o)||!!all&&o.at==='grab'&&(o.st==='wind'||o.st==='rush'))));
 /* the ring it makes, art px from his middle: wide enough that its sides lie clear of him; a short one winds a little closer */
 const snakeRing=S=>clamp(S.len/6.4,9+S.w*.5,13+S.w*.5),snakeWraps=e=>{if(!e.def.snake)return false;const S=snakeOf(e.def);return S.len>(9+S.w*.5)*6.5};
-function snakeCoil(e,dt){const S=snakeOf(e.def),r0=snakeRing(S),r=r0-(t-(e.bk||-9)<.25?Math.max(1,S.w*.1):0),turn=6.283*r0,up=S.w*.8;
+function snakeCoil(e,dt){P.snT=t;const S=snakeOf(e.def),r0=snakeRing(S),r=r0-(t-(e.bk||-9)<.25?Math.max(1,S.w*.1):0),turn=6.283*r0,up=S.w*.8;
   if(e.cA==null){snakeSound(e,'snwrap');/* round whichever way, and as far, as leaves its head beside him, seen from the side */e.cA=Math.atan2(e.y-P.y,e.x-P.x);e.cL=0;e.cT=0;const max=Math.min(S.len/turn,Math.max(1.5,SNC.high/up))*6.283;for(const s of[-1,1]){const a=((-s*(e.cA-pmYaw()))%Math.PI+Math.PI)%Math.PI,q=a+Math.floor((max-a)/Math.PI)*Math.PI;if(q>e.cT){e.cT=q;e.sd=s}}}
   const L=e.cT*r0;e.cL=Math.min(L,e.cL+dt*L/SNC.T);e.cP=s=>{const a=e.cA+e.sd*s/r0;return[P.x+Math.cos(a)*r/16,P.y+Math.sin(a)*r/16,Math.max(0,s/turn*up)]};const q=e.cP(e.cL);e.x=q[0];e.y=q[1];e.z=q[2];e.h=e.cL<L?e.cA+e.sd*(e.cL/r0+1.571):Math.atan2(P.y-e.y,P.x-e.x)}
 /* where a part of it is drawn in the order of things while it is round him: all that is on the near side of him in front of him, all on the far side behind, the higher ring over the lower */
