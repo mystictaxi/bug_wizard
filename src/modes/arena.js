@@ -6,7 +6,7 @@ function ARENA(){return!!(UPGM&&UPGM.arena)}
 const ARN={on:false,tab:'fight',n:1,again:true,bot:false/* the bot plays Worb */,safe:false,dark:false,wave:[],wT:0,t0:null/* when the fight began (0 is a time too: the first is set up before the clock runs); null: none on */,lost:0,hp:0,sel:null/* the one being made */,mon:null/* the game's creature being changed */,old:{}/* changed ones not saved, still in the round */,col:null,tex:[]/* the ground textures it can have as its floor */,msg:''};
 /* what can be put in: [id, name, how]. how: a small bug's kind (s:), a big one's (b:), or a creature with its own list */
 const ARN_KINDS=[
-  ['In the game',[['slick','Mite','s'],['milli','Millipede','s'],['gmilli','Forest centipede','s'],['helm','Helm bug','s'],['pill','Pill bug','s'],['slug','Slime slug','s'],['moth','Ember moth','s'],['ghop','Grasshopper','s'],['ghoul','Ghoul'],['dfly','Dragonfly'],['sala','Giant salamander'],['roll','Eyeball rollers (a pair)'],['homun','Homunculus']]],
+  ['In the game',[['slick','Mite','s'],['milli','Millipede','s'],['gmilli','Forest centipede','s'],['helm','Helm bug','s'],['pill','Pill bug','s'],['slug','Slime slug','s'],['moth','Ember moth','s'],['ghop','Grasshopper','s'],['ghoul','Ghoul'],['dfly','Dragonfly'],['sala','Giant salamander'],['roll','Eyeball rollers (a pair)'],['homun','Homunculus'],['dragon','Green dragon (huge)']]],
   ['Cut or shelved',[['big','Big mite','s'],['sticky','Sticky grub','s'],['acid','Fume tick','s'],['ram','Ram bug','s'],['ebat','Eye bat'],['spider','Spider','b'],['beetle','Rhino beetle','b'],['bomber','Bombardier','b'],['skull','Skull crab','b'],['centipede','Centipede','b']]]];
 const ARN_HOW={};for(const[,L]of ARN_KINDS)for(const k of L)ARN_HOW[k[0]]=k;
 /* a free spot to put one: 5 to 8 tiles from him, on the floor, clear of the rest */
@@ -17,6 +17,7 @@ function arenaPut(id,at){const[x,y]=at||arenaSpot();
   const K=ARN_HOW[id];if(!K)return;
   if(K[2]==='s'){spawnSmall(id,x,y,null);return}
   if(K[2]==='b'){spawnBoss({fx:x,fy:y,bossN:0,rampZ:0,state:'arena',cells:null,arena:1},id);return}
+  if(id==='dragon'){dragonSpawn(x,y);return}
   if(id==='homun'){protoSpawn(HOMUN,x,y);return}
   if(id==='ghoul')ghouls.push({x,y,st:'walk',k:0,hp:GH_HP,max:GH_HP,flash:0,cd:rnd(0,.8),fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)});
   else if(id==='dfly'||id==='ebat'){const bat=id==='ebat';dflies.push({kind:'dfly',x,y,z:DF.Z,h:Math.random()*6.283,vx:0,vy:0,home:bat?{get x(){return P.x},get y(){return P.y},r:3}/* it has no fountain here: you are its perch, so it never goes home */:null,st:'stalk',k:0,T:rnd(.2,1),hp:bat?EB.HP:DF.HP,max:bat?EB.HP:DF.HP,flash:0,cd:rnd(.4,2),ph:Math.random()*6.283,tx:null,ty:null,...(bat?{bat:1}:{})})}
@@ -247,7 +248,7 @@ const arenaSaves=v=>`<div class="row"><button data-a="mtry" class="go">Fight it<
 function arenaColsOf(d){const sp=protoSprite(d);return sp?monCols(sp.sheet?[d.sheet.R]:[...sp.G.map(g=>g.ramp),...(d.limbs.some(l=>l.k==='arms'&&l.hand!=='ball'||l.foot==='claw')?[{z:LIMB_CLAW}]:[]),...(limbHas(d,'wings')?[limbRamp(sp,{})]:[])]):[]}
 function arenaCols(col,L){if(!L.length)return'';const c=col||{},s=ARN.col;return`<b class="h">Colors</b><p class="note">Pick a color it has, then the one to change it to.</p><div class="sw">${L.map(h=>`<button data-a="mcol" data-v="${h}" class="${h===s?'on':''}" style="background:${c[h]||h}" aria-label="Its color ${c[h]||h}"></button>`).join('')}</div>
   ${L.includes(s)?`<p class="note">Change it to:</p><div class="sw">${MON_PAL.map(p=>`<button data-a="mcol2" data-v="${p}" class="${(c[s]||s)===p?'on':''}" style="background:${p}" aria-label="Change to ${p===MON_BLACK?'black':p}"></button>`).join('')}</div><button data-a="mcol0">Back to its own color</button>`:''}`}
-function arenaMonPrev(){const c=document.getElementById('arnC'),d=ARN.mon;if(!c||!d)return;const g=c.getContext('2d'),T=performance.now(),f=[0,1,2,3,4,-3,-2,-1][Math.floor(T/900)%8],u=2,[a,ax,ay,flip]=MONK[d.base].pic(Math.abs(f),f<0,Math.floor(T/150)&3,{base:0,rx:0,ry:0,warm:0,sw:monSwap(d.col)});
+function arenaMonPrev(){const c=document.getElementById('arnC'),d=ARN.mon;if(!c||!d)return;const g=c.getContext('2d'),T=performance.now(),f=[0,1,2,3,4,-3,-2,-1][Math.floor(T/900)%8],u=MONK[d.base].u||2/* a huge one is shown smaller, he with it */,[a,ax,ay,flip]=MONK[d.base].pic(Math.abs(f),f<0,Math.floor(T/150)&3,{base:0,rx:0,ry:0,warm:0,sw:monSwap(d.col)});
   g.fillStyle='#0b0d1c';g.fillRect(0,0,c.width,c.height);gearWorb(g,48,122,u);g.imageSmoothingEnabled=false;g.save();g.translate(195,0);if(flip)g.scale(-1,1);g.drawImage(a,-ax*u,122-ay*u,a.width*u,a.height*u);g.restore()}
 function arenaMonInput(T){const d=ARN.mon;if(T.dataset.f==='name'){d.name=T.value;return}const S=ARN_ML(d).find(q=>q[0]===T.dataset.s);if(!S)return;d[S[0]]=+T.value;const o=document.querySelector('#arn [data-o="'+S[0]+'"]');if(o)o.textContent=S[5](d[S[0]])}
 /* a name no other has: the one typed, or the next number after it */
