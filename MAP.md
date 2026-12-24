@@ -216,7 +216,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `player/death-reset.js` | 19 | RS, rsCopy, RS_LISTS, rsSnap, rsWake |
 | `player/candle.js` | 77 | CND, CNDL, cndOn, cndReset, cndGround, cndFoeNear, cndWhy, cndCan, cndNear, cndPlant, cndTake, cndDeath, cndWake, cndTick, CND_K, CND_DISH, cndH, cndArt, cndFlame, cndDraw, cndQueue, cndIcon, cndPanel |
 | `player/exhaustion.js` | 52 | TIRE, tireOn, tireAdd, tirePace, tireArea, tireWade, tirePoison, tireTick, tireTell, POIS_FLASH, poisFlashOn, tireTonic, tireTake, tireScatter, TIRE_COL, tireBarCol, tireName, tirePanel, tonicName, tireKitsRow |
-| `core/update.js` | 131 | update |
+| `core/update.js` | 139 | fxTick, talkTick, update |
 | `core/update-player.js` | 22 | updFloor, updGait |
 | `creatures/creatures-update.js` | 95 | updMites, updFoes, updCents |
 | `creatures/crowd.js` | 20 | CROWD, crowdBodies, crowdApart |
