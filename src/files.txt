@@ -55,7 +55,7 @@ render/tilt-free.js
 render/tilt-gl.js
 render/tilt-box.js
 world/covers.js
-props/runners.js
+props/rugs.js
 props/furniture-burning.js
 audio/music.js
 player/actions.js
@@ -137,7 +137,6 @@ world/interior-furnish.js
 world/crumble.js
 props/furniture/fountain.js
 props/furniture/high_altar.js
-props/furniture/rug.js
 props/wall/window.js
 props/wall/niche.js
 props/wall/gargoyle.js
@@ -283,6 +282,7 @@ editor/ed-buildings.js
 editor/ed-area.js
 editor/ed-play.js
 editor/ed-interior.js
+editor/ed-rugs.js
 editor/ed-swarm.js
 editor/ed-check.js
 ui/lights-switch.js

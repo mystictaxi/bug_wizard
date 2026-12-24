@@ -274,6 +274,7 @@ The seed stays until you beat or abandon the level.
 - A reveal only triggers once the crack is on screen. The crack reads as a hole: pure black (drawn after the light layer, so no torch warmth or haze on it) with pairs of red eyes blinking in it.
 - About half the decoys hide loot: salvage, bombs, fuel, armor, rarely a siphon or shield rune.
 - Rugs are walkable, never burn and never hide anything; beds and tables block.
+- A rug is a small repeating pattern at any size, built in or loaded in the map editor; the game adds the tassels and the wear.
 - One of each: one bed (any even width), one table, the abbey's bookcases (against a wall or out in the room), pews for every bench, one altar.
 
 **Infestation zones**

@@ -1,6 +1,6 @@
 // MAP EDITOR IMAGES: the map's own pictures (paint.assets: ground textures, rocks, trees, plants, props), loaded as images once
 const edImg=pmImg;/* one image cache with the game (src/outdoors/painted-ground.js) */
-function edAssetsLoad(){for(const B of ED.doc.paint.blds||[]){edImg(B.wimg);edImg(B.rimg)}const A=ED.doc.paint.assets;if(!A)return;for(const T of A.tex||[])(T.img||[]).forEach(edImg);for(const Q of A.pieces||[]){edImg(Q.img);edImg(Q.can)}edImg(A.cliff)}
+function edAssetsLoad(){for(const B of ED.doc.paint.blds||[]){edImg(B.wimg);edImg(B.rimg)}const A=ED.doc.paint.assets;if(!A)return;for(const T of A.tex||[])(T.img||[]).forEach(edImg);for(const Q of A.pieces||[]){edImg(Q.img);edImg(Q.can)}for(const R of A.rugs||[])edImg(R.img);edImg(A.cliff)}
 function edAssetsChanged(quiet){if(!ED.doc)return;if(!quiet)edChanged();else edDraw();edSideDraw()}
 // a file to the viewer's computer: inside the hosted page through its downloads permission, else a plain download link
 async function edSaveFile(name,data){let bytes=data;if(typeof data==='string'&&data.startsWith('data:'))bytes=edsB64(data);

@@ -1,7 +1,7 @@
 // MAP EDITOR STORAGE: every map kept in this browser's database (IndexedDB: room for images), a list of maps, and a project folder on disk.
 //   the database  'bw_editor': 'maps' {id -> map}, 'meta' {'cur' -> the open map's id}. The old single map in localStorage (bw_editor_map) moves in once.
 //   a project folder (Chrome/Edge with the game file opened from disk): the map as map.json and every image it carries as its own PNG under
-//   textures/ and pieces/ (map.json names them: "file":"textures/moss.png"); a PNG saved there by a paint program is read back in within two seconds.
+//   textures/, pieces/ and rugs/ (map.json names them: "file":"textures/moss.png"); a PNG saved there by a paint program is read back in within two seconds.
 const EDS={db:null,ready:null,dir:null,stamp:{},watchT:0};
 function edsOpen(){if(EDS.ready)return EDS.ready;EDS.ready=new Promise(res=>{let rq;try{rq=indexedDB.open('bw_editor',1)}catch(e){return res(null)}
     rq.onupgradeneeded=()=>{const d=rq.result;if(!d.objectStoreNames.contains('maps'))d.createObjectStore('maps');if(!d.objectStoreNames.contains('meta'))d.createObjectStore('meta')};
@@ -27,6 +27,7 @@ const edsUrl=f=>new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result
 function edsImgs(doc){const A=doc.paint&&doc.paint.assets||{},L=[];const nm=s=>(s||'x').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'x';
   for(const T of A.tex||[])(T.img||[]).forEach((u,i)=>L.push([T.img,i,'textures/'+nm(T.name)+(i?'-'+(i+1):'')+'.png']));
   for(const Q of A.pieces||[]){L.push([Q,'img','pieces/'+nm(Q.name)+'.png']);if(Q.can)L.push([Q,'can','pieces/'+nm(Q.name)+'-canopy.png'])}
+  for(const R of A.rugs||[])L.push([R,'img','rugs/'+nm(R.name)+'.png']);
   if(A.cliff)L.push([A,'cliff','textures/cliff-face.png']);for(const B of doc.paint&&doc.paint.blds||[]){if(B.wimg)L.push([B,'wimg','buildings/'+nm(B.name)+'-wall.png']);if(B.rimg)L.push([B,'rimg','buildings/'+nm(B.name)+'-roof.png'])}return L}
 async function edsDirSave(doc){const dir=EDS.dir;if(!dir)return;try{const out=JSON.parse(JSON.stringify(doc));const I=edsImgs(out);
     for(const[o,k,p]of I){const u=o[k];if(typeof u!=='string'||!u.startsWith('data:'))continue;if(EDS.stamp[p]!==u.length+':'+u.slice(-24)){const w=await(await edsFile(dir,p,true)).createWritable();await w.write(edsB64(u));await w.close();

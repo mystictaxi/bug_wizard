@@ -92,7 +92,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
      for(let yy=y+10;yy<=y+13;yy++)for(let xx=x;xx<x+w;xx++)clr[xx+yy*W]=1});/* the walkway stays clear of covers too */
    // every search room hides its crack (or its decoys) under two or three of its own things, each at least 3x3 so a hole in the floor could really be under it.
    // C() places a piece of furniture and lists it; Rg() keeps a place for a rug, laid after the runners
-   const C=(id,x,y,w,h,f,v)=>{if(!block(x,y,w,h,f,v))return false;if(w>=3&&h>=3)(NATIVE[id]||(NATIVE[id]=[])).push([x,y,w,h]);return true},Cd=(id,x,y,L)=>{if(dine(x,y,L,3))(NATIVE[id]||(NATIVE[id]=[])).push([x,y,L,3])},Rg=(id,x,y)=>{for(let b=0;b<3;b++)for(let a=0;a<3;a++)if(!free(x+a,y+b))return;for(let b=0;b<3;b++)for(let a=0;a<3;a++)clr[x+a+(y+b)*W]=1;RUGS.push([x,y])},RUGS=[],/* its spot is reserved now, so loose chairs stay off it */
+   const C=(id,x,y,w,h,f,v)=>{if(!block(x,y,w,h,f,v))return false;if(w>=3&&h>=3)(NATIVE[id]||(NATIVE[id]=[])).push([x,y,w,h]);return true},Cd=(id,x,y,L)=>{if(dine(x,y,L,3))(NATIVE[id]||(NATIVE[id]=[])).push([x,y,L,3])},Rg=(id,x,y)=>{for(let b=0;b<3;b++)for(let a=0;a<4;a++)if(!free(x+a,y+b))return;for(let b=0;b<3;b++)for(let a=0;a<4;a++)clr[x+a+(y+b)*W]=1;RUGS.push([x,y])},RUGS=[],/* its spot is reserved now, so loose chairs stay off it */
      stock=(x,y,n)=>{for(let q=0;q<n;q++)Math.min(q,n-1-q)%3===1?put(x+q,y,FT.BARREL,3):put(x+q,y,FT.CRATE,2)};/* a row of stores along a wall, the same from either end */
    kit('scullery',(x,y,w,h)=>{for(let q=0;q<4;q++)put(x+1,y+2+q,FT.BARREL,3);block(x+w-3,y+2,2,2,FT.CRATE,2)});
    kit('larder',(x,y,w,h)=>{C('larder',x+1,y+1,4,3,FT.TABLE,2);C('larder',x+1,y+h-4,3,3,FT.HEAP,2);put(x+w-2,y+5,FT.BARREL,3);put(x+w-2,y+6,FT.BARREL,3)});/* a salting table, crates of salt meat */
@@ -121,7 +121,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
 
    // the boss hall's four columns stand in the table lines (laid with the furniture); the middle chandeliers' ropes come down the west pair
    if(BOSSL){const gi=L1R.findIndex(r=>r.id==='great');for(const[x,y]of GREATCOLS){const n=L1C.length,h=wallH[x+y*W];L1C.push({x,y,s:2,h,st:'fluted',r:gi,sd:(x*73856093^y*19349663)>>>0});for(let b=0;b<2;b++)for(let a=0;a<2;a++)colAt[x+a+(y+b)*W]=n}}
-   if(!INM){layRunners(clr,room);for(const[x,y]of RUGS)if(!runners.some(q=>q.room===room[x+y*W]))rugPut(x,y,3,3)}/* no small rugs in a room with a runner */
+   if(!INM){layRunners(clr,room);const long=new Set(runners.map(q=>q.room));for(const[x,y]of RUGS)if(!long.has(room[x+y*W]))rugPut(x,y,4,3,'madder',room[x+y*W])}/* no small rugs in a room with a runner */
    /* big columns stand solid as high as the room's tallest wall, then fade out over COL_FADE tiles above it */
    for(const S of L1C){if(S.s<2||S.hv||S.cap)continue;const r=L1R[S.r];let mx=S.h;if(r)for(const[rx,ry,rw,rh]of r.rects)for(let x=rx-1;x<=rx+rw;x++)for(const y of[ry-1,ry+rh])if(solid[x+y*W]===1)mx=Math.max(mx,wallH[x+y*W]||0);S.h=mx+COL_FADE;S.fz=COL_FADE}
    // everything must stay reachable: strip the furniture out of any room that got boxed in

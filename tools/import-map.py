@@ -1,7 +1,7 @@
 # Takes in a map made in the map editor and gives it its own title-screen button.
 #   python3 tools/import-map.py <project folder | .zip of it | map .json>   [--name <folder name>] [--nocheck]
 # The project folder is what the editor's "Project folder" saves: map.json, with its pictures as PNG files beside it (textures/,
-# pieces/, buildings/). A map .json saved from the browser (pictures inside it as data: URLs) works too; its pictures come out as files.
+# pieces/, rugs/, buildings/). A map .json saved from the browser (pictures inside it as data: URLs) works too; its pictures come out as files.
 # It lands in levels/maps/<name>/ (an older copy of the same map is replaced), build.py puts it in the game with its button,
 # tools/check/maps.js plays it and runs the editor's Check, then tools/check.py --fast. Nothing else to edit by hand.
 import base64,json,os,re,shutil,subprocess,sys,tempfile,zipfile

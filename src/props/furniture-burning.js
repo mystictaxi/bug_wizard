@@ -1,24 +1,4 @@
-// the runners: no flame marks or burns them
-const RUNB={};function drawRunners(i0,i1,j0,j1){if(!runners.length)return;const u=TS/16;
-  for(const R of runners){if(R.x>i1+1||R.x+R.w<i0-1||R.y>j1+1||R.y+R.h<j0-1)continue;if(!R.img)runnerArt(R);
-    const a0=Math.max(R.x,i0-1),a1=Math.min(R.x+R.w,i1+2),b0=Math.max(R.y,j0-1),b1=Math.min(R.y+R.h,j1+2);if(a1<=a0||b1<=b0)continue;
-    const sx=(a0-R.x)*16,sy=(b0-R.y)*16,sw=(a1-a0)*16+2,sh=(b1-b0)*16+2,aw=a1-a0,bh=b1-b0;
-    if(!RUNB.c||RUNB.c.width<sw||RUNB.c.height<sh){RUNB.c=document.createElement('canvas');RUNB.c.width=Math.max(sw,RUNB.c?RUNB.c.width:0);RUNB.c.height=Math.max(sh,RUNB.c?RUNB.c.height:0);RUNB.x=RUNB.c.getContext('2d')}
-    if(!RUNB.m||RUNB.m.width<aw||RUNB.m.height<bh){RUNB.m=document.createElement('canvas');RUNB.m.width=Math.max(aw,64);RUNB.m.height=Math.max(bh,64);RUNB.mx=RUNB.m.getContext('2d')}
-    const b=RUNB.x;b.globalCompositeOperation='source-over';b.clearRect(0,0,sw,sh);b.imageSmoothingEnabled=false;b.drawImage(R.img,sx,sy,sw,sh,0,0,sw,sh);
-    b.globalCompositeOperation='source-atop';
-    // cloth's cold blue cast, per tile, smoothed: flame warmth burns it off
-    if(!NESA){const D=RUNB.mx.createImageData(aw,bh);for(let j=0;j<bh;j++)for(let i=0;i<aw;i++){const w=wallLight(a0+i+.5,b0+j+.5,0)[1],o=(j*aw+i)*4;D.data[o]=60;D.data[o+1]=80;D.data[o+2]=190;D.data[o+3]=Math.round(255*.32*Math.max(0,1-w*4))}
-      RUNB.mx.putImageData(D,0,0);b.imageSmoothingEnabled=true;b.drawImage(RUNB.m,0,0,aw,bh,1,1,aw*16,bh*16);b.imageSmoothingEnabled=false}
-    b.globalCompositeOperation='source-over';ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(RUNB.c,0,0,sw,sh,Math.round(X(a0)-u),Math.round(Y(b0)-u),sw*u,sh*u);ctx.restore();
-    // rim light on the cloth's edges facing the light (flat: no silhouette), lit in short lengths so each takes its own light
-    const A0=R.vert?b0:a0,A1=R.vert?b1:a1,S0=R.vert?R.y:R.x,S1=R.vert?R.y+R.h:R.x+R.w;
-    for(let t0=A0;t0<A1;t0+=3){const t1=Math.min(A1,t0+3),e0=Math.max(S0,t0-1),e1=Math.min(S1,t1+1),
-        ax0=R.vert?R.x:e0,ax1=R.vert?R.x+R.w:e1,ay0=R.vert?e0:R.y,ay1=R.vert?e1:R.y+R.h,
-        X0=X(ax0)-u,Y0=Y(ay0)-u,WW=((ax1-ax0)*16+2)*u,HH=((ay1-ay0)*16+2)*u,cx=R.vert?R.x+R.w/2:(t0+t1)/2,cy=R.vert?(t0+t1)/2:R.y+R.h/2;
-      ctx.save();ctx.beginPath();if(R.vert)ctx.rect(X(R.x)-u,Y(t0)-(t0===S0?u:0),R.w*TS+2*u,(t1-t0)*TS+(t0===S0?u:0)+(t1===S1?u:0));else ctx.rect(X(t0)-(t0===S0?u:0),Y(R.y)-u,(t1-t0)*TS+(t0===S0?u:0)+(t1===S1?u:0),R.h*TS+2*u);ctx.clip();
-      if(!NESA)rimLight(cx,cy,0,X0,Y0,WW,HH,()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(R.rim,(ax0-R.x)*16,(ay0-R.y)*16,(ax1-ax0)*16+2,(ay1-ay0)*16+2,X0,Y0,WW,HH)},{flat:true,rk:.5});ctx.restore()}}}
-function drawCover(cv){const k=cv.x+(cv.y+cv.h-1)*W;if(typeof wetDraw==='function'&&(CRM||INM)&&CRY&&CRY.d[k]&&cv.f!==FT.RUG)return wetDraw(k,Y(cv.y+cv.h),()=>drawCoverM(cv),undefined,cv.f===FT.BED/* no algae on the beds */,cv.w+2,cv.h+6/* the whole piece, however wide or tall (the altar was cut to its west end) */);return drawCoverM(cv)}
+function drawCover(cv){const k=cv.x+(cv.y+cv.h-1)*W;if(typeof wetDraw==='function'&&(CRM||INM)&&CRY&&CRY.d[k])return wetDraw(k,Y(cv.y+cv.h),()=>drawCoverM(cv),undefined,cv.f===FT.BED/* no algae on the beds */,cv.w+2,cv.h+6/* the whole piece, however wide or tall (the altar was cut to its west end) */);return drawCoverM(cv)}
 /* a bed is also drawn into the palette's furniture mask (its wood only), as furniture tiles are */
 function drawCoverM(cv){drawCover0(cv);if(!(cv.f===FT.BED&&NESA&&FMK))return;const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{drawCover0(cv)}finally{ctx.restore();ctx=sv}FMK.any=1}
 function drawCover0(cv){const k0=cv.x+cv.y*W,u=Math.max(1,Math.round(TS/16)),x=X(cv.x),y=Y(cv.y)-Math.round((daisLift?daisLift[k0]:0)*TS)/* raised with the floor it stands on */,R2=(a,b,w,h,c)=>{if((c==='#000000'||c==='#000')&&NESA&&FMK&&ctx===FMK.g)return;/* outlined once, by the palette pass */ctx.fillStyle=MU(c);ctx.fillRect(Math.round(x+a*u),Math.round(y+b*u),Math.round(w*u),Math.round(h*u))};

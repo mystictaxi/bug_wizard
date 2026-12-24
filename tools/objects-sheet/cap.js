@@ -13,7 +13,7 @@ const E=[
  ['Furniture','Bed','l1',`C(FT.BED)`],
  ['Furniture','Bookshelf','n',`F(k=>furn[k]===FT.BOOKCASE,1)`],
  ['Furniture','Weapon rack','n',`F(k=>furn[k]===FT.RACK,1)`],
- ['Furniture','Rug','n',`F(k=>furn[k]===FT.RUG)`],
+ ['Furniture','Rug','n',`runners[0]&&[runners[0].x+2,runners[0].y+2]`],
  ['Furniture','Gargoyle fountain','n',`F(k=>furn[k]===FT.FOUNT,3)`],
  ['Storage','Barrel','l1',`F(k=>furn[k]===FT.BARREL)`],
  ['Storage','Crate','l1',`F(k=>furn[k]===FT.CRATE)`],

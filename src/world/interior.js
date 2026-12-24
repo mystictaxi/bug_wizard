@@ -5,7 +5,7 @@
 //   room    {name,kind:'room'|'hall',use,floor,h,dress,age,cob,flood}   its tiles are the painted layer rm (its place in the list + 1); age, cob, flood: the map's own when left out
 //   door    {x,y,w,hz,k:'open'|'wood'|'locked'|'iron',tor,to,at}   hz 1: in a north or south wall. tor: torches beside it ('lit', 'unlit'). A door in an outer wall leads out: to = a map, at = its arrival spot
 //   stairs  a the foot of the flight up, b the head of the flight down, on another floor: the north wall's tile at each flight's west side
-//   thing   {k,x,y,w,h,d,lit,top,fill}   k: INK below; top: what stands on a table; fill 1: put there by Furnish, so Reroll may take it away
+//   thing   {k,x,y,w,h,d,lit,top,pat,fill}   k: INK below; top: what stands on a table; pat: a rug's pattern; fill 1: put there by Furnish, so Reroll may take it away
 //   column  {x,y,st,s}
 // Floors are stacked down one map, fh tiles of each with 2*PM_M of rock between, so everything on the other floors carries on while he is away.
 let INM=false;
@@ -14,7 +14,7 @@ const IN_WALLS=[['stone','Castle stone'],['crypt','Abbey stone'],['boards','Old 
   IN_HT=[['chamber','Low'],['bridge','Tall'],['arena','Very tall'],['outer','Great']],
   IN_COLS=[['fluted','Fluted'],['pier','Square pier'],['pilaster','Pilaster']];
 /* what can be put in a room. f its furniture type; w, h its tiles; rs: it can be made longer or deeper; v what it stops (the solid kinds); dir its
-   facings; ev: always an even number across; mn: never shallower than this; top: things stand on it (TBL_TOPS, src/props/tables.js); lit: it burns, and can be put down cold; cover: several tiles drawn as one piece; wall: it goes on a north wall (x,y the wall's tile) */
+   facings; ev: always an even number across; mn: never shallower than this; top: things stand on it (TBL_TOPS, src/props/tables.js); lit: it burns, and can be put down cold; cover: several tiles drawn as one piece; pat: it takes a pattern (src/props/rugs.js); flat: things stand on it; wall: it goes on a north wall (x,y the wall's tile) */
 const INK={
   table:{n:'Table',g:'Tables',f:'TABLE',w:4,h:2,rs:1,ev:1,top:1,lit:1},desk:{n:'Writing desk',g:'Tables',f:'DESK',w:2,h:1,rs:1},
   chair:{n:'Chair',g:'Seats',f:'CHAIR',w:1,h:1,dir:[[2,'faces south'],[0,'faces north'],[1,'faces east'],[3,'faces west'],[5,'knocked over, east'],[7,'knocked over, west']]},pew:{n:'Pew',g:'Seats',f:'PEW',w:4,h:1,rs:1,dir:[[0,'faces north'],[1,'faces east'],[3,'faces west']]},
@@ -22,7 +22,7 @@ const INK={
   bookcase:{n:'Bookcase (on a wall)',g:'Storage',f:'BOOKCASE',w:4,h:1,rs:1,ev:1},stack:{n:'Bookcase (out in the room)',g:'Storage',f:'BSTACK',w:4,h:1,rs:1,ev:1},rack:{n:'Weapon rack',g:'Storage',f:'RACK',w:3,h:1,rs:1},barrel:{n:'Barrel',g:'Storage',f:'BARREL',w:1,h:1,v:3},crate:{n:'Crate',g:'Storage',f:'CRATE',w:1,h:1,rs:1},sack:{n:'Flour sacks',g:'Storage',f:'SACK',w:1,h:1},heap:{n:'Sheeted heap',g:'Storage',f:'HEAP',w:3,h:3},chest:{n:'Stone chest (empty)',g:'Storage',f:'CHESTO',w:2,h:1},
   oven:{n:'Bread oven',g:'Kitchen',f:'OVEN',w:2,h:1,v:10},cauldron:{n:'Cauldron',g:'Kitchen',f:'CAULD',w:1,h:1,v:10},block:{n:'Chopping block',g:'Kitchen',f:'BLOCK',w:1,h:1},
   highaltar:{n:'Altar',g:'Chapel',f:'HALTAR',w:7,h:2,cover:1,lit:1},candles:{n:'Candle stand',g:'Chapel',f:'CANDST',w:1,h:1,lit:1},bier:{n:'Bier',g:'Chapel',f:'BIER',w:3,h:3},monk:{n:'Monk statue',g:'Chapel',f:'STATUE',w:2,h:2},bones:{n:'Bone heap',g:'Chapel',f:'BHEAP',w:3,h:2,cover:1,dir:[[0,'heaped to the west'],[1,'heaped to the east']]},fountain:{n:'Fountain',g:'Chapel',f:'FOUNT',w:4,h:4},
-  rug:{n:'Rug',g:'Floor',f:'RUG',w:3,h:3,cover:1,flat:1},runner:{n:'Runner',g:'Floor',w:5,h:8,rs:2,flat:1,dir:[[0,'madder and indigo'],[1,'oxblood and gold'],[2,'violet and wine']]},rubble:{n:'Fallen stone',g:'Floor',f:'RUBBLE',w:1,h:1},
+  rug:{n:'Rug',g:'Floor',w:4,h:3,rs:1,ev:1,mn:2,flat:1,pat:1},rubble:{n:'Fallen stone',g:'Floor',f:'RUBBLE',w:1,h:1},
   hearth:{n:'Fireplace',g:'On a wall',w:2,h:1,wall:1,lit:1},greathearth:{n:'Great hearth',g:'On a wall',w:6,h:1,wall:1,lit:1},sconce:{n:'Wall torch',g:'On a wall',w:1,h:1,wall:1,lit:1},
   window:{n:'Window',g:'On a wall',w:4,h:1,wall:1,mh:7,dir:[[0,'whole'],[1,'a few panes out'],[2,'badly broken'],[3,'stained glass']]},niche:{n:'Niche',g:'On a wall',w:2,h:1,wall:1,dir:[[0,'one'],[1,'two'],[2,'three'],[3,'four']]},banner:{n:'Banner',g:'On a wall',w:2,h:1,wall:1,dir:[[0,'red'],[1,'green'],[2,'violet'],[3,'blue']]},shield:{n:'Shield',g:'On a wall',w:2,h:1,wall:1,dir:[[0,'one'],[1,'two'],[2,'three'],[3,'four']]},gargoyle:{n:'Gargoyle',g:'On a wall',w:2,h:1,wall:1,dir:[[0,'crouching'],[1,'face'],[2,'face, dripping']]}};
 const IN_CLOTH=[[96,30,40],[44,72,52],[70,36,86],[40,48,104]],inW=q=>q.w||INK[q.k].w,inHt=q=>q.h||INK[q.k].h;
@@ -37,13 +37,16 @@ function inRects(M,v,w,h){const B=[];let x0=w,y0=h,x1=-1,y1=-1;for(let k=0;k<M.l
   return B}
 const IN_FLIGHT=3/* tiles a flight runs into the wall */;
 /* a map from when there were five tables: each becomes the one table, its candles lit, as near its old size as an even width allows (never wider than it was, but for the one-tile ones) */
-function inOldKinds(I,at){for(const q of I.cols||[]){q.st=inColK(q.st);q.s=2}if(I.tv>=2)return I;if(!I.tv){const OLD={feast:[2,6,2],small:[2,2,2],tipped:[2,2,1],grand:[4,2,2],table:[3,2,2]};
+function inOldKinds(I,at){for(const q of I.cols||[]){q.st=inColK(q.st);q.s=2}if(I.tv>=3)return I;if(!(I.tv>=2)){if(!I.tv){const OLD={feast:[2,6,2],small:[2,2,2],tipped:[2,2,1],grand:[4,2,2],table:[3,2,2]};
   for(const q of I.things){const o=OLD[q.k];if(!o)continue;const w=q.w||o[0];q.w=Math.max(2,w-w%2);q.h=q.h||o[1];q.top=q.top||o[2];if(q.k!=='table')delete q.d;q.k='table'}}
   /* and from when there were three beds, a plain shelf, stalls, a small altar and a stone coffin (gone) */
-  I.tv=2;I.things=I.things.filter(q=>q.k!=='coffin');const hits=(q,x)=>{for(let j=q.y;j<q.y+2;j++)for(let i=x;i<x+2;i++)if(!at(i,j)||I.things.some(o=>o!==q&&INK[o.k]&&!INK[o.k].wall&&i>=o.x&&i<o.x+inW(o)&&j>=o.y&&j<o.y+inHt(o)))return true;return false};
+  I.things=I.things.filter(q=>q.k!=='coffin');const hits=(q,x)=>{for(let j=q.y;j<q.y+2;j++)for(let i=x;i<x+2;i++)if(!at(i,j)||I.things.some(o=>o!==q&&INK[o.k]&&!INK[o.k].wall&&i>=o.x&&i<o.x+inW(o)&&j>=o.y&&j<o.y+inHt(o)))return true;return false};
   for(const q of I.things){if(q.k==='bed'){if(hits(q,q.x)&&!hits(q,q.x-1))q.x--;q.w=q.h=2}else if(q.k==='cot'||q.k==='bigbed'){q.w=2;q.h=q.k==='cot'?2:3;q.k='bed'}
     else if(q.k==='shelf'||q.k==='bookcase'||q.k==='stack'){const w=q.w||(q.k==='stack'?4:3);q.w=Math.max(2,w-w%2);if(q.k==='shelf')q.k=at(q.x,q.y-1)?'stack':'bookcase'}
-    else if(q.k==='stall')q.k='pew';else if(q.k==='altar'){q.k='highaltar';q.x-=3;q.lit=1;delete q.d}}return I}
+    else if(q.k==='stall')q.k='pew';else if(q.k==='altar'){q.k='highaltar';q.x-=3;q.lit=1;delete q.d}}}
+  /* and from when a rug was one size and a runner a piece of its own */
+  I.tv=3;for(const q of I.things){if(q.k!=='runner'&&q.k!=='rug')continue;const run=q.k==='runner',h=q.h||(run?8:3),ok=(x,w)=>{for(let j=q.y;j<q.y+h;j++)for(let i=x;i<x+w;i++)if(!at(i,j)||I.things.some(o=>o!==q&&(o.k==='rug'||o.k==='runner')&&i>=o.x&&i<o.x+(o.w||4)&&j>=o.y&&j<o.y+(o.h||3)))return false;return true};
+    const f=(run?[[0,6],[-1,6],[0,4]]:[[0,4],[-1,4],[0,2]]).find(([a,w])=>ok(q.x+a,w))||[0,2];q.k='rug';q.x+=f[0];q.w=f[1];q.h=h;q.pat=['madder','oxblood','wine'][run?q.d||0:0];delete q.d}return I}
 const inFloorAt=J=>{const w=J.W,h=J.H,M=pmUnrle(J.paint.L&&J.paint.L.rm||'',w*h);return(x,y)=>x>=0&&y>=0&&x<w&&y<h?M[x+y*w]:0};
 function inCompile(J){const at=inFloorAt(J),I=inOldKinds(J.paint.inn,at),w=J.W,h=J.H,M=pmUnrle(J.paint.L&&J.paint.L.rm||'',w*h),R=[];
   I.rooms.forEach((r,i)=>{const rects=inRects(M,i+1,w,h);if(!rects.length)return;const g=GRADE[r.h]?r.h:'chamber';
@@ -55,7 +58,7 @@ function inCompile(J){const at=inFloorAt(J),I=inOldKinds(J.paint.inn,at),w=J.W,h
     if(!s1||!s2){/* it leads out: a short dark way beyond it, and at its end the other map */const f=s1?1:-1,b=f>0?1:-2,rc=d.hz?[d.x,d.y+b,n,2]:[d.x+b,d.y,2,n],e=f>0?2:-2,o=I.rooms[(s1||s2)-1]||{};
       R.push({id:'out'+D.length,name:'',kind:'room',grade:'chamber',role:'quiet',wing:'center',rot:0,floor:o.floor||'flag',rects:[rc],ri:-1});if(d.to)P.ev.push({k:'exit',gen:1,x:d.hz?d.x:d.x+e,y:d.hz?d.y+e:d.y,w:d.hz?n:1,h:d.hz?1:n,to:d.to,at:d.at||''})}
     D.push([d.x,d.y,n,d.hz?1:0,d.hz&&['wood','locked','iron'].includes(d.k)?d.k:'open',null,{tor:d.tor||null}])}
-  J.regions=R;J.doors=D;J.walls=I.walls||'stone';J.ground=[];J.inn=I;return J}
+  J.regions=R;J.doors=D;J.walls=I.walls||'stone';J.ground=[];J.inn=I;J.rugs=J.paint.assets&&J.paint.assets.rugs||[];return J}
 // ---- building (genL10, src/levels/l1-build.js, calls these in turn)
 const inRoomAt=(x,y)=>{const r=L1R[cellOf[Math.floor(x)+Math.floor(y)*W]],g=r&&L1.regions[r.i];return g&&g.ri>=0?L1.inn.rooms[g.ri]:null};
 /* a wall piece's stretch of wall: plain north wall, floor at its foot */
@@ -69,10 +72,10 @@ function inStairs(){L1.inFl=[];inStep=new Uint8Array(N);for(const S of L1.inn.st
     for(let r=0;r<IN_FLIGHT;r++)for(let a=0;a<n;a++){const k=e[0]+a+(e[1]-r)*W;if(!solid[k])inStep[k]=down?2:1}
     L1.inFl.push({x:e[0],y:e[1],w:n,down,ox:b[0],oy:b[1],wood})})}}
 function inThings(room){L1.candles=[];const fl=k=>k>=0&&k<N&&!solid[k]&&room[k]>=0&&!inStep[k],lay=(q,D)=>{const w=inW(q),h=inHt(q),K=[];for(let b=0;b<h;b++)for(let a=0;a<w;a++){const k=q.x+a+(q.y+b)*W;if(!fl(k)||coverOf[k]>=0||furn[k]||(D.flat?runAt[k]>=0:0))return null;K.push(k)}return K};
-  /* what lies flat first, then what stands (it may stand on a rug's edge only where the rug isn't) */
+  /* what lies flat first, then what stands, on a rug or off it */
   for(const q of[...L1.inn.things].sort((a,b)=>(INK[b.k]&&INK[b.k].flat?1:0)-(INK[a.k]&&INK[a.k].flat?1:0))){const D=INK[q.k];if(!D||D.wall)continue;const K=lay(q,D);if(!K){inOff(q);continue}const w=inW(q),h=inHt(q);
-    if(q.k==='runner'){addRunner(q.x,q.y,w,h,h>=w,q.d||0,room[K[0]],h>=w?'s':'w',null);continue}
-    if(q.k==='rug'){rugPut(q.x,q.y,w,h);continue}const f=FT[D.f];if(D.cover){const c=coverPut(q.x,q.y,w,h,f);if(q.k==='bones')c.fx=q.d?-1:1;if(D.lit&&q.lit===0)c.cold=1;
+    if(q.k==='rug'){rugPut(q.x,q.y,w,h,q.pat,room[K[0]],.35+.65*Math.min(1,+inOf(L1.inn,L1.inn.rooms[(L1.regions[room[K[0]]]||{}).ri],'age')||0));continue}
+    const f=FT[D.f];if(D.cover){const c=coverPut(q.x,q.y,w,h,f);if(q.k==='bones')c.fx=q.d?-1:1;if(D.lit&&q.lit===0)c.cold=1;
       if(f===FT.HALTAR){L1.altar={x:q.x+3.5,y:q.y+.6};if(q.lit!==0)altars.push({x:q.x+3.5,y:q.y+.8,c:c.id})}continue}
     for(const k of K){solid[k]=D.v||2;furn[k]=f;fdir[k]=D.d||q.d||0;if(D.top)tabTop[k]=(q.top||2)|(q.lit===0?4:8)}
     if(D.lit&&!D.top){const k=K[0],x=q.x+.5,y=q.y+.5;if(q.lit===0)fdir[k]=IN_COLD;else if(f===FT.CANDST)altars.push({x,y:y-.2});else L1.candles.push({x,y})}}}
@@ -140,7 +143,7 @@ function stairPin(dt){const S=P.lad,F=S.F,L=IN_FLIGHT-.6;S.t+=dt;P.inv=Math.max(
 function stairArrive(o){const S=o.lad;if(!S||!S.st||t<S.at)return;o.lad=null;const F=S.F,x=F.ox+F.w/2,y=F.oy+1.5;if(Math.hypot(P.x-x,P.y-y)>18)return;o.x=x+rnd(-.3,.3);o.y=y;o.vx=o.vy=0;skitter(.05,0)}
 // a new, empty interior (the editor's New map, Interior): w x h tiles of rock inside the margin, one floor
 function inNewDoc(w,h,name){const w2=w+2*PM_M,h2=h+2*PM_M;return{v:1,name:name||'New interior',W:w2,H:h2,start:[w2/2,h2/2],supply:[w2/2,h2/2],ground:[],doors:[],stairs:[],drop:[],piles:[],
-  grand:{plat:[],ledge:[],up:[],side:[],front:[],mass:[],banister:[],wells:[],drop:0,foot:0},regions:[],paint:{v:1,seed:1+Math.floor(Math.random()*1e9),z:'.'+w2*h2,lines:[],edits:{del:[],add:[]},L:{},play:{nests:[],picks:[],ev:[],npcs:[]},inn:{v:1,tv:2,walls:'stone',age:0,cob:0,flood:0,fh:h,floors:['Ground floor'],rooms:[],doors:[],stairs:[],things:[],cols:[]}}}}
+  grand:{plat:[],ledge:[],up:[],side:[],front:[],mass:[],banister:[],wells:[],drop:0,foot:0},regions:[],paint:{v:1,seed:1+Math.floor(Math.random()*1e9),z:'.'+w2*h2,lines:[],edits:{del:[],add:[]},L:{},play:{nests:[],picks:[],ev:[],npcs:[]},inn:{v:1,tv:3,walls:'stone',age:0,cob:0,flood:0,fh:h,floors:['Ground floor'],rooms:[],doors:[],stairs:[],things:[],cols:[]}}}}
 /* the studio's: a room with a flight up in its north wall */
 function inDemo(){const d=inNewDoc(16,12,'Stairs'),M=new Uint8Array(d.W*d.H),I=d.paint.inn;for(let y=PM_M+4;y<PM_M+12;y++)for(let x=PM_M;x<PM_M+16;x++)M[x+y*d.W]=1;d.paint.L.rm=pmRle(M);I.rooms=[{name:'',kind:'room',floor:'flag',h:'chamber'}];I.stairs=[{a:[PM_M+7,PM_M+3],b:[-9,-9],w:2}];d.start=d.supply=[PM_M+8,PM_M+9];return levelIn(d)}
 // what is wrong with an interior, read from the map just built (pmCheck hands interiors over; findings as its own)

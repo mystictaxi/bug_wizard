@@ -68,7 +68,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
     ctx.fillStyle=`rgba(46,72,70,${m*.55})`;for(let q=0;q<2;q++){const ox=((h>>(q*5))&15)/15,oy=((h>>(q*5+10))&15)/15;ctx.beginPath();ctx.arc(x+TS*(.2+ox*.6),y+TS*(.2+oy*.6),TS*(.3+m*.35),0,6.283);ctx.fill()}
     ctx.fillStyle=`rgba(175,210,195,${m*.45})`;for(let q=0;q<4;q++){const ox=((h>>(q*4+1))&15)/15,oy=((h>>(q*4+3))&15)/15;ctx.fillRect(x+TS*ox,y+TS*oy,Math.max(1,TS*.05),Math.max(1,TS*.05))}
     if(m>.55){ctx.strokeStyle=`rgba(150,190,175,${(m-.55)*.7})`;ctx.lineWidth=1;ctx.beginPath();const a=(h&63)/10;ctx.moveTo(x+TS*.5,y+TS*.5);ctx.quadraticCurveTo(x+TS*(.5+Math.cos(a)*.3),y+TS*(.5+Math.sin(a)*.6),x+TS*(.5+Math.cos(a+1)*.6),y+TS*(.5+Math.sin(a+1)*.5));ctx.stroke()}}
-  drawRunners(i0,i1,j0,j1);for(const cv of covers)if(cv.f===FT.RUG&&!cv.gone&&vis(cv.x+1.5,cv.y+1.5,3))drawCover(cv);// rugs lie under webs
+  drawRunners(i0,i1,j0,j1);// rugs lie under webs
   drawWebs(i0,i1,j0,j1);
   for(const f of fungi){if(f.dead||!vis(f.x,f.y))continue;const x=X(f.x),y=Y(f.y),z=TS*.45*f.s*(f.wither?Math.max(.2,1-f.wither/6):1),sw=Math.sin(t*1.2+f.ph)*z*.06;
     ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x,y+z*.15,z*.5,z*.18,0,0,6.283);ctx.fill();
