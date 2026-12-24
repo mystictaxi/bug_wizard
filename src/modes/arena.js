@@ -259,13 +259,13 @@ function arenaMonClick(A,v,b){const m=ARN.mon,q=m||ARN.sel;
   if(A==='mcol2'||A==='mcol0'){const c=q.col||(q.col={});if(A==='mcol0'||v===ARN.col)delete c[ARN.col];else c[ARN.col]=v;if(!m)arenaKeep();arenaDraw();return true}
   if(A==='mwatch'){arenaWatch((m?'~':'@')+q.id);return true}
   if(A==='mtry'){arenaClear();ARN.wave=[];P.hp=ARN.hp=P.max;arenaAdd((m?'~':'@')+q.id,ARN.n);arenaOpen(false);return true}
-  if(A==='mown'){if(m){ARN.mon={...m,...monOwn(m.base)};delete MON.edits[m.base]}else{for(const k of HOMUN_ED)q[k]=JSON.parse(JSON.stringify(HOMUN0[k]??null));delete MON.edits.homun;monHomun(null);arenaKeep()}arenaSaved(monSave(),'Back to the original, on every map');return true}
-  if(A==='msave'){if(!m){const e={};for(const k of HOMUN_ED)e[k]=q[k];MON.edits.homun=JSON.parse(JSON.stringify(e));monHomun(MON.edits.homun)}
-    else if(m.of){const i=MON.vars.findIndex(x=>x.id===m.of);if(i>=0)MON.vars[i]=monReadVar({...m,id:m.of})}else MON.edits[m.base]=monRead(m,m.base);
+  if(A==='mown'){if(m){ARN.mon={...m,...monOwn(m.base)};delete MON.edits[m.base];monGone('e:'+m.base)}else{for(const k of HOMUN_ED)q[k]=JSON.parse(JSON.stringify(HOMUN0[k]??null));delete MON.edits.homun;monGone('e:homun');monHomun(null);arenaKeep()}arenaSaved(monSave(),'Back to the original, on every map');return true}
+  if(A==='msave'){if(!m){const e={};for(const k of HOMUN_ED)e[k]=q[k];MON.edits.homun=JSON.parse(JSON.stringify(e));MON.gone=MON.gone.filter(k=>k!=='e:homun');monHomun(MON.edits.homun)}
+    else if(m.of){const i=MON.vars.findIndex(x=>x.id===m.of);if(i>=0)MON.vars[i]=monReadVar({...m,id:m.of})}else{MON.edits[m.base]=monRead(m,m.base);MON.gone=MON.gone.filter(k=>k!=='e:'+m.base)}
     arenaSaved(monSave(),m&&m.of?'Saved':'Saved: this is what it is now, on every map');return true}
   if(A==='mvar'){const n=arenaNew(q.name);if(m){const id='v'+Date.now().toString(36);MON.vars.push(monReadVar({...m,id,name:n}));arenaSaved(monSave(),'Saved as '+n);arenaEdit('~'+id)}
     else{const d=JSON.parse(JSON.stringify(q));delete d.game;d.id=protoNew().id;d.name=n;PRL=PRL||[];PRL.push(d);arenaSel(d);arenaSaved(protoSave(d),'Saved as '+n)}return true}
   if(A==='mdel'&&m){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Really delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete'},3000);return true}
-    MON.vars=MON.vars.filter(x=>x.id!==m.of);ARN.wave=ARN.wave.filter(w=>w[0]!=='~'+m.of&&w[0]!=='~'+m.id);ARN.mon=null;ARN.tab='fight';arenaSaved(monSave(),'Deleted');return true}
+    MON.vars=MON.vars.filter(x=>x.id!==m.of);monGone('v:'+m.of);ARN.wave=ARN.wave.filter(w=>w[0]!=='~'+m.of&&w[0]!=='~'+m.id);ARN.mon=null;ARN.tab='fight';arenaSaved(monSave(),'Deleted');return true}
   return false}
 monLoad();protoAll();/* his own, for the maps they are placed on */

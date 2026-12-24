@@ -45,8 +45,18 @@ function monTake(o){if(!o||typeof o!=='object')return;MON.at=+o.at||0;MON.edits=
 // ---- kept: in this browser, and with the hosted page; whichever is newer is the one used
 let monDbP=null;
 function monDb(){return monDbP||(monDbP=(async()=>{try{const h=window['claude'];return h&&h.use?await h.use('db'):null}catch(e){return null}})())}
-const monPlain=()=>JSON.parse(JSON.stringify({at:MON.at,edits:MON.edits,vars:MON.vars}));
-/* true once this browser or the page has it */
-async function monSave(){MON.at=Date.now();const o=monPlain();let ok=await edsPut('meta','monsters',o).then(()=>1).catch(()=>0);const page=monDb().then(db=>db?db.doc('monsters/saved').set(o).then(()=>1):0).catch(()=>0);return!!(ok||await page)}
-async function monLoad(){try{const o=await edsGet('meta','monsters');if(o&&(+o.at||0)>MON.at)monTake(o)}catch(e){}
-  try{const db=await monDb();if(!db)return;const s=await db.doc('monsters/saved').get();const o=s.exists&&s.data();if(o&&(+o.at||0)>MON.at){monTake(o);edsPut('meta','monsters',monPlain()).catch(()=>{})}}catch(e){}}
+const monPlain=()=>JSON.parse(JSON.stringify({at:MON.at,edits:MON.edits,vars:MON.vars,gone:MON.gone}));
+/* what was deleted on purpose, so a merge with another device's copy does not bring it back */
+MON.gone=[];MON.ready=null;
+const monGone=k=>{if(!MON.gone.includes(k))MON.gone.push(k)};
+/* the other copies (this browser, the hosted page) folded in: nothing saved there is lost to a copy that was older or hadn't loaded */
+function monMerge(o){if(!o||typeof o!=='object')return;const gone=new Set([...MON.gone,...(Array.isArray(o.gone)?o.gone:[])]);MON.gone=[...gone];
+  for(const id in o.edits||{})if(!gone.has('e:'+id)&&!(id in MON.edits)){if(id==='homun')MON.edits.homun=o.edits.homun;else if(Object.hasOwn(MONK,id))MON.edits[id]=monRead(o.edits[id],id)}
+  const have=new Set(MON.vars.map(v=>v.id));for(const v of Array.isArray(o.vars)?o.vars:[]){if(!v||have.has(v.id)||gone.has('v:'+v.id))continue;const r=monReadVar(v);if(r)MON.vars.push(r)}}
+async function monSave(){if(!MON.done){const mine=monPlain();await monLoad();/* changes made while it was still loading win */for(const id in mine.edits)MON.edits[id]=id==='homun'?mine.edits[id]:monRead(mine.edits[id],id);for(const v of mine.vars){const r=monReadVar(v),i=MON.vars.findIndex(x=>x.id===v.id);if(r)i<0?MON.vars.push(r):MON.vars[i]=r}}MON.at=Date.now();const o=monPlain();let ok=await edsPut('meta','monsters',o).then(()=>1).catch(()=>0);const page=monDb().then(db=>db?db.doc('monsters/saved').set(o).then(()=>1):0).catch(()=>0);return!!(ok||await page)}
+/* once: reads both copies, takes the newer as the base, and folds the other in */
+function monLoad(){return MON.ready||(MON.ready=(async()=>{let L=null,C=null;try{L=await edsGet('meta','monsters')}catch(e){}
+  try{const db=await monDb();if(db){const s=await db.doc('monsters/saved').get();C=s.exists&&s.data()}}catch(e){}
+  const L0=L&&typeof L==='object'?L:null,C0=C&&typeof C==='object'?C:null,top=L0&&C0?((+C0.at||0)>(+L0.at||0)?C0:L0):L0||C0,rest=top===L0?C0:L0;
+  if(top){monTake(top);monMerge(rest);MON.gone=[...new Set([...(Array.isArray(top.gone)?top.gone:[]),...MON.gone])]}
+  if(top&&rest&&(MON.vars.length||Object.keys(MON.edits).length))edsPut('meta','monsters',monPlain()).catch(()=>{});MON.done=1})())}

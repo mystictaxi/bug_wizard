@@ -2482,7 +2482,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'04cb5e26',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'38283a09',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -15843,10 +15843,12 @@ function protoAir(e,dt){const w=protoWay(e.def);if(w!=='both')e.air=w==='fly'?1:
 const protoNew=()=>({id:'p'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),name:'New monster',view:'front',img:{},flip:{},limbs:[],way:'walk',atk:[],pack:'round',cut:.35,tall:30,big:1,beh:'walk',hp:30,dmg:1,sp:2.2,n:1});
 // ---- the saved ones
 let PRL=null;
-function protoAll(){return PRL?Promise.resolve(PRL):edsGet('meta','protos').then(L=>PRL=protoNames(L||[])).catch(()=>PRL=[])}
+/* a failed read is not an empty list: it is tried again, so the next save can't write over what is kept */
+function protoAll(){return PRL?Promise.resolve(PRL):edsGet('meta','protos').then(L=>PRL=protoNames(L||[])).catch(()=>edsGet('meta','protos').then(L=>PRL=protoNames(L||[])).catch(()=>{PRB_FAIL=1;return[]}))}
+let PRB_FAIL=0;
 /* no two by one name: the second of them is numbered */
 function protoNames(L){const has=new Set(L.map(q=>q.name)),got=new Set();for(const q of L){if(got.has(q.name)){let i=2;while(has.has(q.name+' '+i))i++;q.name+=' '+i;has.add(q.name)}got.add(q.name)}return L}
-function protoKeep(){return edsPut('meta','protos',PRL).then(()=>1).catch(()=>0)}/* 0: the browser wouldn't keep it */
+function protoKeep(){if(PRB_FAIL||!PRL)return Promise.resolve(0);return edsPut('meta','protos',PRL).then(()=>1).catch(()=>0)}/* 0: the browser wouldn't keep it */
 function protoSave(d){return protoAll().then(L=>{const i=L.findIndex(q=>q.id===d.id);if(i<0)L.push(d);else L[i]=d;return protoKeep()})}
 function protoDel(id){return protoAll().then(()=>{PRL=PRL.filter(q=>q.id!==id);return protoKeep()})}
 // ---- the picture: loaded no bigger than PR_MAX across, as pixels
@@ -16028,11 +16030,21 @@ function monTake(o){if(!o||typeof o!=='object')return;MON.at=+o.at||0;MON.edits=
 // ---- kept: in this browser, and with the hosted page; whichever is newer is the one used
 let monDbP=null;
 function monDb(){return monDbP||(monDbP=(async()=>{try{const h=window['claude'];return h&&h.use?await h.use('db'):null}catch(e){return null}})())}
-const monPlain=()=>JSON.parse(JSON.stringify({at:MON.at,edits:MON.edits,vars:MON.vars}));
-/* true once this browser or the page has it */
-async function monSave(){MON.at=Date.now();const o=monPlain();let ok=await edsPut('meta','monsters',o).then(()=>1).catch(()=>0);const page=monDb().then(db=>db?db.doc('monsters/saved').set(o).then(()=>1):0).catch(()=>0);return!!(ok||await page)}
-async function monLoad(){try{const o=await edsGet('meta','monsters');if(o&&(+o.at||0)>MON.at)monTake(o)}catch(e){}
-  try{const db=await monDb();if(!db)return;const s=await db.doc('monsters/saved').get();const o=s.exists&&s.data();if(o&&(+o.at||0)>MON.at){monTake(o);edsPut('meta','monsters',monPlain()).catch(()=>{})}}catch(e){}}
+const monPlain=()=>JSON.parse(JSON.stringify({at:MON.at,edits:MON.edits,vars:MON.vars,gone:MON.gone}));
+/* what was deleted on purpose, so a merge with another device's copy does not bring it back */
+MON.gone=[];MON.ready=null;
+const monGone=k=>{if(!MON.gone.includes(k))MON.gone.push(k)};
+/* the other copies (this browser, the hosted page) folded in: nothing saved there is lost to a copy that was older or hadn't loaded */
+function monMerge(o){if(!o||typeof o!=='object')return;const gone=new Set([...MON.gone,...(Array.isArray(o.gone)?o.gone:[])]);MON.gone=[...gone];
+  for(const id in o.edits||{})if(!gone.has('e:'+id)&&!(id in MON.edits)){if(id==='homun')MON.edits.homun=o.edits.homun;else if(Object.hasOwn(MONK,id))MON.edits[id]=monRead(o.edits[id],id)}
+  const have=new Set(MON.vars.map(v=>v.id));for(const v of Array.isArray(o.vars)?o.vars:[]){if(!v||have.has(v.id)||gone.has('v:'+v.id))continue;const r=monReadVar(v);if(r)MON.vars.push(r)}}
+async function monSave(){if(!MON.done){const mine=monPlain();await monLoad();/* changes made while it was still loading win */for(const id in mine.edits)MON.edits[id]=id==='homun'?mine.edits[id]:monRead(mine.edits[id],id);for(const v of mine.vars){const r=monReadVar(v),i=MON.vars.findIndex(x=>x.id===v.id);if(r)i<0?MON.vars.push(r):MON.vars[i]=r}}MON.at=Date.now();const o=monPlain();let ok=await edsPut('meta','monsters',o).then(()=>1).catch(()=>0);const page=monDb().then(db=>db?db.doc('monsters/saved').set(o).then(()=>1):0).catch(()=>0);return!!(ok||await page)}
+/* once: reads both copies, takes the newer as the base, and folds the other in */
+function monLoad(){return MON.ready||(MON.ready=(async()=>{let L=null,C=null;try{L=await edsGet('meta','monsters')}catch(e){}
+  try{const db=await monDb();if(db){const s=await db.doc('monsters/saved').get();C=s.exists&&s.data()}}catch(e){}
+  const L0=L&&typeof L==='object'?L:null,C0=C&&typeof C==='object'?C:null,top=L0&&C0?((+C0.at||0)>(+L0.at||0)?C0:L0):L0||C0,rest=top===L0?C0:L0;
+  if(top){monTake(top);monMerge(rest);MON.gone=[...new Set([...(Array.isArray(top.gone)?top.gone:[]),...MON.gone])]}
+  if(top&&rest&&(MON.vars.length||Object.keys(MON.edits).length))edsPut('meta','monsters',monPlain()).catch(()=>{});MON.done=1})())}
 // ---------- Skull chain (the flooded crypt's boss; owner's design, Dec 11) ----------
 // A line of huge ghoul skulls with long scraggly black hair, each following the one ahead like a centipede. Every head turns round and round,
 // snapping its jaw. Kill the lead head and the chain dies; kill a link behind it and the rest break loose, gliding over the floor at you.
@@ -19317,14 +19329,14 @@ function arenaMonClick(A,v,b){const m=ARN.mon,q=m||ARN.sel;
   if(A==='mcol2'||A==='mcol0'){const c=q.col||(q.col={});if(A==='mcol0'||v===ARN.col)delete c[ARN.col];else c[ARN.col]=v;if(!m)arenaKeep();arenaDraw();return true}
   if(A==='mwatch'){arenaWatch((m?'~':'@')+q.id);return true}
   if(A==='mtry'){arenaClear();ARN.wave=[];P.hp=ARN.hp=P.max;arenaAdd((m?'~':'@')+q.id,ARN.n);arenaOpen(false);return true}
-  if(A==='mown'){if(m){ARN.mon={...m,...monOwn(m.base)};delete MON.edits[m.base]}else{for(const k of HOMUN_ED)q[k]=JSON.parse(JSON.stringify(HOMUN0[k]??null));delete MON.edits.homun;monHomun(null);arenaKeep()}arenaSaved(monSave(),'Back to the original, on every map');return true}
-  if(A==='msave'){if(!m){const e={};for(const k of HOMUN_ED)e[k]=q[k];MON.edits.homun=JSON.parse(JSON.stringify(e));monHomun(MON.edits.homun)}
-    else if(m.of){const i=MON.vars.findIndex(x=>x.id===m.of);if(i>=0)MON.vars[i]=monReadVar({...m,id:m.of})}else MON.edits[m.base]=monRead(m,m.base);
+  if(A==='mown'){if(m){ARN.mon={...m,...monOwn(m.base)};delete MON.edits[m.base];monGone('e:'+m.base)}else{for(const k of HOMUN_ED)q[k]=JSON.parse(JSON.stringify(HOMUN0[k]??null));delete MON.edits.homun;monGone('e:homun');monHomun(null);arenaKeep()}arenaSaved(monSave(),'Back to the original, on every map');return true}
+  if(A==='msave'){if(!m){const e={};for(const k of HOMUN_ED)e[k]=q[k];MON.edits.homun=JSON.parse(JSON.stringify(e));MON.gone=MON.gone.filter(k=>k!=='e:homun');monHomun(MON.edits.homun)}
+    else if(m.of){const i=MON.vars.findIndex(x=>x.id===m.of);if(i>=0)MON.vars[i]=monReadVar({...m,id:m.of})}else{MON.edits[m.base]=monRead(m,m.base);MON.gone=MON.gone.filter(k=>k!=='e:'+m.base)}
     arenaSaved(monSave(),m&&m.of?'Saved':'Saved: this is what it is now, on every map');return true}
   if(A==='mvar'){const n=arenaNew(q.name);if(m){const id='v'+Date.now().toString(36);MON.vars.push(monReadVar({...m,id,name:n}));arenaSaved(monSave(),'Saved as '+n);arenaEdit('~'+id)}
     else{const d=JSON.parse(JSON.stringify(q));delete d.game;d.id=protoNew().id;d.name=n;PRL=PRL||[];PRL.push(d);arenaSel(d);arenaSaved(protoSave(d),'Saved as '+n)}return true}
   if(A==='mdel'&&m){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Really delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete'},3000);return true}
-    MON.vars=MON.vars.filter(x=>x.id!==m.of);ARN.wave=ARN.wave.filter(w=>w[0]!=='~'+m.of&&w[0]!=='~'+m.id);ARN.mon=null;ARN.tab='fight';arenaSaved(monSave(),'Deleted');return true}
+    MON.vars=MON.vars.filter(x=>x.id!==m.of);monGone('v:'+m.of);ARN.wave=ARN.wave.filter(w=>w[0]!=='~'+m.of&&w[0]!=='~'+m.id);ARN.mon=null;ARN.tab='fight';arenaSaved(monSave(),'Deleted');return true}
   return false}
 monLoad();protoAll();/* his own, for the maps they are placed on */
 // ---- a script error mid-frame used to stop the frame loop dead (the game froze on whatever was last drawn). The loop now carries on,
