@@ -17,7 +17,7 @@ function pmCheck(doc){if(doc.paint.inn)return inCheck(doc);/* an interior (src/w
       if(cs.length>=6){const m=cs[cs.length>>1];add('warn',cs.length+' tiles can\'t be reached from the start (cut off by cliffs, water or walls)',m%W+.5,Math.floor(m/W)+.5)}}}
   // hand-placed pieces standing in the wall, or on top of each other
   const hand=[...G.rocks.filter(R=>R.pmAdd!=null).map(R=>({x:R.x,y:R.y,w:R.w||1,d:R.d||1,n:'rock'})),...(G.cust||[]).filter(p=>p.pmAdd!=null&&p.q.kind!=='plant').map(p=>{const C=pcCells(p.q,p.x+.5,p.y+.5);if(!C.length)return null;const xs=C.map(k=>k%W),ys=C.map(k=>Math.floor(k/W));return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs)+1,d:Math.max(...ys)-Math.min(...ys)+1,n:p.q.name||'prop'}}).filter(Boolean)];
-  for(const A of(P.edits&&P.edits.add)||[]){const k=A.x+A.y*W;if(A.x>=0&&A.y>=0&&A.x<W&&A.y<H&&!G.pz[k])add('warn','A hand-placed prop stands in the wall (unpainted ground)',A.x+.5,A.y+.5)}
+  for(const A of(P.edits&&P.edits.add)||[]){const k=A.x+A.y*W;if(A.x>=0&&A.y>=0&&A.x<W&&A.y<H&&!G.pz[k]&&A.k!=='t')add('warn','A hand-placed prop stands in the wall (unpainted ground)',A.x+.5,A.y+.5)}
   for(let i=0;i<hand.length;i++)for(let j=i+1;j<hand.length;j++){const a=hand[i],b=hand[j];if(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.d&&b.y<a.y+a.d)add('warn','Two props overlap ('+a.n+', '+b.n+')',b.x+.5,b.y+.5)}
   const BM=G.pL&&G.pL.bd;if(BM)for(const a of hand)for(let y=a.y;y<a.y+a.d;y++)for(let x=a.x;x<a.x+a.w;x++)if(BM[x+y*W]){add('warn','A '+a.n+' stands inside a building',x+.5,y+.5);y=1e9;break}
   swarmCheck(doc,add);

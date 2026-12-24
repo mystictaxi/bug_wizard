@@ -46,7 +46,7 @@ function wallPush(o,r){const G=gard;if(!G||!G.pz||!G.edgeF)return;const v0=pmF(o
 // after the grass: clearings mostly short turf, with the odd tall clump
 function pmGrass(G){const Z=G.pz;for(let k=0;k<N;k++)if(Z[k]===2&&G.grass[k]&&!G.path[k]){const x=k%W,y=(k/W)|0;G.grass[k]=gVN(x*.3,y*.3,79)>.72?2:gVN(x*.5,y*.5,80)>.8?0:1}}
 // a tree may stand here (by area, and never right on the edge: the wall's own trunks stand past it)
-function pmTreeN(G){let n=0;for(let k=0;k<N;k++){n+=PM.trees[G.pz[k]]||0;if(G.pz[k]&&G.edgeF[k]>=1.4&&G.edgeF[k]<2.4)n+=PM.rim}return Math.round(n)}/* the woods' trees, and a ragged row along the edge (the rectangle's treeline) */
+function pmTreeN(G,on){let n=0;for(let k=0;k<N;k++){if(on&&!on[k])continue;n+=PM.trees[G.pz[k]]||0;if(G.pz[k]&&G.edgeF[k]>=1.4&&G.edgeF[k]<2.4)n+=PM.rim}return Math.round(n)}/* the woods' trees, and a ragged row along the edge (the rectangle's treeline) */
 function pmTreeOk(G,x,y,rn){const k=x+y*W,z=G.pz[k],F=G.edgeF[k];if(F<1.4||!PM.trees[z])return false;return z===1||rn()<.5}
 // the painted ponds: each patch of pond tiles is its water, its shore smoothed round; G.pools gets one entry a pond (pt) so trees and rocks keep clear
 const PM_WATER={3:'pond',4:'lake',5:'sea'},PMWD={wade:5/* tiles of shallows round a lake or the sea before it is too deep to wade (Gage: further out) */,clear:3/* tiles of bare shore round them: no grass, weeds or plants (Gage) */};
@@ -117,20 +117,40 @@ function pmWall(G,rn,TS0){const F=G.edgeF,TK=[1,2,5,9,13],C=[];for(let y=1;y<H-1
 function pmUnder(x,y,nx,ny,v){const s=Math.max(0,Math.min(1,(Math.abs(nx)-.6)/.3));if(!s)return 0;const E=fEdge(gard),k=Math.floor(x-nx*(v+.8))+Math.floor(y-ny*(v+.8))*W;return E&&E.K[k]===4?0:s}
 // collisions: slide along the smooth edge, pushed back in along its normal
 function pmPush(o,r){const v=pmF(o.x,o.y);if(v>=r+EDGE_T)return/* (past the furthest stop line: nothing to do; checking against r alone let him in to r, then threw him out to the stop line, every frame: the screen shook) */;const[nx,ny]=pmN(o.x,o.y),sf=Math.max(0,Math.min(1,(-ny-.3)/.5)),q0=r+EDGE_T*(1-sf)-EDGE_S*sf;const su=pmUnder(o.x,o.y,nx,ny,v),q=q0+(r-EDGE_U-q0)*su;/* a south edge (open ground to its north): he walks EDGE_S into it; the others stop him EDGE_T out, in front of the trunks standing along them; west and east he goes in under the treetops */if(v>=q)return;o.x+=nx*(q-v);o.y+=ny*(q-v)}
+// ---- what the fill laid stays (paint.fill, written by the editor after each fill): {z: the areas it was laid on, t: [[x,y,look],...] trees, r: [[x,y,kind],...]
+// boulders, s: bones}. Without it a map is laid out fresh from its seed; with it every tree, boulder and skeleton stands where it stood, those whose ground
+// is now wall, water, trail, a ledge's face or newly painted clearing are gone, and new ones come only where woods were painted since.
+function pmStands(G,x,y){const k=x+y*W,z=G.pz[k];return x>0&&y>0&&x<W-1&&y<H-1&&!!z&&!PM_WATER[z]&&G.edgeF[k]>.3&&!(G.path&&G.path[k])&&!(G.strmId&&G.strmId[k])&&!(LDG&&LDG.F[k]&&!LDG.RP[k])}
+// No tree the game lays stands in the wood's wall, and the open ground between its trunk and any wall is TREE_GAP tiles past where the wall stops him, so he
+// can always walk between them (Gage). Every outdoor map; the abbey's two corner trees (hold) are the wall there.
+const TREE_GAP=2;
+function treeGap(G,x,y){const g=TREE_GAP+EDGE_T,aw=1;for(let b=-1;b<=0;b++)for(let a=-aw;a<=aw;a++){const u=x+a+.5,v=y+b+.5;if(G.edgeF){if(pmF(u,v)<g+.5)return false;continue}
+    const[rx,ry,rw,rh]=G.rect,n=Math.ceil(g+.5);for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const c=x+a+i,d=y+b+j;if(Math.hypot(Math.max(0,Math.abs(i)-.5),Math.max(0,Math.abs(j)-.5))>=g+.5)continue;if(c<rx||d<ry||c>=rx+rw||d>=ry+rh||G.creep&&G.creep[c+d*W])return false}}return true}
+function treeStands(G,t){return!!t.hold||treeGap(G,t.x,t.y)&&(!G.pz||pmStands(G,t.x,t.y))}
+function treesClear(G){G.trees=G.trees.filter(t=>{if(!t.off)return true;pmTrunk(G,t,0);return false})}
+function pmKeep(G,F,tree,rock){const Z0=pmDecode(F.z,N),RK=PM_ROCKS(),FR=new Uint8Array(N);FR.n=0;for(let k=0;k<N;k++)if(G.pz[k]===1&&Z0[k]!==1){FR[k]=1;FR.n++}G.fresh=FR;
+  const ok=(x,y,tr)=>{const k=x+y*W;return pmStands(G,x,y)&&!solid[k]&&!(G.pz[k]===2&&Z0[k]!==2)&&(!tr||treeGap(G,x,y))},T=(F.t||[]).filter(([x,y])=>ok(x,y,1)),R=(F.r||[]).filter(([x,y,v])=>{const q=RK[v];if(!q)return false;for(let b=0;b<q[2];b++)for(let a=0;a<q[1];a++)if(!ok(x+a,y+b))return false;return true});
+  for(const[x,y,v]of T)tree(x,y,0,pmTreeOf(G,x,y,v));for(const[x,y,v]of R){const q=RK[v],o={x,y,w:q[1],d:q[2],type:q[0],sd:q[3]};G.rocks.push(o);rock(o)}return FR}
+/* noted once the trees and boulders are laid */
+function pmLaid(G){const RK=PM_ROCKS();
+  G.laid={z:pmEncode(G.pz),t:G.trees.map(t=>[t.x,t.y,pmTreeLook(G,t)]),r:G.rocks.filter(R=>!R.seat).map(R=>[R.x,R.y,RK.findIndex(r=>r[3]===R.sd)]).filter(r=>r[2]>=0)}}
 // ---- hand edits (the editor's Select, Tree and Rock tools): paint.edits = {del:[[k,x,y],...], add:[{k,x,y,v},...]}, k 't' a tree, 'r' a boulder.
 // Applied after everything is laid (pmEdits, just before the moon's shadows), so the fill's own random draws never shift: the same painting and
 // seed give the same trees and rocks, and an edit only takes out or puts in the ones named. v is the look: a tree's trunk (PM_TK) and whether
 // it is broken off (+5), a boulder's kind (PM_ROCKS).
+const FOREST_TS=[11,23,37,41,53,67,71,89,97,103,113,127,131,151,163,173]/* the forest's trees, by seed */;
 const PM_TK=[1,2,5,9,13]/* the forest's five trunks (indexes into the trees' seeds, TS0) */,PM_RW=[18,10,14,13,20,8,15,12]/* trunk widths, art px */;
 const PM_ROCKS=()=>ROCK_KEEP.filter(r=>!ROCK_OFF_FOREST.includes(r[3]));
 function pmTreeLook(G,t){return Math.max(0,PM_TK.indexOf(t.v))+(((t.sd>>>3)&1)?5:0)}
-function pmTreeOf(G,x,y,v){const s=G.ts0[PM_TK[v%5]],sd=s*7919+(v>=5?8:0);return{x,y,R:20+(s%7),sd,ck:'f'+s+'_'+((sd>>>3)&1),v:G.ts0.indexOf(s),simple:1,dt:1}}
+/* look v and pmTreeLook agree: a tree moved, or laid again from its note, keeps its look. Maps saved before they did (no paint.tv) had some looks the other way round: pmTreeV */
+const pmTreeV=(ts0,v)=>((ts0[PM_TK[v%5]]*7919>>>3)&1)?(v+5)%10:v;
+function pmTreeOf(G,x,y,v){const s=G.ts0[PM_TK[v%5]],b=s*7919,sd=b+(((b>>>3)&1)===(v>=5?1:0)?0:8);return{x,y,R:20+(s%7),sd,ck:'f'+s+'_'+((sd>>>3)&1),v:G.ts0.indexOf(s),simple:1,dt:1}}
 function pmTrunk(G,t,on){const aw=PM_RW[(t.v??0)%8]/16+.2>=1?1:0;for(let b=-1;b<=0;b++)for(let a=-aw;a<=aw;a++){const x=t.x+a,y=t.y+b;if(x<0||y<0||x>=W||y>=H)continue;const k=x+y*W;if(on){solid[k]=11;G.grass[k]=0;if(G.weed)G.weed[k]=0}else if(solid[k]===11&&!(G.creep&&G.creep[k]))solid[k]=0}}
 function pmEdits(G){const E=G.pm&&G.pm.edits;if(!E)return;const del=new Set((E.del||[]).map(d=>d.join(','))),RK=PM_ROCKS();
   G.trees=G.trees.filter(t=>{if(!del.has('t,'+t.x+','+t.y))return true;pmTrunk(G,t,0);return false});
   G.rocks=G.rocks.filter(R=>{if(!del.has('r,'+R.x+','+R.y))return true;for(let b=0;b<R.d;b++)for(let a=0;a<R.w;a++){const k=R.x+a+(R.y+b)*W;if(solid[k]===11)solid[k]=0}return false});
   (E.add||[]).forEach((A,i)=>{const x=Math.round(A.x),y=Math.round(A.y);if(x<1||y<1||x>=W-1||y>=H-1)return;
-    if(A.k==='t'){const t=pmTreeOf(G,x,y,A.v||0);t.pmAdd=i;G.trees.push(t);pmTrunk(G,t,1);for(let b=-3;b<=5;b++)for(let a=-4;a<=5;a++){const k=x+a+(y+b)*W;if(k>=0&&k<N&&Math.hypot(a,b)<1.2&&!solid[k])G.grass[k]=0}}
+    if(A.k==='t'){if(!G.pz[x+y*W])return;/* wall painted over it: gone while the wall stands */const t=pmTreeOf(G,x,y,G.pm.tv?A.v||0:pmTreeV(G.ts0,A.v||0));t.pmAdd=i;G.trees.push(t);pmTrunk(G,t,1);for(let b=-3;b<=5;b++)for(let a=-4;a<=5;a++){const k=x+a+(y+b)*W;if(k>=0&&k<N&&Math.hypot(a,b)<1.2&&!solid[k])G.grass[k]=0}}
     else if(A.k==='r'){const RD=RK[(A.v||0)%RK.length],R={x,y,w:RD[1],d:RD[2],type:RD[0],sd:RD[3],pmAdd:i};for(let b=0;b<R.d;b++)for(let a=0;a<R.w;a++){const k=x+a+(y+b)*W;if(k<N){solid[k]=11;G.grass[k]=0;if(G.weed)G.weed[k]=0}}G.rocks.push(R)}
     else if(A.k==='s')seatPut(G,seatOf(x,y,A.v||0,{pmAdd:i}))/* a stump or low rock to rest on (seats.js) */;
     else if(A.k==='b'){const w=(A.v||0)>=2?2:1;G.bushes.push({x,y,w,sd:((x*7919+y*104729+(A.v||0)*31)>>>0)+1,pmAdd:i});for(let a=0;a<w;a++){const k=x+a+y*W;solid[k]=11;G.grass[k]=0;if(G.weed)G.weed[k]=0}}
