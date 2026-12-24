@@ -6,7 +6,7 @@ const PR={on:1,every:10,sid:Date.now().toString(36)+(performance.now()*1e3%1e4|0
 function prState(){const g=typeof gard!=='undefined'&&gard;return{map:g?(g.forest?'forest':g.crag?'crags':'outdoors'):(typeof CRM!=='undefined'&&CRM?'monastery':typeof L1M!=='undefined'&&L1M?'castle':'other'),
   tilt:typeof TILT!=='undefined'?+(TILT.k||0).toFixed(2):0,gpuA:typeof TGL!=='undefined'?TGL.gpuA:null,view:typeof cv!=='undefined'?cv.width+'x'+cv.height:'',
   hud:typeof hud!=='undefined'&&hud?hud.width+'x'+hud.height:'',screen:innerWidth+'x'+innerHeight+'@'+devicePixelRatio,crt:typeof RETRO!=='undefined'?RETRO.m+'/'+RETRO.nes:'',
-  mites:typeof mites!=='undefined'?mites.length:0,x:typeof P!=='undefined'?Math.round(P.x):0,y:typeof P!=='undefined'?Math.round(P.y):0}}
+  mites:typeof mites!=='undefined'?mites.length:0,lv:typeof PB!=='undefined'?+PB.lv.toFixed(2):1,x:typeof P!=='undefined'?Math.round(P.x):0,y:typeof P!=='undefined'?Math.round(P.y):0}}
 /* one second from the fps meter: summed until the report is due */
 function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;const st=prState();let A=PR.acc;
   if(A&&(A.st.map!==st.map||(A.st.tilt>.99)!==(st.tilt>.99)))prSend()/* a new place or view: its own report */;A=PR.acc;

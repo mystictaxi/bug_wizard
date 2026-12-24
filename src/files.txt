@@ -50,6 +50,7 @@ render/sight.js
 render/room-light.js
 render/cine-light.js
 render/tilt-cam.js
+render/perf-budget.js
 render/tilt-free.js
 render/tilt-gl.js
 render/tilt-box.js
