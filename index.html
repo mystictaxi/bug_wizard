@@ -2673,7 +2673,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'659b1fb4',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'4bb11a0a',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -6620,7 +6620,7 @@ const tonicName=()=>P.tired>0?'tonic: drink it\ntakes a little exhaustion off':'
 function tireKitsRow(c,x,y,px){const n=P.kits||0,s=11*px+6;for(let i=0;i<n;i++){const bx=x+i*(s+8);invIcon(c,'kit',bx+3,y+3,px);
     invReg('kit'+i,tonicName(),bx,y,s,s,P.tired>0?()=>tireTonic():null)}tireKitsRow.x=x+n*(s+8);return n?y+s+8:y}
 // ---------- update ----------
-function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers.length&&!WK.maps.tower||TWM&&!WK.maps.bog)){WK.tried=1;wkPrebuild()}/* the bog's tower: its inside built once, kept ready (world-keep.js) */zoomTick();if(typeof PMT!=='undefined'&&PMT.o){pmNpcTick(dt);return}/* a talk box is open: the world holds still (no attacks, no walking away); only the clock runs on, so wind and light keep moving */if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCineTick(dt);return}if(skCine){skCineTick(dt);return}if(dfCine&&CGM){dfCineTick(dt);return}if(dfCine&&!CGM)dfCine=null;if(chCine){chCineTick(dt);return}if(bwCine){bwCineTick(dt);return}
+function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers.length&&!WK.maps.tower||TWM&&!WK.maps.bog)){WK.tried=1;wkPrebuild()}/* the bog's tower: its inside built once, kept ready (world-keep.js) */zoomTick();if(typeof PMT!=='undefined'&&PMT.o){pmNpcTick(dt);if(gard)windTick(dt);return}/* a talk box is open: the world holds still (no attacks, no walking away); only the clock and the wind run on, so the plants keep swaying and the light keeps moving */if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCineTick(dt);return}if(skCine){skCineTick(dt);return}if(dfCine&&CGM){dfCineTick(dt);return}if(dfCine&&!CGM)dfCine=null;if(chCine){chCineTick(dt);return}if(bwCine){bwCineTick(dt);return}
   guardTick();/* what a blow the shield stopped did to him (player/shield.js) */dtrTick(dt);/* going through a door to another map */
   beatT+=dt;if(beatT>=BEAT){beatT-=BEAT;onBeat()}pulse=Math.max(0,pulse-dt*3);shake=Math.max(0,shake-dt);
 
