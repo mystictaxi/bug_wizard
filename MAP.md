@@ -188,7 +188,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/cine-light.js` | 14 | CINEL, CEYE, cinePoly, cineOn, cineEyeSet |
 | `render/tilt-cam.js` | 95 | TILT, tiltPre, tdist, tiltPad, ctxWipe, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
 | `render/perf-budget.js` | 23 | PB, pbFrame, pbAmb, pbBugs, pbCost |
-| `render/tilt-free.js` | 184 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfWarm, tfDrops, tfQueue, tfHim, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft, bayPat |
+| `render/tilt-free.js` | 187 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfWarm, tfDrops, tfQueue, tfHim, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft, bayPat |
 | `render/tilt-gl.js` | 376 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFolTex, tglFolMask, tglFolTrunks, tglFace, tglCnvTex, tglWallTex, tglMarginE, tglPosP, tglPos, tglRimSubs, tglFillSub, tglSub, tglSeeCover, tglElev, tglElev0, TGL_N4, tvb, tglCC, tglCCGet, tglShelf, tglRing, tglUpA, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
 | `render/tilt-box.js` | 48 | FBOX, boxParts, furnSink, boxView, boxPush, boxGrid, boxCover, boxTile, boxFaces |
 | `world/covers.js` | 16 | coverPut, clearCrackAsh, revealCover, coverEdge, coverLoose, coverLift |
@@ -215,7 +215,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `player/death-reset.js` | 19 | RS, rsCopy, RS_LISTS, rsSnap, rsWake |
 | `player/candle.js` | 77 | CND, CNDL, cndOn, cndReset, cndGround, cndFoeNear, cndWhy, cndCan, cndNear, cndPlant, cndTake, cndDeath, cndWake, cndTick, CND_K, CND_DISH, cndH, cndArt, cndFlame, cndDraw, cndQueue, cndIcon, cndPanel |
 | `player/exhaustion.js` | 52 | TIRE, tireOn, tireAdd, tirePace, tireArea, tireWade, tirePoison, tireTick, tireTell, POIS_FLASH, poisFlashOn, tireTonic, tireTake, tireScatter, TIRE_COL, tireBarCol, tireName, tirePanel, tonicName, tireKitsRow |
-| `core/update.js` | 131 | update |
+| `core/update.js` | 139 | fxTick, talkTick, update |
 | `core/update-player.js` | 22 | updFloor, updGait |
 | `creatures/creatures-update.js` | 95 | updMites, updFoes, updCents |
 | `creatures/crowd.js` | 20 | CROWD, crowdBodies, crowdApart |

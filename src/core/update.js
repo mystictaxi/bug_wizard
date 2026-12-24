@@ -1,5 +1,18 @@
 // ---------- update ----------
-function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers.length&&!WK.maps.tower||TWM&&!WK.maps.bog)){WK.tried=1;wkPrebuild()}/* the bog's tower: its inside built once, kept ready (world-keep.js) */zoomTick();if(typeof PMT!=='undefined'&&PMT.o){pmNpcTick(dt);if(gard)windTick(dt);return}/* a talk box is open: the world holds still (no attacks, no walking away); only the clock and the wind run on, so the plants keep swaying and the light keeps moving */if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCineTick(dt);return}if(skCine){skCineTick(dt);return}if(dfCine&&CGM){dfCineTick(dt);return}if(dfCine&&!CGM)dfCine=null;if(chCine){chCineTick(dt);return}if(bwCine){bwCineTick(dt);return}
+/* the look-only effects already in the air: sparks, smoke, hearth embers, rings, rubble, scorch marks, floating words. Nothing here touches play */
+function fxTick(dt){
+  for(const w of rings){w.r+=(w.slow?6:11)*dt;w.life-=dt}rings=rings.filter(w=>w.life>0);
+  for(const b of booms)b.t+=dt;booms=booms.filter(b=>b.t<.8);for(const d of debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=20*dt;d.spin+=dt*12;if(d.z<0){d.z=0;d.vz*=-.35;d.vx*=.5;d.vy*=.5}d.life-=dt}debris=debris.filter(d=>d.life>0);
+  for(const c of scorch)c.life-=dt;scorch=scorch.filter(c=>c.life>0);for(const c of cracks)c.life-=dt;cracks=cracks.filter(c=>c.life>0);burrows=burrows.filter(h=>t<h.t1+HOLE_SHUT);flashA=Math.max(0,flashA-dt*2.5);redA=Math.max(0,redA-dt*1.2);
+  for(const hh of hearths)if(hh.lit&&Math.random()<.5)parts.push({x:hh.x+rnd(-.5,.5),y:hh.y+rnd(-.2,.2),vx:rnd(-.3,.3),vy:-rnd(.4,1),life:.5,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.09});
+  for(const p of parts){if(p.wind){/* a spore: rises slowly and rides the wind, wobbling like dandelion fluff */p.ph=(p.ph||0)+dt*2.3;p.vx+=(windAt(p.x,p.y)*.75+Math.sin(p.ph)*.25-p.vx)*Math.min(1,dt*1.5);p.vy+=(-.32+Math.cos(p.ph*.8)*.12-p.vy)*Math.min(1,dt*2);p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);
+  for(const f of fog){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92;f.r+=dt*(f.smoke?.7:1.3);f.life-=dt}fog=fog.filter(f=>f.life>0);
+  for(const x of texts){x.y-=dt*.9;x.life-=dt}texts=texts.filter(x=>x.life>0);for(const f of feed)f.life-=dt;feed=feed.filter(f=>f.life>0);}
+/* a talk box is open: play holds still (no creatures, no attacks, no walking away) and everything ambient runs on: music and outdoor sound, the wind
+   and all it moves (plants, leaves, mist), dust in the air, rain, things adrift, and the effects above. A new ambient effect ticked from update goes here too */
+function talkTick(dt){pmNpcTick(dt);P.vx=P.vy=0;/* standing: nothing drifts or trails as if he were still walking */shake=Math.max(0,shake-dt);
+  updMusic(dt);ambOut(dt);updDust(dt);if(gard)gardenTick(dt,1);bogRain(dt);gBonesTick(dt);cryptFlotTick(dt);fxTick(dt)}
+function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers.length&&!WK.maps.tower||TWM&&!WK.maps.bog)){WK.tried=1;wkPrebuild()}/* the bog's tower: its inside built once, kept ready (world-keep.js) */zoomTick();if(typeof PMT!=='undefined'&&PMT.o){talkTick(dt);return}if(BF&&BF.cine){bfCine(dt);return}if(nestCine){nestCineTick(dt);return}if(skCine){skCineTick(dt);return}if(dfCine&&CGM){dfCineTick(dt);return}if(dfCine&&!CGM)dfCine=null;if(chCine){chCineTick(dt);return}if(bwCine){bwCineTick(dt);return}
   guardTick();/* what a blow the shield stopped did to him (player/shield.js) */dtrTick(dt);/* going through a door to another map */
   beatT+=dt;if(beatT>=BEAT){beatT-=BEAT;onBeat()}pulse=Math.max(0,pulse-dt*3);shake=Math.max(0,shake-dt);
 
@@ -117,14 +130,9 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
   // beetles
   for(const b of beetles)beetleTick(b,dt);
   updCents(dt);
-  for(const w of rings){w.r+=(w.slow?6:11)*dt;w.life-=dt}rings=rings.filter(w=>w.life>0);
-  bodyTick(dt);tblFallTick(dt);for(const b of booms)b.t+=dt;booms=booms.filter(b=>b.t<.8);for(const d of debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=20*dt;d.spin+=dt*12;if(d.z<0){d.z=0;d.vz*=-.35;d.vx*=.5;d.vy*=.5}d.life-=dt}debris=debris.filter(d=>d.life>0);
-  for(const c of scorch)c.life-=dt;scorch=scorch.filter(c=>c.life>0);for(const c of cracks)c.life-=dt;cracks=cracks.filter(c=>c.life>0);burrows=burrows.filter(h=>t<h.t1+HOLE_SHUT);flashA=Math.max(0,flashA-dt*2.5);redA=Math.max(0,redA-dt*1.2);
-  for(const hh of hearths)if(hh.lit&&Math.random()<.5)parts.push({x:hh.x+rnd(-.5,.5),y:hh.y+rnd(-.2,.2),vx:rnd(-.3,.3),vy:-rnd(.4,1),life:.5,c:Math.random()<.5?'#ffb040':'#ff6a2a',s:.09});
+  bodyTick(dt);tblFallTick(dt);
   ghoulUpdate(dt);bogFoeUpdate(dt);monPost();grabTick(dt);skullUpdate(dt);skGasTick(dt);pmPlayTick(dt);skullLarvaTick(dt);skBugUpdate(dt);if(CRM){crySwarmTick(dt);cryptChestTick(dt);cryptSecretTick(dt);cryptFlotTick(dt);cryptChurchTick();cryptHordeRefill(dt);cryptMazeRise(dt);cryptTollTick(dt)}upgTick(dt);ladTick(dt);twInTick(dt);crowdApart(dt);mites=mites.filter(m=>!m.dead);beetles=beetles.filter(b=>!b.dead);cents=cents.filter(c=>!c.dead);foes=foes.filter(f=>!f.dead);
-  for(const p of parts){if(p.wind){/* a spore: rises slowly and rides the wind, wobbling like dandelion fluff */p.ph=(p.ph||0)+dt*2.3;p.vx+=(windAt(p.x,p.y)*.75+Math.sin(p.ph)*.25-p.vx)*Math.min(1,dt*1.5);p.vy+=(-.32+Math.cos(p.ph*.8)*.12-p.vy)*Math.min(1,dt*2);p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);
-  for(const f of fog){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=.92;f.vy*=.92;f.r+=dt*(f.smoke?.7:1.3);f.life-=dt}fog=fog.filter(f=>f.life>0);
-  for(const x of texts){x.y-=dt*.9;x.life-=dt}texts=texts.filter(x=>x.life>0);for(const f of feed)f.life-=dt;feed=feed.filter(f=>f.life>0);
+  fxTick(dt);
   // camera
   camX+=(P.x+ZOOM.ox-camX)*Math.min(1,dt*8);const hudT=VIEW.on?0:52/TS,tY=P.y-hudT-.9+ZOOM.oy-(P.onShell&&P.onShell.roof?towerLift(P.onShell)+2*Math.min(1,towerLift(P.onShell)):0)/* up on the bog's tower: the view rises with him */;camY+=(tY-camY)*Math.min(1,dt*8);pmCamTick(dt,hudT)/* a trigger's look at a spot */;
   if(crackCam){const C=CRACK_CAM,q=crackCam.t+=dt,n=crackCam.n,ss=v=>{v=clamp(v,0,1);return v*v*(3-2*v)},w=q<C.pan?ss(q/C.pan):q<C.pan+C.hold?1:1-ss((q-C.pan-C.hold)/C.pan),cc=crackCam;if(cc.bx==null){cc.bx=camX;cc.by=camY}cc.bx+=(P.x-cc.bx)*Math.min(1,dt*8);cc.by+=(tY-cc.by)*Math.min(1,dt*8);camX=cc.bx+(n.fx-cc.bx)*w;camY=cc.by+(n.fy-hudT-.4-cc.by)*w;if(!cc.out&&q>=C.pan+.35){cc.out=1;for(let k=0;k<3;k++)spawnPack(n,5);shake=Math.max(shake,.45);hitstop=.08;rings.push({x:n.fx,y:n.fy,r:.3,life:.8,c:'255,90,74'})}if(q>=C.total)crackCam=null}const zs=TS*(ZOOM.s||1),hw=(VIEW.on?VIEW.w:VW)/2/zs,hh=(VIEW.on?VIEW.h:VH)/2/zs;/* half the play view, in tiles, as it shows after the zoom */camY=H>hh*2?clamp(camY,hh-8.6-hudT*2,H-hh+1):H/2;if(DTR.on)dtrCam(P.x+ZOOM.ox,tY,P.x+ZOOM.ox,H>hh*2?clamp(tY,hh-8.6-hudT*2,H-hh+1):H/2)}
