@@ -21,7 +21,7 @@ ED_PANELS.maps={title:'Maps',html(){const L=ED.mapList||[];return`<div class="ro
   on(x,b){if(x==='new'){edSave();const[n,w,h]=ED_SIZES[+document.getElementById('edNs').value];edLoad(edNew(w,h,'New '+n.toLowerCase()+' forest'));edSave();edMapsRefresh();edFill();edMsg('New map started')}
     else if(x==='dup'){edSave();const d=JSON.parse(JSON.stringify(ED.doc));d._id=edsId();d.name=(d.name||'Map')+' copy';edLoad(d);edSave();edMapsRefresh();edMsg('Duplicated')}
     else if(x==='open'){edSave();edsGet('maps',b.dataset.id).then(d=>{if(d){edLoad(d);edSave();edMapsRefresh();edFill()}})}
-    else if(x==='del'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='🗑'},3000);return}edsDel('maps',b.dataset.id).then(edMapsRefresh)}
+    else if(x==='del'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='🗑'},3000);return}edcDel(b.dataset.id);edsDel('maps',b.dataset.id).then(edMapsRefresh)}
     else if(x==='folder')edsDirPick().then(edSideDraw)}};
 function edMapsRefresh(){edsAll().then(L=>{ED.mapList=L;edSideDraw()}).catch(()=>{ED.mapList=[];edSideDraw()})}
 // ---- the map's own settings

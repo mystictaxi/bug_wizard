@@ -181,9 +181,9 @@ function edDraw(){const cv=document.getElementById('edC');if(!cv||!ED.on)return;
   edTipSet();for(const b2 of document.querySelectorAll('#ed [data-t]'))b2.classList.toggle('on',b2.dataset.t===ED.tool);document.getElementById('edReal').classList.toggle('on',!!ED.real);document.getElementById('edBr').textContent='brush '+ED.br;
   const nm=document.getElementById('edName');if(document.activeElement!==nm)nm.value=d.name||''}
 // ---- open, close, play
-async function edOpen(){edUI();if(!ED.doc){let doc=null;try{doc=await edsLoadCur()}catch(e){}try{edLoad(doc||edNew(64,96))}catch(e){edLoad(edNew(64,96))}}
+async function edOpen(){edUI();edcSync();if(!ED.doc){let doc=null;try{doc=await edsLoadCur()}catch(e){}try{edLoad(doc||edNew(64,96))}catch(e){edLoad(edNew(64,96))}}
   ED.on=true;document.getElementById('ed').hidden=false;requestAnimationFrame(()=>{if(!ED.fitted){edFit();ED.fitted=1}edDraw();setTimeout(()=>{if(ED.on)edFill()},30)})}
-function edClose(){edSave();gearReset();ED.on=false;document.getElementById('ed').hidden=true;if(/(^|[#&])editor\b/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
+function edClose(){edSave();setTimeout(edcButtons,300);gearReset();ED.on=false;document.getElementById('ed').hidden=true;if(/(^|[#&])editor\b/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
 function edPlay(here){if(ED.line)edLineEnd();edSave();const d=JSON.parse(JSON.stringify(ED.doc));if(here&&ED.hover){const[x,y]=ED.hover.map(Math.floor);if(edInside(x,y)&&(d.paint.inn?ED.lay.rm:ED.Z)[x+y*d.W])d.start=[x+.5,y+.5]}
   ED.on=false;ED.play=true;document.getElementById('ed').hidden=true;playPainted(d)}
 function edBack(){ED.play=false;toTitle();window.EDMAP=null;edOpen()}

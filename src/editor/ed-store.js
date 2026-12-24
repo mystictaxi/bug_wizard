@@ -14,7 +14,7 @@ function edsId(){return'm'+Date.now().toString(36)+Math.floor(Math.random()*1296
 async function edsLoadCur(){try{const id=await edsGet('meta','cur');if(id){const d=await edsGet('maps',id);if(d)return d}
     const old=JSON.parse(localStorage.getItem(ED_KEY)||'null');if(old&&old.paint){old._id=old._id||edsId();await edsPut('maps',old._id,old);await edsPut('meta','cur',old._id);return old}}catch(e){}
   try{return JSON.parse(localStorage.getItem(ED_KEY)||'null')}catch(e){return null}}
-function edsSave(doc){doc._id=doc._id||edsId();doc._t=Date.now();edsPut('maps',doc._id,doc).then(()=>edsPut('meta','cur',doc._id)).catch(()=>{try{localStorage.setItem(ED_KEY,JSON.stringify(doc))}catch(e){edMsg('Could not save: the browser refused')}});if(EDS.dir)edsDirSave(doc)}
+function edsSave(doc){doc._id=doc._id||edsId();doc._t=Date.now();edsPut('maps',doc._id,doc).then(()=>{if(typeof edcPut==='function')edcPut(doc);return edsPut('meta','cur',doc._id)}).catch(()=>{try{localStorage.setItem(ED_KEY,JSON.stringify(doc))}catch(e){edMsg('Could not save: the browser refused')}});if(EDS.dir)edsDirSave(doc)}
 // ---- the project folder
 function edsCanDir(){return!!window.showDirectoryPicker&&window.top===window}
 async function edsDirPick(){if(!edsCanDir()){edMsg('Folders work in Chrome or Edge with the game file opened from your computer (not inside the hosted page)');return}

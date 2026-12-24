@@ -267,6 +267,7 @@ studio/studio.js
 ui/play-maps.js
 editor/editor.js
 editor/ed-store.js
+editor/ed-cloud.js
 editor/ed-panels.js
 editor/ed-assets.js
 editor/ed-pieces.js

@@ -2482,7 +2482,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'e2cbf23d',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'4b2bff27',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -18121,9 +18121,9 @@ function edDraw(){const cv=document.getElementById('edC');if(!cv||!ED.on)return;
   edTipSet();for(const b2 of document.querySelectorAll('#ed [data-t]'))b2.classList.toggle('on',b2.dataset.t===ED.tool);document.getElementById('edReal').classList.toggle('on',!!ED.real);document.getElementById('edBr').textContent='brush '+ED.br;
   const nm=document.getElementById('edName');if(document.activeElement!==nm)nm.value=d.name||''}
 // ---- open, close, play
-async function edOpen(){edUI();if(!ED.doc){let doc=null;try{doc=await edsLoadCur()}catch(e){}try{edLoad(doc||edNew(64,96))}catch(e){edLoad(edNew(64,96))}}
+async function edOpen(){edUI();edcSync();if(!ED.doc){let doc=null;try{doc=await edsLoadCur()}catch(e){}try{edLoad(doc||edNew(64,96))}catch(e){edLoad(edNew(64,96))}}
   ED.on=true;document.getElementById('ed').hidden=false;requestAnimationFrame(()=>{if(!ED.fitted){edFit();ED.fitted=1}edDraw();setTimeout(()=>{if(ED.on)edFill()},30)})}
-function edClose(){edSave();gearReset();ED.on=false;document.getElementById('ed').hidden=true;if(/(^|[#&])editor\b/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
+function edClose(){edSave();setTimeout(edcButtons,300);gearReset();ED.on=false;document.getElementById('ed').hidden=true;if(/(^|[#&])editor\b/.test(location.hash))history.replaceState(null,'',location.pathname+location.search)}
 function edPlay(here){if(ED.line)edLineEnd();edSave();const d=JSON.parse(JSON.stringify(ED.doc));if(here&&ED.hover){const[x,y]=ED.hover.map(Math.floor);if(edInside(x,y)&&(d.paint.inn?ED.lay.rm:ED.Z)[x+y*d.W])d.start=[x+.5,y+.5]}
   ED.on=false;ED.play=true;document.getElementById('ed').hidden=true;playPainted(d)}
 function edBack(){ED.play=false;toTitle();window.EDMAP=null;edOpen()}
@@ -18183,7 +18183,7 @@ function edsId(){return'm'+Date.now().toString(36)+Math.floor(Math.random()*1296
 async function edsLoadCur(){try{const id=await edsGet('meta','cur');if(id){const d=await edsGet('maps',id);if(d)return d}
     const old=JSON.parse(localStorage.getItem(ED_KEY)||'null');if(old&&old.paint){old._id=old._id||edsId();await edsPut('maps',old._id,old);await edsPut('meta','cur',old._id);return old}}catch(e){}
   try{return JSON.parse(localStorage.getItem(ED_KEY)||'null')}catch(e){return null}}
-function edsSave(doc){doc._id=doc._id||edsId();doc._t=Date.now();edsPut('maps',doc._id,doc).then(()=>edsPut('meta','cur',doc._id)).catch(()=>{try{localStorage.setItem(ED_KEY,JSON.stringify(doc))}catch(e){edMsg('Could not save: the browser refused')}});if(EDS.dir)edsDirSave(doc)}
+function edsSave(doc){doc._id=doc._id||edsId();doc._t=Date.now();edsPut('maps',doc._id,doc).then(()=>{if(typeof edcPut==='function')edcPut(doc);return edsPut('meta','cur',doc._id)}).catch(()=>{try{localStorage.setItem(ED_KEY,JSON.stringify(doc))}catch(e){edMsg('Could not save: the browser refused')}});if(EDS.dir)edsDirSave(doc)}
 // ---- the project folder
 function edsCanDir(){return!!window.showDirectoryPicker&&window.top===window}
 async function edsDirPick(){if(!edsCanDir()){edMsg('Folders work in Chrome or Edge with the game file opened from your computer (not inside the hosted page)');return}
@@ -18208,6 +18208,43 @@ async function edsDirLoad(dir){const f=await(await dir.getFileHandle('map.json')
 function edsWatch(){clearInterval(EDS.watchT);EDS.watchT=setInterval(async()=>{if(!EDS.dir||!ED.doc||!ED.on)return;let ch=0;
   for(const[o,k,p]of edsImgs(ED.doc)){try{const f=await(await edsFile(EDS.dir,p)).getFile();if(EDS.mt[p]&&f.lastModified>EDS.mt[p]){EDS.mt[p]=f.lastModified;o[k]=await edsUrl(f);EDS.stamp[p]=o[k].length+':'+o[k].slice(-24);ch++}}catch(e){}}
   if(ch){edAssetsChanged();edMsg(ch+' picture'+(ch>1?'s':'')+' updated from the folder')}},2000)}
+// EDITOR MAPS ON EVERY DEVICE: each saved editor map is also kept in the hosted page's database (the same one that keeps monster edits),
+// so a map made on the PC shows on the phone (title screen buttons, the editor's map list). The newest save of a map wins.
+//   'edmaps/<id>'      {id,name,W,H,_t,n,len} (or {id,_t,del:1} once deleted, so a device that still has it lets it go)
+//   'edmapc/<id>_<i>'  {s} : the map's JSON cut into pieces (pictures ride inside as data URLs, so one map can be several MB)
+// Played offline (the game file opened from disk) there is no database: maps stay in that browser only, as before.
+const EDC={db:null,p:null,T:{},sent:{},busy:{},synced:0,CH:200000,wait:2500};
+function edcDb(){return EDC.p||(EDC.p=(async()=>{try{const h=window['claude'];return EDC.db=(h&&h.use?await h.use('db'):null)}catch(e){return null}})())}
+// a save: sent a moment after the last change (painting saves often), only the pieces that changed
+function edcPut(doc){if(!doc||!doc._id)return;const id=doc._id;clearTimeout(EDC.T[id]);EDC.T[id]=setTimeout(()=>edcSend(id),EDC.wait)}
+async function edcSend(id){if(EDC.busy[id]){EDC.T[id]=setTimeout(()=>edcSend(id),EDC.wait);return}const db=await edcDb();if(!db)return;
+  let d;try{d=await edsGet('maps',id)}catch(e){return}if(!d)return;EDC.busy[id]=1;
+  try{const s=JSON.stringify(d),P=[];for(let i=0;i<s.length;i+=EDC.CH)P.push(s.slice(i,i+EDC.CH));const old=EDC.sent[id]||[];
+    for(let i=0;i<P.length;i++)if(old[i]!==P[i])await db.doc('edmapc/'+id+'_'+i).set({s:P[i]});
+    await db.doc('edmaps/'+id).set({id,name:d.name||'Untitled',W:d.W,H:d.H,_t:d._t||Date.now(),n:P.length,len:s.length});
+    for(let i=P.length;i<old.length;i++)await db.doc('edmapc/'+id+'_'+i).delete().catch(()=>{});EDC.sent[id]=P}
+  catch(e){}EDC.busy[id]=0}
+async function edcDel(id){clearTimeout(EDC.T[id]);const db=await edcDb();if(!db)return;try{const s=await db.doc('edmaps/'+id).get(),n=s.exists?(s.data().n||0):0;
+    await db.doc('edmaps/'+id).set({id,_t:Date.now(),del:1});for(let i=0;i<n;i++)await db.doc('edmapc/'+id+'_'+i).delete().catch(()=>{});delete EDC.sent[id]}catch(e){}}
+async function edcGet(db,M){const P=[];for(let i=0;i<M.n;i++){const s=await db.doc('edmapc/'+M.id+'_'+i).get();if(!s.exists)return null;P.push(s.data().s)}
+  const t=P.join('');if(t.length!==M.len)return null/* caught mid-save: next time */;try{return{d:JSON.parse(t),P}}catch(e){return null}}
+// bring this browser and the database level: newer maps come in, newer local ones go up, deleted ones go
+async function edcSync(){const db=await edcDb();if(!db)return 0;let L,C;try{L=await edsAll();const q=await db.collection('edmaps').get();C=q.docs.map(s=>s.data()).filter(m=>m&&m.id)}catch(e){return 0}
+  const loc=new Map(L.map(d=>[d._id,d]));let ch=0;
+  for(const M of C){const d=loc.get(M.id);loc.delete(M.id);
+    if(M.del){if(d&&(d._t||0)<=M._t){await edsDel('maps',M.id).catch(()=>{});ch++}continue}
+    if(!d||(d._t||0)<M._t){const g=await edcGet(db,M).catch(()=>null);if(g){g.d._id=M.id;g.d._t=M._t;await edsPut('maps',M.id,g.d).catch(()=>{});EDC.sent[M.id]=g.P;ch++}}
+    else if((d._t||0)>M._t)edcPut(d)}
+  for(const d of loc.values())edcPut(d)/* never sent yet */;EDC.synced=1;
+  if(ch){if(typeof ED!=='undefined'&&ED.on)edMapsRefresh();edcButtons()}return ch}
+// the title screen: one button per saved editor map, so a map can be played where the editor is awkward (a phone)
+function edcButtons(){const box=document.getElementById('modes');if(!box)return;box.querySelectorAll('[data-edmap]').forEach(b=>b.remove());
+  edsAll().then(L=>{const at=box.querySelector('[data-editor]');let after=at;for(const d of L){if(!d||!d.paint)continue;const b=document.createElement('span');b.className='go mode level';b.dataset.edmap=d._id;
+      b.textContent=d.name||'Untitled';const s=document.createElement('small');s.textContent=d.paint.inn?'editor room':'editor map';b.appendChild(s);if(after&&after.parentNode===box){after.after(b);after=b}else box.appendChild(b)}}).catch(()=>{})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-edmap]');if(!b||state!=='title')return;e.stopImmediatePropagation();
+  edsGet('maps',b.dataset.edmap).then(d=>{if(d&&state==='title')playPainted(JSON.parse(JSON.stringify(d)))}).catch(()=>{})},true);
+// at load: buttons from this browser at once, then the database's (the page's db answers later, and only on the hosted page)
+setTimeout(()=>{edcButtons();edcSync()},0);
 // MAP EDITOR PANELS AND LAYERS: the side panel (maps list, map settings, layers, and the panels later tools add to ED_PANELS), the painted layers
 // beside the areas (ED.lay: one small number a tile each, saved run-length coded in paint.L), resizing a map, the shortcut sheet.
 const ED_LAY=['g','h','hl','mc','pg','pr','pf','pm','es']/* ground texture, height, hills, mist cleared, plants (grass, reeds, flowers, mushrooms), edge style */;
@@ -18231,7 +18268,7 @@ ED_PANELS.maps={title:'Maps',html(){const L=ED.mapList||[];return`<div class="ro
   on(x,b){if(x==='new'){edSave();const[n,w,h]=ED_SIZES[+document.getElementById('edNs').value];edLoad(edNew(w,h,'New '+n.toLowerCase()+' forest'));edSave();edMapsRefresh();edFill();edMsg('New map started')}
     else if(x==='dup'){edSave();const d=JSON.parse(JSON.stringify(ED.doc));d._id=edsId();d.name=(d.name||'Map')+' copy';edLoad(d);edSave();edMapsRefresh();edMsg('Duplicated')}
     else if(x==='open'){edSave();edsGet('maps',b.dataset.id).then(d=>{if(d){edLoad(d);edSave();edMapsRefresh();edFill()}})}
-    else if(x==='del'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='🗑'},3000);return}edsDel('maps',b.dataset.id).then(edMapsRefresh)}
+    else if(x==='del'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='🗑'},3000);return}edcDel(b.dataset.id);edsDel('maps',b.dataset.id).then(edMapsRefresh)}
     else if(x==='folder')edsDirPick().then(edSideDraw)}};
 function edMapsRefresh(){edsAll().then(L=>{ED.mapList=L;edSideDraw()}).catch(()=>{ED.mapList=[];edSideDraw()})}
 // ---- the map's own settings
