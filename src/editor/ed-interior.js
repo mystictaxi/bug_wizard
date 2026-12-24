@@ -183,8 +183,6 @@ function edInResize(w,h){const d=ED.doc,I=edInn(),f0=I.fh,W0=d.W,W1=w+2*PM_M,n0=
   for(let i=J.rooms.length;i>0;i--)if(!ED.lay.rm.includes(i))edRoomDel(i-1,1);edInTidy();edFit();edChanged();edSideDraw()}
 {const rz=edResize;edResize=function(w,h){return edInn()?edInResize(w,h):rz(w,h)}}
 const ED_IN_SIZES=[['Small',32,22],['Medium',52,36],['Large',80,56]];
-{const M=ED_PANELS.maps,h0=M.html,o0=M.on;M.html=function(){return h0.call(M).replace('<button data-x="new">New map</button></div>','<button data-x="new">New map outdoors</button></div>'+`<div class="row"><select id="edNi">${ED_IN_SIZES.map(([n,w,h],i)=>`<option value="${i}"${i===1?' selected':''}>${n} ${w}×${h}</option>`).join('')}</select><button data-x="newin">New map indoors</button></div>`)};
-  M.on=function(x,b){if(x!=='newin')return o0.call(M,x,b);edSave();const[n,w,h]=ED_IN_SIZES[+document.getElementById('edNi').value];edLoad(inNewDoc(w,h,'New interior'));edSave();edMapsRefresh();edTool('room');edMsg('A new interior: drag a box to make the first room')}}
 // ---- drawing
 function edInDraw(g,X,Y,z,d,RV){const I=edInn();if(!I)return;const W0=d.W,M=ED.lay.rm,y0=edBandY(ED.fl),box=(x,y,w,h)=>g.strokeRect(X(x),Y(y),w*z,h*z),sel=ED.inSel,live=!RV||ED.peek;
   if(!RV){/* the floor below, ghosted under this one */if(ED.fl>0){g.fillStyle='rgba(120,130,170,.13)';const o=I.fh+edGap;for(let y=y0;y<y0+I.fh;y++)for(let x=PM_M;x<W0-PM_M;x++)if(M[x+(y-o)*W0])g.fillRect(X(x),Y(y),z+.5,z+.5);g.fillStyle='rgba(224,176,112,.3)';for(const S of I.stairs)if(edFloorOf(S.a[1])===ED.fl-1)g.fillRect(X(S.a[0]),Y(S.a[1]+o-IN_FLIGHT+1),(S.w||2)*z,IN_FLIGHT*z)}
