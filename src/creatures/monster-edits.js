@@ -2,7 +2,7 @@
 // buttons, src/modes/arena.js) and kept in this browser; on the hosted page also in the page's database (collection "monsters"), so they
 // follow the owner from one computer to another and can be read back into data/creatures.json when they are to be the game's own.
 //   MON.edits[id]  what a creature of the game (ARN_KINDS id) is now, on every map     MON.vars  variants: the same with an id, a name and a base
-//   an edit: {hp, dmg, sp (1 its own speed), col:{drawn colour: worn colour}}; the homunculus's is a whole prototype def without its picture
+//   an edit: {hp, dmg, sp (1 its own speed), col:{drawn colour: worn colour}, wan (creatures/wander.js)}; the homunculus's is a whole prototype def without its picture
 // A creature is dressed once, as it comes into the map (monDress): e.mon. Its speed is taken from how far it moved that frame (monPre, monPost), so
 // everything it does is quicker or slower, whatever its own code; its damage in hurtPlayer (monDmg); its colours as it is lit (monRamp, by L.sw).
 const MON={edits:{},vars:[],at:0},MON_SP=[.5,1.8];
@@ -16,12 +16,12 @@ const MONK={
   ebat:{hp:()=>EB.HP,dmg:1,ramp:()=>EB_RAMP,pic:(v,mir,q,L)=>[ebatArt(v,mir,q%3,0,0,L),40,46]},
   sala:{hp:()=>SL.HP,dmg:1,ramp:()=>SL_RAMP,pic:(v,mir,q,L)=>[salArt(v,mir,'',q,1,L),34,50]},
   roll:{hp:()=>RL.HP,dmg:1,ramp:()=>RL_RAMP,pic:(v,mir,q,L)=>[rolArt(v,mir,'open',0,L),RL_OX,RL_OY]}};
-const monOwn=id=>({hp:MONK[id].hp(),dmg:MONK[id].dmg,sp:1,col:{}});
+const monOwn=id=>({hp:MONK[id].hp(),dmg:MONK[id].dmg,sp:1,col:{},wan:null/* its kind's own way */});
 /* which of them a creature in the map is */
 function monId(e){return e.mid||(e.kind==='dfly'?(e.bat?'ebat':'dfly'):e.kind==='sala'||e.kind==='roll'?e.kind:!e.kind&&ghouls.includes(e)?'ghoul':null)}
 /* put an edit on one (v: a variant's, else what its kind is now): once only */
 function monDress(e,v){if(e.mon!==undefined||e.def)return;const id=v?v.base:monId(e),ed=v||id&&MON.edits[id];if(!ed||!MONK[id]){e.mon=null;return}
-  const B=monOwn(id),k=ed.hp/B.hp;e.hp*=k;if(e.max)e.max*=k;e.mon={kd:B.dmg?ed.dmg/B.dmg:1,ks:ed.sp,sw:monSwap(ed.col)}}
+  const B=monOwn(id),k=ed.hp/B.hp;e.hp*=k;if(e.max)e.max*=k;e.mon={kd:B.dmg?ed.dmg/B.dmg:1,ks:ed.sp,sw:monSwap(ed.col),wan:ed.wan}}
 function monAll(f){for(const m of mites)f(m);for(const g of ghouls)f(g);for(const e of bogFoes())f(e)}
 function monPre(){monAll(e=>{if(e.mon===undefined)monDress(e);if(e.mon&&e.mon.ks!==1){e._mx=e.x;e._my=e.y}})}
 function monPost(){monAll(e=>{if(!e.mon||e.mon.ks===1||e._mx==null||e.st==='hold')return;const k=e.mon.ks,x=e._mx+(e.x-e._mx)*k,y=e._my+(e.y-e._my)*k;e._mx=null;if(k<1||!isSolid(Math.floor(x),Math.floor(y))){e.x=x;e.y=y}})}
@@ -35,10 +35,10 @@ const monCols=L=>[...new Set(L.flatMap(R=>Object.values(R).map(r=>r[2])))];
 // ---- read back in: only what an edit has, each in its range
 const MON_HP=[.5,400],MON_DMG=[0,8];
 function monCol(o){const c={};if(o&&typeof o==='object')for(const a in o)if(/^#[0-9a-f]{6}$/.test(a)&&MON_PAL.includes(o[a]))c[a]=o[a];return c}
-function monRead(o,id){const B=monOwn(id),n=(v,[a,b],f)=>v!=null&&isFinite(+v)?clamp(+v,a,b):f;return{hp:n(o.hp,MON_HP,B.hp),dmg:n(o.dmg,MON_DMG,B.dmg),sp:n(o.sp,MON_SP,1),col:monCol(o.col)}}
+function monRead(o,id){const B=monOwn(id),n=(v,[a,b],f)=>v!=null&&isFinite(+v)?clamp(+v,a,b):f;return{hp:n(o.hp,MON_HP,B.hp),dmg:n(o.dmg,MON_DMG,B.dmg),sp:n(o.sp,MON_SP,1),col:monCol(o.col),wan:wanRead(o.wan)}}
 function monReadVar(o){return o&&Object.hasOwn(MONK,o.base)&&/^[a-z0-9]+$/.test(o.id)?{...monRead(o,o.base),id:o.id,base:o.base,name:String(o.name||'Variant').slice(0,40)}:null}
 /* the homunculus as it was made, and what of it an edit may change */
-const HOMUN0=JSON.parse(JSON.stringify(HOMUN)),HOMUN_ED=['hp','dmg','sp','tall','beh','pack','limbs','balls','spit','big','sheet','col','snake','way','atk'];
+const HOMUN0=JSON.parse(JSON.stringify(HOMUN)),HOMUN_ED=['hp','dmg','sp','tall','beh','pack','limbs','balls','spit','big','sheet','col','snake','way','atk','wan'];
 function monHomun(o){const q=o&&arenaRead({...HOMUN0,...o,img:HOMUN0.img}),d=q||HOMUN0;for(const k of HOMUN_ED)HOMUN[k]=d[k]}
 function monTake(o){if(!o||typeof o!=='object')return;MON.at=+o.at||0;MON.edits={};for(const id in o.edits||{})if(id==='homun')MON.edits.homun=o.edits.homun;else if(Object.hasOwn(MONK,id))MON.edits[id]=monRead(o.edits[id],id);
   MON.vars=(Array.isArray(o.vars)?o.vars:[]).map(monReadVar).filter(Boolean);monHomun(MON.edits.homun)}
