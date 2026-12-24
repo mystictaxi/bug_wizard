@@ -6,6 +6,7 @@
 //   foe:{list,live,at,hurt,r,splash,update}
 //                        a creature with its own list (list(): the array) that the flame, the blade, the bombs, the aim, the boosts,
 //                        the mount and the depth pass all reach: live(e) can it be hurt now, at(e) where it is hit, hurt(e,d,bomb),
+//                        body(e) [[x,y,r],...] the rest of a long one: solid to him and the others (crowd.js) and hit like the rest of it
 //                        r(e) its hit radius, splash [dx,dy,size,life] the flame's splash on it, update(dt) every frame
 //   bug (its m.kind), spawn(m), step(m,dt), tint:[r,k], own, flat
 //                        a small bug in mites[]: its stats when spawned (spawnSmall), its own move each frame (instead of the
@@ -34,7 +35,8 @@ function bogFoeR(e){return foeP(e).r(e)}
 /* a blow of any kind on one: test(x, y, r) says whether it reaches a spot (or how hard: a number). One with a weak spot (foe.weak(e) -> [x, y, r,
    how many times the damage]) is tried there first. What test gave back, or 0 for a miss */
 function bogFoeStrike(e,D,test){const w=foeP(e).weak&&foeP(e).weak(e),k=w&&test(w[0],w[1],w[2]);if(k){if(!(t-(e.wkT||-9)<.2)){e.wkT=t;burst(w[0],w[1],7,'#b01830',3.2);sfx('squish')}hurtBogFoe(e,D*w[3]*k);return k}
-  const[x,y]=bogFoeAt(e),q=test(x,y,bogFoeR(e));if(q)hurtBogFoe(e,D*q);return q||0}
+  const[x,y]=bogFoeAt(e);let q=test(x,y,bogFoeR(e));const B=!q&&foeP(e).body;if(B)for(const[bx,by,br]of B(e))if(q=test(bx,by,Math.max(br,.3)))break;/* anywhere along a long one */
+  if(q)hurtBogFoe(e,D*q);return q||0}
 function foesPlace(map){for(const p of crOrd())if(p.place&&p.place[map])p.place[map]()}
 function bogFoePlace(){foesPlace('bog')}
 function bogFoeUpdate(dt){for(const p of crOrd())if(p.foe&&p.foe.update)p.foe.update(dt)}

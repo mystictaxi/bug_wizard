@@ -14,7 +14,7 @@
 // They are kept in this browser's map editor database ('meta', key 'protos'); a def is plain JSON, pictures and all, so a map can carry one.
 piece('prototype',{kind:'creature',bug:'proto',ord:9,qord:9,label:'Prototype creature (made from a picture)',nostudio:'made from a picture in the monster arena, where it stands beside the player',drawnBy:'drawProto via protoQueue (creatures/proto.js)',
   queue:vis=>protoQueue(vis),
-  foe:{list:()=>protos,live:e=>e.st!=='die',at:e=>{const p=[e.x,e.y-Math.min(.8,protoTall(e.def)/64)-(e.z||0)/16];return e.def.snake?snakeNear(e,...p):p},weak:e=>e.def.snake?snakeFace(e):null,hurt:(e,d,bomb)=>hurtProto(e,d,bomb),r:e=>e.r,splash:[.4,-.2,.8,.5],update:dt=>protoUpdate(dt)}});
+  foe:{list:()=>protos,live:e=>e.st!=='die',at:e=>{const p=[e.x,e.y-Math.min(.8,protoTall(e.def)/64)-(e.z||0)/16];return e.def.snake?snakeNear(e,...p):p},weak:e=>e.def.snake?snakeFace(e):null,body:e=>snakeBody(e),hurt:(e,d,bomb)=>hurtProto(e,d,bomb),r:e=>e.r,splash:[.4,-.2,.8,.5],update:dt=>protoUpdate(dt)}});
 let protos=[],prShots=[];
 const PR_ROWS=['S','SE','E','NE','N'],PR_VIEW={S:'front',SE:'front, turned',E:'side',NE:'back, turned',N:'back'};
 /* the ways it can move, after the creatures that have them. z: how high it flies, art px */

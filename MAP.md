@@ -138,7 +138,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 |---|---|---|
 | `core/setup.js` | 59 | NTR0, STQ, STUDIO, cv, ov, MM_SHOW, FL_COL, BOSSES, splats, bossPool, DIRS, THEMES, VW, state, booms, keys, resize, rnd, angDiff, isSolid, fidx, dirTo, PTS, LABEL, award, showBanner, feed, updEvt, EVT_COL, EVTD, evtDraw, TXT_BIG, sayWhy, txt, burst, target, shuffle |
 | `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
-| `creatures/creature-hooks.js` | 48 | CR, CRK, kindP, STP, studioP, CRO, crOrd, foeP, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, bogFoeStrike, foesPlace, bogFoePlace, bogFoeUpdate, bogFoeQueue, CR_LAY, bogFoeJet, bogFoeBomb |
+| `creatures/creature-hooks.js` | 50 | CR, CRK, kindP, STP, studioP, CRO, crOrd, foeP, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, bogFoeStrike, foesPlace, bogFoePlace, bogFoeUpdate, bogFoeQueue, CR_LAY, bogFoeJet, bogFoeBomb |
 | `creatures/territory.js` | 9 | TERR_PAD, terrSet, terrWander |
 | `data/piece-files.js` | 2 | PIECE_FILES |
 | `audio/sfx.js` | 183 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, hiss, skitterBake, skitter, tone, gvox, GAP, sfxAt, voiceVol, voiceTick, sfx |
@@ -209,7 +209,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/update.js` | 133 | fxTick, ambTick, talkTick, update |
 | `core/update-player.js` | 24 | angW, updFloor, updGait |
 | `creatures/creatures-update.js` | 95 | updMites, updFoes, updCents |
-| `creatures/crowd.js` | 24 | CROWD, crowdBodies, crowdApart, crowdHold |
+| `creatures/crowd.js` | 29 | CROWD, crowdBodies, crowdLong, crowdApart, crowdHold |
 | `fx/flame-jets.js` | 17 | JET_CARRY |
 | `render/draw-helpers.js` | 17 | X, legs, drawFireOverWalls, wadeRing, ringY, wadeCut, pWaterY |
 | `render/cam-zoom.js` | 43 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, HUD_W, viewRect, viewPanels, zoomOut |
@@ -366,7 +366,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/limbs.js` | 115 | LIMB, LIMB_HAND, limbNew, limbLegs, limbName, limbHas, limbRead, LIMB_ARM, LIMB_STEP, limbPose, LIMB_TALL, limbGrow, LIMB_FORE, limbReach, limbStride, GRAB_AT, limbBow, limbDown, bowAt, bowGrid, limbJoints, CLAW, clawFan, handR, limbGrid, limbSetup, WING_ST, WING_P, wingPose, wingCells, HOMUN |
 | `creatures/balls.js` | 41 | BALL, ballsNew, BALL_S, ballHalf, ballsHuman, ballsRead, ballFace, ballW, chestLine, ballsBig, ballStack, ballsTall, ballGrids |
 | `creatures/spit.js` | 53 | SPIT_G, SPIT_FX, SPIT_T, spitNew, spitRead, spitMouth, spitFrom, spitThrow, spitZ, spitTick, spitHit, spitArt, drawPrShot |
-| `creatures/snake.js` | 102 | SNK, snakeNew, snakeRead, snakeOf, snakeRear, snakeRise, snakeHooded, snakeRad, SNW, snakeLong, snakeEnd, snakeSwing, SNC, snakeTaken, snakeRing, snakeCoil, snakeRow, snakeGathers, snakeGather, snakeFold, snakeFace, snakeTick, snakeRise0, snakeUp, snakeLift, snakeStand, snakeTop, snakeNeck, snakeGrid, snakeRamp, snakePress, snakeQueue, snakeHeadArt, snakeNear, snakePreview |
+| `creatures/snake.js` | 107 | SNK, snakeNew, snakeRead, snakeOf, snakeRear, snakeRise, snakeHooded, snakeRad, SNW, snakeLong, snakeEnd, snakeSwing, SNC, snakeTaken, snakeRing, snakeCoil, snakeRow, snakeGathers, snakeGather, snakeFold, snakeFace, snakeTick, snakeRise0, snakeUp, snakeLift, snakeStand, snakeTop, snakeNeck, snakeGrid, snakeRamp, snakePress, snakeQueue, snakeHeadArt, SN_SOLID, snakeBody, snakeNear, snakePreview |
 | `creatures/snake-head.js` | 40 | SNH, snhB, snakeHead, SNT, snakeTongue, snakeTongueCells, snakeLay, snakeCells, snakeHood, snakeWhole |
 | `creatures/snake-sound.js` | 12 | SNV, snakeVoiced, snakeSound, protoSay, snakeVoice |
 | `creatures/attacks.js` | 42 | ATK, ATKS, atkRead, atkHas, atkTail, atkIn, atkRange, atkKids, atkPick, atkSeek, atkGo, atkKid, atkTick |

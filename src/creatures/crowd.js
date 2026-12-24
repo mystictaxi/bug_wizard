@@ -6,6 +6,8 @@ function crowdBodies(big){const B=[];/* big: all but the crawlers underfoot */
   for(const f of foes){if(f.dead)continue;B.push({o:f,r:f.r||.3,w:(f.r||.3)*(f.r||.3)*10,m:0})}
   for(const p of crOrd()){const F=p.foe;if(!F||F.air)continue;for(const e of F.list()){if(e.fly||e.air||e.dead||!F.live(e)||(e.z||0)>.5||(e.def&&e.def.fly))continue;B.push({o:e,r:F.r(e)*.8,w:F.r(e)*F.r(e)*10,m:0})}}
   return B}
+/* the solid lengths of the long ones with a body hook (a snake's): [its owner, [x, y, r]] */
+function crowdLong(){const L=[];for(const p of crOrd()){const F=p.foe;if(!F||!F.body)continue;for(const e of F.list()){if(e.fly||e.air||e.dead||!F.live(e)||(e.z||0)>.5)continue;for(const q of F.body(e))L.push([e,q])}}return L}
 function crowdApart(dt){if(STUDIO)return;const B=crowdBodies();if(B.length<2)return;const C=CROWD.CELL,G=new Map(),k=Math.min(1,dt*CROWD.GIVE);
   for(let i=0;i<B.length;i++){const o=B[i].o;const key=Math.floor(o.x/C)*65536+Math.floor(o.y/C);let A=G.get(key);if(!A)G.set(key,A=[]);A.push(i)}
   const open=(x,y)=>!isSolid(Math.floor(x),Math.floor(y))&&!(gard&&gard.wet&&wetTile(x,y));
@@ -15,10 +17,13 @@ function crowdApart(dt){if(STUDIO)return;const B=crowdBodies();if(B.length<2)ret
       if(open(ax,ay)){ao.x=ax;ao.y=ay}if(open(bx,by)){bo.x=bx;bo.y=by}}}}
   /* nor on a long body: every segment of a millipede or a forest centipede is solid to the rest (Gage, Dec 23: they walked all over each other); its own head follows its own trail */
   const S=[];for(const m of mites){if(m.dead||m.kind!=='milli'||!m.tr||m.fly||m.dig)continue;const r=m.giant?GMIL.BODY:mBody(m);for(const q of gmilliSegs(m))S.push(q[0],q[1],r,m)}
+  for(const[o,q]of crowdLong())S.push(q[0],q[1],q[2],o);/* and along a snake's */
   if(S.length)for(const b of B){const o=b.o;for(let s=0;s<S.length;s+=4){if(S[s+3]===o)continue;const ex=o.x-S[s],ey=o.y-S[s+1],d0=b.r+S[s+2];if(ex>d0||ex<-d0||ey>d0||ey<-d0)continue;const e2=ex*ex+ey*ey;if(e2>=d0*d0)continue;const e=Math.sqrt(e2)||1e-3,f=(d0-e)*k,nx=o.x+ex/e*f,ny=o.y+ey/e*f;if(open(nx,ny)){o.x=nx;o.y=ny}}}
   /* and none stands inside him (Gage, Dec 22: their bodies clipped into his): each keeps its body's edge at his (PBODY); he doesn't give way */
   if(P.hp>0)for(const b of B){const o=b.o,ex=o.x-P.x,ey=o.y-P.y,d0=b.r+PBODY,e2=ex*ex+ey*ey;if(e2>=d0*d0)continue;const e=Math.sqrt(e2)||1e-3,f=(d0-e)*k,nx=o.x+ex/e*f,ny=o.y+ey/e*f;if(open(nx,ny)){o.x=nx;o.y=ny}}}
 /* a creature holds its ground: walking into one stops him at its edge (he slides round it), he never shoves it along. Only his own step toward it is taken back, so one that
    comes at him can't drag or trap him. The crawlers and anything else under CROWD.SOLID across still scatter from his feet, or a swarm would wall him in. ox, oy: where he stood before his step */
-function crowdHold(ox,oy){if(STUDIO||P.hp<=0)return;for(const b of crowdBodies(1)){const o=b.o;if(b.r<CROWD.SOLID&&!(o.def&&o.def.snake)||o.st==='hold'||o.st==='die'||o.rider)continue;const ex=P.x-o.x,ey=P.y-o.y,d0=b.r+PBODY,e=Math.hypot(ex,ey);if(e>=d0)continue;
-    const c=Math.min(d0-e,Math.hypot(ox-o.x,oy-o.y)-e);if(c<=0)continue;const [ux,uy]=e>1e-3?[ex/e,ey/e]:[Math.sign(ox-o.x)||1,0],x=P.x+ux*c,y=P.y+uy*c;if(!isSolid(Math.floor(x),Math.floor(y))){P.x=x;P.y=y}}}
+function crowdHold(ox,oy){if(STUDIO||P.hp<=0)return;const hold=(x0,y0,r)=>{const ex=P.x-x0,ey=P.y-y0,d0=r+PBODY,e=Math.hypot(ex,ey);if(e>=d0)return;
+    const c=Math.min(d0-e,Math.hypot(ox-x0,oy-y0)-e);if(c<=0)return;const [ux,uy]=e>1e-3?[ex/e,ey/e]:[Math.sign(ox-x0)||1,0],x=P.x+ux*c,y=P.y+uy*c;if(!isSolid(Math.floor(x),Math.floor(y))){P.x=x;P.y=y}},off=o=>o.st==='hold'||o.st==='die'||o.rider/* one coiled round him holds him its own way */;
+  for(const b of crowdBodies(1)){const o=b.o;if(b.r<CROWD.SOLID&&!(o.def&&o.def.snake)||off(o))continue;hold(o.x,o.y,b.r)}
+  for(const[o,q]of crowdLong())if(!off(o))hold(q[0],q[1],q[2])}

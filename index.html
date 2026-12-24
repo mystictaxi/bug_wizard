@@ -184,6 +184,7 @@ function pieceArt(){FURN_ART=[];COVER_ART=[];WALL_ART={};DOOR_ART={};
 //   foe:{list,live,at,hurt,r,splash,update}
 //                        a creature with its own list (list(): the array) that the flame, the blade, the bombs, the aim, the boosts,
 //                        the mount and the depth pass all reach: live(e) can it be hurt now, at(e) where it is hit, hurt(e,d,bomb),
+//                        body(e) [[x,y,r],...] the rest of a long one: solid to him and the others (crowd.js) and hit like the rest of it
 //                        r(e) its hit radius, splash [dx,dy,size,life] the flame's splash on it, update(dt) every frame
 //   bug (its m.kind), spawn(m), step(m,dt), tint:[r,k], own, flat
 //                        a small bug in mites[]: its stats when spawned (spawnSmall), its own move each frame (instead of the
@@ -212,7 +213,8 @@ function bogFoeR(e){return foeP(e).r(e)}
 /* a blow of any kind on one: test(x, y, r) says whether it reaches a spot (or how hard: a number). One with a weak spot (foe.weak(e) -> [x, y, r,
    how many times the damage]) is tried there first. What test gave back, or 0 for a miss */
 function bogFoeStrike(e,D,test){const w=foeP(e).weak&&foeP(e).weak(e),k=w&&test(w[0],w[1],w[2]);if(k){if(!(t-(e.wkT||-9)<.2)){e.wkT=t;burst(w[0],w[1],7,'#b01830',3.2);sfx('squish')}hurtBogFoe(e,D*w[3]*k);return k}
-  const[x,y]=bogFoeAt(e),q=test(x,y,bogFoeR(e));if(q)hurtBogFoe(e,D*q);return q||0}
+  const[x,y]=bogFoeAt(e);let q=test(x,y,bogFoeR(e));const B=!q&&foeP(e).body;if(B)for(const[bx,by,br]of B(e))if(q=test(bx,by,Math.max(br,.3)))break;/* anywhere along a long one */
+  if(q)hurtBogFoe(e,D*q);return q||0}
 function foesPlace(map){for(const p of crOrd())if(p.place&&p.place[map])p.place[map]()}
 function bogFoePlace(){foesPlace('bog')}
 function bogFoeUpdate(dt){for(const p of crOrd())if(p.foe&&p.foe.update)p.foe.update(dt)}
@@ -2429,7 +2431,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'d45e8a77',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'112b3927',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -5889,6 +5891,8 @@ function crowdBodies(big){const B=[];/* big: all but the crawlers underfoot */
   for(const f of foes){if(f.dead)continue;B.push({o:f,r:f.r||.3,w:(f.r||.3)*(f.r||.3)*10,m:0})}
   for(const p of crOrd()){const F=p.foe;if(!F||F.air)continue;for(const e of F.list()){if(e.fly||e.air||e.dead||!F.live(e)||(e.z||0)>.5||(e.def&&e.def.fly))continue;B.push({o:e,r:F.r(e)*.8,w:F.r(e)*F.r(e)*10,m:0})}}
   return B}
+/* the solid lengths of the long ones with a body hook (a snake's): [its owner, [x, y, r]] */
+function crowdLong(){const L=[];for(const p of crOrd()){const F=p.foe;if(!F||!F.body)continue;for(const e of F.list()){if(e.fly||e.air||e.dead||!F.live(e)||(e.z||0)>.5)continue;for(const q of F.body(e))L.push([e,q])}}return L}
 function crowdApart(dt){if(STUDIO)return;const B=crowdBodies();if(B.length<2)return;const C=CROWD.CELL,G=new Map(),k=Math.min(1,dt*CROWD.GIVE);
   for(let i=0;i<B.length;i++){const o=B[i].o;const key=Math.floor(o.x/C)*65536+Math.floor(o.y/C);let A=G.get(key);if(!A)G.set(key,A=[]);A.push(i)}
   const open=(x,y)=>!isSolid(Math.floor(x),Math.floor(y))&&!(gard&&gard.wet&&wetTile(x,y));
@@ -5898,13 +5902,16 @@ function crowdApart(dt){if(STUDIO)return;const B=crowdBodies();if(B.length<2)ret
       if(open(ax,ay)){ao.x=ax;ao.y=ay}if(open(bx,by)){bo.x=bx;bo.y=by}}}}
   /* nor on a long body: every segment of a millipede or a forest centipede is solid to the rest (Gage, Dec 23: they walked all over each other); its own head follows its own trail */
   const S=[];for(const m of mites){if(m.dead||m.kind!=='milli'||!m.tr||m.fly||m.dig)continue;const r=m.giant?GMIL.BODY:mBody(m);for(const q of gmilliSegs(m))S.push(q[0],q[1],r,m)}
+  for(const[o,q]of crowdLong())S.push(q[0],q[1],q[2],o);/* and along a snake's */
   if(S.length)for(const b of B){const o=b.o;for(let s=0;s<S.length;s+=4){if(S[s+3]===o)continue;const ex=o.x-S[s],ey=o.y-S[s+1],d0=b.r+S[s+2];if(ex>d0||ex<-d0||ey>d0||ey<-d0)continue;const e2=ex*ex+ey*ey;if(e2>=d0*d0)continue;const e=Math.sqrt(e2)||1e-3,f=(d0-e)*k,nx=o.x+ex/e*f,ny=o.y+ey/e*f;if(open(nx,ny)){o.x=nx;o.y=ny}}}
   /* and none stands inside him (Gage, Dec 22: their bodies clipped into his): each keeps its body's edge at his (PBODY); he doesn't give way */
   if(P.hp>0)for(const b of B){const o=b.o,ex=o.x-P.x,ey=o.y-P.y,d0=b.r+PBODY,e2=ex*ex+ey*ey;if(e2>=d0*d0)continue;const e=Math.sqrt(e2)||1e-3,f=(d0-e)*k,nx=o.x+ex/e*f,ny=o.y+ey/e*f;if(open(nx,ny)){o.x=nx;o.y=ny}}}
 /* a creature holds its ground: walking into one stops him at its edge (he slides round it), he never shoves it along. Only his own step toward it is taken back, so one that
    comes at him can't drag or trap him. The crawlers and anything else under CROWD.SOLID across still scatter from his feet, or a swarm would wall him in. ox, oy: where he stood before his step */
-function crowdHold(ox,oy){if(STUDIO||P.hp<=0)return;for(const b of crowdBodies(1)){const o=b.o;if(b.r<CROWD.SOLID&&!(o.def&&o.def.snake)||o.st==='hold'||o.st==='die'||o.rider)continue;const ex=P.x-o.x,ey=P.y-o.y,d0=b.r+PBODY,e=Math.hypot(ex,ey);if(e>=d0)continue;
-    const c=Math.min(d0-e,Math.hypot(ox-o.x,oy-o.y)-e);if(c<=0)continue;const [ux,uy]=e>1e-3?[ex/e,ey/e]:[Math.sign(ox-o.x)||1,0],x=P.x+ux*c,y=P.y+uy*c;if(!isSolid(Math.floor(x),Math.floor(y))){P.x=x;P.y=y}}}
+function crowdHold(ox,oy){if(STUDIO||P.hp<=0)return;const hold=(x0,y0,r)=>{const ex=P.x-x0,ey=P.y-y0,d0=r+PBODY,e=Math.hypot(ex,ey);if(e>=d0)return;
+    const c=Math.min(d0-e,Math.hypot(ox-x0,oy-y0)-e);if(c<=0)return;const [ux,uy]=e>1e-3?[ex/e,ey/e]:[Math.sign(ox-x0)||1,0],x=P.x+ux*c,y=P.y+uy*c;if(!isSolid(Math.floor(x),Math.floor(y))){P.x=x;P.y=y}},off=o=>o.st==='hold'||o.st==='die'||o.rider/* one coiled round him holds him its own way */;
+  for(const b of crowdBodies(1)){const o=b.o;if(b.r<CROWD.SOLID&&!(o.def&&o.def.snake)||off(o))continue;hold(o.x,o.y,b.r)}
+  for(const[o,q]of crowdLong())if(!off(o))hold(q[0],q[1],q[2])}
 /* the flame stream in flight: called from update() */
 /* the flame stream's jets: flight, hits, fades */
 const JET_CARRY={};function updJets(dt){const[cx,cy]=nozCarry(JET_CARRY);for(const j of jets){j.x+=cx;j.y+=cy;const st=Math.hypot(j.vx,j.vy)*dt;j.px=j.x;j.py=j.y;j.x+=j.vx*dt;j.y+=j.vy*dt;if(LADS.length)ladJet(j);j.d+=st;j.life-=dt;/* a cold wall torch catches from any flame that passes close in front of it, not only a dead-on hit */if(!j.sc)for(const c of scons())if(!c.lit&&Math.abs(j.x-c.x-.5)<1.3&&j.y>c.y+.85&&j.y<c.y+2.4){j.sc=1;c.heat+=1;if(c.heat>=SC_HEAT)lightSconce(c);break}
@@ -15566,7 +15573,12 @@ function snakeHeadArt(e,sp,f,sx,A,pose,z){const S=snakeOf(e.def),rear=snakeRear(
   if(!q||q.key!==key||q.sp!==sp){const j=snakeTop(S,rear,P.length),G=snakeWhole(sp,e.def,S,protoGrid(sp,v,pose),v,mir,sp.foot,z,P.map(([x,y,h],i)=>{const dx=(x-P[0][0])*16,dy=(y-P[0][1])*16;return[dx*ca+dy*sa,(dy*ca-dx*sa)*K-Math.max(0,h)-snakeLift(S,i,rear,nk)-snakeRad(S,i/(P.length-1))*.8]}),j,snakeHooded(S,rear),tg);q=e.nk={key,sp,G,c:new Map()}}
   const k=A.base+'|'+A.rx+'|'+A.ry+'|'+A.warm+(A.sw?A.sw.k:'')+SHB.on;let c=q.c.get(k);if(!c){c=pmLit(q.G,monRamp(q.G.ramp,A.sw),A.base,A.rx,A.ry,A.warm,{c:0,off:1e4});q.c.set(k,c)}return[c,q.G.x,q.G.y]}
 /* the point of it nearest him, its head included: where a blow lands */
-function snakeNear(e,x,y){let b=[x,y],bd=Math.hypot(P.x-x,P.y-y);for(const q of e.sp||[]){const d=Math.hypot(P.x-q[0],P.y-q[1]);if(d<bd-.15){bd=d;b=[q[0],q[1]]}}return b}
+/* the thick of it, where it lies on the ground: [x, y, half its width] in tiles. It is solid (crowd.js) and takes blows (creature-hooks.js) like a
+   centipede's segments; the thin end is left out, so you can step over its tail */
+const SN_SOLID=.7/* of its full thickness: thinner than this is tail */;
+function snakeBody(e){if(!e.def.snake||!e.sp)return[];if(e.sbV===e.snV&&e.sb)return e.sb;const S=snakeOf(e.def),N=snakeStand(S,e.sp,snakeRear(e)),n=N.length,L=[];
+  for(let i=2/* the head has its own */;i<n;i++){const r=snakeRad(S,i/(n-1));if(r<S.w/2*SN_SOLID)continue;L.push([N[i][0],N[i][1],r/16])}e.sbV=e.snV;return e.sb=L}
+function snakeNear(e,x,y){let b=[x,y],bd=Math.hypot(P.x-x,P.y-y);for(const q of snakeBody(e)){const d=Math.hypot(P.x-q[0],P.y-q[1]);if(d<bd-.15){bd=d;b=[q[0],q[1]]}}return b}
 /* the whole of it for the panel's picture, head and body as one, for a facing v (mirrored: mir), the ground under its head at (x, y) */
 function snakePreview(g,d,sp,v,mir,pose,x,y,u,step,rear,L,z){const S=snakeOf(d),n=Math.max(3,Math.ceil(S.len/S.gap)+1),nk=snakeNeck(sp,S),a=PM_ANG[v],P=[];for(let i=0;i<n;i++){const s=i*S.gap,w=Math.sin(s/S.k*.075-step)*S.wave*Math.min(1,s/S.k/26),bx=-s*Math.cos(a)-w*Math.sin(a),by=-s*Math.sin(a)+w*Math.cos(a);P.push([mir?-bx:bx,by*LIMB_DEPTH-z])}
   const Q=snakeStand(S,P,rear).map(([x,y],i)=>[x,y-snakeLift(S,i,rear,nk)-snakeRad(S,i/(n-1))*.8]);
@@ -15751,7 +15763,7 @@ function packMove(e,dt,step){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||.0
 // They are kept in this browser's map editor database ('meta', key 'protos'); a def is plain JSON, pictures and all, so a map can carry one.
 piece('prototype',{kind:'creature',bug:'proto',ord:9,qord:9,label:'Prototype creature (made from a picture)',nostudio:'made from a picture in the monster arena, where it stands beside the player',drawnBy:'drawProto via protoQueue (creatures/proto.js)',
   queue:vis=>protoQueue(vis),
-  foe:{list:()=>protos,live:e=>e.st!=='die',at:e=>{const p=[e.x,e.y-Math.min(.8,protoTall(e.def)/64)-(e.z||0)/16];return e.def.snake?snakeNear(e,...p):p},weak:e=>e.def.snake?snakeFace(e):null,hurt:(e,d,bomb)=>hurtProto(e,d,bomb),r:e=>e.r,splash:[.4,-.2,.8,.5],update:dt=>protoUpdate(dt)}});
+  foe:{list:()=>protos,live:e=>e.st!=='die',at:e=>{const p=[e.x,e.y-Math.min(.8,protoTall(e.def)/64)-(e.z||0)/16];return e.def.snake?snakeNear(e,...p):p},weak:e=>e.def.snake?snakeFace(e):null,body:e=>snakeBody(e),hurt:(e,d,bomb)=>hurtProto(e,d,bomb),r:e=>e.r,splash:[.4,-.2,.8,.5],update:dt=>protoUpdate(dt)}});
 let protos=[],prShots=[];
 const PR_ROWS=['S','SE','E','NE','N'],PR_VIEW={S:'front',SE:'front, turned',E:'side',NE:'back, turned',N:'back'};
 /* the ways it can move, after the creatures that have them. z: how high it flies, art px */
