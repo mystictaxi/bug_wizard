@@ -94,6 +94,7 @@ function arenaMake(){const d=ARN.sel,s0=arenaSlot0(),G=d.game;return`<div class=
   ${arenaAtk(d)}
   ${atkHas(d,'spit')||d.beh==='shoot'&&!(d.atk&&d.atk.length)?arenaSpit(d):''}
   <label class="row">In a group <select data-f="pack"><option value="round"${d.pack!=='rush'?' selected':''}>they surround you</option><option value="rush"${d.pack==='rush'?' selected':''}>they all rush you</option></select></label>
+  ${d.beh==='still'?'':arenaWan(d.wan||null,wanBorn(d))}
   ${G?arenaSaves(0):`<div class="row"><button data-a="try" class="go"${Object.keys(d.img).length||d.balls||d.sheet?'':' disabled'}>Fight it</button><button data-a="dup">Copy</button><button data-a="file">Save to a file</button><button data-a="del">Delete</button></div>${arenaSure(d)}`}`}
 /* how much room it takes up the panel's picture: a long one is made smaller too */const arenaHigh=(d,sp,SN)=>Math.max(protoTall(d)+2+(sp?sp.up+(limbHas(d,'wings')?sp.out*.6:0):0)+(SN?SN.rear*1.3:0)+(protoWay(d)==='walk'?0:PR_AIR.z),SN?SN.len*.55:0);
 /* the picture as it will look: standing beside Worb at the same scale, turning through the eight facings */
@@ -197,8 +198,8 @@ function arenaClick(e){const b=e.target.closest('[data-a]'),v=b&&b.dataset.v,d=A
   else if(A==='file')edSaveFile((d.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')||'monster')+'.monster.json',JSON.stringify(d));
   else if(A==='load')arenaPick('.json,application/json').then(f=>f&&f.text()).then(s=>{if(!s)return;let q=null;try{q=arenaRead(JSON.parse(s))}catch(err){}if(!q){arenaMsg("That isn't a saved monster");return}PRL=PRL||[];q.name=arenaNew(q.name);PRL.push(q);arenaSel(q);arenaKeep()})}
 /* a monster's file read back in: only what a monster has, each in its range */
-function arenaRead(o){if(!o||typeof o!=='object')return null;o={...o,img:o.img||{}};const q=protoNew();q.name=String(o.name||q.name).slice(0,40);q.view=o.view==='side'?'side':'front';if(PRB[o.beh])q.beh=o.beh;for(const[k,,a,b]of ARN_SL)if(isFinite(+o[k]))q[k]=clamp(+o[k],a,b);for(const k of PR_ROWS){const u=o.img[k];if(typeof u==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u)){q.img[k]=u;if(o.flip&&o.flip[k])q.flip[k]=1}}q.limbs=limbRead(o.limbs);{const B=ballsRead(o.balls);if(B)q.balls=B}if(o.spit)q.spit=spitRead(o.spit);{const s=snakeRead(o.snake);if(s)q.snake=s}q.way=protoWay(o);q.atk=atkRead(o.atk);{const s=mshTake(o.sheet);if(s)q.sheet=s}q.pack=o.pack==='rush'?'rush':'round';q.col=monCol(o.col);return Object.keys(q.img).length||q.balls||q.sheet?q:null}
-function arenaInput(e){const T=e.target,d=ARN.sel;if(T.dataset.c==='shade'){shadeBlack(T.checked);return}if(T.dataset.c){ARN[T.dataset.c]=T.checked;return}if(ARN.mon){arenaMonInput(T);return}if(!d)return;
+function arenaRead(o){if(!o||typeof o!=='object')return null;o={...o,img:o.img||{}};const q=protoNew();q.name=String(o.name||q.name).slice(0,40);q.view=o.view==='side'?'side':'front';if(PRB[o.beh])q.beh=o.beh;for(const[k,,a,b]of ARN_SL)if(isFinite(+o[k]))q[k]=clamp(+o[k],a,b);for(const k of PR_ROWS){const u=o.img[k];if(typeof u==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u)){q.img[k]=u;if(o.flip&&o.flip[k])q.flip[k]=1}}q.limbs=limbRead(o.limbs);{const B=ballsRead(o.balls);if(B)q.balls=B}if(o.spit)q.spit=spitRead(o.spit);{const s=snakeRead(o.snake);if(s)q.snake=s}q.way=protoWay(o);q.atk=atkRead(o.atk);{const w=wanRead(o.wan);if(w)q.wan=w}{const s=mshTake(o.sheet);if(s)q.sheet=s}q.pack=o.pack==='rush'?'rush':'round';q.col=monCol(o.col);return Object.keys(q.img).length||q.balls||q.sheet?q:null}
+function arenaInput(e){const T=e.target,d=ARN.sel;if(T.dataset.c==='shade'){shadeBlack(T.checked);return}if(T.dataset.c){ARN[T.dataset.c]=T.checked;return}if(T.dataset.w){arenaWanInput(T);return}if(ARN.mon){arenaMonInput(T);return}if(!d)return;
   if(T.dataset.b){arenaBallInput(T,d);return}if(T.dataset.p){arenaSpitInput(T,d);return}
   if(T.dataset.k){d.atk=atkRead([...(d.atk||[]).filter(k=>k!==T.value),...(T.checked?[T.value]:[])]);arenaKeep();arenaDraw();return}
   if(T.dataset.n){const S=d.snake;if(!S)return;const k=T.dataset.n;if(k==='rise'||k==='hood'){if(T.checked){S[k]=1;if(S.rear<20)S.rear=24}else delete S[k];arenaKeep();arenaDraw();return}if(k==='band')S.band=T.checked?1:0;else{S[k]=+T.value;const o=document.querySelector('#arn [data-o="n'+k+'"]');if(o)o.textContent=T.value+' px'}arenaKeep();return}
@@ -222,12 +223,24 @@ function arenaEdit(id){ARN.col=null;const n='d'+Date.now().toString(36);
   if(id[0]==='@'){arenaSel(PRL.find(q=>q.id===id.slice(1)));return}
   if(id==='homun'){arenaSel({...JSON.parse(JSON.stringify(HOMUN)),id:n,game:1});return}
   const v=id[0]==='~'&&MON.vars.find(q=>q.id===id.slice(1)),b=v?v.base:id;ARN.sel=null;ARN.mon={...JSON.parse(JSON.stringify(v||MON.edits[b]||monOwn(b))),id:n,base:b,name:v?v.name:ARN_HOW[b][1],of:v?v.id:null};ARN.tab='make';arenaDraw()}
+/* what it does when left alone (creatures/wander.js): a way to start from, and the three settings of it. w: its own, null while it has its kind's (b) */
+const ARN_WAN={walker:'a walker',snake:'a snake',bug:'a bug',flyer:'a dragonfly',crawler:'a millipede',lurker:'one lying in wait'},
+  ARN_NOWAN={moth:'It flutters about at random.',ghop:'It nibbles, walks a little and hops off.',ghoul:'It never is: it always comes for you.',roll:'The pair roll round each other.',ebat:'It sleeps on its perch.'};
+function arenaWan(w,b){const S=w||b,pre=Object.keys(ARN_WAN).find(k=>wanSame(WAN_PRE[k],S)),sel=(k,n,L,v)=>`<label class="row">${n} <select data-w="${k}">${L.map(([a,t])=>`<option value="${a}"${a===v?' selected':''}>${t}</option>`).join('')}</select></label>`;
+  return`<b class="h">When left alone</b><p class="note">What it does until it comes for you. How far it goes is the territory on its spawner.</p>
+  ${sel('pre','Wanders like',[...Object.entries(ARN_WAN),...(pre?[]:[['','its own mix']])],pre||'')}
+  ${sel('m','Moves',Object.entries(WAN.m),S.m)}${S.m==='still'?'':sel('p','Pace',Object.entries(WAN.p),S.p)+sel('w','Path',Object.entries(WAN.w),S.w)}
+  <div class="row"><button data-a="mwatch">Watch it wander</button></div>`}
+function arenaWanInput(T){const m=ARN.mon,q=m||ARN.sel;if(!q)return;const b=m?wanKind(m.base):wanBorn(q),k=T.dataset.w,S=k==='pre'?{...(WAN_PRE[T.value]||b)}:{...(q.wan||b),[k]:T.value};if(wanSame(S,b))q.wan=null;else q.wan=S;if(!m)arenaKeep();arenaDraw()}
+/* in the hall with nothing to fight: they leave him be and go about their ground */
+function arenaWatch(id){arenaClear();ARN.wave=[];P.hp=ARN.hp=P.max;for(let i=0;i<ARN.n;i++){const was=new Set(pmFoesNow()),[x,y]=arenaSpot();arenaPut(id,[x,y]);for(const e of pmFoesNow())if(!was.has(e))pmTemper(e,'harmless',6,x,y)}arenaOpen(false)}
 /* its sliders: life runs to six times its own */
 const ARN_ML=d=>{const B=monOwn(d.base),s=B.hp<10?.5:1;return[['hp','Life',s,Math.max(20,Math.ceil(Math.max(B.hp*6,d.hp))),s,v=>v+(v===B.hp?' (its own)':'')],...(B.dmg?[['dmg','Damage',0,8,.5,v=>v?v+' of '+P.max:'none']]:[]),['sp','Speed',...MON_SP,.1,v=>v===1?'its own':v+'\u00d7']]};
 function arenaMon(){const d=ARN.mon,K=MONK[d.base];return`<div class="row"><button data-a="back">\u2039 All</button><input type="text" data-f="name" aria-label="Name" value="${edEsc(d.name)}" maxlength="40" class="grow" style="min-width:0"></div>
   ${K.ramp?'<canvas id="arnC" width="300" height="130"></canvas>':''}
   ${K.ramp?arenaCols(d.col,monCols([K.ramp()])):'<p class="note">The small bugs are drawn black, so they have no colors to swap.</p>'}
   ${ARN_ML(d).map(([k,n,a,b,s,f])=>`<label class="sl"><span>${n}</span><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}" value="${d[k]}"><i data-o="${k}">${f(d[k])}</i></label>`).join('')}
+  ${ARN_NOWAN[d.base]?`<b class="h">When left alone</b><p class="note">${ARN_NOWAN[d.base]}</p>`:arenaWan(d.wan,wanKind(d.base))}
   ${arenaSaves(d.of)}`}
 const arenaSaves=v=>`<div class="row"><button data-a="mtry" class="go">Fight it</button><button data-a="msave" class="go">${v?'Save':'Save to the game'}</button><button data-a="mvar">Save as a variant</button><button data-a="${v?'mdel':'mown'}">${v?'Delete':'Back to original'}</button></div><p class="note">${v?'A variant is its own monster: fight it here, or put it in a nest in the map editor.':'Save to the game changes this monster on every map. A variant is a new monster beside it, and leaves this one alone. A new name is used for a variant.'}</p>`;
 /* its colours, each worn as it is or as another of the game's own: pick one, then what it becomes */
@@ -244,6 +257,7 @@ function arenaMonClick(A,v,b){const m=ARN.mon,q=m||ARN.sel;
   if(A==='mon'){arenaEdit(v);return true}if(!q)return false;
   if(A==='mcol'){ARN.col=ARN.col===v?null:v;arenaDraw();return true}
   if(A==='mcol2'||A==='mcol0'){const c=q.col||(q.col={});if(A==='mcol0'||v===ARN.col)delete c[ARN.col];else c[ARN.col]=v;if(!m)arenaKeep();arenaDraw();return true}
+  if(A==='mwatch'){arenaWatch((m?'~':'@')+q.id);return true}
   if(A==='mtry'){arenaClear();ARN.wave=[];P.hp=ARN.hp=P.max;arenaAdd((m?'~':'@')+q.id,ARN.n);arenaOpen(false);return true}
   if(A==='mown'){if(m){ARN.mon={...m,...monOwn(m.base)};delete MON.edits[m.base]}else{for(const k of HOMUN_ED)q[k]=JSON.parse(JSON.stringify(HOMUN0[k]??null));delete MON.edits.homun;monHomun(null);arenaKeep()}arenaSaved(monSave(),'Back to the original, on every map');return true}
   if(A==='msave'){if(!m){const e={};for(const k of HOMUN_ED)e[k]=q[k];MON.edits.homun=JSON.parse(JSON.stringify(e));monHomun(MON.edits.homun)}
@@ -254,4 +268,4 @@ function arenaMonClick(A,v,b){const m=ARN.mon,q=m||ARN.sel;
   if(A==='mdel'&&m){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Really delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete'},3000);return true}
     MON.vars=MON.vars.filter(x=>x.id!==m.of);ARN.wave=ARN.wave.filter(w=>w[0]!=='~'+m.of&&w[0]!=='~'+m.id);ARN.mon=null;ARN.tab='fight';arenaSaved(monSave(),'Deleted');return true}
   return false}
-monLoad();
+monLoad();protoAll();/* his own, for the maps they are placed on */

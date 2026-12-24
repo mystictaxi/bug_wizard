@@ -9,6 +9,7 @@
 //                        spit: what a spitter throws (creatures/spit.js), snake: a long body behind it (creatures/snake.js),
 //                        way 'walk'|'fly'|'both' how it gets about, whether it has wings or not, atk: its attacks (creatures/attacks.js),
 //                        pack 'round' (a group surrounds him and takes turns: creatures/pack.js) | 'rush' (each comes straight at him),
+//                        wan: what it does when left alone, if not what its kind does (creatures/wander.js),
 //                        col: its colours worn as others (creatures/monster-edits.js)}
 //   protoAll() the saved ones · protoSave(def), protoDel(id) · protoSpawn(def,x,y) puts one in the map · protoSprite(def) its five facings
 // They are kept in this browser's map editor database ('meta', key 'protos'); a def is plain JSON, pictures and all, so a map can carry one.
@@ -138,8 +139,8 @@ function protoHit(e,reach=.35){const sp=protoSprite(e.def),own=e.at?e.at==='grab
 function protoPacks(e){const ok=(e.def.pack||'round')==='round'&&!(e.terr&&!e.on)&&!e.pin&&!e.studio&&e.st!=='die'&&e.st!=='lurk'&&!/^(fly|shoot|still)$/.test(e.def.beh)&&!(e.air&&protoWay(e.def)==='both')&&Math.hypot(P.x-e.x,P.y-e.y)<PACK.SEE;if(!ok){e.pk=null;e.tok=0}return ok}
 /* one with ground of its own (put down by a spawner): e.on while it hunts, from when it sees him on its ground until he is well off it. A harmless one never does */
 function protoAwake(e,d,see){const T=e.terr;if(!T)return true;if(e.harmless||terrLost(e))e.on=0;else if(!e.on&&see&&(Math.hypot(P.x-T.x,P.y-T.y)<T.r&&d<PACK.SEE||e.flash>0))e.on=1;return!!e.on}
-/* until then it potters about its ground: a short toddle, a stand, another way */
-function protoPotter(e,dt,walk,V){if((e.pt=(e.pt||0)-dt)<=0){e.pw=!e.pw;e.pt=e.pw?rnd(.8,2):rnd(.8,2.6);if(e.pw)e.pa=Math.random()*6.283}if(!e.pw)return;e.pa=terrFar(e)>1?Math.atan2(e.terr.y-e.y,e.terr.x-e.x):terrWander(e,e.pa||0,dt);if(walk(Math.cos(e.pa),Math.sin(e.pa),V*.4))e.pa+=2.2}
+/* until then it wanders its ground in its own way (wander.js) */
+function protoPotter(e,dt,walk,V){const v=wanStep(e,wanOf(e),dt,'pa');if(v)walk(Math.cos(e.pa),Math.sin(e.pa),Math.min(12,V*v))}
 function protoUpdate(dt){
   spitTick(dt);if(!protos.length)return;
   packTick(protos.filter(protoPacks),dt);

@@ -42,17 +42,20 @@ function hurtDfly(e,d){if(e.st==='fall')return;e.hp-=d;e.flash=.1;if(e.st!=='div
   if(e.hp<=0){e.st='fall';e.k=0;sfx('squeal');if(!e.bat){bestNote('dfly');award('dfly')}burst(e.x,e.y-e.z/16,8,'#1c2438',3)}}
 /* a swarm over every pool: two over a small one, up to five over a big one (none right where you come in) */
 function dflyPlace(){dflies=[];const G=gard;if(!G||!G.crag||!G.pools)return;
-  for(const q of G.pools){if(Math.hypot(q.x-L1.start[0],q.y-L1.start[1])<9)continue;const n=q.r>5&&Math.random()<.5?2:1;for(let i=0;i<n;i++){const a=Math.random()*6.283,r=q.r*rnd(.3,.9);dflies.push({kind:'dfly',x:q.x+Math.cos(a)*r,y:q.y+Math.sin(a)*r,z:DF.Z,h:Math.random()*6.283,vx:0,vy:0,home:q,st:'hover',k:rnd(0,1),T:rnd(.2,1.2),hp:DF.HP,max:DF.HP,flash:0,cd:rnd(0,2),ph:Math.random()*6.283,tx:null,ty:null})}}}
+  for(const q of G.pools){if(Math.hypot(q.x-L1.start[0],q.y-L1.start[1])<9)continue;const n=q.r>5&&Math.random()<.5?2:1;for(let i=0;i<n;i++){const a=Math.random()*6.283,r=q.r*rnd(.3,.9);dflies.push({kind:'dfly',x:q.x+Math.cos(a)*r,y:q.y+Math.sin(a)*r,z:DF.Z,h:Math.random()*6.283,vx:0,vy:0,home:q,terr:{x:q.x,y:q.y,r:q.r},st:'hover',k:rnd(0,1),T:rnd(.2,1.2),hp:DF.HP,max:DF.HP,flash:0,cd:rnd(0,2),ph:Math.random()*6.283,tx:null,ty:null})}}}
+const DF_CRUISE=4/* tiles a second, one set to fly about instead of darting */;
 function dflyUpdate(dt){if(!dflies.length)return;const G=gard,[rx,ry,rw,rh]=G&&G.rect||[0,0,W,H],atk=dflies.filter(e=>e.st==='aim'||e.st==='dive').length;
   for(const e of dflies){e.flash-=dt;e.k+=dt;e.cd-=dt;if(e.studio){dflyStudio(e,dt);continue}if(e.st==='hover'&&Math.abs(e.x-P.x)+Math.abs(e.y-P.y)>30&&!e.pin)continue;/* far off they hang where they are */if(e.pin)continue;/* held still for a picture */
     if(e.bat&&e.st!=='fall'){if(ebatTick(e,dt))continue;e.z+=(DF.Z-e.z)*Math.min(1,dt*6)}/* the fountain's eye bat: its own perch and roost, then flies as these do */
     if(e.st==='fall'){e.z=Math.max(0,e.z-dt*40);e.h+=dt*14;if(e.z<=0&&!e.gone){e.gone=1;splatter(e.x,e.y,.6,null);sfx('splat')}continue}
     const fi=fidx(e.x,e.y);if(fi>=0&&fire[fi]>0&&e.z<6)hurtDfly(e,3*dt);
-    const d=Math.hypot(P.x-e.x,P.y-e.y),Q=e.home,dh=Q?Math.hypot(e.x-Q.x,e.y-Q.y):0,sees=state==='play'&&P.hp>0&&d<DF.AGGRO&&sightClr(e.x,e.y,P.x,P.y);
+    const d=Math.hypot(P.x-e.x,P.y-e.y),Q=e.home||e.terr,dh=Q?Math.hypot(e.x-Q.x,e.y-Q.y):0,sees=state==='play'&&P.hp>0&&!leftBe(e)&&d<DF.AGGRO&&sightClr(e.x,e.y,P.x,P.y);
     let sp=0;
-    if(e.st==='hover'){/* round its pool in jerks: a dart, a hang, another dart */if((e.T-=dt)<=0){const a=Math.random()*6.283,r=Q?Q.r*rnd(.2,1.1):2;const r2=Math.min(r,2.6),bx=Q&&dh>Q.r?Q.x:e.x,by=Q&&dh>Q.r?Q.y:e.y;e.tx=bx+Math.cos(a)*(Q&&dh>Q.r?r:r2);e.ty=by+Math.sin(a)*(Q&&dh>Q.r?r:r2);e.T=rnd(.25,1.3)}sp=13;
+    const S=e.st==='hover'&&!e.bat?wanOf(e):null;/* its own way of wandering (wander.js) */
+    if(S&&(S.w!=='dart'||S.m==='still')){const v=wanStep(e,S,dt);sp=v*DF_CRUISE;e.tx=v?e.x+Math.cos(e.wa):null;e.ty=v?e.y+Math.sin(e.wa):null;if(sees){e.st='stalk';e.T=0}}
+    else if(e.st==='hover'){/* round its pool in jerks: a dart, a hang, another dart */if((e.T-=dt)<=0){const a=Math.random()*6.283,r=Q?Q.r*rnd(.2,1.1):2;const r2=Math.min(r,2.6),bx=Q&&dh>Q.r?Q.x:e.x,by=Q&&dh>Q.r?Q.y:e.y;e.tx=bx+Math.cos(a)*(Q&&dh>Q.r?r:r2);e.ty=by+Math.sin(a)*(Q&&dh>Q.r?r:r2);e.T=rnd(...WAN.hang[S?S.m:'some'])}sp=13*(S?WAN.pace[S.p]:1);
       if(sees){e.st='stalk';e.T=0}}
-    else if(e.st==='stalk'){/* it hangs off you a few tiles out, shifting from spot to spot, until it's its turn to dive */if(!sees&&(d>DF.AGGRO+3||dh>DF.LEASH)){e.st='hover';e.T=0}
+    else if(e.st==='stalk'){/* it hangs off you a few tiles out, shifting from spot to spot, until it's its turn to dive */if(!sees&&(d>DF.AGGRO+3||dh>DF.LEASH||leftBe(e))){e.st='hover';e.T=0}
       if((e.T-=dt)<=0){const a=Math.atan2(e.y-P.y,e.x-P.x)+rnd(-1.1,1.1),r=rnd(2.2,3.4);e.tx=P.x+Math.cos(a)*r;e.ty=P.y+Math.sin(a)*r;e.T=rnd(.3,.8)}sp=14;
       if(e.cd<=0&&d<4.2&&atk<DF.MAX_AT&&sightClr(e.x,e.y,P.x,P.y)){e.st='aim';e.k=0;e.tx=e.x;e.ty=e.y}}
     else if(e.st==='aim'){/* hangs dead still, facing you, jaws open: then it goes */e.vx*=.6;e.vy*=.6;e.h=Math.atan2(P.y-e.y,P.x-e.x);if(e.k>=DF.AIM){e.st='dive';e.k=0;e.ux=Math.cos(e.h);e.uy=Math.sin(e.h);sfx('whoosh')}}
