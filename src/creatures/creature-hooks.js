@@ -29,6 +29,7 @@ function bogFoes(){const o=[];for(const p of crOrd())if(p.foe)for(const e of p.f
 function bogFoeLive(e){return!e.pin&&!e.studio&&foeP(e).live(e)}/* one held for a picture is left alone */
 function bogFoeAt(e){return foeP(e).at(e)}
 function hurtBogFoe(e,d,bomb){const was=bogFoeLive(e);if(e.harmless===2)e.harmless=0/* calm till hurt */;foeP(e).hurt(e,d,bomb);foeKillCheck(e,was)}
+/* calm (till it's hurt) or harmless: he never goes for one by himself (auto-aim, auto-swing, the bot); his own aim still hits it */function leftBe(e){return!!(e.calm||e.harmless)}
 function bogFoeR(e){return foeP(e).r(e)}
 /* a blow of any kind on one: test(x, y, r) says whether it reaches a spot (or how hard: a number). One with a weak spot (foe.weak(e) -> [x, y, r,
    how many times the damage]) is tried there first. What test gave back, or 0 for a miss */
