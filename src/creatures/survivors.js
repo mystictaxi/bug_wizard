@@ -41,7 +41,7 @@ const ABS={TALK:["You... you're not one of them?","The brothers drank the flood 
 function abSurvivor(){const r=(L1R||[]).find(q=>q.id==='ab_library');if(!r)return;const[x,y]=r.rects[0];
   /* crouched at the west end of the north-west stack, the shelves between him and the door */folk.push({mon:1,x:x+1.45,y:y+4.6,state:'hiding',hid:1,li:0,hp:10,inv:0,say:null,sayT:0,chatT:rnd(7,10),ph:rnd(0,6),face:Math.PI/2,hideT:rnd(2,4)})}
 function abSay(f,s,T){f.say=s;f.sayT=T||3.4;sfx('voice')}
-function abNear(){if(!CRM)return null;for(const f of folk)if(f.mon&&/^(hiding|ask|no)$/.test(f.state)&&Math.hypot(P.x-f.x,P.y-f.y)<ABS.R)return f;return null}
+function abNear(){if(!CRM)return null;for(const f of folk)if(f.mon&&/^(hiding|ask|no)$/.test(f.state)&&Math.hypot(P.x-f.x,P.y-f.y)<ABS.R&&talkFacing(f.x,f.y))return f;return null}
 function abTalk(f){f.face=Math.atan2(P.y-f.y,P.x-f.x);
   if(f.state==='hiding'){abSay(f,ABS.TALK[f.li]);f.li++;if(f.li>=ABS.TALK.length)f.state='ask'}
   else if(f.state==='ask'){f.state='follow';f.hid=0;abSay(f,ABS.YES);f.chatT=rnd(7,10)}

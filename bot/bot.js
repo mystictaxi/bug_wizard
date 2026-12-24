@@ -726,6 +726,7 @@ function brFolk(){const P=E.P,o=[];for(const f of E.folk||[]){if(!f.mon||/^(save
 function brTalk(f){const P=E.P,d=D(f.x,f.y,P.x,P.y),R=E.ev('ABS.R');st.mode='npc-talk';
   if(d>R*.7){const sx=f.x+(P.x<f.x?-1:1)*1.1,sy=f.y+.4;return goTo(reach(sx,sy)?sx:f.x,reach(sx,sy)?sy:f.y,.4)}
   if(f.sayT>.6)return[0,0];/* still saying the last line */
+  if(!E.ev(`talkFacing(${f.x},${f.y})`))return[(f.x-P.x)/(d||1)*.5,(f.y-P.y)/(d||1)*.5];/* turn to them first */
   const was=f.state,line=f.li;if(E.ev('actDo()')){if(was==='ask')log('he asks to be got out: yes');else if(f.say)log(`he says: "${f.say}"`)}return[0,0]}
 /* get him out: lead him back to the abbey's front door at a pace he keeps up with, waiting when he falls behind; there he tells what he knows */
 function brEscort(f){const P=E.P,d=D(f.x,f.y,P.x,P.y),[ex,ey]=E.ev('ABS.EXIT');
