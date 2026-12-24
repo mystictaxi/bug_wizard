@@ -15,9 +15,9 @@ const atkIn=(e,k,d)=>{if(k==='tail'&&snakeLong(e)){const[x,y]=snakePivot(e);retu
 const atkRange=(e,k)=>k==='tail'?[0,Math.max(.6,atkTail(e)-e.r-.2)]:k==='grab'?[0,Math.max(ATK.grab.r[1],((protoSprite(e.def)||{}).hand||0)/16-e.r+.8)]:ATK[k].r;
 const atkKids=e=>protos.filter(o=>o.mom===e&&o.st!=='die').length;
 /* the next one: those he is already in reach of come up more often */
-function atkPick(e,d){const L=e.def.atk.filter(k=>k!=='summon'||atkKids(e)<ATKS.kids-1),M=L.length>1?L.filter(k=>k!==e.was):L,w=M.map(k=>(atkIn(e,k,d)?1:3)*(k==='summon'?.5:1));let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<M.length;i++)if((r-=w[i])<=0)return M[i];return M[0]||null}
+function atkPick(e,d){const L=e.def.atk.filter(k=>(k!=='summon'||atkKids(e)<ATKS.kids-1)&&(k!=='grab'||!snakeTaken(e,1))),M=L.length>1?L.filter(k=>k!==e.was):L,w=M.map(k=>(atkIn(e,k,d)?1:3)*(k==='summon'?.5:1));let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<M.length;i++)if((r-=w[i])<=0)return M[i];return M[0]||null}
 /* ready: into place for it, then the wind-up */
-function atkSeek(e,dt,d,toP,walk,V,px,py,stay){if(!e.want||(e.wT-=dt)<=0){e.want=atkPick(e,d);e.wT=ATKS.late}if(!e.want){e.cd=.5;return}const o=atkIn(e,e.want,d);
+function atkSeek(e,dt,d,toP,walk,V,px,py,stay){if(!e.want||(e.wT-=dt)<=0||e.want==='grab'&&snakeTaken(e,1)){e.want=atkPick(e,d);e.wT=ATKS.late}if(!e.want){e.cd=.5;return}const o=atkIn(e,e.want,d);
   if(!o){e.at=e.was=e.want;e.want=null;e.T=ATK[e.at].T;e.st='wind';e.k=0;e.hit=0;if(snakeGathers(e)){e.T=SNC.tell;protoSay(e,'warn','gmspot')}else protoSay(e,e.at==='tail'?'rattle':'wind');if((e.at==='charge'||e.at==='slam')&&!snakeVoiced(e.def))sfx('hgroan');return}
   if(stay){e.want=null;e.cd=.25}else if(e.want==='tail'&&snakeLong(e)){/* round him, so the rest of it comes to lie by him */const q=clamp((d-Math.max(e.r+.8,snakeEnd(e)*.55))*1.2,-1,1);if(walk(px*q-py*e.sd,py*q+px*e.sd,V))e.sd=-e.sd}else if(o>0)walk(px,py,V);else walk(-px-py*.5*e.sd,-py+px*.5*e.sd,V);e.h=toP}
 /* the wind-up is over */
