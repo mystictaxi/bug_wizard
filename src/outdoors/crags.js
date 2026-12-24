@@ -28,7 +28,8 @@ function crgShoreStones(Pl){const W0=Pl.W0,H0=Pl.H0,F=Pl.F,at=(x,y)=>x<0||y<0||x
 // what stands in gard.rocks and is not a boulder, by kind: the highlands' pieces, a stump to rest on, Worb's hut, the bog's ruins
 function gCragArt(R){return R.hl?hlArt(R):R.stump?gSeatStump(R):R.hut?gHutArt(R):gRuinArt(R)}
 function gDrawCrag(Rk){if(Rk.hl)return hlDrawCrag(Rk);const A=gCragArt(Rk),u=Math.max(1,Math.round(TS/16)),wx=Rk.x+Rk.w/2,wc=Rk.y+Rk.d/2,wy=Rk.y+Rk.d,dx=X(wx)-A.W0/2*u,dy=Y(wc)-A.ay*u;{const[s0,s1]=gArtSpan(A,wx);gTarget(s0,s1,wy-A.H0/16,wy,1)}
-  gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,false,.6,undefined,Rk.stump?undefined:.5);gMoonDraw(gMoonRim(A.c,{top:1}),dx,dy,u,wx-A.W0/32,wc-A.ay/16,wy-.3)}
+  gProp(A.c,A.W0,A.H0,dx,dy,wx,wy-.05,A.hz/16,false,.6,undefined,Rk.stump?undefined:.5);const M=gMoonRim(A.c,{top:1});if(!(Rk.hut||Rk.ruin))return gMoonDraw(M,dx,dy,u,wx-A.W0/32,wc-A.ay/16,wy-.3);
+  /* a hut wears the buildings' rim (rimPut): it shows out of the torchlight too, broken like the plateau's stones */if(!A.rimB){A.rimB=[];const p=M._pts;for(let n=0;n<p.length;n+=2){const h=pmHash((p[n]>>2)+Rk.x*4,(p[n+1]>>2)+Rk.y*4);if(h>.2)A.rimB.push(p[n],p[n+1],h<.5?1:2,Math.floor(wx),Math.floor(wy-.3))}}rimPut(A.rimB,dx,dy,u)}
 // ---- Worb's hut (owner, Dec 11: "worb's hut is on a little island" in the clearing at the centre). A squat round hut of stacked stone, crusted
 // with lichen like the crags round it, under a shaggy mound of old reed thatch hanging over the eaves, moss growing in it; a low arched door
 // to the south, a small window glowing a dim sick green. Built to scale, as a real hut beside a person: the door a little over his height,
