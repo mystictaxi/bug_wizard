@@ -3,7 +3,7 @@
 // It is a kind of upgrade room (UPGM, with arena on it), so it takes that room's gear, lights and quiet map. The game holds still while the panel is up.
 const L1AR=levelIn(/*@JSON levels/arena.json@*/);
 function ARENA(){return!!(UPGM&&UPGM.arena)}
-const ARN={on:false,tab:'fight',n:1,again:true,safe:false,dark:false,wave:[],wT:0,t0:null/* when the fight began (0 is a time too: the first is set up before the clock runs); null: none on */,lost:0,hp:0,sel:null/* the one being made */,mon:null/* the game's creature being changed */,old:{}/* changed ones not saved, still in the round */,col:null,tex:[]/* the ground textures it can have as its floor */,msg:''};
+const ARN={on:false,tab:'fight',n:1,again:true,bot:false/* the bot plays Worb */,safe:false,dark:false,wave:[],wT:0,t0:null/* when the fight began (0 is a time too: the first is set up before the clock runs); null: none on */,lost:0,hp:0,sel:null/* the one being made */,mon:null/* the game's creature being changed */,old:{}/* changed ones not saved, still in the round */,col:null,tex:[]/* the ground textures it can have as its floor */,msg:''};
 /* what can be put in: [id, name, how]. how: a small bug's kind (s:), a big one's (b:), or a creature with its own list */
 const ARN_KINDS=[
   ['In the game',[['slick','Mite','s'],['milli','Millipede','s'],['gmilli','Forest centipede','s'],['helm','Helm bug','s'],['pill','Pill bug','s'],['slug','Slime slug','s'],['moth','Ember moth','s'],['ghop','Grasshopper','s'],['ghoul','Ghoul'],['dfly','Dragonfly'],['sala','Giant salamander'],['roll','Eyeball rollers (a pair)'],['homun','Homunculus']]],
@@ -34,9 +34,11 @@ function arenaClear(){mites=[];beetles=[];foes=[];cents=[];ghouls=[];for(const p
 function arenaRound(){const W0=ARN.wave;ARN.wave=[];arenaClear();for(const[id,n]of W0)arenaAdd(id,n)}
 function arenaStart(){arenaClear();arenaTexs();ARN.wave=[];ARN.hp=P.hp;protoSprite(HOMUN);protoAll().then(()=>{for(const d of PRL)protoSprite(d);if(ARN.on)arenaDraw()});arenaUI();arenaOpen(true)}
 /* each frame: the fight's clock and what it cost you; the round again once it is won */
-function arenaTick(dt){if(P.hp<ARN.hp)ARN.lost+=ARN.hp-P.hp;ARN.hp=P.hp;if(!ARN.wave.length||arenaLive())return;
+function arenaTick(dt){arenaBot();if(P.hp<ARN.hp)ARN.lost+=ARN.hp-P.hp;ARN.hp=P.hp;if(!ARN.wave.length||arenaLive())return;
   if(ARN.t0!=null){showBanner('CLEARED',(t-ARN.t0).toFixed(1)+' s · '+(Math.round(ARN.lost*10)/10)+' life lost','#a0d078');ARN.t0=null;ARN.wT=2.4;P.hp=ARN.hp=P.max;return}
   if(ARN.again&&ARN.wT>0&&(ARN.wT-=dt)<=0)arenaRound()}
+/* the bot in his place, or him again. It only means to stay alive (bot/bot.js, survive) */
+function arenaBot(){if(ARN.bot===!!window.BOT)return;if(!ARN.bot){window.BOT=null;burnHeld=false;return}const o=window.BOTOPT;window.BOTOPT={survive:1};window.startBot();window.BOTOPT=o}
 /* down: no game over here, he is back on his feet in the middle and the round starts again */
 function arenaDeath(){if(!ARENA())return false;if(ARN.safe){P.hp=ARN.hp=P.max;return true}const s=ARN.t0!=null?(t-ARN.t0).toFixed(1)+' s':'';arenaClear();P.hp=ARN.hp=P.max;P.x=L1.start[0];P.y=L1.start[1];P.vx=P.vy=0;P.inv=1.5;camX=P.x;camY=P.y;sfx('lose');showBanner('DOWN',s,'#e0603a');if(ARN.again)ARN.wT=2.4;return true}
 /* the game waits while the panel is up */
@@ -59,7 +61,7 @@ function arenaFight(){const w=ARN.wave.map(([id,n])=>n+' × '+arenaName(id)).joi
   return`<div class="row"><span>How many</span>${[1,3,5,10,20].map(n=>`<button data-a="n" data-v="${n}" class="${ARN.n===n?'on':''}">${n}</button>`).join('')}</div>
   <p class="note">Click a monster to put it in, then Play. Edit changes its stats and colors (* = you changed it). Esc while playing opens your gear: every ring and stone is in the bag.</p>
   <div class="row"><span class="grow"><b class="h">In the arena:</b> ${edEsc(w||'nothing')}</span></div><div class="row"><button data-a="round">Restart fight</button><button data-a="clear">Clear</button></div>
-  <label><input type="checkbox" data-c="again"${ARN.again?' checked':''}> Bring them back when the fight ends</label><label><input type="checkbox" data-c="safe"${ARN.safe?' checked':''}> I can't die</label><label><input type="checkbox" data-c="dark"${ARN.dark?' checked':''}> Dark: only my torch</label><label><input type="checkbox" data-c="shade"${SHB.on?' checked':''}> Black shading on monsters (H while playing)</label>
+  <label><input type="checkbox" data-c="bot"${ARN.bot?' checked':''}> Bot plays Worb: it only tries to survive</label><label><input type="checkbox" data-c="again"${ARN.again?' checked':''}> Bring them back when the fight ends</label><label><input type="checkbox" data-c="safe"${ARN.safe?' checked':''}> I can't die</label><label><input type="checkbox" data-c="dark"${ARN.dark?' checked':''}> Dark: only my torch</label><label><input type="checkbox" data-c="shade"${SHB.on?' checked':''}> Black shading on monsters (H while playing)</label>
   ${arenaFloors()}
   <b class="h">Yours</b><div class="grid">${(PRL||[]).map(d=>btn('@'+d.id,d.name)).join('')}${MON.vars.map(v=>btn('~'+v.id,v.name)).join('')}<button data-a="new">+ Make one</button></div>
   ${ARN_KINDS.map(([h,L])=>`<b class="h">${h}</b><div class="grid">${L.map(k=>btn(k[0],k[1])).join('')}</div>`).join('')}`}

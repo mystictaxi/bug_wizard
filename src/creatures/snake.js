@@ -26,7 +26,7 @@ const snakeEnd=e=>clamp(snakeOf(e.def).len/16*SNW.end,SNW.min,SNW.max),snakeFrom
 function snakeSwing(e,g){const N=e.sn,n=N.length,m=snakeFrom(e),p=N[m],K=n-1-m,s=e.sd||1;if(!e.sA){e.sA=[];for(let i=m+1;i<n;i++)e.sA.push(Math.atan2(N[i][1]-N[i-1][1],N[i][0]-N[i-1][0]))}
   const w=e.st==='wind';if(w)e.wa=Math.atan2(P.y-p[1],P.x-p[0]);const f=e.k/ATKS.whip,u=w?Math.min(1,e.k/(ATK.tail.T*.8)):1;
   for(let i=m+1;i<n;i++){const q=(i-m)/K,o=w?-1:-1+2*clamp(f*(1+SNW.lag)-SNW.lag*q,0,1),a0=e.sA[i-m-1],a=a0+angW(e.wa+s*SNW.arc*o-a0)*u*Math.min(1,q*2.2);N[i][0]=N[i-1][0]+Math.cos(a)*g;N[i][1]=N[i-1][1]+Math.sin(a)*g}}
-// ---- it constricts (a grab, creatures/grab.js): the head goes round and up him and the body after it, in rings, until he shakes free or is squeezed to death
+// ---- it constricts (a grab, creatures/grab.js): the head goes round and up him and the body after it, in rings, until he shakes free or it has squeezed its fill (GRAB_DMG)
 const SNC={T:.8/* s to wind on */,high:24/* art px up him */,shake:9/* swings of the stick to be free */,
   tell:1/* s: how long it gathers itself first */,aim:.2/* the last of it, s: its line is set, so a step aside gets clear */,back:1/* tiles its head draws back */,fold:.45/* of its length that folds up */,bends:1.5,wide:1.1/* tiles to a side, at most */,face:2/* times the damage a blow to its head does */};
 /* the ring it makes, art px from his middle: wide enough that its sides lie clear of him; a short one winds a little closer */

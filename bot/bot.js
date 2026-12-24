@@ -227,6 +227,16 @@ function engage(T,R=9,why,way){const P=E.P,fr=atkR();if(way){for(const q of T)in
   if(tg.open){st.mode='fight-press';st.band=null;if(td>1.3){const g=goTo(tg.x,tg.y,1.1);vx=g[0]*1.5;vy=g[1]*1.5}push();return(vx||vy)?steer(vx,vy):[0,0]}
   st.mode='fight-hold';const r=tg.reach;if(td<r-.9)st.band='out';else if(st.band==='out'&&td>r-.4)st.band=null;else if(td>r+.3)st.band='in';else if(st.band==='in'&&td<r-.3)st.band=null;/* just inside its reach, so it winds up now (and is sidestepped) rather than following us about */
   if(st.band==='out'){vx=P.x-tg.x;vy=P.y-tg.y}else if(st.band==='in'){const g=goTo(tg.x,tg.y,r-.4);vx=g[0];vy=g[1]}else aimAt(tg.ax??tg.x,tg.ay??tg.y);push();return(vx||vy)?steer(vx,vy):[0,0]}
+/* only staying alive (BOTOPT.survive, the monster arena): it looks for nothing and goes nowhere. Hemmed in, or hurt with something near, it gets clear first,
+   by the way that leaves the most room round it; else it fights what comes at it, at its own distance; with nothing near it waits in the middle */
+const home=()=>st.home||(st.home=[E.P.x,E.P.y]);
+function survive(T){const P=E.P,h=home();T=T.map(q=>q.minor?{...q,minor:0}:q);let near=0,nd=1e9;for(const q of T){const d=D(q.x,q.y,P.x,P.y)-(q.body||0);if(d<nd)nd=d;if(d<2.4&&!q.open)near+=q.w}
+  if(near>=6||P.hp<P.max*.4&&near>0)st.clr=E.t+1.2;if(nd>5)st.clr=0;
+  if(st.clr>E.t){if(st.mode!=='get-clear')log(`getting clear (hp ${P.hp.toFixed(1)}, weight ${near.toFixed(0)} close)`);st.mode='get-clear';let best=null,bs=1e9;
+    for(let a=0;a<16;a++){const c=Math.cos(a*Math.PI/8),s=Math.sin(a*Math.PI/8);let v=0,L=0;for(const r of[.5,1,1.5,2.2,3]){if(!walkable(P.x+c*r,P.y+s*r,P.x,P.y))break;L=r}if(L<.5)continue;v+=(3-L)*1.5+D(P.x+c*L,P.y+s*L,h[0],h[1])*.12/* not into a corner */;
+      for(const q of T)for(const r of[L*.4,L]){const d=Math.max(.3,D(P.x+c*r,P.y+s*r,q.x,q.y)-(q.body||0));v+=q.w*(d<(q.reach||1)+.4?3:1)/(d*d)}if(st.clrV)v-=(c*st.clrV[0]+s*st.clrV[1])*.4/* no dithering */;if(v<bs){bs=v;best=[c,s]}}
+    if(best){burnNear(T);st.clrV=best;return best}}
+  st.clrV=null;const v=engage(T,12);if(v)return v;st.mode='wait';return D(P.x,P.y,h[0],h[1])>2.5?goTo(h[0],h[1],1):[0,0]}
 function coverReach(cv){for(let b=-1;b<=cv.h;b++)for(let a=-1;a<=cv.w;a++){if(a>=0&&b>=0&&a<cv.w&&b<cv.h)continue;const x=cv.x+a,y=cv.y+b;if(!E.isSolid(x,y)&&st.pf&&st.pf[x+y*E.W]<1e8)return true}reach(cv.x,cv.y);return false}
 function bombCover(cv){const P=E.P;st.mode='search';let tx=null,td=1e9;
   for(let b=-1;b<=cv.h;b++)for(let a=-1;a<=cv.w;a++){if(a>=0&&b>=0&&a<cv.w&&b<cv.h)continue;const x=cv.x+a,y=cv.y+b;if(E.isSolid(x,y)||!(st.pf&&st.pf[x+y*E.W]<1e8))continue;const d=D(x+.5,y+.5,P.x,P.y);if(d<td){td=d;tx=[x+.5,y+.5]}}
@@ -812,6 +822,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   if(brainMap()){const tw=E.ev('typeof bogTowers!=="undefined"&&bogTowers[0]');if(tw&&E.ev('P.onShell')===tw&&((tw.lv??2)<2||E.ev('TWR_CUT')&&E.P.y-tw.y>E.ev('TWR.RC')/16-.6)){const v=towerStep(T);if(v)return want(v)}}/* up inside the bog tower's shell: nothing reaches you there, so no dodging out of it */
   {const dg=dodge(T,brainMap()&&BR.goV&&E.t-BR.goT<1?BR.goV:null);if(dg)return want(dg)}
   bombRule(T);
+  if(O.survive)return want(survive(T));
   // ---- the crypt (watch mode): wade every passage; burn ghouls and bugs that come in reach, backing off a ghoul that gets close; when all is seen, start over
   // ---- the crypt: the shared fight, then its own goals (the stone chests, the orbs they and the flooded halls leave), then wade every passage
   if(brainMap()){const n=E.nests.find(n=>n.state==='active'&&isNest(n)&&D(n.fx,n.fy,E.P.x,E.P.y)<30);if(n)return want(nestFight(n,T))}/* a nest it has woken: that fight first */
