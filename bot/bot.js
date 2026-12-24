@@ -75,16 +75,16 @@ function pathLen(x,y){const P=E.P;const f=bfs(Math.floor(x),Math.floor(y),400);r
 //   lane: an attack wound up or under way, as a strip to step out of ({dx,dy,len,wid}, hold: keep stepping that long)
 //   open: it can't attack for a while (walk in and burn it)   bomb: a bomb hurts it   ref: the game's own object
 function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]};
-  for(const m of E.mites){if(m.dead||m.climb>0||m.kind==='moth'||m.calm)continue;/* a forest bug minding its own business is no threat: left alone, it stays that way */const q={x:m.x,y:m.y,w:m.r>.25?2:m.fly?.6:1,reach:.7,n:m.nest,ref:m,bomb:1};
+  for(const m of E.mites){if(m.dead||m.climb>0||m.kind==='moth'||m.calm||m.harmless)continue;/* a forest bug minding its own business is no threat: left alone, it stays that way */const q={x:m.x,y:m.y,w:m.r>.25?2:m.fly?.6:1,reach:.7,n:m.nest,ref:m,bomb:1};
     if(m.kind==='ram'&&(m.rs==='wind'||m.rs==='dash'))q.lane={dx:m.ux,dy:m.uy,len:8,wid:.9};
     if(m.giant){q.w=3;q.big=1;q.reach=2.1;if(m.gst)q.lane={dx:m.ux,dy:m.uy,len:3.2,wid:1.3}}/* a forest centipede rears, then lunges about two tiles */o.push(q)}
-  for(const b of E.beetles){if(b.dead||b.calm)continue;const q={x:b.x,y:b.y,w:4,big:1,reach:1.2,n:b.nest,ref:b,bomb:1};
+  for(const b of E.beetles){if(b.dead||b.calm||b.harmless)continue;const q={x:b.x,y:b.y,w:4,big:1,reach:1.2,n:b.nest,ref:b,bomb:1};
     if(b.state==='aim'||b.state==='charge'){let[dx,dy]=b.state==='charge'&&b.dx!=null?[b.dx,b.dy]:tw(P.x-b.x,P.y-b.y);q.lane={dx,dy,len:14,wid:1.6*(b.big||1)}}o.push(q)}
-  for(const f of E.foes)if(!f.dead)o.push({x:f.x,y:f.y,w:2.5,big:1,reach:1.1,n:f.nest,ref:f,bomb:1});
+  for(const f of E.foes)if(!f.dead&&!f.harmless)o.push({x:f.x,y:f.y,w:2.5,big:1,reach:1.1,n:f.nest,ref:f,bomb:1});
   for(const c of E.cents)if(!c.dead)c.segs.forEach((s,i)=>{if(!s.hidden&&(i===0||i%3===0))o.push({x:s.x,y:s.y,w:i===0?4:2,big:1,reach:i===0?1.5:.8,n:c.nest,ref:s,bomb:1})});
   if(E.mother&&!E.mother.dead)o.push({x:E.mother.x,y:E.mother.y,w:5,big:1,reach:1.5,ref:E.mother,bomb:1});
   const G=E.ev('typeof ghouls!=="undefined"?ghouls:[]'),GR=G.length?E.ev('GH_REACH'):0;
-  for(const g of G){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.hp<=0)continue;if((g.st==='pray'||g.st==='toll'||g.st==='lure'||g.st==='back')&&D(g.x,g.y,P.x,P.y)>(g.st==='pray'||g.st==='lure'?3.4:5))continue;/* one drawn off to a light stands under it till you come near *//* the abbey's dead at prayer stand still till you come near; on their way to the bell they keep to it */const open=g.st==='rec'||g.st==='rise'||(g.st==='walk'&&g.cd>.5),q={x:g.x,y:g.y,w:4,big:1,reach:open?.9:GR,open,ref:g,bomb:1,kind:'ghoul'};
+  for(const g of G){if(g.harmless||g.st==='sunk'||g.st==='wait'||g.st==='die'||g.hp<=0)continue;if((g.st==='pray'||g.st==='toll'||g.st==='lure'||g.st==='back')&&D(g.x,g.y,P.x,P.y)>(g.st==='pray'||g.st==='lure'?3.4:5))continue;/* one drawn off to a light stands under it till you come near *//* the abbey's dead at prayer stand still till you come near; on their way to the bell they keep to it */const open=g.st==='rec'||g.st==='rise'||(g.st==='walk'&&g.cd>.5),q={x:g.x,y:g.y,w:4,big:1,reach:open?.9:GR,open,ref:g,bomb:1,kind:'ghoul'};
     if(g.st==='wind'||g.st==='lunge'){const[dx,dy]=g.st==='lunge'?[g.lx,g.ly]:tw(P.x-g.x,P.y-g.y);q.lane={dx,dy,len:3.4,wid:1.4,hold:.55,back:.6}}o.push(q)}
   /* the crypt's great head: it outreaches the flame (its slap, its lash), so it is held off just outside reach until it attacks, dodged, then
      pressed while its tongue is going back in. The flame goes for its weak points: the tongue while it's out, else an eye it still has */
@@ -94,7 +94,7 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
     const[tx,ty]=tw(P.x-e.x,P.y-e.y);if(e.st==='wind'||e.st==='lash')q.lane={dx:tx,dy:ty,len:E.ev('SK_REACH')+1,wid:1.2,hold:.35};else if(e.st==='swind')q.lane={dx:tx,dy:ty,len:E.ev('SK_SLAPL')+2,wid:6,hold:.25,back:.8}/* a step back from the wind-up; the swing itself can't be outrun */;else if(e.st==='bwind')q.lane={dx:tx,dy:ty,len:E.ev('SK_BURP.max')+3,wid:4,hold:.6}/* its burp lands where you stand: off its line before it belches */;else if(e.st==='cwind'||e.st==='charge'){const cx=e.st==='charge'?e.cdx:Math.sin(e.yaw),cy=e.st==='charge'?e.cdy:Math.cos(e.yaw);q.lane={dx:cx,dy:cy,len:14,wid:E.ev('SK_BODY')+1.2,hold:.6}/* its charge: get out of its line */}o.push(q)}
   /* the bog: dragonflies (small, quick, they dive along a line from where they hang still) and salamanders (a bite ahead along a short lane, a tail
      whip all round its back half; open while it recovers) */
-  const BF=E.ev('typeof bogFoes!=="undefined"?bogFoes():[]'),BL=BF.length?E.ev('bogFoeLive'):null;for(const e of BF){if(!BL(e))continue;
+  const BF=E.ev('typeof bogFoes!=="undefined"?bogFoes():[]'),BL=BF.length?E.ev('bogFoeLive'):null;for(const e of BF){if(!BL(e)||e.harmless)continue;
     if(e.kind==='dfb'){/* the great dragonfly: a low run is a lane through where you stand (step off its line); up top, its tail's red mark and its
        bite ahead of it; worth fighting only when it's perched and you can reach it */const up=E.ev('towerOnTop')(e.onT),per=E.ev('dfbPerched')(e),q={x:e.x,y:e.y,w:9,big:1,reach:per&&up?2.6:.1,open:per&&up,ref:e,bomb:0,kind:'great dragonfly',minor:!(per&&up)};
       if((e.st==='rlock'||e.st==='drop')&&e.tg&&!E.ev('bogOnBoard(P.x,P.y)')/* on the boards or out on its planks it runs back along them instead (towerStep): a side-step is a step into the moat */){q.x=e.tg[0];q.y=e.tg[1];q.lane={dx:0,dy:1,len:1.6,wid:3.2,hold:.5,x0:e.tg[0],y0:e.tg[1]-.8}}

@@ -115,7 +115,7 @@ function ghoulRing(g){if(CRY)(CRY.wr||(CRY.wr=[])).push({x:g.x,y:g.y+.2,b:t})}
 const GH_LURE={R:9/* how far it sees a light */,NEAR:2.6/* you this close and in sight: it comes for you anyway */,CHK:.5};
 function ghoulLights(){const L=[];for(const s of scons())if(s.lit)L.push({x:s.lx,y:s.ly+.4,s});for(const h of hearths)if(h.lit)L.push({x:h.x,y:h.y+.6,s:h});return L}
 function ghoulLureFind(g,d){if(d<GH_LURE.NEAR+.5)return null;let best=null,bd=GH_LURE.R;for(const L of ghoulLights()){const e=Math.hypot(L.x-g.x,L.y-g.y);if(e<bd&&e<d&&sightClr(g.x,g.y,L.x,L.y)){bd=e;best=L}}return best}
-function hurtGhoul(g,d){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.st==='rise'&&g.k<.4)return;g.hp-=d;g.flash=.1;if(g.hp<=0){grabLetGo(g);g.st='die';killPop(g.x,g.y-.6,1);g.k=0;bigKills++;bestNote('ghoul');manaKillDrop(g.x,g.y);sfx('gdie');ghoulRing(g);award('ghoul');burst(g.x,g.y-.6,26,'#22501f',5);burst(g.x,g.y-.6,12,'#9a90b4',4)}}
+function hurtGhoul(g,d){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.st==='rise'&&g.k<.4)return;if(g.harmless===2)g.harmless=0/* calm till hurt */;g.hp-=d;g.flash=.1;if(g.hp<=0){grabLetGo(g);g.st='die';killPop(g.x,g.y-.6,1);g.k=0;bigKills++;bestNote('ghoul');manaKillDrop(g.x,g.y);sfx('gdie');ghoulRing(g);award('ghoul');burst(g.x,g.y-.6,26,'#22501f',5);burst(g.x,g.y-.6,12,'#9a90b4',4)}}
 function ghoulJet(j){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&Math.hypot(g.x-j.x,g.y-.3-j.y)<.6&&(g._fh=t))hurtGhoul(g,.25)}
 /* a bomb (owner, Dec 11: bombs hurt ghouls): 12 of its 15, thrown back up to a tile and staggered; one holding you lets go */
 function ghoulBomb(cx,cy,tx,ty){for(const g of ghouls){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||!inArea(g.x,g.y,tx,ty))continue;
