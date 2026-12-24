@@ -203,7 +203,7 @@ function pieceArt(){FURN_ART=[];COVER_ART=[];WALL_ART={};DOOR_ART={};
 //   bestiary:{after,name,blurb,notes}  its Bestiary page (after: the kind it follows)
 // The bot still needs its threats() entry (bot/bot.js). Existing creatures move onto these hooks as they are touched.
 // creature stats (data/creatures.json): each creature's knobs start from its section there, CR.<section>
-const CR={"mites":{"TERR":6,"mite":{"sp":[1.5,2.8],"hp":1,"r":0.2},"big":{"sp":[1.1,1.5],"hp":2.5,"r":0.3},"ram":{"sp":[1.5,1.9],"hp":5,"r":0.3},"sticky":{"sp":[1,1.5],"hp":2,"r":0.26},"helm":{"sp":[1.3,1.6],"hp":7,"r":0.32},"acid":{"sp":[2,2.5],"hp":1.5},"moth":{"sp":[2.3,2.9],"hp":1,"r":0.2},"flea":{"sp":[1.2,1.6],"hp":0.35,"r":0.1},"slug":{"sp":[0.8,1.1],"hp":4,"r":0.3},"milli":{"sp":[1.6,2.1],"hp":4,"r":0.12},"body":{"slick":0.6,"acid":0.6,"big":0.6,"helm":0.55,"ram":0.55,"sticky":0.37,"slug":0.37,"pill":0.32,"ghop":0.35,"flea":0.25,"milli":0.25,"moth":0.2}},"salamander":{"TERR":7,"SC":0.7,"HP":90,"V":2.7,"FLEE":2.9,"TURN":2.6,"WAKE":6,"BITE":1.4,"WHIP":2},"dragon":{"SC":1.15,"HP":280,"HIDE":0.02,"TAP":2,"DAZE":20,"STUN":6,"RAGE":0.6,"R":1.3,"V":4.6,"ROAM":4.5,"TURN":1,"FRONT":1.35,"PATIENT":5,"BEAT":1.5,"WAKE":13,"NEAR":7,"REACH":8,"CLOSE":6.6,"JAW":1.65,"DMG":2,"LOW":44,"FACE":2,"BWIND":0.2,"DOWN":0.75,"NIP":3.6,"SNARL":0.12,"SNAP":0.36,"LWIND":0.36,"LTIME":0.28,"LV":19,"HAWK":0.28,"SHOT":1,"SHOT_R":14,"SHOT_V":12,"PWIND":0.85,"BREATH":1.7,"FIRE_R":7,"FIRE_V":13,"FIRE_W":4,"BURN":2,"FAR":12.5,"TWIND":0.14,"TAIL_R":8.5,"WHIP":0.34,"CWIND":0.3,"CLAW":2.1,"CNEAR":4.4,"GWIND":0.65,"GUST":7,"SPAN":12,"WBACK":5,"WFORE":3.6,"WDMG":2,"SPREAD":1.6,"WTEAR":10,"WGAP":0.15,"COME":9,"CT":1.3,"HUSH":0.8,"SPIT":1.1,"SPIT_R":3.5,"BLOW":17,"FLY":[14,20],"LIFT":0.6,"CLIMB":0.6,"GLIDE":18,"RUN":9,"LINE":0.6,"PASS":16,"SWOOP":62,"SEEK":9.5,"LOCK":0.65,"SLAM":0.22,"STOMP":2.6,"CRUSH":4,"LAND":1.3,"REC":0.2,"REST":[0.4,0.9],"BEATS":[0.1,0.35],"DIE":1.6},"dragonfly":{"HP":1.5,"Z":13,"AGGRO":6.5,"LEASH":12,"DIVE":12,"REACH":0.62,"AIM":0.38,"MAX_AT":2},"great_dragonfly":{"SMASH":1.3,"HP":260,"AIR":0.25,"BOMB":6,"R":0.95,"RUN":9,"RHIGH":300,"RFOL":7,"RSEEK":1,"RLOCK":0.75,"DROP":0.28,"STABZ":150,"SR":1.2,"STUCK":0.4,"CLIMB":0.5,"LAPR":11,"LAPV":1.4,"LAPT":3.5,"FLY":6.5,"SEE":30,"STAB":0.28,"SWIND":0.8,"GWIND":0.5,"GUST":0.7,"GPUSH":4.6,"BWIND":0.45,"BITE":0.3,"TWIND":0.6,"WHIP":0.35,"SINK":1.6,"CALL":[0.6666666666666666,0.3333333333333333],"CALLN":8,"RAILT":[0.9,1.6],"DART":26,"DARC":26,"SWARM":6},"grasshopper":{"SHARE":0.12,"KID":1,"SMALL_SC":0.6,"HP":2,"R":0.2,"WALK":0.55,"CROUCH":0.13,"LEAP":[3,4.5],"AIR":0.42,"HIGH":0.85,"SMALL":[1,1.8],"SAIR":0.28,"SHIGH":0.4,"REST":[1.5,4.5],"SCARE":2},"forest_centipede":{"TERR":10,"N":5,"LIFT":0.22,"TURN":1.8,"BODY":0.6,"HEAD":0.6,"JAW":[0.55,0.4],"HEAR":16,"SC":3,"ART":1.5,"HP":60,"BOMB":40,"FLAME":0.25,"SP":1.35,"HUNT":1.9,"SEE":8,"LOSE":20,"REACH":2,"WIND":0.45,"STRIKE":0.22,"LUNGE":9.5,"BITE":2,"CD":1.6,"BACK":0.7,"START":24,"GAP":30},"eye_bat":{"HP":3,"PERCH":38,"WAKE":1.6,"HOME":14,"SC":1,"BIG":1.3,"Z":12},"wander":{"ways":{"walker":["some","slow","short"],"snake":["some","slow","long"],"bug":["some","quick","short"],"flyer":["some","quick","dart"],"crawler":["always","quick","long"],"lurker":["still","slow","short"]},"kinds":{"milli":"crawler","gmilli":"crawler","slug":"crawler","dfly":"flyer","sala":"lurker","dragon":"walker"}}};
+const CR={"mites":{"TERR":6,"mite":{"sp":[1.5,2.8],"hp":1,"r":0.2},"big":{"sp":[1.1,1.5],"hp":2.5,"r":0.3},"ram":{"sp":[1.5,1.9],"hp":5,"r":0.3},"sticky":{"sp":[1,1.5],"hp":2,"r":0.26},"helm":{"sp":[1.3,1.6],"hp":7,"r":0.32},"acid":{"sp":[2,2.5],"hp":1.5},"moth":{"sp":[2.3,2.9],"hp":1,"r":0.2},"flea":{"sp":[1.2,1.6],"hp":0.35,"r":0.1},"slug":{"sp":[0.8,1.1],"hp":4,"r":0.3},"milli":{"sp":[1.6,2.1],"hp":4,"r":0.12},"body":{"slick":0.6,"acid":0.6,"big":0.6,"helm":0.55,"ram":0.55,"sticky":0.37,"slug":0.37,"pill":0.32,"ghop":0.35,"flea":0.25,"milli":0.25,"moth":0.2}},"salamander":{"TERR":7,"SC":0.7,"HP":90,"V":2.7,"FLEE":2.9,"TURN":2.6,"WAKE":6,"BITE":1.4,"WHIP":2},"dragon":{"SC":1.15,"HP":280,"HIDE":0.02,"TAP":2,"DAZE":20,"STUN":6,"RAGE":0.6,"R":1.3,"V":4.6,"ROAM":4.5,"TURN":1,"FRONT":1.35,"PATIENT":5,"BEAT":1.5,"WAKE":13,"NEAR":7,"REACH":8,"CLOSE":6.6,"JAW":1.65,"BITE":2,"LUNGE":2,"SLASH":2,"WHIPD":2,"LOW":44,"FACE":2,"BWIND":0.2,"DOWN":0.75,"NIP":3.6,"SNARL":0.12,"SNAP":0.36,"LWIND":0.36,"LTIME":0.28,"LV":19,"HAWK":0.28,"SHOT":1,"SHOT_R":14,"SHOT_V":12,"PWIND":0.85,"BREATH":1.7,"FIRE_R":7,"FIRE_V":13,"FIRE_W":4,"BURN":2,"SKY":2,"FAR":12.5,"TWIND":0.14,"TAIL_R":8.5,"WHIP":0.34,"CWIND":0.3,"CLAW":2.1,"CNEAR":4.4,"GWIND":0.65,"GUST":7,"SPAN":12,"WBACK":5,"WFORE":3.6,"WDMG":2,"SPREAD":1.6,"WING":30,"WGAP":0.15,"COME":9,"CT":1.3,"HUSH":0.8,"SPIT":1.1,"SPIT_R":3.5,"BLOW":17,"FLY":[14,20],"LIFT":0.6,"CLIMB":0.6,"GLIDE":18,"RUN":9,"LINE":0.6,"PASS":16,"SWOOP":62,"SEEK":9.5,"LOCK":0.65,"SLAM":0.22,"STOMP":2.6,"CRUSH":4,"LAND":1.3,"REC":0.2,"REST":[0.4,0.9],"BEATS":[0.1,0.35],"DIE":1.6},"dragonfly":{"HP":1.5,"Z":13,"AGGRO":6.5,"LEASH":12,"DIVE":12,"REACH":0.62,"AIM":0.38,"MAX_AT":2},"great_dragonfly":{"SMASH":1.3,"HP":260,"AIR":0.25,"BOMB":6,"R":0.95,"RUN":9,"RHIGH":300,"RFOL":7,"RSEEK":1,"RLOCK":0.75,"DROP":0.28,"STABZ":150,"SR":1.2,"STUCK":0.4,"CLIMB":0.5,"LAPR":11,"LAPV":1.4,"LAPT":3.5,"FLY":6.5,"SEE":30,"STAB":0.28,"SWIND":0.8,"GWIND":0.5,"GUST":0.7,"GPUSH":4.6,"BWIND":0.45,"BITE":0.3,"TWIND":0.6,"WHIP":0.35,"SINK":1.6,"CALL":[0.6666666666666666,0.3333333333333333],"CALLN":8,"RAILT":[0.9,1.6],"DART":26,"DARC":26,"SWARM":6},"grasshopper":{"SHARE":0.12,"KID":1,"SMALL_SC":0.6,"HP":2,"R":0.2,"WALK":0.55,"CROUCH":0.13,"LEAP":[3,4.5],"AIR":0.42,"HIGH":0.85,"SMALL":[1,1.8],"SAIR":0.28,"SHIGH":0.4,"REST":[1.5,4.5],"SCARE":2},"forest_centipede":{"TERR":10,"N":5,"LIFT":0.22,"TURN":1.8,"BODY":0.6,"HEAD":0.6,"JAW":[0.55,0.4],"HEAR":16,"SC":3,"ART":1.5,"HP":60,"BOMB":40,"FLAME":0.25,"SP":1.35,"HUNT":1.9,"SEE":8,"LOSE":20,"REACH":2,"WIND":0.45,"STRIKE":0.22,"LUNGE":9.5,"BITE":2,"CD":1.6,"BACK":0.7,"START":24,"GAP":30},"eye_bat":{"HP":3,"PERCH":38,"WAKE":1.6,"HOME":14,"SC":1,"BIG":1.3,"Z":12},"wander":{"ways":{"walker":["some","slow","short"],"snake":["some","slow","long"],"bug":["some","quick","short"],"flyer":["some","quick","dart"],"crawler":["always","quick","long"],"lurker":["still","slow","short"]},"kinds":{"milli":"crawler","gmilli":"crawler","slug":"crawler","dfly":"flyer","sala":"lurker","dragon":"walker"}}};
 let CRK=null;/* kind (m.kind / e.kind) -> piece */
 function kindP(k){if(!CRK){CRK={};for(const p of Object.values(PIECES))if(p.bug&&!CRK[p.bug])CRK[p.bug]=p}return CRK[k]}
 let STP=null;/* studio subject -> the first piece that lists it */
@@ -2491,7 +2491,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'4850785b',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'bd885d1e',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -16072,12 +16072,20 @@ function protoUpdate(dt){
 // buttons, src/modes/arena.js) and kept in this browser; on the hosted page also in the page's database (collection "monsters"), so they
 // follow the owner from one computer to another and can be read back into data/creatures.json when they are to be the game's own.
 //   MON.edits[id]  what a creature of the game (ARN_KINDS id) is now, on every map     MON.vars  variants: the same with an id, a name and a base
-//   an edit: {hp, dmg, sp (1 its own speed), col:{drawn colour: worn colour}, wan (creatures/wander.js)}; the homunculus's is a whole prototype def without its picture
+//   MONK[id].knobs  a creature with numbers of its own to set (a boss's stages, each attack's harm): they are its stats' own names, read from e.D, and an edit's k holds those
+//   that were changed. Such a creature has no single damage.
+//   an edit: {hp, dmg, sp (1 its own speed), col:{drawn colour: worn colour}, wan (creatures/wander.js), k:{stat: number}}; the homunculus's is a whole prototype def without its picture
 // A creature is dressed once, as it comes into the map (monDress): e.mon. Its speed is taken from how far it moved that frame (monPre, monPost), so
 // everything it does is quicker or slower, whatever its own code; its damage in hurtPlayer (monDmg); its colours as it is lit (monRamp, by L.sw).
 const MON={edits:{},vars:[],at:0},MON_SP=[.5,1.8];
 /* what can be edited: its own life and damage (0: it never hurts him), and for those drawn from a colour ramp the ramp and a picture for the panel:
    pic(v 0-4, mirrored, step 0-3, L) -> [canvas, its middle's column, its ground row] */
+/* what can be set on a dragon: [its stat, what it is called, least, most, step, how it is written], under headings */
+const monOf=v=>v?v+' of '+P.max:'none',MON_DRAGON=[
+  ['Breaking the wings',[['WING','Hits to break a wing',3,150,3,v=>v+' hits'],['SPREAD','Wings stay down',.5,8,.1,v=>v+' s']]],
+  ['Stunning the head',[['DAZE','Hits to the face',1,100,1,v=>v+' hits'],['STUN','Stays stunned',1,20,.5,v=>v+' s']]],
+  ['Your damage to it',[['TAP','Flame, each hit',.5,20,.5,v=>v+''],['FACE','Hits to the face',1,6,.5,v=>v+'\u00d7'],['HIDE','When not stunned',0,1,.01,v=>Math.round(v*100)+'%']]],
+  ['Its damage to you',[['BITE','Bite'],['LUNGE','Lunge'],['SLASH','Claws'],['WHIPD','Tail whip'],['WDMG','Wings'],['SHOT','Small fire blast'],['BURN','Arc of fire'],['SKY','Fire from the sky'],['CRUSH','Landing on you']].map(k=>[...k,0,12,.5,monOf])]];
 const MONK={
   slick:{hp:()=>CR.mites.mite.hp,dmg:1},big:{hp:()=>CR.mites.big.hp,dmg:1},milli:{hp:()=>CR.mites.milli.hp,dmg:1},gmilli:{hp:()=>GMIL.HP,dmg:2},helm:{hp:()=>CR.mites.helm.hp,dmg:1},pill:{hp:()=>4,dmg:1},
   slug:{hp:()=>CR.mites.slug.hp,dmg:1},moth:{hp:()=>CR.mites.moth.hp,dmg:1},ghop:{hp:()=>GHOP.KID>=1?1:GHOP.HP,dmg:0},sticky:{hp:()=>CR.mites.sticky.hp,dmg:1},acid:{hp:()=>CR.mites.acid.hp,dmg:1},ram:{hp:()=>CR.mites.ram.hp,dmg:1},
@@ -16085,14 +16093,19 @@ const MONK={
   dfly:{hp:()=>DF.HP,dmg:1,ramp:()=>DF_RAMP,pic:(v,mir,q,L)=>[dflyArt(v,mir,DF_BEAT[q],0,L),20,36]},
   ebat:{hp:()=>EB.HP,dmg:1,ramp:()=>EB_RAMP,pic:(v,mir,q,L)=>[ebatArt(v,mir,q%3,0,0,L),40,46]},
   sala:{hp:()=>SL.HP,dmg:1,ramp:()=>SL_RAMP,pic:(v,mir,q,L)=>[salArt(v,mir,'',q,1,L),34,50]},
-  dragon:{hp:()=>CR.dragon.HP,dmg:CR.dragon.DMG,ramp:()=>DRAGONS.dragon.ramp,u:.5,pic:(v,mir,q,L)=>{const[c,x,y]=drgWhole(DRAGONS.dragon,v,mir,{fr:DRG_WALK[q]},L);return[c,x,y+20]}},
+  dragon:{hp:()=>CR.dragon.HP,dmg:0,knobs:MON_DRAGON,stats:()=>CR.dragon,ramp:()=>DRAGONS.dragon.ramp,u:.5,pic:(v,mir,q,L)=>{const[c,x,y]=drgWhole(DRAGONS.dragon,v,mir,{fr:DRG_WALK[q]},L);return[c,x,y+20]}},
   roll:{hp:()=>RL.HP,dmg:1,ramp:()=>RL_RAMP,pic:(v,mir,q,L)=>[rolArt(v,mir,'open',0,L),RL_OX,RL_OY]}};
-const monOwn=id=>({hp:MONK[id].hp(),dmg:MONK[id].dmg,sp:1,col:{},wan:null/* its kind's own way */});
+/* its numbers as [heading, [knob, ...]], and one of them by its name */
+const monKnobs=id=>MONK[id]&&MONK[id].knobs||[],monKnob=(id,k)=>monKnobs(id).flatMap(g=>g[1]).find(q=>q[0]===k);
+function monKRead(o,id){const k={};if(o&&typeof o==='object')for(const[n,,a,b]of monKnobs(id).flatMap(g=>g[1]))if(Object.hasOwn(o,n)&&isFinite(+o[n])&&+o[n]!==MONK[id].stats()[n])k[n]=clamp(+o[n],a,b);return k}
+const monOwn=id=>({hp:MONK[id].hp(),dmg:MONK[id].dmg,sp:1,col:{},wan:null/* its kind's own way */,k:{}});
 /* which of them a creature in the map is */
 function monId(e){return e.mid||(e.kind==='dfly'?(e.bat?'ebat':'dfly'):e.kind==='sala'||e.kind==='roll'||DRAGONS[e.kind]?e.kind:!e.kind&&ghouls.includes(e)?'ghoul':null)}
 /* put an edit on one (v: a variant's, else what its kind is now): once only */
 function monDress(e,v){if(e.mon!==undefined||e.def)return;const id=v?v.base:monId(e),ed=v||id&&MON.edits[id];if(!ed||!MONK[id]){e.mon=null;return}
-  const B=monOwn(id),k=ed.hp/B.hp;e.hp*=k;if(e.max)e.max*=k;e.mon={kd:B.dmg?ed.dmg/B.dmg:1,ks:ed.sp,sw:monSwap(ed.col),wan:ed.wan}}
+  const B=monOwn(id),k=ed.hp/B.hp;e.hp*=k;if(e.max)e.max*=k;e.mon={kd:B.dmg?ed.dmg/B.dmg:1,ks:ed.sp,sw:monSwap(ed.col),wan:ed.wan,kh:k,va:v?1:0};if(MONK[id].knobs)e.D={...(e.D0||(e.D0=e.D)),...ed.k}}
+/* its kind was changed or put back while some of them are about: they are that now, as hurt as they were */
+function monRedress(id){monAll(e=>{if(e.def||e.mon===undefined||e.mon&&e.mon.va||monId(e)!==id)return;const k=e.mon?e.mon.kh:1;e.hp/=k;if(e.max)e.max/=k;if(e.D0)e.D=e.D0;delete e.mon;monDress(e)})}
 function monAll(f){for(const m of mites)f(m);for(const g of ghouls)f(g);for(const e of bogFoes())f(e)}
 function monPre(){monAll(e=>{if(e.mon===undefined)monDress(e);if(e.mon&&e.mon.ks!==1){e._mx=e.x;e._my=e.y}})}
 function monPost(){monAll(e=>{if(!e.mon||e.mon.ks===1||e._mx==null||e.st==='hold')return;const k=e.mon.ks,x=e._mx+(e.x-e._mx)*k,y=e._my+(e.y-e._my)*k;e._mx=null;if(k<1||!isSolid(Math.floor(x),Math.floor(y))){e.x=x;e.y=y}})}
@@ -16104,9 +16117,9 @@ function monRamp(R,sw){if(!sw)return R;let q=sw.c.get(R);if(!q){q={};for(const m
 const monSw=e=>e.mon?e.mon.sw:e.def?monSwap(e.def.col):null;
 const monCols=L=>[...new Set(L.flatMap(R=>Object.values(R).map(r=>r[2])))];
 // ---- read back in: only what an edit has, each in its range
-const MON_HP=[.5,400],MON_DMG=[0,8];
+const MON_HP=[.5,5000],MON_DMG=[0,8];
 function monCol(o){const c={};if(o&&typeof o==='object')for(const a in o)if(/^#[0-9a-f]{6}$/.test(a)&&MON_PAL.includes(o[a]))c[a]=o[a];return c}
-function monRead(o,id){const B=monOwn(id),n=(v,[a,b],f)=>v!=null&&isFinite(+v)?clamp(+v,a,b):f;return{hp:n(o.hp,MON_HP,B.hp),dmg:n(o.dmg,MON_DMG,B.dmg),sp:n(o.sp,MON_SP,1),col:monCol(o.col),wan:wanRead(o.wan)}}
+function monRead(o,id){const B=monOwn(id),n=(v,[a,b],f)=>v!=null&&isFinite(+v)?clamp(+v,a,b):f;return{hp:n(o.hp,MON_HP,B.hp),dmg:n(o.dmg,MON_DMG,B.dmg),sp:n(o.sp,MON_SP,1),col:monCol(o.col),wan:wanRead(o.wan),k:monKRead(o.k,id)}}
 function monReadVar(o){return o&&Object.hasOwn(MONK,o.base)&&/^[a-z0-9]+$/.test(o.id)?{...monRead(o,o.base),id:o.id,base:o.base,name:String(o.name||'Variant').slice(0,40)}:null}
 /* the homunculus as it was made, and what of it an edit may change */
 const HOMUN0=JSON.parse(JSON.stringify(HOMUN)),HOMUN_ED=['hp','dmg','sp','tall','beh','pack','limbs','balls','spit','big','sheet','col','snake','way','atk','wan'];
@@ -16163,7 +16176,7 @@ const DRG_WING={fold:{e:[-6,24,66],w:[10,32,108],t:[[-84,62,44],[-66,50,24],[-42
   open:{e:[4,50,82],w:[14,92,112],t:[[0,166,58],[-26,140,30],[-36,98,20]],b:[-30,14,32],o:[2,20,26]},
   sweep:{e:[16,44,20],w:[36,92,10],t:[[30,152,4],[-38,138,3],[-80,94,3]],b:[-46,12,14],o:[9,14,3]}/* flat on the ground on both sides, as long and as broad as they go, all the skin to be seen: the sweep, and left lying open */,
   down:{e:[4,46,58],w:[12,86,60],t:[[2,142,4],[-20,122,-6],[-34,88,0]],b:[-30,14,30],o:[4,22,12]}};
-/* torn 0-3: whole, slightly torn, badly torn, in ribbons (a step every e.D.WTEAR hits) */
+/* torn 0-3: whole, slightly torn, badly torn, in ribbons (a step every third of e.D.WING hits) */
 function drgWing(D,P,s,pose,torn){const K=D.SC,V=DRG_WING[pose],S=[12,11*s,38],m=q=>[12+(q[0]-12)*D.WINGS,(11+(q[1]-11)*D.WINGS)*s,Math.max(3,38+(q[2]-38)*D.WINGS)]/* all of it from the shoulder out */,E=m(V.e),Wr=m(V.w),B=[V.b[0],V.b[1]*s,V.b[2]],bow=[V.o[0],V.o[1]*s,V.o[2]],g='w'+s,
     fg=(A,k)=>f=>drgLerp(Wr,A,f).map((v,i)=>v+bow[i]*k*4*f*(1-f))/* a finger, bowed */,F=V.t.map((q,i)=>fg(m(q),[1,.8,.55][i])),st=(O,A)=>f=>drgLerp(O,A,f),
     len=(c,n=6)=>{let l=0,p=c(0);for(let i=1;i<=n;i++){const q=c(i/n);l+=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]);p=q}return l},
@@ -16250,7 +16263,7 @@ function drgArt(D,K,v,mir,b,N,key,L){const ink=drgInk(D,L),B=drgBare(D,v,b),k=B.
 /* standing still, in a stance {fr, wing, dead, neck, aim, tail, sd}, all as one canvas: for the arena's panel */
 function drgWhole(D,v,mir,o,L){const N=drgLimbs(D,o.neck||'idle',0);N.ph=1;N.tp=.6;for(let i=0;i<14;i++){drgLimbStep(D,N,{neck:'idle',aim:0,h:0,...o,sd:o.sd||1});if(!o.move){N.ph=1;N.tp=.6}}const A=drgArt(D,{},v,mir,{fr:0,wing:'fold',dead:0,...o},drgLimbLines(D,N,0,0,mir?-1:1),'',L),x=Math.max(...A.map(a=>a[1])),y=Math.max(...A.map(a=>a[2])),c=document.createElement('canvas');c.width=x+Math.max(...A.map(a=>a[3]-a[1]));c.height=y+Math.max(...A.map(a=>a[4]-a[2]));const g=c.getContext('2d');for(const a of A)g.drawImage(a[0],0,0,a[3],a[4],x-a[1],y-a[2],a[3],a[4]);return[c,x,y]}
 /* how many hits each wing has taken: e.wg [left, right]. How torn it is, 0 to 3; at 3 it is no more use */
-const dragonTorn=(e,i)=>e.wg?Math.min(3,Math.floor(e.wg[i]/e.D.WTEAR)):0,dragonWhole=(e,i)=>dragonTorn(e,i)<3;
+const dragonTorn=(e,i)=>e.wg?Math.min(3,Math.floor(e.wg[i]*3/e.D.WING)):0,dragonWhole=(e,i)=>dragonTorn(e,i)<3;
 /* what it is doing: its body's stance, and what its neck and tail make for. Each state says its own (dragon-moves.js) */
 function dragonPose(e){const b={fr:DRS[e.st].air?8:e.mv?DRG_WALK[Math.floor(e.fr||0)&3]:0,wing:'fold',dead:0,neck:e.D.HOLD,tail:'',tl:dragonTorn(e,0),tr:dragonTorn(e,1)},S=DRS[e.st];return Object.assign(b,S.pose&&S.pose(e,e.D))}
 /* the same for a body drawn mirrored: its left is its right */
@@ -16319,11 +16332,11 @@ const drgShot=(e,D)=>{const h=dragonHead(e,24);sfx('whoosh');sfx('hchomp');foeBl
    time to hit it in the face */
 drgMove('bite',{near:1,label:'Bite',start:'bwind',when:(e,q)=>q.f<2.8&&q.d<q.D.REACH?3:0,begin(e){e.n=1+Math.floor(Math.random()*3)},show:D=>[['walk',.7],['bwind',D.BWIND],['bite',.8]],states:{
   bwind:{pose:()=>({neck:'wind'}),tick(e,q){if(e.k<q.D.BWIND-.08){e.aim=dragonAim(e);e.near=dragonOff(e)[1]<62;e.str=dragonReach(e,e.near?'near':'far')}if(e.k>=q.D.BWIND){q.to('bite');sfx('whoosh')}}},
-  bite:{open:1,reach:1,pose:e=>({neck:e.near?'near':'far'}),tick(e,{D,d,f,live,toP,to,done}){if(e.k>.09&&!e.hit){/* anywhere along its head */if(live&&drgJaw(e,D)){e.hit=1;if(!hurtPlayer(D.DMG,e))dragonShove(toP,6)}if(e.k>.24){const h=dragonHead(e,14);e.hit=1;sfx('hchomp');shake=Math.max(shake,.3);burst(h[0],h[1],8,DRG_DUST,3)}}if(e.n>1&&e.k>=D.SNAP&&live&&f<2.8&&d<D.REACH){e.n--;to('bwind')}else if(e.k>=D.DOWN)done()}}}});
+  bite:{open:1,reach:1,pose:e=>({neck:e.near?'near':'far'}),tick(e,{D,d,f,live,toP,to,done}){if(e.k>.09&&!e.hit){/* anywhere along its head */if(live&&drgJaw(e,D)){e.hit=1;if(!hurtPlayer(D.BITE,e))dragonShove(toP,6)}if(e.k>.24){const h=dragonHead(e,14);e.hit=1;sfx('hchomp');shake=Math.max(shake,.3);burst(h[0],h[1],8,DRG_DUST,3)}}if(e.n>1&&e.k>=D.SNAP&&live&&f<2.8&&d<D.REACH){e.n--;to('bwind')}else if(e.k>=D.DOWN)done()}}}});
 /* the whole of it springs at him, its neck out straight, from farther off than it can bite. The tell: it sinks back, its head drawn in along the ground */
 drgMove('lunge',{label:'Lunge, head first',start:'crouch',when:(e,q)=>q.f<1.2&&q.d>q.D.REACH-1.5&&q.d<q.D.FAR?2:0,begin(){sfx('hgroan')},show:D=>[['walk',.6],['crouch',D.LWIND],['spring',D.LTIME],['sprawl',D.DOWN]],states:{
   crouch:{watch:1,pose:()=>({neck:'wind'}),tick(e,q){if(e.k<.25)dragonStep(e,e.h+Math.PI,2,q.dt);if(e.k>=q.D.LWIND){e.la=e.h+clamp(q.dif,-1,1);e.aim=dragonAim(e);q.to('spring');sfx('roar');sfx('whoosh')}}},
-  spring:{pose:()=>({neck:'far'}),tick(e,{D,dt,live,toP,to}){dragonStep(e,e.la,D.LV,dt);if(live&&!e.hit&&drgJaw(e,D,1.8)){e.hit=1;if(!hurtPlayer(D.DMG,e))dragonShove(toP,10)}if(e.k>=D.LTIME){const h=dragonHead(e,14);burst(h[0],h[1],10,DRG_DUST,4);sfx('hchomp');sfx('thud');shake=Math.max(shake,.4);to('sprawl')}}},
+  spring:{pose:()=>({neck:'far'}),tick(e,{D,dt,live,toP,to}){dragonStep(e,e.la,D.LV,dt);if(live&&!e.hit&&drgJaw(e,D,1.8)){e.hit=1;if(!hurtPlayer(D.LUNGE,e))dragonShove(toP,10)}if(e.k>=D.LTIME){const h=dragonHead(e,14);burst(h[0],h[1],10,DRG_DUST,4);sfx('hchomp');sfx('thud');shake=Math.max(shake,.4);to('sprawl')}}},
   /* its head on the ground where it ended up */sprawl:{open:1,pose:()=>({neck:'far'}),tick(e,q){if(e.k>=q.D.DOWN)q.done()}}}});
 /* small blasts of fire, one at a time, each at where he is. Its throat lights before each */
 drgMove('shots',{label:'Small fire blasts',start:'hawk',when:(e,q)=>q.f<2.8&&q.d<q.D.FAR+3&&q.d>4?2:0,begin(e){e.n=1+Math.floor(Math.random()*3)},show:D=>[['walk',.5],['hawk',D.HAWK],['shot',.3],['hawk',D.HAWK],['shot',.3]],states:{
@@ -16336,7 +16349,7 @@ drgMove('breath',{big:1,label:'Breathe fire',start:'pwind',when:(e,q)=>q.f<1.6&&
 /* in under its chest: a front foot lifted on his side, then the slash */
 drgMove('claw',{near:1,label:'Front claws',start:'cwind',when:(e,q)=>q.f<1.5&&q.d<q.D.CNEAR?2:0,begin(){sfx('hgroan')},show:D=>[['walk',.6],['cwind',D.CWIND],['claw',.32]],states:{
   cwind:{watch:1,pose:e=>({fr:e.sd>0?4:6}),tick(e,q){if(e.k>=q.D.CWIND){q.to('claw');sfx('whoosh')}}},
-  claw:{pose:e=>({fr:e.sd>0?5:7}),tick(e,{D,live,toP,done}){if(!e.hit&&e.k>.03){const c=dragonOut(e,36,e.sd*8);if(live&&Math.hypot(P.x-c[0],P.y-c[1])<D.CLAW){e.hit=1;if(!hurtPlayer(D.DMG,e))dragonShove(toP,9);sfx('thud')}else if(e.k>.14){e.hit=1;burst(c[0],c[1],6,DRG_DUST,3)}}if(e.k>=.32)done()}}}});
+  claw:{pose:e=>({fr:e.sd>0?5:7}),tick(e,{D,live,toP,done}){if(!e.hit&&e.k>.03){const c=dragonOut(e,36,e.sd*8);if(live&&Math.hypot(P.x-c[0],P.y-c[1])<D.CLAW){e.hit=1;if(!hurtPlayer(D.SLASH,e))dragonShove(toP,9);sfx('thud')}else if(e.k>.14){e.hit=1;burst(c[0],c[1],6,DRG_DUST,3)}}if(e.k>=.32)done()}}}});
 // ---- round the side of it, and behind
 /* the wings go up (the tell), then come down and sweep out to both sides: whoever is in their reach is thrown several tiles off, back toward the front of it.
    They are left lying open a while: the time to hurt them. A wing in ribbons no longer sweeps */
@@ -16347,7 +16360,7 @@ drgMove('sweep',{label:'Wing sweep, then lying open',guard:1,start:'gwind',when:
   spread:{spread:1,open:1,watch:1,pose:()=>({wing:'sweep'}),tick(e,q){if(e.k>=q.D.SPREAD)q.done()}}}});
 drgMove('tail',{label:'Tail whip',guard:1,start:'twind',when:(e,q)=>q.f>1.75&&q.d<q.D.TAIL_R-.4&&!drgSpan(e,q.D,q.x+.4,q.y*.95)?1:0,show:D=>[['walk',.8],['twind',D.TWIND],['whip',D.WHIP+.1]],states:{
   twind:{pose:()=>({tail:'tw'}),tick(e,q){if(e.k>=q.D.TWIND){q.to('whip');sfx('whoosh')}}},
-  whip:{pose:()=>({tail:'wh'}),tick(e,{D,live,d,dif,toP,done}){if(!e.hit&&e.k>.05&&live&&d<D.TAIL_R&&Math.cos(dif)<.25){e.hit=1;if(!hurtPlayer(D.DMG,e)){dragonShove(toP,14);sfx('thud')}shake=Math.max(shake,.45)}if(e.k>=D.WHIP+.1)done()}}}});
+  whip:{pose:()=>({tail:'wh'}),tick(e,{D,live,d,dif,toP,done}){if(!e.hit&&e.k>.05&&live&&d<D.TAIL_R&&Math.cos(dif)<.25){e.hit=1;if(!hurtPlayer(D.WHIPD,e)){dragonShove(toP,14);sfx('thud')}shake=Math.max(shake,.45)}if(e.k>=D.WHIP+.1)done()}}}});
 drgMove('torn',{label:'Its wings: whole, torn, more torn, ruined',when:()=>0,show:()=>[['spread',9.6]],states:{}});
 drgMove('stun',{label:'Stunned, then up again',when:()=>0,show:D=>[['stun',3],['wake',1.4]],states:{}});
 // ---- up in the air: only its shadow is left, and nothing of his reaches it. It flies the legs of its `flight`, one after another; the last is the stomp, always
@@ -16362,7 +16375,7 @@ const drgUp=(e,dt)=>{e.z=Math.min(DRG.HIGH,e.z+700*dt)}/* back out of sight */,d
 drgMove('run',{label:'A run of fire from the air',leg:1,when:()=>0,start:'away',show:D=>[['line',D.LINE],['pass',1.4]],states:{
   away:{air:1,pose:drgFlap,tick(e,{D,dt,to}){drgBeat(e);drgUp(e,dt);if(!e.ln){e.ln=Math.atan2(e.y-P.y,e.x-P.x)+rnd(-.8,.8);e.wa2=0}/* the drawings it will come down in, one at a time */const w=e.wa2++;if(w%4===2&&w<12)drgBare(D,dragonView({...e,h:e.ln+Math.PI}).v,{fr:8,wing:['up','open','down'][w>>2],dead:0,tl:dragonTorn(e,0),tr:dragonTorn(e,1)});const x=P.x+Math.cos(e.ln)*D.RUN,y=P.y+Math.sin(e.ln)*D.RUN;drgBank(e,Math.atan2(y-e.y,x-e.x),5,dt);if(drgGo(e,x,y,D.GLIDE,dt)<.6||e.k>2.5)to('line')}},
   line:{air:1,pose:drgDive,show(e,D){const f=Math.min(1,e.k/D.LINE);e.z=DRG.HIGH+(D.SWOOP-DRG.HIGH)*f*(2-f)},tick(e,{D,dt,toP,to}){drgBeat(e);this.show(e,D);drgBank(e,toP,7,dt);if(!e.hit){e.hit=1;sfx('roar')}if(e.k>=D.LINE){e.h=toP;to('pass')}}},
-  pass:{air:1,pose:drgDive,show(e,D,dt){e.z=D.SWOOP;const h=dragonHead(e,24);foeFlame({x:h[0],y:h[1],z:(h[2]+e.z)/16,a:e.h+Math.sin(e.k*23)*.16,D:2.6,R:D.FIRE_R,V:D.FIRE_V+D.PASS*.3,wm:D.FIRE_W*1.1,r0:2,dmg:D.BURN,e},dt)},tick(e,q){const{D,dt}=q,m=D.PASS*dt;drgBeat(e);e.x+=Math.cos(e.h)*m;e.y+=Math.sin(e.h)*m;const l=D.PASS*e.k,out=e.x<2||e.y<2||e.x>W-2||e.y>H-2;
+  pass:{air:1,pose:drgDive,show(e,D,dt){e.z=D.SWOOP;const h=dragonHead(e,24);foeFlame({x:h[0],y:h[1],z:(h[2]+e.z)/16,a:e.h+Math.sin(e.k*23)*.16,D:2.6,R:D.FIRE_R,V:D.FIRE_V+D.PASS*.3,wm:D.FIRE_W*1.1,r0:2,dmg:D.SKY,e},dt)},tick(e,q){const{D,dt}=q,m=D.PASS*dt;drgBeat(e);e.x+=Math.cos(e.h)*m;e.y+=Math.sin(e.h)*m;const l=D.PASS*e.k,out=e.x<2||e.y<2||e.x>W-2||e.y>H-2;
     /* its fire comes down out of its mouth, wide, and runs on along the floor */if(l>1&&l<D.RUN*2-1)this.show(e,D,dt);
     if(l>D.RUN*2+1||out){e.x=clamp(e.x,2,W-2);e.y=clamp(e.y,2,H-2);e.ln=null;drgLeg(e,q)}}}}});
 /* down on top of him. The tell: the shadow stops over the spot, swells and darkens. It lies winded a while after that */
@@ -16414,7 +16427,7 @@ function dragonSpawn(x,y,id='dragon'){const D=DRAGONS[id],e={kind:id,D,x,y,h:Mat
 /* how far along he is with it: its wings, then its head, then its life while it lies stunned */
 const dragonStage=e=>e.st==='stun'||e.st==='die'?'life':dragonWhole(e,0)||dragonWhole(e,1)?'wings':'head';
 /* its bars, for where he is with it: one for each wing (as they lie on the screen while it faces him), its head's, filling, then its life */
-function dragonBars(e){if(e.st==='rest'||e.st==='come'||e.st==='die')return null;const D=e.D,S=dragonStage(e),w=s=>({f:Math.max(0,1-e.wg[s]/(D.WTEAR*3)),c:'#d06a50',n:'Wing'});return S==='wings'?[w(1),w(0)]:S==='head'?[{f:e.dz/D.DAZE,c:'#e0a030',n:'Stun'}]:[{f:e.hp/e.max,n:DRAGONS[e.kind].name}]}
+function dragonBars(e){if(e.st==='rest'||e.st==='come'||e.st==='die')return null;const D=e.D,S=dragonStage(e),w=s=>({f:Math.max(0,1-e.wg[s]/D.WING),c:'#d06a50',n:'Wing'});return S==='wings'?[w(1),w(0)]:S==='head'?[{f:e.dz/D.DAZE,c:'#e0a030',n:'Stun'}]:[{f:e.hp/e.max,n:DRAGONS[e.kind].name}]}
 /* q: where the blow landed: which wing, or 'face' */
 function hurtDragon(e,d,q){if(e.st==='die')return;const S=dragonStage(e);if(d<1){/* the flame: many small bits at once count as a hit a few times a second, as they do on its wings */if(t-e.lT<e.D.WGAP)d=0;else{e.lT=t;d=e.D.TAP*(q==='face'?e.D.FACE:1)}}if(S==='life')e.hp-=d;else e.hp=Math.max(1,e.hp-d*e.D.HIDE)/* its hide turns nearly all of it, and never lets it die of scratches */;
   if(q==='face'){if(S==='head'&&!(t-e.dT<e.D.WGAP)){e.dT=t;if(++e.dz>=e.D.DAZE){/* down it goes */e.dz=0;dragonTo(e,'stun');sfx('agony');sfx('thud');shake=Math.max(shake,.6);const h=dragonHead(e);burst(h[0],h[1],16,'#e0a030',5)}}}
@@ -16459,7 +16472,7 @@ function dragonShove(a,v){P.vx=Math.cos(a)*v;P.vy=Math.sin(a)*v;P.stagger=.35;P.
 /* where it comes down: right under its shadow if the length of it fits there, facing down the screen if it can; else the nearest place that will take it; else where it took off */
 function dragonSpot(e){for(let r=0;r<=4;r+=.5)for(let i=0;i<(r?12:1);i++){const a=i/12*6.283,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;for(let k=0;k<8;k++){const h=Math.PI/2+(k&1?-1:1)*Math.ceil(k/2)*Math.PI/4;if(dragonFits(e,x,y,h)){e.tg=[x,y,h];return}}}e.tg=e.up.slice()}
 // ---- the studio's: turned to him, the chosen action looped
-function dragonPin(e,ca,sa){const S=STUDIO,a=S.anim||'idle',D=e.D,M=DRM[a];e.x=S.cx;e.y=S.cy;e.h=Math.atan2(sa,ca);e.hp=e.max;e.near=0;e.sd=1;e.open=[];const w=a==='torn'?Math.floor((e.sT||0)/2.4)%4*D.WTEAR:0;e.wg=[w,w];
+function dragonPin(e,ca,sa){const S=STUDIO,a=S.anim||'idle',D=e.D,M=DRM[a];e.x=S.cx;e.y=S.cy;e.h=Math.atan2(sa,ca);e.hp=e.max;e.near=0;e.sd=1;e.open=[];const w=a==='torn'?Math.floor((e.sT||0)/2.4)%4*Math.ceil(D.WING/3):0;e.wg=[w,w];
   {/* he stands off its shoulder, so both are on the screen whichever way it faces */const h=e.h+.8;P.x=S.cx+Math.cos(h)*5.4;P.y=S.cy+Math.sin(h)*5.4}if(S.pause)return;e.mv=0;e.z=0;e.sT=(e.sT||0)+S.dt;e.aim=a==='idle'?Math.sin(e.sT*.8)*1.1:0;
   if(M){const L=M.show(D);let q=e.sk=((e.sk||0)+S.dt)%L.reduce((n,l)=>n+l[1],0);for(const[s,l]of L){e.st=s;e.k=q;if(q<l)break;q-=l}const T=DRS[e.st];if(T.show)T.show(e,D,S.dt);else if(T.air)e.z=DRG.HIGH}else{e.st=a==='die'?'die':'walk';e.k=0}
   if(a==='walk'){e.mv=1;e.fr=(e.fr||0)+S.dt*4}dragonLimb(e,S.dt)}
@@ -19770,11 +19783,14 @@ function arenaWanInput(T){const m=ARN.mon,q=m||ARN.sel;if(!q)return;const b=m?wa
 /* in the hall with nothing to fight: they leave him be and go about their ground */
 function arenaWatch(id){arenaClear();ARN.wave=[];P.hp=ARN.hp=P.max;for(let i=0;i<ARN.n;i++){const was=new Set(pmFoesNow()),[x,y]=arenaSpot();arenaPut(id,[x,y]);for(const e of pmFoesNow())if(!was.has(e))pmTemper(e,'harmless',6,x,y)}arenaOpen(false)}
 /* its sliders: life runs to six times its own */
-const ARN_ML=d=>{const B=monOwn(d.base),s=B.hp<10?.5:1;return[['hp','Life',s,Math.max(20,Math.ceil(Math.max(B.hp*6,d.hp))),s,v=>v+(v===B.hp?' (its own)':'')],...(B.dmg?[['dmg','Damage',0,8,.5,v=>v?v+' of '+P.max:'none']]:[]),['sp','Speed',...MON_SP,.1,v=>v===1?'its own':v+'\u00d7']]};
+const ARN_ML=d=>{const B=monOwn(d.base),s=B.hp<10?.5:1;return[['hp','Life',s,Math.max(20,Math.ceil(Math.max(B.hp*6,d.hp))),s,v=>v+(v===B.hp?' (its own)':'')],...(B.dmg?[['dmg','Damage',0,8,.5,v=>v?v+' of '+P.max:'none']]:[]),['sp','Speed',...MON_SP,.1,v=>v===1?'its own':v+'\u00d7']]},
+  arnSl=([k,n,a,b,s,f],v)=>`<label class="sl"><span>${n}</span><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}" value="${v}"><i data-o="${k}">${f(v)}</i></label>`,
+  /* the numbers of its own (MONK's knobs), as they are now */arnKv=(d,k)=>d.k&&d.k[k]!==undefined?d.k[k]:MONK[d.base].stats()[k],arnKf=(d,q)=>v=>{const o=MONK[d.base].stats()[q[0]];return q[5](v)+(v===o?'':', was '+q[5](o).split(' ')[0])};
 function arenaMon(){const d=ARN.mon,K=MONK[d.base];return`<div class="row"><button data-a="back">\u2039 All</button><input type="text" data-f="name" aria-label="Name" value="${edEsc(d.name)}" maxlength="40" class="grow" style="min-width:0"></div>
   ${K.ramp?'<canvas id="arnC" width="300" height="130"></canvas>':''}
   ${K.ramp?arenaCols(d.col,monCols([K.ramp()])):'<p class="note">The small bugs are drawn black, so they have no colors to swap.</p>'}
-  ${ARN_ML(d).map(([k,n,a,b,s,f])=>`<label class="sl"><span>${n}</span><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}" value="${d[k]}"><i data-o="${k}">${f(d[k])}</i></label>`).join('')}
+  ${ARN_ML(d).map(q=>arnSl(q,d[q[0]])).join('')}
+  ${monKnobs(d.base).map(([h,L])=>`<b class="h">${h}</b>${L.map(q=>arnSl([...q.slice(0,5),arnKf(d,q)],arnKv(d,q[0]))).join('')}`).join('')}
   ${ARN_NOWAN[d.base]?`<b class="h">When left alone</b><p class="note">${ARN_NOWAN[d.base]}</p>`:arenaWan(d.wan,wanKind(d.base))}
   ${arenaSaves(d.of)}`}
 const arenaSaves=v=>`<div class="row"><button data-a="mtry" class="go">Fight it</button><button data-a="msave" class="go">${v?'Save':'Save to the game'}</button><button data-a="mvar">Save as a variant</button><button data-a="${v?'mdel':'mown'}">${v?'Delete':'Back to original'}</button></div><p class="note">${v?'A variant is its own monster: fight it here, or put it in a nest in the map editor.':'Save to the game changes this monster on every map. A variant is a new monster beside it, and leaves this one alone. A new name is used for a variant.'}</p>`;
@@ -19784,7 +19800,8 @@ function arenaCols(col,L){if(!L.length)return'';const c=col||{},s=ARN.col;return
   ${L.includes(s)?`<p class="note">Change it to:</p><div class="sw">${MON_PAL.map(p=>`<button data-a="mcol2" data-v="${p}" class="${(c[s]||s)===p?'on':''}" style="background:${p}" aria-label="Change to ${p===MON_BLACK?'black':p}"></button>`).join('')}</div><button data-a="mcol0">Back to its own color</button>`:''}`}
 function arenaMonPrev(){const c=document.getElementById('arnC'),d=ARN.mon;if(!c||!d)return;const g=c.getContext('2d'),T=performance.now(),f=[0,1,2,3,4,-3,-2,-1][Math.floor(T/900)%8],u=MONK[d.base].u||2/* a huge one is shown smaller, he with it */,[a,ax,ay,flip]=MONK[d.base].pic(Math.abs(f),f<0,Math.floor(T/150)&3,{base:0,rx:0,ry:0,warm:0,sw:monSwap(d.col)});
   g.fillStyle='#0b0d1c';g.fillRect(0,0,c.width,c.height);gearWorb(g,48,122,u);g.imageSmoothingEnabled=false;g.save();g.translate(195,0);if(flip)g.scale(-1,1);g.drawImage(a,-ax*u,122-ay*u,a.width*u,a.height*u);g.restore()}
-function arenaMonInput(T){const d=ARN.mon;if(T.dataset.f==='name'){d.name=T.value;return}const S=ARN_ML(d).find(q=>q[0]===T.dataset.s);if(!S)return;d[S[0]]=+T.value;const o=document.querySelector('#arn [data-o="'+S[0]+'"]');if(o)o.textContent=S[5](d[S[0]])}
+function arenaMonInput(T){const d=ARN.mon;if(T.dataset.f==='name'){d.name=T.value;return}const K=monKnob(d.base,T.dataset.s);if(K){const v=+T.value;d.k=d.k||{};if(v===MONK[d.base].stats()[K[0]])delete d.k[K[0]];else d.k[K[0]]=v;const o=document.querySelector('#arn [data-o="'+K[0]+'"]');if(o)o.textContent=arnKf(d,K)(v);return}
+  const S=ARN_ML(d).find(q=>q[0]===T.dataset.s);if(!S)return;d[S[0]]=+T.value;const o=document.querySelector('#arn [data-o="'+S[0]+'"]');if(o)o.textContent=S[5](d[S[0]])}
 /* a name no other has: the one typed, or the next number after it */
 function arenaNew(n){const has=new Set([...(PRL||[]),...MON.vars].map(q=>q.name).concat(Object.values(ARN_HOW).map(k=>k[1]),'Homunculus'));n=(n||'').trim().slice(0,36)||'Variant';if(!has.has(n))return n;n=n.replace(/ \d+$/,'');let i=2;while(has.has(n+' '+i))i++;return n+' '+i}
 const arenaSaved=(p,s)=>p.then(ok=>arenaMsg(ok?s:"This browser wouldn't keep it"));
@@ -19794,9 +19811,9 @@ function arenaMonClick(A,v,b){const m=ARN.mon,q=m||ARN.sel;
   if(A==='mcol2'||A==='mcol0'){const c=q.col||(q.col={});if(A==='mcol0'||v===ARN.col)delete c[ARN.col];else c[ARN.col]=v;if(!m)arenaKeep();arenaDraw();return true}
   if(A==='mwatch'){arenaWatch((m?'~':'@')+q.id);return true}
   if(A==='mtry'){arenaClear();ARN.wave=[];P.hp=ARN.hp=P.max;arenaAdd((m?'~':'@')+q.id,ARN.n);arenaOpen(false);return true}
-  if(A==='mown'){if(m){ARN.mon={...m,...monOwn(m.base)};delete MON.edits[m.base];monGone('e:'+m.base)}else{for(const k of HOMUN_ED)q[k]=JSON.parse(JSON.stringify(HOMUN0[k]??null));delete MON.edits.homun;monGone('e:homun');monHomun(null);arenaKeep()}arenaSaved(monSave(),'Back to the original, on every map');return true}
+  if(A==='mown'){if(m){ARN.mon={...m,...monOwn(m.base)};delete MON.edits[m.base];monGone('e:'+m.base);monRedress(m.base);arenaDraw()}else{for(const k of HOMUN_ED)q[k]=JSON.parse(JSON.stringify(HOMUN0[k]??null));delete MON.edits.homun;monGone('e:homun');monHomun(null);arenaKeep()}arenaSaved(monSave(),'Back to the original, on every map');return true}
   if(A==='msave'){if(!m){const e={};for(const k of HOMUN_ED)e[k]=q[k];MON.edits.homun=JSON.parse(JSON.stringify(e));MON.gone=MON.gone.filter(k=>k!=='e:homun');monHomun(MON.edits.homun)}
-    else if(m.of){const i=MON.vars.findIndex(x=>x.id===m.of);if(i>=0)MON.vars[i]=monReadVar({...m,id:m.of})}else{MON.edits[m.base]=monRead(m,m.base);MON.gone=MON.gone.filter(k=>k!=='e:'+m.base)}
+    else if(m.of){const i=MON.vars.findIndex(x=>x.id===m.of);if(i>=0)MON.vars[i]=monReadVar({...m,id:m.of})}else{MON.edits[m.base]=monRead(m,m.base);monRedress(m.base);MON.gone=MON.gone.filter(k=>k!=='e:'+m.base)}
     arenaSaved(monSave(),m&&m.of?'Saved':'Saved: this is what it is now, on every map');return true}
   if(A==='mvar'){const n=arenaNew(q.name);if(m){const id='v'+Date.now().toString(36);MON.vars.push(monReadVar({...m,id,name:n}));arenaSaved(monSave(),'Saved as '+n);arenaEdit('~'+id)}
     else{const d=JSON.parse(JSON.stringify(q));delete d.game;d.id=protoNew().id;d.name=n;PRL=PRL||[];PRL.push(d);arenaSel(d);arenaSaved(protoSave(d),'Saved as '+n)}return true}

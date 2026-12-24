@@ -40,7 +40,7 @@ function dragonSpawn(x,y,id='dragon'){const D=DRAGONS[id],e={kind:id,D,x,y,h:Mat
 /* how far along he is with it: its wings, then its head, then its life while it lies stunned */
 const dragonStage=e=>e.st==='stun'||e.st==='die'?'life':dragonWhole(e,0)||dragonWhole(e,1)?'wings':'head';
 /* its bars, for where he is with it: one for each wing (as they lie on the screen while it faces him), its head's, filling, then its life */
-function dragonBars(e){if(e.st==='rest'||e.st==='come'||e.st==='die')return null;const D=e.D,S=dragonStage(e),w=s=>({f:Math.max(0,1-e.wg[s]/(D.WTEAR*3)),c:'#d06a50',n:'Wing'});return S==='wings'?[w(1),w(0)]:S==='head'?[{f:e.dz/D.DAZE,c:'#e0a030',n:'Stun'}]:[{f:e.hp/e.max,n:DRAGONS[e.kind].name}]}
+function dragonBars(e){if(e.st==='rest'||e.st==='come'||e.st==='die')return null;const D=e.D,S=dragonStage(e),w=s=>({f:Math.max(0,1-e.wg[s]/D.WING),c:'#d06a50',n:'Wing'});return S==='wings'?[w(1),w(0)]:S==='head'?[{f:e.dz/D.DAZE,c:'#e0a030',n:'Stun'}]:[{f:e.hp/e.max,n:DRAGONS[e.kind].name}]}
 /* q: where the blow landed: which wing, or 'face' */
 function hurtDragon(e,d,q){if(e.st==='die')return;const S=dragonStage(e);if(d<1){/* the flame: many small bits at once count as a hit a few times a second, as they do on its wings */if(t-e.lT<e.D.WGAP)d=0;else{e.lT=t;d=e.D.TAP*(q==='face'?e.D.FACE:1)}}if(S==='life')e.hp-=d;else e.hp=Math.max(1,e.hp-d*e.D.HIDE)/* its hide turns nearly all of it, and never lets it die of scratches */;
   if(q==='face'){if(S==='head'&&!(t-e.dT<e.D.WGAP)){e.dT=t;if(++e.dz>=e.D.DAZE){/* down it goes */e.dz=0;dragonTo(e,'stun');sfx('agony');sfx('thud');shake=Math.max(shake,.6);const h=dragonHead(e);burst(h[0],h[1],16,'#e0a030',5)}}}
@@ -85,7 +85,7 @@ function dragonShove(a,v){P.vx=Math.cos(a)*v;P.vy=Math.sin(a)*v;P.stagger=.35;P.
 /* where it comes down: right under its shadow if the length of it fits there, facing down the screen if it can; else the nearest place that will take it; else where it took off */
 function dragonSpot(e){for(let r=0;r<=4;r+=.5)for(let i=0;i<(r?12:1);i++){const a=i/12*6.283,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;for(let k=0;k<8;k++){const h=Math.PI/2+(k&1?-1:1)*Math.ceil(k/2)*Math.PI/4;if(dragonFits(e,x,y,h)){e.tg=[x,y,h];return}}}e.tg=e.up.slice()}
 // ---- the studio's: turned to him, the chosen action looped
-function dragonPin(e,ca,sa){const S=STUDIO,a=S.anim||'idle',D=e.D,M=DRM[a];e.x=S.cx;e.y=S.cy;e.h=Math.atan2(sa,ca);e.hp=e.max;e.near=0;e.sd=1;e.open=[];const w=a==='torn'?Math.floor((e.sT||0)/2.4)%4*D.WTEAR:0;e.wg=[w,w];
+function dragonPin(e,ca,sa){const S=STUDIO,a=S.anim||'idle',D=e.D,M=DRM[a];e.x=S.cx;e.y=S.cy;e.h=Math.atan2(sa,ca);e.hp=e.max;e.near=0;e.sd=1;e.open=[];const w=a==='torn'?Math.floor((e.sT||0)/2.4)%4*Math.ceil(D.WING/3):0;e.wg=[w,w];
   {/* he stands off its shoulder, so both are on the screen whichever way it faces */const h=e.h+.8;P.x=S.cx+Math.cos(h)*5.4;P.y=S.cy+Math.sin(h)*5.4}if(S.pause)return;e.mv=0;e.z=0;e.sT=(e.sT||0)+S.dt;e.aim=a==='idle'?Math.sin(e.sT*.8)*1.1:0;
   if(M){const L=M.show(D);let q=e.sk=((e.sk||0)+S.dt)%L.reduce((n,l)=>n+l[1],0);for(const[s,l]of L){e.st=s;e.k=q;if(q<l)break;q-=l}const T=DRS[e.st];if(T.show)T.show(e,D,S.dt);else if(T.air)e.z=DRG.HIGH}else{e.st=a==='die'?'die':'walk';e.k=0}
   if(a==='walk'){e.mv=1;e.fr=(e.fr||0)+S.dt*4}dragonLimb(e,S.dt)}

@@ -2,12 +2,20 @@
 // buttons, src/modes/arena.js) and kept in this browser; on the hosted page also in the page's database (collection "monsters"), so they
 // follow the owner from one computer to another and can be read back into data/creatures.json when they are to be the game's own.
 //   MON.edits[id]  what a creature of the game (ARN_KINDS id) is now, on every map     MON.vars  variants: the same with an id, a name and a base
-//   an edit: {hp, dmg, sp (1 its own speed), col:{drawn colour: worn colour}, wan (creatures/wander.js)}; the homunculus's is a whole prototype def without its picture
+//   MONK[id].knobs  a creature with numbers of its own to set (a boss's stages, each attack's harm): they are its stats' own names, read from e.D, and an edit's k holds those
+//   that were changed. Such a creature has no single damage.
+//   an edit: {hp, dmg, sp (1 its own speed), col:{drawn colour: worn colour}, wan (creatures/wander.js), k:{stat: number}}; the homunculus's is a whole prototype def without its picture
 // A creature is dressed once, as it comes into the map (monDress): e.mon. Its speed is taken from how far it moved that frame (monPre, monPost), so
 // everything it does is quicker or slower, whatever its own code; its damage in hurtPlayer (monDmg); its colours as it is lit (monRamp, by L.sw).
 const MON={edits:{},vars:[],at:0},MON_SP=[.5,1.8];
 /* what can be edited: its own life and damage (0: it never hurts him), and for those drawn from a colour ramp the ramp and a picture for the panel:
    pic(v 0-4, mirrored, step 0-3, L) -> [canvas, its middle's column, its ground row] */
+/* what can be set on a dragon: [its stat, what it is called, least, most, step, how it is written], under headings */
+const monOf=v=>v?v+' of '+P.max:'none',MON_DRAGON=[
+  ['Breaking the wings',[['WING','Hits to break a wing',3,150,3,v=>v+' hits'],['SPREAD','Wings stay down',.5,8,.1,v=>v+' s']]],
+  ['Stunning the head',[['DAZE','Hits to the face',1,100,1,v=>v+' hits'],['STUN','Stays stunned',1,20,.5,v=>v+' s']]],
+  ['Your damage to it',[['TAP','Flame, each hit',.5,20,.5,v=>v+''],['FACE','Hits to the face',1,6,.5,v=>v+'\u00d7'],['HIDE','When not stunned',0,1,.01,v=>Math.round(v*100)+'%']]],
+  ['Its damage to you',[['BITE','Bite'],['LUNGE','Lunge'],['SLASH','Claws'],['WHIPD','Tail whip'],['WDMG','Wings'],['SHOT','Small fire blast'],['BURN','Arc of fire'],['SKY','Fire from the sky'],['CRUSH','Landing on you']].map(k=>[...k,0,12,.5,monOf])]];
 const MONK={
   slick:{hp:()=>CR.mites.mite.hp,dmg:1},big:{hp:()=>CR.mites.big.hp,dmg:1},milli:{hp:()=>CR.mites.milli.hp,dmg:1},gmilli:{hp:()=>GMIL.HP,dmg:2},helm:{hp:()=>CR.mites.helm.hp,dmg:1},pill:{hp:()=>4,dmg:1},
   slug:{hp:()=>CR.mites.slug.hp,dmg:1},moth:{hp:()=>CR.mites.moth.hp,dmg:1},ghop:{hp:()=>GHOP.KID>=1?1:GHOP.HP,dmg:0},sticky:{hp:()=>CR.mites.sticky.hp,dmg:1},acid:{hp:()=>CR.mites.acid.hp,dmg:1},ram:{hp:()=>CR.mites.ram.hp,dmg:1},
@@ -15,14 +23,19 @@ const MONK={
   dfly:{hp:()=>DF.HP,dmg:1,ramp:()=>DF_RAMP,pic:(v,mir,q,L)=>[dflyArt(v,mir,DF_BEAT[q],0,L),20,36]},
   ebat:{hp:()=>EB.HP,dmg:1,ramp:()=>EB_RAMP,pic:(v,mir,q,L)=>[ebatArt(v,mir,q%3,0,0,L),40,46]},
   sala:{hp:()=>SL.HP,dmg:1,ramp:()=>SL_RAMP,pic:(v,mir,q,L)=>[salArt(v,mir,'',q,1,L),34,50]},
-  dragon:{hp:()=>CR.dragon.HP,dmg:CR.dragon.DMG,ramp:()=>DRAGONS.dragon.ramp,u:.5,pic:(v,mir,q,L)=>{const[c,x,y]=drgWhole(DRAGONS.dragon,v,mir,{fr:DRG_WALK[q]},L);return[c,x,y+20]}},
+  dragon:{hp:()=>CR.dragon.HP,dmg:0,knobs:MON_DRAGON,stats:()=>CR.dragon,ramp:()=>DRAGONS.dragon.ramp,u:.5,pic:(v,mir,q,L)=>{const[c,x,y]=drgWhole(DRAGONS.dragon,v,mir,{fr:DRG_WALK[q]},L);return[c,x,y+20]}},
   roll:{hp:()=>RL.HP,dmg:1,ramp:()=>RL_RAMP,pic:(v,mir,q,L)=>[rolArt(v,mir,'open',0,L),RL_OX,RL_OY]}};
-const monOwn=id=>({hp:MONK[id].hp(),dmg:MONK[id].dmg,sp:1,col:{},wan:null/* its kind's own way */});
+/* its numbers as [heading, [knob, ...]], and one of them by its name */
+const monKnobs=id=>MONK[id]&&MONK[id].knobs||[],monKnob=(id,k)=>monKnobs(id).flatMap(g=>g[1]).find(q=>q[0]===k);
+function monKRead(o,id){const k={};if(o&&typeof o==='object')for(const[n,,a,b]of monKnobs(id).flatMap(g=>g[1]))if(Object.hasOwn(o,n)&&isFinite(+o[n])&&+o[n]!==MONK[id].stats()[n])k[n]=clamp(+o[n],a,b);return k}
+const monOwn=id=>({hp:MONK[id].hp(),dmg:MONK[id].dmg,sp:1,col:{},wan:null/* its kind's own way */,k:{}});
 /* which of them a creature in the map is */
 function monId(e){return e.mid||(e.kind==='dfly'?(e.bat?'ebat':'dfly'):e.kind==='sala'||e.kind==='roll'||DRAGONS[e.kind]?e.kind:!e.kind&&ghouls.includes(e)?'ghoul':null)}
 /* put an edit on one (v: a variant's, else what its kind is now): once only */
 function monDress(e,v){if(e.mon!==undefined||e.def)return;const id=v?v.base:monId(e),ed=v||id&&MON.edits[id];if(!ed||!MONK[id]){e.mon=null;return}
-  const B=monOwn(id),k=ed.hp/B.hp;e.hp*=k;if(e.max)e.max*=k;e.mon={kd:B.dmg?ed.dmg/B.dmg:1,ks:ed.sp,sw:monSwap(ed.col),wan:ed.wan}}
+  const B=monOwn(id),k=ed.hp/B.hp;e.hp*=k;if(e.max)e.max*=k;e.mon={kd:B.dmg?ed.dmg/B.dmg:1,ks:ed.sp,sw:monSwap(ed.col),wan:ed.wan,kh:k,va:v?1:0};if(MONK[id].knobs)e.D={...(e.D0||(e.D0=e.D)),...ed.k}}
+/* its kind was changed or put back while some of them are about: they are that now, as hurt as they were */
+function monRedress(id){monAll(e=>{if(e.def||e.mon===undefined||e.mon&&e.mon.va||monId(e)!==id)return;const k=e.mon?e.mon.kh:1;e.hp/=k;if(e.max)e.max/=k;if(e.D0)e.D=e.D0;delete e.mon;monDress(e)})}
 function monAll(f){for(const m of mites)f(m);for(const g of ghouls)f(g);for(const e of bogFoes())f(e)}
 function monPre(){monAll(e=>{if(e.mon===undefined)monDress(e);if(e.mon&&e.mon.ks!==1){e._mx=e.x;e._my=e.y}})}
 function monPost(){monAll(e=>{if(!e.mon||e.mon.ks===1||e._mx==null||e.st==='hold')return;const k=e.mon.ks,x=e._mx+(e.x-e._mx)*k,y=e._my+(e.y-e._my)*k;e._mx=null;if(k<1||!isSolid(Math.floor(x),Math.floor(y))){e.x=x;e.y=y}})}
@@ -34,9 +47,9 @@ function monRamp(R,sw){if(!sw)return R;let q=sw.c.get(R);if(!q){q={};for(const m
 const monSw=e=>e.mon?e.mon.sw:e.def?monSwap(e.def.col):null;
 const monCols=L=>[...new Set(L.flatMap(R=>Object.values(R).map(r=>r[2])))];
 // ---- read back in: only what an edit has, each in its range
-const MON_HP=[.5,400],MON_DMG=[0,8];
+const MON_HP=[.5,5000],MON_DMG=[0,8];
 function monCol(o){const c={};if(o&&typeof o==='object')for(const a in o)if(/^#[0-9a-f]{6}$/.test(a)&&MON_PAL.includes(o[a]))c[a]=o[a];return c}
-function monRead(o,id){const B=monOwn(id),n=(v,[a,b],f)=>v!=null&&isFinite(+v)?clamp(+v,a,b):f;return{hp:n(o.hp,MON_HP,B.hp),dmg:n(o.dmg,MON_DMG,B.dmg),sp:n(o.sp,MON_SP,1),col:monCol(o.col),wan:wanRead(o.wan)}}
+function monRead(o,id){const B=monOwn(id),n=(v,[a,b],f)=>v!=null&&isFinite(+v)?clamp(+v,a,b):f;return{hp:n(o.hp,MON_HP,B.hp),dmg:n(o.dmg,MON_DMG,B.dmg),sp:n(o.sp,MON_SP,1),col:monCol(o.col),wan:wanRead(o.wan),k:monKRead(o.k,id)}}
 function monReadVar(o){return o&&Object.hasOwn(MONK,o.base)&&/^[a-z0-9]+$/.test(o.id)?{...monRead(o,o.base),id:o.id,base:o.base,name:String(o.name||'Variant').slice(0,40)}:null}
 /* the homunculus as it was made, and what of it an edit may change */
 const HOMUN0=JSON.parse(JSON.stringify(HOMUN)),HOMUN_ED=['hp','dmg','sp','tall','beh','pack','limbs','balls','spit','big','sheet','col','snake','way','atk','wan'];
