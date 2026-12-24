@@ -113,11 +113,6 @@ function pmWall(G,rn,TS0){const F=G.edgeF,TK=[1,2,5,9,13],C=[];for(let y=1;y<H-1
   for(let i=C.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[C[i],C[j]]=[C[j],C[i]]}const put=[];
   for(const[x,y,band,nx,ny,f]of C){if(put.some(q=>Math.hypot(q[0]-x,q[1]-y)<(q[2]===band||q[3]*nx+q[4]*ny<.5?PMW.gap:PMW.gapX)))continue;/* never crowded: apart along a band, and apart from the bands behind and in front too (Gage); where the wall narrows, trees from its other sides keep a band's spacing too (Gage: crammed together) */put.push([x,y,band,nx,ny]);const s=gLookApart(TS0,TK,Math.floor(rn()*TK.length),G.edgeT,x,y,3.5);
     G.edgeT.push({x,y,R:20,sd:s*7919,ck:'f'+s,v:TS0.indexOf(s),simple:1,lo:0,lx:x+.5+nx*(1-f),ly:y+.5+ny*(1-f)})}}
-// the canopy round the painted edge: leaf straggle hiding the trunks' tops and gnarled limbs reaching in (none from the north, like the rectangle's)
-function pmCanopy(G,cluster,limb,rn,S,PD){const F=G.edgeF;for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=x+y*W;if(F[k]<0||!(F[k-1]<0||F[k+1]<0||F[k-W]<0||F[k+W]<0))continue;
-  const[nx,ny]=pmN(x+.5,y+.5,F);if(ny>.6)continue;const px=(x+.5-nx*F[k])*S,py=(y+.5-ny*F[k])*S+PD,sth=ny<-.6,a0=Math.atan2(ny,nx);
-  for(let c=0;c<(rn()<.4?2:1);c++){const o=6+rn()*(sth?12:14);cluster(px-nx*o+(rn()-.5)*S,py-ny*o+(rn()-.5)*S,4+rn()*(sth?5:4),sth?.05:.15)}
-  if(rn()<.38){const o=26+rn()*10;limb(px-nx*o,py-ny*o,a0+(rn()-.5)*(sth?1.1:1.6),sth?24+rn()*16:30+rn()*22,3.5+rn()*2,0)}}}
 // collisions: slide along the smooth edge, pushed back in along its normal
 function pmPush(o,r){const v=pmF(o.x,o.y);if(v>=r+EDGE_T)return/* (past the furthest stop line: nothing to do; checking against r alone let him in to r, then threw him out to the stop line, every frame: the screen shook) */;const[nx,ny]=pmN(o.x,o.y),sf=Math.max(0,Math.min(1,(-ny-.3)/.5)),q=r+EDGE_T*(1-sf)-EDGE_S*sf/* a south edge (open ground to its north): he walks EDGE_S into it; the others stop him EDGE_T out, in front of the trunks standing along them */;if(v>=q)return;o.x+=nx*(q-v);o.y+=ny*(q-v)}
 // ---- hand edits (the editor's Select, Tree and Rock tools): paint.edits = {del:[[k,x,y],...], add:[{k,x,y,v},...]}, k 't' a tree, 'r' a boulder.
