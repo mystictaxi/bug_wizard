@@ -1,3 +1,4 @@
+let nestFR=0;/* counts the frames nests are drawn in */
 // the nest: a heaped mound of chewed paper, wax and chitin about three tiles wide and taller than you, with spires, dark mouths with eyes in them and silk
 // draped down its flanks. Drawn through supDrawPiece (wall light, cold cast, rim light) at its own row; flame chars it as its life goes, and it collapses to a husk.
 const NEST_P={tx:0,ty:0,noSh:1,coldK:.3,bx:[-72,-76,72,8],d:null,skip:()=>NEST_P.n?[NEST_P.n.fx,NEST_P.n.fy]:null,form:(g,ax,ay,u,ox,oy)=>nestForm(g,ax,ay,u,ox,oy),hot:()=>{const n=NEST_P.n;if(!n||n.state==='dead')return 0;const k=1-(t-(n.searT??-9))/SEAR_HOT;return k>0?k*(.45+.15*Math.sin(t*37)):0},hotAt:()=>{const n=NEST_P.n;return[n.sx??n.fx,n.sy??n.fy]}},NEST_F={tx:0,ty:0,noSh:1,noRim:1,coldK:.3,bx:[-70,-46,70,16],d:null};

@@ -82,7 +82,7 @@ function drawGhoul(g){if(!fhTint.in&&flameLit(g))return fhTint(g,()=>drawGhoul(g
     if(up)part(5,CX(5+ax)+tx+lx,RY(12+ay)+ty,0)}
   ctx.restore();
   if(g.hp<g.max&&g.st!=='die'&&!skulls.some(e=>!e.studio&&g.y<e.y+.3&&e.y-g.y<7&&Math.abs(g.x-e.x)<3.6)/* hidden behind the great head: no bar over it */)(draw.fbars||(draw.fbars=[])).push([px,y0-u*2,Math.max(0,g.hp/g.max)])}
-function ghoulQueue(vis){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&vis(g.x,g.y)&&SEEN(g.x,g.y,g)){/* one holding him stands over him whichever side it is on: tilted, a grab from the far side would otherwise sit behind his card */const hd=TILT.act&&grabHolds(g)&&!P.cocoon&&!P.grabbed&&!P.fly&&g.y<P.y+.05,gy=hd?P.y+.05:g.y;draw.dq.push([depthRow(g.x,gy),()=>drawGhoul(g),g.x,gy])}}/* in the depth pass at its own row */
+function ghoulQueue(vis){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&vis(g.x,g.y)&&SEEN(g.x,g.y,g)){/* one holding him stands over him whichever side it is on: tilted, a grab from the far side would otherwise sit behind his card */const hd=TILT.act&&grabHolds(g)&&!P.grabbed&&!P.fly&&g.y<P.y+.05,gy=hd?P.y+.05:g.y;draw.dq.push([depthRow(g.x,gy),()=>drawGhoul(g),g.x,gy])}}/* in the depth pass at its own row */
 // your flame reads over a ghoul (owner, Dec 10): the stream's rows north of a ghoul's row went down before it in the depth pass and it hid them;
 // lay those rows again, cut to the ghoul's own shape (drawn into a mask), so the flame crosses its body but nothing beside it (a pillar, the player)
 function ghoulFlameOver(){if(FJ.empty||!ghouls.length)return;fjRender();if(!FJ.bb)return;const u=Math.max(1,Math.round(TS/16)),[x0,y0,bw,bh]=FJ.bb,cv=ctx.canvas,T=ctx.getTransform();
@@ -93,7 +93,7 @@ function ghoulFlameOver(){if(FJ.empty||!ghouls.length)return;fjRender();if(!FJ.b
     const sv=ctx;ctx=g2;drawGhoul.k=1;try{drawGhoul(g)}finally{drawGhoul.k=0;ctx=sv}
     g2.globalCompositeOperation='source-in';g2.globalAlpha=1;for(const o of rows)g2.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr);g2.globalCompositeOperation='source-over';
     ctx.save();ghoulCut(ctx,g);ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;const dx=Math.floor(T.a*bx+T.e),dy=Math.floor(T.d*by+T.f),dw=Math.ceil(T.a*bW),dh=Math.ceil(T.d*bH);ctx.drawImage(M,dx,dy,dw,dh,dx,dy,dw,dh);ctx.restore()}}
-/* drawn over him: ghouls just south of him, and one biting him from beside or in front (from behind it stays behind him) */function ghoulFront(){if(P.grabbed||P.fly)return;for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&(grabHolds(g)&&!P.cocoon&&g.y>P.y-.2||g.y>P.y&&g.y-P.y<3&&Math.abs(g.x-P.x)<2.6)){ctx.save();ghoulCut(ctx,g);drawGhoul(g);ctx.restore()}}
+/* drawn over him: ghouls just south of him, and one biting him from beside or in front (from behind it stays behind him) */function ghoulFront(){if(P.grabbed||P.fly)return;for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&(grabHolds(g)&&g.y>P.y-.2||g.y>P.y&&g.y-P.y<3&&Math.abs(g.x-P.x)<2.6)){ctx.save();ghoulCut(ctx,g);drawGhoul(g);ctx.restore()}}
 /* the redraws over the player and the flame (ghoulFront, ghoulFlameOver) come after the depth pass: cut out every column standing south of the
    ghoul, or it is painted over the pillar that hides it (owner, Dec 11: ghouls clipped through the columns) */
 function ghoulCut(c,g){const u=Math.max(1,Math.round(TS/16));let any=0;c.beginPath();c.rect(-1e4,-1e4,3e4,3e4);

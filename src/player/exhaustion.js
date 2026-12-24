@@ -1,7 +1,7 @@
 // ---- exhaustion (design bible: Exhaustion): the purple bar under life. Everything he does on the road tires him, some things far more than others,
 // and all it does is slow his walk, a little at first and more as the bar fills; it never costs life or weakens his fire. Only one thing clears it:
 // a sit-down with his pipe, on a stump, a low rock or a chair (src/player/pipe.js). A tonic (a stoppered flask: found on the map and in caches, up to TIRE.kits carried, drunk
-// from the pause panel) takes a little off. Dying doesn't rest him. It runs on the overworld, the abbey and inside the bog's tower (tireOn).
+// from the pause panel) takes a little off. Dying doesn't rest him. It runs on every map that's played (survOn, src/combat/mana.js).
 //   walk   bar per tile on foot (100 = full), times the ground's own (area); riding costs nothing     cast   per second of fire
 //   swing  per sword swing     hit  per point of life lost     block  a blow met with the shield: small, a brute's, a very big one's
 //   held   per second in something's grip     gas  per second in poison mist or gas (the better mask: times mask; the veil ring: none)
@@ -10,13 +10,13 @@
 //   scat   tonics lying on the map per 1000 floor tiles (at least 2), gap tiles apart, none within start tiles of the way in
 const TIRE={walk:.007,area:{forest:1,abbey:1.3,bog:1.6},cast:.12,swing:.06,hit:1,block:[.4,4,8],held:1.5,gas:1,mask:.5,wade:{bog:.15,moat:.4,abbey:.05,stream:1.2},boots:.25,
   slow:.35,tonic:25,told:40,kits:3,scat:.8,gap:24,start:16};
-function tireOn(){return typeof cndOn==='function'&&(cndOn()||TWM)&&!STUDIO}
+function tireOn(){return survOn()}
 /* any: from a creature's own attack, which tires him in the monster arena too, where nothing else does */
 function tireAdd(n,any){if(n>0&&(tireOn()||any&&ARENA())&&state==='play'&&!P.smoke&&!(deathT>0))P.tired=Math.min(100,(P.tired||0)+n)}
 /* his pace, as a share of a rested man's (updFloor) */
 function tirePace(){return(P.slowT>0?SPIT.pace:1)*((tireOn()||ARENA())&&!mountRider()?1-TIRE.slow*(P.tired||0)/100:1)}
 // where he is: which map's ground, and what he's wading
-function tireArea(){return CRM||INM?'abbey':CGM||TWM?'bog':'forest'}
+function tireArea(){return CGM||TWM?'bog':CYM?'forest':'abbey'}
 function tireWade(){if(P.fly||P.drop||P.z>.3)return null;const k=Math.floor(P.x)+Math.floor(P.y)*W;
   if(CRY&&CRY.d&&CRY.d[k])return'abbey';if(CRM||INM)return null;/* the abbey's water, inside or spilled out round its front */
   const G=typeof gard!=='undefined'&&gard;if(G&&G.strmId&&G.strmId[k]&&G.wet&&G.wet[k])return strmOnStone(P.x,P.y)?null:'stream';/* dry on a stepping stone *//* a poison stream (streams.js) */if(!G||!G.crag||!G.wet||!G.wet[k])return null;if(G.bw&&bogOnBoard(P.x,P.y))return null;

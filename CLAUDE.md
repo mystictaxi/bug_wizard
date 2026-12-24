@@ -14,7 +14,8 @@ Read this only. Details, history and the long checklists are in `docs/rules-deta
 - One light on every map (`flameInk`, `TORCH_POOL`): light brightens a surface in proportion and never lays colour on it. The arena is the reference: floor by him teal, then purple, then the dark. Black (mortar, outlines, joints, holes) stays black beside any fire. A room set to Well lit (the editor's room panel; `"light":"lit"` on a region) has no dark ring or shadows (`src/render/room-light.js`). No per-map strengths, tints or exemptions; never `'lighter'` on a surface, only on the flames themselves.
 - Even widths, so everything can be centred: every wall piece, fireplace and piece of decor or furniture is an even number of tiles across (a single one-tile thing, such as a wall torch, chair or barrel, goes in a mirrored pair), and so is every room. The editor makes new rooms even and Check names odd ones.
 - Talking is face to face: the talk prompt and Action work only while he faces the character (`talkFacing` in `src/player/act.js`); every new talker uses it.
-- Dialogue pauses play only: every ambient effect (wind, leaves, mist, dust, rain, embers, music and outdoor sound) keeps running. `talkTick` in `src/core/update.js`; a new ambient effect goes there.
+- Dialogue and cutscenes pause play only: every ambient effect (wind, leaves, mist, dust, rain, embers, music and outdoor sound) keeps running. `ambTick` in `src/core/update.js`; a new ambient effect goes there.
+- One system on every map, and the forest's way wins where maps differ: survival rules (`survOn`), mist (`src/fx/forest-mist.js`), torches lit or cold door by door (`tor`), stray bugs outdoors only.
 - World art sits on the tile grid (16 px tiles, 8-way runs, rounded organic edges).
 - NES palette, nothing white, nothing glows except real flames, ember moths, the magic candle, glow fungi and the cyclops's eye beam.
 - No screenshots, GIFs, previews or bot runs unless Gage asks.

@@ -4,12 +4,12 @@
 // lengths of wax, and it burns down one each time), then it's spent. Action beside it, or confirm on it in the panel, takes it back up, notches
 // and all, so it can be moved on. Dying with none down takes him back to where the map began (the area's title card spot, once those exist).
 // Gear stays, boosts go; the common enemies and the boosts lying in the map come back as they were (death-reset.js). Its flame is a real one: it lights the floor round it.
-// Runs on the maps with no camp to wake at: the monastery, the bog and the forest (cndOn). He starts each with three candles (Urnala, who makes
+// Runs on every map that's played (survOn, src/combat/mana.js). He starts each with three candles (Urnala, who makes
 // them, isn't in any map yet). Nothing lies out in the maps.
 //   max candles carried   notch respawns a candle   foeR no enemy this close (tiles) to set one down   reach Action takes one up from this close
 const CND={max:1,notch:3,foeR:7,reach:1.2};
 let CNDL=[];/* the candle that's down (one at most): {x,y,n notches left,t set down,ph} */let CNDHOME=null;
-function cndOn(){return(CRM||INM||FOM&&!RDM)&&!STUDIO}
+function cndOn(){return survOn()}
 function cndReset(){CNDL=[];CNDHOME=null;RS=null;P.candles=cndOn()?Array(CND.max).fill(CND.notch):[]}
 // safe ground: open floor, dry or on the boards, no web, no floor hazard, no stairs, no mud
 function cndGround(x,y){const tx=Math.floor(x),ty=Math.floor(y),k=tx+ty*W;if(k<0||k>=N||solid[k]||furn&&furn[k])return false;

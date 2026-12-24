@@ -152,12 +152,12 @@ function drawDfbMark(e){const u=Math.max(1,Math.round(TS/16)),T=e.onT,lf=T&&towe
 /* the first sight of it: the camera glides out over the mud to the tower top, where it sits on the statue; it rears up off it with its wings
    beating and screams (lit by lightning, a double flash on the scream), settles, and the camera glides back to you */
 let dfCine=null,dfSeen=0;const DFC={pan:1.3,hold:2.6,back:1};
-function dfCineTick(dt){updMusic(dt);const C=dfCine,e=C.e,T=e.onT,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<DFC.pan?es(C.t/DFC.pan):C.t<DFC.pan+DFC.hold?1:1-es((C.t-DFC.pan-DFC.hold)/DFC.back),h=C.t-DFC.pan;
+function dfCineTick(dt){const C=dfCine,e=C.e,T=e.onT,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<DFC.pan?es(C.t/DFC.pan):C.t<DFC.pan+DFC.hold?1:1-es((C.t-DFC.pan-DFC.hold)/DFC.back),h=C.t-DFC.pan;
   if(C.z0==null)C.z0=e.z;const[cx,cy]=towerC(T),ty=cy-towerTop(T)-3.2/* the tower top, the statue and it all in frame */;camX=C.x0+(cx-C.x0)*f;camY=C.y0+(ty-C.y0)*f;e.flash-=dt;
   /* it rears off the statue, wings going, and drops back onto it */const up=h>.5&&h<2.1;e.st=up?'rear':'statue';e.z=C.z0+(up?Math.sin(Math.min(1,(h-.5)/.3)*Math.PI/2)*34:0);if(up)dfbFace(e,dt,2);
   if(h>.5&&!C.w){C.w=1;sfx('whoosh')}if(h>.9&&!C.r){C.r=1;sfx('roar');sfx('hgroan');shake=Math.max(shake,.7)}if(h>2.1&&!C.d){C.d=1;sfx('thud');shake=Math.max(shake,.3)}
   {const fl=a=>a>=0&&a<.08||a>=.16&&a<.3,on=fl(h+.2)||fl(h-.9)||fl(h-1.6);if(on!==!!C.lit){C.lit=on;setUnlit(on)}if(h>=.9&&!C.th){C.th=1;sfx('thunder')}}
-  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);shake=Math.max(0,shake-dt*.5);
+  shake=Math.max(0,shake-dt*.5);
   if(C.t>=DFC.pan+DFC.hold+DFC.back){if(C.lit)setUnlit(0);camX=C.x0;camY=C.y0;dfCine=null;e.st='statue';e.z=C.z0;e.k=0;e.cd=1.5}}
 /* on the wing (or up on its tower while you're down below) it is above you: drawn again over him once he's drawn, where it overlaps him */
 function dfbFront(){if(!dfbs.length)return;for(const e of dfbs){const T=e.onT;if(e.st==='dead')continue;

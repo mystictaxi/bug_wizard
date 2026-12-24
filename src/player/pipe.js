@@ -16,7 +16,7 @@ function restNear(x,y){let b=null,bd=PIPE.near;const at=(x0,y0,w,d,up)=>{const q
   if(G)for(const R of G.rocks)if(R.seat)at(R.x,R.y,R.w,R.d,PIPE.up[R.stump?'stump':'rock']);
   const cx=Math.floor(x),cy=Math.floor(y);for(let j=cy-1;j<=cy+1;j++)for(let i=cx-1;i<=cx+1;i++){const k=i+j*W;if(i<0||j<0||i>=W||j>=H||furn[k]!==FT.CHAIR||!(fdir[k]>0&&fdir[k]<4)||fburn[k]>0||chairMv.has(k))continue;at(i,j,1,1,PIPE.up.chair)}
   return b}
-const pipeHeld=()=>P.fly||P.grabbed||P.gheld||P.eaten||P.cocoon||P.drop||P.snare||P.webbed>0;
+const pipeHeld=()=>P.fly||P.grabbed||P.gheld||P.eaten||P.drop||P.snare||P.webbed>0;
 function pipeCan(){return state==='play'&&!STUDIO&&!P.smoke&&!(introT>0||deathT>0||P.lad||P.plank||P.glue||pipeHeld()||mountRider())&&!!restNear(P.x,P.y)}
 function pipeTry(){const R=pipeCan()&&restNear(P.x,P.y);if(!R)return false;P.smoke={t:0,n:-1,x:R.x,y:R.y,up:R.up,x0:P.x,y0:P.y,go:0};P.x=R.x;P.y=R.y;P.vx=P.vy=0;P.d8=2;P.face=0;P.aim=Math.PI/2;sfx('pipe');return true}
 /* up again, back where he stood */

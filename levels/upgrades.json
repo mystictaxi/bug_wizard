@@ -17,7 +17,7 @@
     {"id": "loft", "name": "Loft", "kind": "room", "grade": "chamber", "role": "quiet", "wing": "center", "rot": 1, "rects": [[48, 6, 12, 11]]}
   ],
   "ground": [],
-  "doors": [[7, 7, 2, 1, "wood", null, {"flat": 1, "low": 1}], [12, 7, 3, 1, "wood"], [31, 7, 3, 1, "locked", null, {"low": 1}], [37, 7, 2, 1, "iron"]],
+  "doors": [[7, 7, 2, 1, "wood", null, {"flat": 1, "low": 1, "tor": "lit"}], [12, 7, 3, 1, "wood", null, {"tor": "lit"}], [31, 7, 3, 1, "locked", null, {"low": 1, "tor": "lit"}], [37, 7, 2, 1, "iron", null, {"tor": "lit"}]],
   "crumble": [{"at": [23, 7], "w": 2, "kind": "wall"}, {"at": [11, 16], "w": 2, "h": 1, "kind": "heap"}],
   "ladders": [{"at": [19, 8], "to": [53, 11]}],
   "stairs": [],

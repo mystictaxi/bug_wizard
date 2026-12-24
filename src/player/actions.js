@@ -86,7 +86,7 @@ function swordBlow(A,SR,arc,D){jets.length=0;FJ.on=0;const inArc=(x,y,rad)=>Math
     if(i===0&&(!BC(c)||sg.flesh))hurtCent(c,D*1.2,sg);else if(sg.flesh){hurtCent(c,D*.9,sg);recoil(c)}else if(BC(c)){sfx('clang')}else{sg.armor--;burst(sg.x,sg.y,8,'#8a6a50',4);if(sg.armor<=0){sg.flesh=true;burst(sg.x,sg.y,14,'#e07a8a',5);txt(sg.x,sg.y-.7,'ARMOR OFF','#ffcf5a',16)}}});
   if(hit){sfx('clang');shake=Math.max(shake,.12);hitstop=Math.max(hitstop,.04);burst(P.x+Math.cos(A)*1,P.y+Math.sin(A)*1,10,'#fff6d8',5)}return hit}
 /* Tab (or the phone's Sword/Flame button): one weapon in hand at a time; the flamethrower hangs on his back with its torch lit while the sword is out */
-function swapWeapon(){if(state!=='play'||CANDLE()||P.cocoon)return;if(BOTH()){P.swReq=.25;return}/* both in hand: the button swings by hand */P.weapon=P.weapon==='sword'?'flame':'sword';jets.length=0;FJ.on=0;P.swordT=0;P.swordCd=Math.max(P.swordCd,.15);sfx(P.weapon==='sword'?'slash':'whoosh');updBtns()}
+function swapWeapon(){if(state!=='play'||CANDLE())return;if(BOTH()){P.swReq=.25;return}/* both in hand: the button swings by hand */P.weapon=P.weapon==='sword'?'flame':'sword';jets.length=0;FJ.on=0;P.swordT=0;P.swordCd=Math.max(P.swordCd,.15);sfx(P.weapon==='sword'?'slash':'whoosh');updBtns()}
 function grantWhip(){sfx('up');const first=!whipUnlocked;if(first){whipUnlocked=true;try{localStorage.setItem('wx_whip','1')}catch(e){}}
   P.whip=Math.min(10,P.whip+1);showBanner(first?'BOSS WEAPON: SEGMENT WHIP':'WHIP GROWS',`${P.whip+3} segments · reach ${whipR().toFixed(1)}`,'#ff8a6a');txt(P.x,P.y-1.6,first?'BOSS WEAPON UNLOCKED':P.whip>1?'WHIP GROWS':'SEGMENT WHIP','#ffcf5a',first?22:20);txt(P.x,P.y-.9,`segment whip · ${P.whip+3} segments`,'#ff8a6a',16);hitstop=.12;shake=.3}
 

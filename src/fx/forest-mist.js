@@ -1,4 +1,4 @@
-// soft mist (the forest's; any map can take it: fmOn): each bank is a patch where slow noise layers, drifting different ways, make the mist
+// soft mist (the forest's, on every outdoor map): each bank is a patch where slow noise layers, drifting different ways, make the mist
 // thicken and thin where it lies (it never slides across as a shape); the thickness is cut into three faint see-through steps, no outline,
 // no dither. Poisoned banks (a hollow, a pond, the stream) are a sickly yellow-green. The shape goes into a mask; the palette
 // pass (crt-shader.js, mist()) lays each step over whatever its own light step is there, so the art shows through, crisp. Anything drawn
@@ -8,16 +8,15 @@ const FMIST={px:8/* tilted: the mist is worked out in blocks this many to a tile
   spread:1.05/* half-width of a bank's patch, x its width */,deep:.75/* how far north it reaches, x its depth */,many:1.7/* banks for each slot of the wood's grid (more than one: some slots get two) */,long:.6/* the noise drawn out east-west: long low banks */,thick:1.2/* poisoned banks: thicker */,lv:[.3,.45,.6]/* thickness for each faint step */,
   layers:[[.55,.9,.25,.6,811],[1.3,-.6,.5,.3,812],[2.6,.3,-.8,.15,813]]/* noise layers: scale (per tile), drift x, y, weight, seed */,
   fall:{calm:[[90,128,235,30],[90,128,235,50],[90,128,235,70]],pz:[[120,140,60,34],[120,140,60,56],[120,140,60,78]]}/* the plain looks: rgba per step */};
-function fmOn(G){return NESA&&G.forest&&!G.crag&&!G.road}
-/* the forest's banks: spread evenly over the whole wood (a 6-wide grid of slots), deeper and wider in its hollows; their own random
+/* the forest's banks: spread evenly over the whole wood (a grid of slots), deeper and wider in its hollows; their own random
    stream, so turning them on or off never moves anything else in the wood. Then the poisoned ones are marked (gMistPoison) */
-function msForest(G){const MI=G.pm&&G.pm.mist||{};if(MI.on===0){G.mist=G.mist||[];return}/* a painted map's own setting (the editor's Map settings): mist off, or thicker or thinner */const AM=MI.amt==null?1:MI.amt;const[rx,ry,rw,rh]=G.rect,MR=Math.round(6*G.fs),mq=Math.round(6*MR*FMIST.many*Math.min(1.4,AM)),mr=gRng(G.trees.slice(0,6).reduce((a,T)=>a*31+T.x*7+T.y,4111)>>>0);G.mist=G.mist||[];
-  for(let q=0,tr=0;q<mq&&tr<mq*20;tr++){const fs=tr%(6*MR),x=rx+((fs%6)+mr())*rw/6,y=ry+3+((fs/6|0)+mr())*(rh-5)/MR,mk=Math.floor(x)+Math.floor(y)*W;if(solid[mk]||lvl[mk]||stair[mk]||G.mclr&&G.mclr[mk])continue;
+function msForest(G){const MI=G.pm&&G.pm.mist||{};if(MI.on===0){G.mist=G.mist||[];return}/* a painted map's own setting (the editor's Map settings): mist off, or thicker or thinner */const AM=MI.amt==null?1:MI.amt;const[rx,ry,rw,rh]=G.rect,MC=Math.max(1,Math.round(rw/12)),MR=Math.max(1,Math.round(rh*6/64))/* a slot about every 12 by 11 tiles, whatever the map's size */,mq=Math.round(MC*MR*FMIST.many*Math.min(1.4,AM)),mr=gRng(G.trees.slice(0,6).reduce((a,T)=>a*31+T.x*7+T.y,4111)>>>0);G.mist=G.mist||[];
+  for(let q=0,tr=0;q<mq&&tr<mq*20;tr++){const fs=tr%(MC*MR),x=rx+((fs%MC)+mr())*rw/MC,y=ry+3+((fs/MC|0)+mr())*(rh-5)/MR,mk=Math.floor(x)+Math.floor(y)*W;if(solid[mk]||lvl[mk]||stair[mk]||G.mclr&&G.mclr[mk])continue;
     const bk=gHgt(x,y)<-.45&&mr()<.6,w=bk?6+mr()*3.5:3.5+mr()*4;if(x-w*FMIST.spread<rx+4||x+w*FMIST.spread>rx+rw-4)continue;/* kept clear of the wood's edge, or it's cut off in a straight line there */G.mist.push({x,y,pz:bk?1:0,w,d:bk?2.6+mr()*1.6:1.6+mr()*1.8,ph:mr()*9,a:(bk?1.25+mr()*.5:.5+mr()*.45)*Math.max(.4,Math.min(1.6,AM)),sd:mr()<.5?1:-1});q++}
   gMistPoison(G)}
 /* which banks lie on poisoned ground, and a few more on the water itself (ponds, the stream); set up once with the map */
 function gMistPoison(G){const wetAt=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);return i>=0&&j>=0&&i<W&&j<H&&G.wet&&G.wet[i+j*W]};
-  for(const M of G.mist){if(M.pz||M.dr)continue;for(let b=-FMIST.wet;b<=FMIST.wet&&!M.pz;b++)for(let a=-Math.ceil(M.w*.5)-FMIST.wet;a<=Math.ceil(M.w*.5)+FMIST.wet;a++)if(wetAt(M.x+a,M.y+b)){M.pz=1;break}}
+  for(const M of G.mist){if(M.pz)continue;for(let b=-FMIST.wet;b<=FMIST.wet&&!M.pz;b++)for(let a=-Math.ceil(M.w*.5)-FMIST.wet;a<=Math.ceil(M.w*.5)+FMIST.wet;a++)if(wetAt(M.x+a,M.y+b)){M.pz=1;break}}
   if(!G.wet)return;const mr=gRng(7717+G.mist.length*13),[rx,ry,rw,rh]=G.rect;let n=0;
   for(let y=ry+3;y<ry+rh-3;y+=5)for(let x=rx+2;x<rx+rw-2;x+=6){if(n>=40)return;const k=x+y*W;if(!G.wet[k]||solid[k])continue;if(G.mist.some(M=>M.pz&&Math.hypot(M.x-x,M.y-y)<6))continue;
     G.mist.push({x:x+.5,y:y+.5,w:3.5+mr()*3,d:1.6+mr()*1.2,ph:mr()*9,a:.9+mr()*.5,sd:mr()<.5?1:-1,pz:1});n++}}
@@ -62,9 +61,9 @@ function msBank(G,M){if(TILT.k>0&&RETRO.nes&&fmGL())return;/* tilted, the graphi
    trunks, grass, bugs and him stand in it, and the eye looking through more sheets sees it thicker: the sheets mark the keep mask with the
    mist code, the count of sheets in its blue. Nothing is worked out on the main thread per frame but which banks are in the torch's reach */
 function fmGL(){return typeof TGL!=='undefined'&&TGL.gl&&!TGL.bad&&TGL.on}
-function fmTiltOn(){return typeof gard!=='undefined'&&gard&&fmOn(gard)&&FOREST_MIST&&gard.mist&&gard.mist.length&&RETRO.nes}
+function fmTiltOn(){return typeof gard!=='undefined'&&gard&&gard.mist&&gard.mist.length&&RETRO.nes}
 function fmGeo(G){const key=G.mist.length+'|'+JSON.stringify(FMIST.sl)+'|'+W+'|'+FMIST.edge+'|'+FMIST.edgeR;if(G._fmg&&G._fmg.key===key)return G._fmg;const out=[],rng=[],S=FMIST.sl,L=LDG;
-  for(const M of G.mist){if(M.dr)continue;const hw=M.w*FMIST.spread,up=M.d*FMIST.deep,dn=10/16,on=msGround(M),fk=Math.floor(M.x)+Math.floor(M.y)*W,e=L?L.E[fk]:0,s0=out.length/10;
+  for(const M of G.mist){const hw=M.w*FMIST.spread,up=M.d*FMIST.deep,dn=10/16,on=msGround(M),fk=Math.floor(M.x)+Math.floor(M.y)*W,e=L?L.E[fk]:0,s0=out.length/10;
     for(let gy=Math.floor(M.y-up);gy<=Math.floor(M.y+dn);gy++)for(let cx=Math.floor(M.x-hw);cx<=Math.floor(M.x+hw);cx++){
       const nx=Math.max(cx,Math.min(cx+1,M.x)),ny=Math.max(gy,Math.min(gy+1,M.y)),ex=(nx-M.x)/hw,ay=ny-M.y,ey=ay<0?ay/up:ay/dn;if(1-ex*ex-ey*ey<=0)continue;/* wholly outside the oval */
       if(!on(cx+.5,gy+.5)||!gInMap(cx+.5,M.y))continue;

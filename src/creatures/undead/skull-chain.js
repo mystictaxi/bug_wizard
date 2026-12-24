@@ -198,12 +198,12 @@ function skullFling(dirs,Lmax,dmg){const room=(x,y)=>{const l=Math.hypot(x,y)||1
 function skullBrood(){return mites.filter(m=>m.brood&&!m.dead)}
 /* you walk into its room: the game holds, the camera goes down to it, it rears open and roars, then back to you and the fight is on */
 let skCine=null;const SKC={pan:.9,hold:1.9,back:.8};
-function skCineTick(dt){updMusic(dt);const C=skCine,e=C.e,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<SKC.pan?es(C.t/SKC.pan):C.t<SKC.pan+SKC.hold?1:1-es((C.t-SKC.pan-SKC.hold)/SKC.back);
+function skCineTick(dt){const C=skCine,e=C.e,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<SKC.pan?es(C.t/SKC.pan):C.t<SKC.pan+SKC.hold?1:1-es((C.t-SKC.pan-SKC.hold)/SKC.back);
   camX=C.x0+(e.x-C.x0)*f;camY=C.y0+(e.y-2.2-C.y0)*f;const h=C.t-SKC.pan;
   /* it keeps facing the way it lay until the camera is back with you; only then does it turn */
   if(h>=0&&!C.r){C.r=1;sfx('roar');sfx('hwake');shake=Math.max(shake,.8)}
   e.lift=h<0?0:h<.25?Math.round(h/.25*14):h<SKC.hold-.3?14-(Math.floor(t*18)&1):Math.max(0,Math.round((SKC.hold-h)/.3*14));e.sw=Math.floor(t*6)&1;
-  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);shake=Math.max(0,shake-dt*.5);
+  shake=Math.max(0,shake-dt*.5);
   if(C.t>=SKC.pan+SKC.hold+SKC.back){camX=C.x0;camY=C.y0;skCine=null;e.seen=1;e.cd=.4;e.lift=0;e.first=1/* its first move: a charge */}}
 /* it lies still in the passages until your torch finds it */
 function skullWakes(e,d){return d<7.5&&sightClr(e.x,e.y,P.x,P.y)/* close enough that your torch lights it */}

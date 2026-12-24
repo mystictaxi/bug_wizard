@@ -5,7 +5,7 @@ const BENCH_N=[0,50,100,200,300,400,550,700],BENCH_S=4,BENCH_KS=['mite','mite','
 function benchStart(dev){window.EXPLOREFORCE=0;window.BOSSFORCE=0;window.BOTWATCH=false;window.SWARMFORCE=0;window.CARTFORCE=0;window.CYFORCE=0;window.L1FORCE=1;MODE='flame';start();
   BENCH={dev,t0:0,st:0,ft:[],lv:[],R:[],nn:nests.find(q=>!q.bossOnly&&!q.isQueen)}}
 /* speed test: where each frame's time goes (ms a frame, measured on the player's own machine; the slow parts there may not be slow here) */
-const BPROF_FN=['update','draw','retroFx','drawWalls','drawLights','gDrawMist','imDrawRow','mistDither','drawGardenRow','gDrawGrass','nesSprite','nesCrit','rimLight','drawSupport','drawFurn','nesTall','drawPlayerLit','updateNests','updateFloor','drawWebs','pubDraw'];let BP={};
+const BPROF_FN=['update','draw','retroFx','drawWalls','drawLights','gDrawMist','drawGardenRow','gDrawGrass','nesSprite','nesCrit','rimLight','drawSupport','drawFurn','nesTall','drawPlayerLit','updateNests','updateFloor','drawWebs','pubDraw'];let BP={};
 function benchProf(){if(benchProf.on)return;benchProf.on=1;for(const n of BPROF_FN){let f;try{f=eval(n)}catch(e){continue}if(typeof f!=='function')continue;const w=function(...a){const t0=performance.now();try{return f.apply(this,a)}finally{const d=performance.now()-t0;BP[n]=(BP[n]||0)+d;}};try{eval(n+'=w')}catch(e){}}}
 /* the speed-test card shows the per-part timings itself (one screenshot holds everything) */
 function benchProfTable(B,R){const P0=B&&B.prof&&B.prof[0],P3=B&&B.prof&&B.prof[3];if(!P0||!P0._n)return'';const v=(p,k)=>p&&p._n&&p[k]!=null?(p[k]/p._n).toFixed(1):'',ks=Object.keys(P0).filter(k=>k!=='_n'&&k!=='frame'&&((P0[k]/P0._n)>=.3||(P3&&P3._n&&P3[k]/P3._n>=.3))).sort((a,b)=>((P3&&P3[b])||P0[b])-((P3&&P3[a])||P0[a])).slice(0,12);

@@ -70,7 +70,7 @@ function wizPlayerCol(moving){const fire=P.pose==='fire'||jets.length>0||FJ.on>0
   if(fire&&(!sw||BOTH())){if(P._wzF==null)P._wzF=t;return moving?'cwalk'+f8/* walking while he casts: the legs keep going */:t-P._wzF<.12?'cast0':'cast1'}P._wzF=null;return moving?(sw?'swalk':'walk')+f8:sw?'sword':'idle'}
 /* the exterminator's sword, as he swings it: drawPlayer is run onto a scrap canvas for its blade (P._swd) and the lean of the swing */
 function wizSword(){const sv=ctx,sc=wizSword.c||(wizSword.c=document.createElement('canvas').getContext('2d'));ctx=sc;try{drawPlayerK()}finally{ctx=sv}return P._swd}
-function wizPlayer(){if(window.NOPW||draw.eyeIn||P.cocoon||P.eaten||(PUBM&&PUB&&PUB.hideP))return;
+function wizPlayer(){if(window.NOPW||draw.eyeIn||P.eaten||(PUBM&&PUB&&PUB.hideP))return;
   const pipe=pipeOn()/* sitting with his pipe (player/pipe.js): facing us, sword and shield put by */,sw=!pipe&&SWD()&&!WZ_NOSWORD()?wizSword():null,moving=Math.hypot(P.vx,P.vy)>.6&&!P.glue&&!(P.webbed>0)&&!P.snare;plFacing(moving,jets.length>0||P.swordT>0||guardUp());
   if(pipe)P.d8=2;const d8=P.d8??2,col=pipe?pipeCol():wizPlayerCol(moving),u=Math.max(1,Math.round(TS/16)),lift=l1Lift(P.x,P.y)*TS,red=P.hurtT>t&&Math.floor(t*20)%2,hop=P.hop>0?Math.round(Math.sin(P.hop/(P.hopT||.3)*Math.PI)*5):0/* the exterminator's hop (stepping stones, ledges): up to 5 art px */;
   let lx=0,ly=0;if(sw&&P.swordT>0){/* the exterminator's lean through a swing: back into the wind-up, down and into the cut */const K=swingPose(1-P.swordT/(P.swDur||SW_DUR)),F=P.face??0,SL=(K.cut>.9?1:K.cut>0?2:K.raise>=1?-1:0)*(F>=2?1.5:1);lx=Math.round(Math.cos(P.swA)*SL);ly=(F<2?Math.round(Math.sin(P.swA)*SL*.5):0)+(K.cut>0?1:K.raise>=1?-1:0)}

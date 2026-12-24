@@ -1,5 +1,5 @@
-// ---- cocoon rooms: one per wing (the wing's quiet room), where a swarm death wakes you. There from the start: rot over the floor,
-// silk along the walls, and a row of the castle's dead wrapped against the north wall (the web victims' art), with a gap where you'll lie.
+// ---- cocoon rooms: one per wing (the wing's quiet room). There from the start: rot over the floor,
+// silk along the walls, and a row of the castle's dead wrapped against the north wall (the web victims' art).
 const COC_ROOM={kitchen:'scullery',household:'laundry',guard:'post',chapel:'sacr'};let COCR=null;
 /* bombs to find: a bundle of two lies in about half the rooms away from the nests and the cart, so you can stock up between fights (no mana to find: the flame never runs dry) */
 const BOMB_ROOM=.5,BOMB_MAX=10;
@@ -32,7 +32,7 @@ function cocoonRooms(){COCR={};for(const w in COC_ROOM){const r=L1R.find(q=>q.id
     ok=(x,y)=>r.has(x,y)&&!isSolid(x,y)&&!furn[x+y*W]&&!(lvl&&lvl[x+y*W])&&!nearDoor(x,y)&&!hearths.some(h=>Math.abs(h.x-x-.5)<2.5&&Math.abs(h.y-y-.5)<2.5);
   for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){if(!r.has(x,y)||isSolid(x,y))continue;const k=x+y*W,e=Math.min(x-rx,rx+rw-1-x,y-ry,ry+rh-1-y);mold[k]=Math.max(mold[k],Math.min(.85,.62-e*.07+hs(x,y)*.15));spore[k]=Math.max(spore[k],.05)}
   // the dead: a heap in the north corner away from the doors, a smaller heap by the far side wall, and a ragged line of them standing against the rest of
-  // the north wall, propped and leaning; you wake wrapped in that line, one of them
+  // the north wall, propped and leaning
   const row=[];for(let x=rx;x<rx+rw;x++){const y=ry;if(ok(x,y)&&solid[x+(y-1)*W]===1)row.push(x)}const inRow=x=>row.includes(x),
     ends=[rx+2,rx+rw-3].filter(c=>[-2,-1,0,1,2].every(a=>inRow(c+a))),px0=ends.length?ends[ends.length>1&&hs(rx,ry)<.5?1:0]:null,fl=px0!=null&&px0>=rx+rw/2?-1:1,
     J=(q,s2)=>Math.round((hs(rx+q,ry+s2)-.5)*3),silk=(x,y,a)=>{if(!r.has(x,y)||isSolid(x,y))return;const k=x+y*W;webT[k]=Math.max(webT[k],a)},
@@ -44,7 +44,7 @@ function cocoonRooms(){COCR={};for(const w in COC_ROOM){const r=L1R.find(q=>q.id
   const upr=ups.map((x,q)=>{silk(x,ry,.9);silk(x,ry+1,.4);return{x:x+.5+(hs(x,ry+5)-.5)*.5,y:ry+1-hs(x,ry+8)*.2,f:hs(x,ry+6)<.5?-1:1,l:(hs(x,ry+7)-.5)*.34}});
   {const sx=fl>0?rx+rw-3:rx+2,sy=ry+Math.max(3,Math.round(rh*.6));if([-1,0,1].every(a=>ok(sx+a,sy))){piles.push({x:sx+.5,y:sy,items:mk(COC_HEAP2,2).map(e=>[-e[0],e[1],e[2],e[3],-e[4],-e[5]])});for(let a=-2;a<=2;a++)silk(sx+a,sy,Math.min(1,1-Math.abs(a)*.2))}}
   for(const pl of piles)bones=bones.filter(b=>!(Math.abs(b.x-pl.x)<2.8&&b.y>pl.y-.2&&b.y<pl.y+2.4));// nothing else lies where a heap is (it would show through it)
-  COCR[w]={id:r.id,wake:[wx+.5,ry+.8],n:upr.length+piles.reduce((n,p)=>n+p.items.length,0),piles,ups:upr};silk(wx,ry,.6);
+  COCR[w]={id:r.id,at:[wx+.5,ry+.8],n:upr.length+piles.reduce((n,p)=>n+p.items.length,0),piles,ups:upr};silk(wx,ry,.6);
   // silk in the corners and down the side walls
   for(const[cx,cy]of[[rx,ry],[rx+rw-1,ry],[rx,ry+rh-1],[rx+rw-1,ry+rh-1]])for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=cx+a,y=cy+b,d=Math.hypot(a,b);if(d>2.3||!r.has(x,y)||isSolid(x,y)||nearDoor(x,y))continue;const k=x+y*W;webT[k]=Math.max(webT[k],Math.min(1,1.1-d/2.3))}}}
 function placeWebVictims(){WEB.str=null;WEB.had=null;webWall=new Uint8Array(N);WEB.walls=[];

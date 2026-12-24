@@ -63,7 +63,7 @@
   ],
   "ground": [],
   "doors": [
-    [79, 119, 7, 1, "barricade"],
+    [79, 119, 7, 1, "barricade", null, {"tor": "lit"}],
     [79, 141, 7, 1, "front"],
     [56, 128, 4, 0, "open"],
     [43, 128, 4, 0, "open"],

@@ -12,7 +12,7 @@ function pushWebWall(o,r){if(!webWall)return;const tx=Math.floor(o.x),ty=Math.fl
 const WEB_STICK=.2,SNARE_R=.33;
 function webHeld(x,y,r=SNARE_R){const o=[];if(!webT)return o;for(let j=Math.floor(y-r);j<=Math.floor(y+r);j++)for(let i=Math.floor(x-r);i<=Math.floor(x+r);i++){if(i<0||j<0||i>=W||j>=H)continue;const k=i+j*W;if(webT[k]<=WEB_STICK||webB[k]>0||solid[k])continue;if(Math.hypot(x-clamp(x,i,i+1),y-clamp(y,j,j+1))<r)o.push(k)}return o}
 function snareTick(dt,il,firing){// call after he moves: catch, hold, free
-  if(state!=='play'||P.cocoon||P.fly||P.grabbed){P.snare=0;return}
+  if(state!=='play'||P.fly||P.grabbed){P.snare=0;return}
   const h=webHeld(P.x,P.y);
   if(!P.snare){if(h.length){P.snare=1;P.snT=0;P.vx=P.vy=0;txt(P.x,P.y-1,'STUCK IN THE WEB','#efe6d8',18);sfx('stuck');burst(P.x,P.y,10,'#efe6d8',2)}return}
   if(!h.length){P.snare=0;txt(P.x,P.y-1,'free!','#f1eadf',14);sfx('free');return}

@@ -26,15 +26,14 @@ function bfCine(dt){// the game holds: the camera drifts to the centre, the cent
   const PAN=.9,RISE=3,BACK=.9;let f;if(C.t<PAN)f=ease(C.t/PAN);else if(C.t<PAN+RISE)f=1;else f=1-ease((C.t-PAN-RISE)/BACK);camX=pcx+(ncx-pcx)*f;camY=pcy+(ncy-pcy)*f;
   if(c&&C.t>=PAN*.7&&C.t<PAN+RISE){const r=C.t-PAN*.7;if(c.segs.some(q=>q.hidden)){steerCent(c,dt*.6,false);layoutCent(c)}c.rear=r<1.1?ease(r/1.1):r<RISE-.8?1+Math.sin(r*4)*.05:Math.max(0,1-(r-(RISE-.8))/.35);
     if(r>RISE-.45&&!C.slam){C.slam=true;shake=1;hitstop=.15;sfx('boom');burst(c.segs[0].x,c.segs[0].y,40,'#5a4532',8)}if(Math.random()<dt*14)burst(n.fx+rnd(-1.5,1.5),n.fy+rnd(-1,1),2,'#5a4532',4);shake=Math.max(shake,.25);if(!C.roar&&r>.8){C.roar=true;sfx('roar');showBanner('THE CENTIPEDE','it rises out of the floor','#ff3a3a')}}
-  for(const p2 of parts){p2.x+=p2.vx*dt;p2.y+=p2.vy*dt;p2.life-=dt}parts=parts.filter(p2=>p2.life>0);for(const d of debris){d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=20*dt;if(d.z<0){d.z=0;d.vz*=-.35;d.vx*=.5;d.vy*=.5}d.life-=dt}debris=debris.filter(d=>d.life>0);
   if(banner){banner.life-=dt;if(banner.life<=0)banner=null}shake=Math.max(0,shake-dt*.6);
   if(C.t>=PAN+RISE+BACK){B.cine=null;if(c){c.rear=0;c.bm='chase'}for(let q=0;q<22;q++){const a=Math.random()*6.283,r=rnd(1.5,4);const x=n.fx+Math.cos(a)*r,y=n.fy+Math.sin(a)*r;if(isSolid(Math.floor(x),Math.floor(y)))continue;for(const m of bfMilli(x,y,n))m.esc=Math.random()<.6}}}
 let nestCine=null;const NC={pan:.8,hold:1.4,back:.8};
-function nestSpot(){/* a nest comes on screen for the first time: the game holds, the camera goes to it, NEST FOUND, back to you */if(nestCine||state!=='play'||P.cocoon||deathT>0||introT>0)return;const hx=VW/2/TS-1.5,hy=VH/2/TS-1.5;
+function nestSpot(){/* a nest comes on screen for the first time: the game holds, the camera goes to it, NEST FOUND, back to you */if(nestCine||state!=='play'||deathT>0||introT>0)return;const hx=VW/2/TS-1.5,hy=VH/2/TS-1.5;
   for(const n of nests){if(n.found||!NESTB(n)||n.state==='dead')continue;if(Math.abs(n.fx-camX)<hx&&Math.abs(n.fy-1-camY)<hy){n.found=1;nestCine={n,t:0,x0:camX,y0:camY};P.vx=P.vy=0;sfx('zone');return}}}
 function nestCineTick(dt){const C=nestCine,n=C.n,e=x=>x<0?0:x>1?1:x*x*(3-2*x),hudT=52/TS;C.t+=dt;const f=C.t<NC.pan?e(C.t/NC.pan):C.t<NC.pan+NC.hold?1:1-e((C.t-NC.pan-NC.hold)/NC.back);
   camX=C.x0+(n.fx-C.x0)*f;camY=C.y0+(n.fy-3.2-hudT-C.y0)*f;if(!C.b&&C.t>=NC.pan*.8){C.b=1;showBanner('NEST FOUND','','#ff5a4a');banner.life=NC.hold+.4}
-  scurSpawn(n,dt);for(const m of mites)if(!m.dead&&m.scur)scurTick(m,dt);mites=mites.filter(m=>!m.dead);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);if(banner){banner.life-=dt;if(banner.life<=0)banner=null}shake=Math.max(0,shake-dt*.6);
+  scurSpawn(n,dt);for(const m of mites)if(!m.dead&&m.scur)scurTick(m,dt);mites=mites.filter(m=>!m.dead);if(banner){banner.life-=dt;if(banner.life<=0)banner=null}shake=Math.max(0,shake-dt*.6);
   if(C.t>=NC.pan+NC.hold+NC.back){camX=C.x0;camY=C.y0;nestCine=null}}
 /* a sleeping nest is never still: millipedes pour out of its base, run a short loop on the floor and slip back in, until you wake it */
 function scurSpawn(n,dt){n.scT=(n.scT??rnd(.2,.6))-dt;if(n.scT>0)return;n.scT=rnd(.25,.7);if(mites.length>=MAXM-10||Math.hypot(P.x-n.fx,P.y-n.fy)>22)return;if(mites.filter(m=>!m.dead&&m.scN===n).length>=9)return;

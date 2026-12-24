@@ -128,22 +128,22 @@ function cryptStir(g,dt){g.k+=dt;const k=g.k;if(k<0)return;const dx=P.x-g.x,dy=P
   if(!g.gd){g.gd=1;ghoulRing(g)}
   if(g.yell&&!g.yd&&k>=.25){g.yd=1;sfx('gyell');shake=Math.max(shake,.2)}else if(!g.yell&&!g.yd&&k>=.2){g.yd=1;if(cryptChurchWake.n<5&&Math.random()<.25){cryptChurchWake.n++;sfx('groan')}}
   if(k>=g.go&&!chCine){g.st='walk';g.k=0;g.cd=rnd(0,.5);g.gr=rnd(1,3)}}
-function chCineTick(dt){updMusic(dt);const C=chCine,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<CHC.pan?es(C.t/CHC.pan):C.t<CHC.pan+CHC.hold?1:1-es((C.t-CHC.pan-CHC.hold)/CHC.back);
+function chCineTick(dt){const C=chCine,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<CHC.pan?es(C.t/CHC.pan):C.t<CHC.pan+CHC.hold?1:1-es((C.t-CHC.pan-CHC.hold)/CHC.back);
   camX=C.x0+(C.cx-C.x0)*f;camY=C.y0+(C.cy-C.y0)*f;const h=C.t-CHC.pan;
   if(h>=CHC.AT&&!C.w){C.w=1;cryptChurchWake(C.hs.filter(g=>g.st==='pray'))}
   for(const g of ghouls){g.flash-=dt;if(g.st==='stir')cryptStir(g,dt)}
-  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);shake=Math.max(0,shake-dt*.5);
+  shake=Math.max(0,shake-dt*.5);
   if(C.t>=CHC.pan+CHC.hold+CHC.back){camX=C.x0;camY=C.y0;chCine=null}}
 /* the bell's first ring: the game holds, the camera goes up the church to the false wall north of the choir, the bell tolls three times
    in all while the wall grinds up into the roof, then back down to you */
 let bwCine=null;const BWC={pan:1.2,back:1.2,TOLL:1.8/* s between tolls */};
 function cryptWallCine(sc,b){const x0=sc.ks.reduce((a,k)=>a+k%W,0)/sc.ks.length+.5,y0=Math.floor(sc.ks[0]/W);L1.toll={k:BWC.TOLL*3,T:0};L1.tense=1;bwCine={t:0,x0:camX,y0:camY,cx:x0,cy:y0+1.2,b,n:1,end:BELL.LAG+BELL.LIFT+.6};P.vx=P.vy=0}
-function bwCineTick(dt){updMusic(dt);const C=bwCine,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<BWC.pan?es(C.t/BWC.pan):C.t<C.end?1:1-es((C.t-C.end)/BWC.back);
+function bwCineTick(dt){const C=bwCine,es=x=>x<0?0:x>1?1:x*x*(3-2*x);C.t+=dt;const f=C.t<BWC.pan?es(C.t/BWC.pan):C.t<C.end?1:1-es((C.t-C.end)/BWC.back);
   camX=C.x0+(C.cx-C.x0)*f;camY=C.y0+(C.cy-C.y0)*f;
   /* while the camera is on the wall the scene is seen (and torchlit) from the choir floor in front of it, not from you out of sight in the tower */
   if(f>.97&&!C.eye){let ey=C.cy+1.8;while(ey<C.cy+6&&isSolid(Math.floor(C.cx),Math.floor(ey)))ey+=1;C.eye=[C.cx,ey]}else if(f<=.97)C.eye=null;
   if(C.t<C.end&&C.t>=C.n*BWC.TOLL){/* it tolls on all through the scene, and stops when the camera comes back to you */C.n++;C.b.sw=t;sfx('tollbell');shake=Math.max(shake,.2)}
-  cryptSecretTick(dt);for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.9;p.vy*=.9;p.life-=dt}parts=parts.filter(p=>p.life>0);shake=Math.max(0,shake-dt*.5);
+  cryptSecretTick(dt);shake=Math.max(0,shake-dt*.5);
   if(C.t>=C.end+BWC.back){camX=C.x0;camY=C.y0;bwCine=null}}
 function cineEye(){return typeof bwCine!=='undefined'&&bwCine&&bwCine.eye||null}
 /* after that the bell is still (it rings only through the scene), but the dead keep going to it for a while, and the music holds tense until you are in the maze */

@@ -10,7 +10,7 @@ const SHD={arc:.2/* cos of how far off his front a blow can come (about 78 degre
 /* the sword button (Tab, the pad's X, the phone's): is it down (the left mouse is mouse.l) */let swHeld=false;
 /* is the button of the hand it's in down */function guardHeld(){const h=SHDH();return h>=0&&!!(h||STUDIO?burnHeld:swHeld||mouse&&mouse.l)}
 /* is it held out */
-function guardUp(){return guardHeld()&&!(P.blkDn>t)&&!P.snare&&!P.smoke&&state==='play'&&!(P.swordT>0)&&!P.swPend&&!P.plank&&!P.lad&&!P.grabbed&&!P.gheld&&!P.fly&&!P.eaten&&!P.cocoon&&!P.drop&&!(P.webbed>0)&&!(introT>0)&&!mountRider()}
+function guardUp(){return guardHeld()&&!(P.blkDn>t)&&!P.snare&&!P.smoke&&state==='play'&&!(P.swordT>0)&&!P.swPend&&!P.plank&&!P.lad&&!P.grabbed&&!P.gheld&&!P.fly&&!P.eaten&&!P.drop&&!(P.webbed>0)&&!(introT>0)&&!mountRider()}
 /* how heavy a blow of d life from src is: 0 small, 1 a brute's, 2 a very big one's */
 function guardWeight(src,d){const r=src.giant?SHD.giant:(src.r||(bogFoes().includes(src)?bogFoeR(src):.3))*(src.big||1);return d>=3||r>=SHD.giant?2:d>=2||r>=SHD.brute?1:0}
 /* does the shield stop a blow of d life from src {x, y} (no d: a grab): up, and between him and it. Then it clangs and the attacker, if it's small, is pushed off */
