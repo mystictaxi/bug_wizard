@@ -2429,7 +2429,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'3914607a',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'041d9626',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -5777,7 +5777,7 @@ function updFloor(dt,ix,iy,il){const pi=fidx(P.x,P.y),sl=pi<0?0:Math.min(1,slick
    if(P.webbed>0||P.glue||P.snare){}else if(P.grabbed||P.gheld){P.vx=P.vy=0}else if(P.fly){bfFlyTick(dt)}else if(P.lad){}else if(P.stagger>0){P.stagger-=dt;P.vx*=1-dt*8;P.vy*=1-dt*8}
    else{P.vx+=(ix*maxSp-P.vx)*Math.min(1,grip*dt);P.vy+=(iy*maxSp-P.vy)*Math.min(1,grip*dt)}const cpx=P.x,cpy=P.y;P.x+=P.vx*dt;P.y+=P.vy*dt;mountKeepDry(cpx,cpy);
    {const ox=P.x-P.vx*dt,oy=P.y-P.vy*dt;const a=Math.floor(ox)+Math.floor(oy)*W;heightBlock(P,ox,oy);const b=Math.floor(P.x)+Math.floor(P.y)*W;ldgPlayer(a,b,dt);pmSideFit();brgKeep();strmHold(P);strmHop();crgToxic(dt,a);bogMud(dt);bogRain(dt);bogBrushStep(dt);bogHut();if(a!==b&&lvl&&lvl[b]<lvl[a]&&!stair[b]&&!stair[a]){P.hop=.3;sfx('whoosh')}if(lvl&&lvl[b]===1&&!stair[b]){P.vy=Math.max(P.vy,6);P.hop=Math.max(P.hop||0,.2)}if(P.hop>0){P.hop-=dt;if(P.hop<=0){sfx('thud');shake=Math.max(shake,.12);burst(P.x,P.y+.3,6,'#5a6aa0',2)}}}
-   const ox=P.x,oy=P.y;P.knockCd=Math.max(0,(P.knockCd||0)-dt);if(!P.grabbed&&!P.fly){chairTick(dt);pushCent(P,PBODY,true);pushSolid(P,PBODY);deepPush(P);wallPush(P,PBODY);if(APM)pushRoundCols(P,PBODY);pushWebWall(P,PBODY);bfHolePush(P,PBODY)}const nx=P.x-ox,ny=P.y-oy,nl=Math.hypot(nx,ny);if(nl>1e-5){const ux=nx/nl,uy=ny/nl,dot=P.vx*ux+P.vy*uy;if(dot<0){P.vx-=dot*ux*1.3;P.vy-=dot*uy*1.3}}if(P.lad)ladPin(dt);l1Tick(dt,nl);
+   const ox=P.x,oy=P.y;P.knockCd=Math.max(0,(P.knockCd||0)-dt);if(!P.grabbed&&!P.fly){chairTick(dt);pushCent(P,PBODY,true);pushSolid(P,PBODY);deepPush(P);wallPush(P,PBODY);if(APM)pushRoundCols(P,PBODY);pushWebWall(P,PBODY);bfHolePush(P,PBODY);crowdHold(cpx,cpy)}const nx=P.x-ox,ny=P.y-oy,nl=Math.hypot(nx,ny);if(nl>1e-5){const ux=nx/nl,uy=ny/nl,dot=P.vx*ux+P.vy*uy;if(dot<0){P.vx-=dot*ux*1.3;P.vy-=dot*uy*1.3}}if(P.lad)ladPin(dt);l1Tick(dt,nl);
    P.skate=(sl>.12||P.slide>0)&&Math.hypot(P.vx,P.vy)>3;if(P.skate){parts.push({x:P.x-P.vx*.05+rnd(-.1,.1),y:P.y+.22,vx:-P.vx*.1,vy:-P.vy*.1,life:.5,c:'#c8fff0',s:.07});if(Math.random()<.3)parts.push({x:P.x,y:P.y+.2,vx:rnd(-1,1),vy:rnd(-1,1),life:.3,c:'#7fe0c8',s:.1})}
    const qi=fidx(P.x,P.y);if(qi>=0){if(acid[qi]>.1)hazard(acid[qi]*1.6,dt,'acid');if(fire[qi]>0){P.heat=Math.min(4.6,(P.heat||0)+dt);if(P.heat>=4)hazard(3,dt,'fire')}else P.heat=Math.max(0,(P.heat||0)-dt*4/3);if(gas[qi]>0)hazard(2,dt,'gas');if(spore[qi]>.3){if(Math.random()<dt*.6)txt(P.x,P.y-1,'*cough*','#c8d8c0',13)}}}
 /* his walk cycle runs here (by the clock, not the frame): a footstep sounds, and a slimy print is left, each time a foot comes down in the animation (walkPh crosses a half); */
@@ -5882,9 +5882,9 @@ function updCents(dt){for(const c of cents){c.flash-=dt;if(c.recoil>0)c.recoil-=
         for(const sg of c.segs)burst(sg.x,sg.y,5,'#ffb070',4);burst(h.x,h.y,30,'#ffcf5a',8);txt(h.x,h.y-1.6,'+1 SECTION','#ffcf5a',28);txt(h.x,h.y-.9,c.segs.length+' long','#ffb070',15);shake=.22;hitstop=.14}
       if(g.t>=GULP_DUR)c.gulp=null}}}
 /* Crowd spacing: every walking creature (crawlers, beetles, spiders and the other foes, the template creatures) keeps its body apart from every other, whatever the kinds, so none stand on top of another. A heavier body gives way less. Flyers, the dug-in and the rolled-up are left out; so are the dead and the ghoul packs (they space themselves). The crawlers with a step of their own (helm, ram, flea) skip the spacing in updMites, so this pass is what keeps those apart. Run once a step after the creatures have moved. */
-const CROWD={CELL:1.4,GAP:1.05,BEETLE:[.5,5],BEETLE_BIG:[.75,8],GIVE:30};
-function crowdBodies(){const B=[];
-  for(const m of mites){if(m.dead||m.fly||m.air||m.dig||m.drop||m.pin||m.ball>0||m.climb>0||m.ring||m.form)continue;{const r=mBody(m);B.push({o:m,r,w:r*r*10,m:1})}}
+const CROWD={CELL:1.4,GAP:1.05,BEETLE:[.5,5],BEETLE_BIG:[.75,8],GIVE:30,SOLID:.36};
+function crowdBodies(big){const B=[];/* big: all but the crawlers underfoot */
+  if(!big)for(const m of mites){if(m.dead||m.fly||m.air||m.dig||m.drop||m.pin||m.ball>0||m.climb>0||m.ring||m.form)continue;{const r=mBody(m);B.push({o:m,r,w:r*r*10,m:1})}}
   for(const b of beetles){if(b.dead)continue;const k=b.big?CROWD.BEETLE_BIG:CROWD.BEETLE;B.push({o:b,r:k[0],w:k[1],m:0})}
   for(const f of foes){if(f.dead)continue;B.push({o:f,r:f.r||.3,w:(f.r||.3)*(f.r||.3)*10,m:0})}
   for(const p of crOrd()){const F=p.foe;if(!F||F.air)continue;for(const e of F.list()){if(e.fly||e.air||e.dead||!F.live(e)||(e.z||0)>.5||(e.def&&e.def.fly))continue;B.push({o:e,r:F.r(e)*.8,w:F.r(e)*F.r(e)*10,m:0})}}
@@ -5901,6 +5901,10 @@ function crowdApart(dt){if(STUDIO)return;const B=crowdBodies();if(B.length<2)ret
   if(S.length)for(const b of B){const o=b.o;for(let s=0;s<S.length;s+=4){if(S[s+3]===o)continue;const ex=o.x-S[s],ey=o.y-S[s+1],d0=b.r+S[s+2];if(ex>d0||ex<-d0||ey>d0||ey<-d0)continue;const e2=ex*ex+ey*ey;if(e2>=d0*d0)continue;const e=Math.sqrt(e2)||1e-3,f=(d0-e)*k,nx=o.x+ex/e*f,ny=o.y+ey/e*f;if(open(nx,ny)){o.x=nx;o.y=ny}}}
   /* and none stands inside him (Gage, Dec 22: their bodies clipped into his): each keeps its body's edge at his (PBODY); he doesn't give way */
   if(P.hp>0)for(const b of B){const o=b.o,ex=o.x-P.x,ey=o.y-P.y,d0=b.r+PBODY,e2=ex*ex+ey*ey;if(e2>=d0*d0)continue;const e=Math.sqrt(e2)||1e-3,f=(d0-e)*k,nx=o.x+ex/e*f,ny=o.y+ey/e*f;if(open(nx,ny)){o.x=nx;o.y=ny}}}
+/* a creature holds its ground: walking into one stops him at its edge (he slides round it), he never shoves it along. Only his own step toward it is taken back, so one that
+   comes at him can't drag or trap him. The crawlers and anything else under CROWD.SOLID across still scatter from his feet, or a swarm would wall him in. ox, oy: where he stood before his step */
+function crowdHold(ox,oy){if(STUDIO||P.hp<=0)return;for(const b of crowdBodies(1)){const o=b.o;if(b.r<CROWD.SOLID&&!(o.def&&o.def.snake)||o.st==='hold'||o.st==='die'||o.rider)continue;const ex=P.x-o.x,ey=P.y-o.y,d0=b.r+PBODY,e=Math.hypot(ex,ey);if(e>=d0)continue;
+    const c=Math.min(d0-e,Math.hypot(ox-o.x,oy-o.y)-e);if(c<=0)continue;const [ux,uy]=e>1e-3?[ex/e,ey/e]:[Math.sign(ox-o.x)||1,0],x=P.x+ux*c,y=P.y+uy*c;if(!isSolid(Math.floor(x),Math.floor(y))){P.x=x;P.y=y}}}
 /* the flame stream in flight: called from update() */
 /* the flame stream's jets: flight, hits, fades */
 const JET_CARRY={};function updJets(dt){const[cx,cy]=nozCarry(JET_CARRY);for(const j of jets){j.x+=cx;j.y+=cy;const st=Math.hypot(j.vx,j.vy)*dt;j.px=j.x;j.py=j.y;j.x+=j.vx*dt;j.y+=j.vy*dt;if(LADS.length)ladJet(j);j.d+=st;j.life-=dt;/* a cold wall torch catches from any flame that passes close in front of it, not only a dead-on hit */if(!j.sc)for(const c of scons())if(!c.lit&&Math.abs(j.x-c.x-.5)<1.3&&j.y>c.y+.85&&j.y<c.y+2.4){j.sc=1;c.heat+=1;if(c.heat>=SC_HEAT)lightSconce(c);break}
