@@ -320,7 +320,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/wind-sway.js` | 44 | WIND_SWAY, swayOff, swaySpr, swayBend, swayTip, swaySet, swayRow, leafFlutter, leafSet, leafBeat |
 | `debug/sway-test.js` | 26 | SWAYTEST, SWT_PL, swtWind, swtTip, swayTestDraw, swayTestPin |
 | `outdoors/forest-canopy.js` | 21 | FCAN_PAD, fCanopyBake, fCanopy, fCanopyDraw |
-| `outdoors/forest-edge.js` | 86 | FEDG, fEdge, fEdgeTree, fLeaves, FTOP, fTopArt, fEdgeSheet, tglWood |
+| `outdoors/forest-edge.js` | 94 | FEDG, fEdge, fEdgeTree, fLeaves, FTOP, fTopArt, fEdgeSheet, tglWood |
 | `outdoors/tile-pieces.js` | 29 | TP, TP_DIR, tpOcto, tpCuts, tpIn, tpArt, tpFill, tpOn |
 | `outdoors/pools.js` | 211 | PLHALF, gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools, gPoolAlg, gPoolRim, PWV, gPoolFar, gPoolCham, gPoolDT, gPoolWaves, gSeaWashC, gSeaWashO, gWashOff, gSeaWash, gPoolTide, PCOL, GPX, gPxBuf, gPxOwn, gPxPut, PLS, gLakeStones |
 | `outdoors/streams.js` | 214 | STRM, STRM_DS, strmMean, strmForest, strmLay, STRM_FALL, strmFallArt, strmFallDraw, strmNear, strmDH, strmHW, strmHold, strmDeepT, strmOf, strmBakeF, STRM_BK, strmBankPx, strmClearBanks, strmOnStone, strmHop, strmBank, strmRocks, STRM_PURPLE, STRM_FC, strmFlecks, strmStones, STRM_SND, strmNearAll, strmFalls, strmLoop, strmSnd |

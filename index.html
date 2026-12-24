@@ -2661,7 +2661,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'46f0bd1b',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'8d558db2',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -12663,7 +12663,7 @@ function fCanopyDraw(G,sx0,sy0,sx1,sy1){if(!G.cnv){G.cnv=bogBakeGet('cnv');if(!G
    Spots are tiles as drawn: (x, y) is where a treetop's middle shows, or a trunk's foot. */
 const FEDG={rows:.743/* a ground row's height on the tilted screen, against a tile standing up (cos of TILT.ang) */,ny:.7/* the edge faces south at least this much: the north wall */,r:[1.3,1.65,2,.9]/* treetop sizes, tiles (the last: only to fill in along the edge) */,in:5.5/* how far in from the open ground they go, tiles */,
   side:[-.9,-.2]/* west and east: how far the treetops' edge stands out over the open ground, from and to */,south:[0,1]/* the same on the south */,top:[-.5,.2]/* and round the top of an island */,face:[-1.4,-.4]/* but over its south face they hold back, so the trees stand clear */,wob:.45/* how quickly it wanders between the two */,gapE:.42,gapI:.44/* how close two treetops stand (share of their sizes together): along the edge, further in */,
-  tree:[2.8,3.7]/* tiles from one north tree to the next */,foot:.3/* how far out from the line their feet stand */,
+  tree:[2.8,3.7]/* tiles from one north tree to the next */,foot:.3/* how far out from the line their feet stand */,corner:.45/* an island's corner trees: their middle this far in from its outer edge */,step:4/* rows its south face may climb from one column to the next and still be one face */,
   trunk:[8,12]/* tiles from one side trunk to the next */,back:1.6/* how far in behind the line they stand: under the treetops, their outer half peeking out */,show:4.2/* rows of a side trunk that show under the treetops */,trunkH:4.6/* tiles of it drawn, its top under the treetop over it */,high:4.8/* tiles up an island's treetops lie */,isl:[20,6]/* a tongue of wall counts as an island with open ground within this many rows north and south of it, this many columns wide */,behind:9/* rows behind a north wall's face kept clear of treetops: its trees and dark leaves have them */,lift:6/* rows toward the camera a treetop hangs over what's behind it */};
 /* the open side of the edge as a smooth distance (tiles, + on open ground), from the wall's own mask (tglFolMask) */
 function fEdge(G){if(!G||!G.forest)return null;const FW=tglFolMask();if(G._fe&&G._fe.FW===FW)return G._fe;
@@ -12676,8 +12676,16 @@ function fEdge(G){if(!G||!G.forest)return null;const FW=tglFolMask();if(G._fe&&G
   const E=G._fe={FW,D,K,tops:[],trees:[],trunks:[]},wetAt=(x,y)=>{const q=cell(x,y);return q<0||!!(G.strmId&&G.strmId[q]||G.wet&&G.wet[q]||G.pL&&G.pL.es&&G.pL.es[q])},AB=G.abbey,abAt=(x,y)=>!!AB&&x>AB.x0-1&&x<AB.x1+1&&y>AB.y0-9&&y<AB.y1+2;
   /* the line itself near a spot: a few steps down the slope of the distance */const line=(x,y)=>{for(let i=0;i<4;i++){const d=at(x,y),[a,b]=nrm(x,y);x-=a*d;y-=b*d}return[x,y]};
   const rim=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const k=x+y*W;if(FW[k]&&!(FW[k-1]&&FW[k+1]&&FW[k-W]&&FW[k+W]))rim.push([x,y,K[k]])}
+  /* an island's trees first: one on each outer corner of its south face, flush with its edge, so the dark behind never shows past the last trunk; the rest
+     evenly between them along the face */
+  {const F=rim.filter(([x,y,c])=>c===4&&!FW[x+(y+1)*W]),seen=new Set(),at4=new Map(F.map(q=>[q[0]+','+q[1],q]));F.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);
+    for(const q0 of F){if(seen.has(q0))continue;const L=[q0];seen.add(q0);for(let q=q0;q;){let n=null;for(let d=0;d<=FEDG.step&&!n;d++)for(const s of[1,-1]){const m=at4.get((q[0]+1)+','+(q[1]+d*s));if(m&&!seen.has(m)){n=m;break}}if(n){L.push(n);seen.add(n)}q=n}
+      if(L.length<3){const[x0,y0]=L[0],[x1,y1]=L[L.length-1];if(FW[x0-1+(y0+2)*W]||FW[x1+1+(y1+2)*W])continue}/* a small step in its side: the treetops have it */
+      const xa=L[0][0]+FEDG.corner,xb=L[L.length-1][0]+1-FEDG.corner,foot=x=>{const u=Math.max(0,Math.min(L.length-1,x-L[0][0]-.5)),i=Math.floor(u),j=Math.min(L.length-1,i+1);return(L[i][1]+(L[j][1]-L[i][1])*(u-i))+1+FEDG.foot};
+      /* along the face, slope and all */const S=[[xa,0]];let len=0;for(let x=xa;x<xb;){const n=Math.min(xb,x+.25);len+=Math.hypot(n-x,foot(n)-foot(x));x=n;S.push([x,len])}
+      const n=xb-xa<1?0:Math.max(1,Math.round(len/((FEDG.tree[0]+FEDG.tree[1])/2)));for(let i=0;i<=n;i++){const w=n?len*i/n:0,x=n?S.find(q=>q[1]>=w-1e-6)[0]:(xa+xb)/2;let y=foot(x);if(wetAt(x,y))y-=FEDG.foot+.3;if(abAt(x,y)||E.trees.some(t=>Math.hypot(t.x-x,t.y-y)<1.8))continue;E.trees.push({x,y,v:E.trees.length%4,gap:FEDG.tree[0]})}}}
   /* the north wall's trees, west to east, taking turns */
-  for(const[x,y,c]of[...rim].sort((a,b)=>a[0]-b[0]||a[1]-b[1])){if(c!==1&&c!==4||FW[x+(y+1)*W])continue;const[lx,ly]=line(x+.5,y+.9);if(c===4&&nrm(lx,ly)[1]<.35)continue;const fx=lx,fy=ly+FEDG.foot;if(wetAt(fx,fy)||abAt(fx,fy))continue;
+  for(const[x,y,c]of[...rim].sort((a,b)=>a[0]-b[0]||a[1]-b[1])){if(c!==1||FW[x+(y+1)*W])continue;const[lx,ly]=line(x+.5,y+.9),fx=lx,fy=ly+FEDG.foot;if(wetAt(fx,fy)||abAt(fx,fy))continue;
     if(E.trees.some(t=>Math.hypot(t.x-fx,t.y-fy)<t.gap))continue;E.trees.push({x:fx,y:fy,v:E.trees.length%4,gap:FEDG.tree[0]+rn()*(FEDG.tree[1]-FEDG.tree[0])})}
   /* the sides' few trunks: only where the wall runs on far enough behind and below for the treetops to close over them */
   for(const[x,y,c]of rim){if(c!==2)continue;const[lx,ly]=line(x+.5,y+.5),[nx,ny]=nrm(lx,ly);if(Math.abs(nx)<.75)continue;const fx=lx-nx*FEDG.back,fy=ly,in1=lx-nx*(FEDG.back+.9);if(wetAt(lx+nx*.6,fy)||abAt(fx,fy))continue;
