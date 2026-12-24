@@ -10,7 +10,7 @@ Object.assign(ED_ICON,{nest:'👾',pick:'💎',event:'🚪',npc:'🧙',danger:'�
 {const t0=edTool;edTool=function(t){const was=ED.tool;t0(t);if(t!==was&&ED_TOOLPANEL[t]==='play'&&ED.side==='play')edSideDraw()}}
 ED_LTOOLS.danger={k:'dz',vis:'dz',v:()=>1};
 const edPlayD=()=>{const p=ED.doc.paint;return p.play||(p.play={nests:[],picks:[],ev:[],npcs:[]})};
-ED.plNest={k:'milli',n:5,r:6,tm:'hostile',re:0,rt:20};ED.plPick='mana';ED.plEv='entry';ED.plSel=null;ED.plChest='mana';
+ED.plNest={k:'milli',n:1,r:6,tm:'hostile',re:0,rt:20};ED.plPick='mana';ED.plEv='entry';ED.plSel=null;ED.plChest='mana';
 const ED_TM=[['hostile','Hostile: comes for you'],['calm','Calm: leaves you alone till hurt'],['harmless','Harmless: never hurts you']];
 const ED_EVK=[['entry','Arrival spot'],['door','Door (leads to a map)'],['exit','Edge exit (box)'],['trig','Trigger box']];
 const ED_ACT=[['text','Show a line of text'],['pan','Camera looks at a spot'],['wave','Spawn a wave'],['lock','Lock a door'],['unlock','Unlock a door']];

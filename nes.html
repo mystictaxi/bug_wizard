@@ -2310,6 +2310,7 @@ function reset(){if(typeof P==='object'&&P)P.plank=0;WDOORS=[];WD_AT=null;introT
   fieldP=new Int16Array(N);fieldB=new Int16Array(N);fieldPH=new Int16Array(N);wallBugs=[];dust=[];fieldKey=-1;fieldDirty=true;
   mites=[];beetles=[];cents=[];foes=[];webs=[];globs=[];pools=[];splats=[];gobs=[];prints=[];antRings=[];mother=null;evT=70;parts=[];fog=[];texts=[];rings=[];drops=[];crates=[];jets=[];licks=[];fjReset();bait=null;baitCd=0;
   l1Spores();
+  prShots=[];for(const p of crOrd())if(p.foe)p.foe.list().length=0;/* every creature with its own list starts empty, or the last play's are still there */
   ghouls=[];if(CRM&&!STUDIO)ghoulPlace();dflies=[];salas=[];rollers=[];P.onShell=null;if(gard&&gard.forest&&!STUDIO&&pmWild()){foesPlace('forest')}mounts=[];if(gard&&gard.forest&&!STUDIO)mountPlace();/* the stag beetle you can ride (forest test) *//* the forest's eyeball rollers */if(gard&&gard.crag&&!STUDIO){bogFoePlace();turtNear()}/* the bog's dragonflies and salamanders */skulls=[];skGas=[];P.gasT=null;skBugs=[];skRubQ=[];FLS=[];skCine=null;if(CRM&&!STUDIO){skullPlace();skBugPlace()}else if(CRY&&!STUDIO&&!INM)skBugPlace(ABF.per)/* the abbey's flood outside: striders like a pond's *//* the crypt's boss: one huge head *//* the drowned dead under the crypt's water */
   L1SPI=[];if(!BOSSM&&!CYM&&!SWR&&!PUBM&&!CRM&&!QTM){/* no webs or web spiders in the crypt */const rid=id=>(L1R.find(r=>r.id===id)||{}).i,hub=rid('hub'),hall=rid('great'),homes=[];
    const fill=(cx,cy,r)=>{homes.push([cx,cy,r]);for(let b=-Math.ceil(r);b<=Math.ceil(r);b++)for(let a=-Math.ceil(r);a<=Math.ceil(r);a++){const x=Math.floor(cx)+a,y=Math.floor(cy)+b,d=Math.hypot(a,b);if(d>r||isSolid(x,y))continue;const k=x+y*W;if(cellOf[k]===hub||lvl[k])continue;webT[k]=Math.max(webT[k],Math.min(1,1.25-d/r))}};
@@ -2428,7 +2429,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'39dc6852',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'70a84324',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -5466,16 +5467,16 @@ function bossReset(){if(!BSNAP||!BF)return;const{x0,y0,x1,y1,arr,ns}=BSNAP,A=BS_
 // stay as they are. None comes back within a candle's clear ground (CND.foeR) of where he wakes. Gear stays; the boosts he held are gone (stkReset). Taken once, on the first frame of play (cndTick), and put back by cndWake.
 let RS=null;
 // a copy of one enemy as it stood: its own fields, its small lists and plain records copied, anything bigger (a nest, a canvas) shared
-function rsCopy(o){const c={};for(const k in o){const v=o[k];if(Array.isArray(v))c[k]=v.length<64?v.map(e=>e&&typeof e==='object'&&!Array.isArray(e)&&Object.getPrototypeOf(e)===Object.prototype?Object.assign({},e):e):v;
+function rsCopy(o){const c={};for(const k in o){const v=o[k];if(Array.isArray(v))c[k]=v.length<64?v.map(e=>Array.isArray(e)?e.slice():e&&typeof e==='object'&&Object.getPrototypeOf(e)===Object.prototype?Object.assign({},e):e):v;
   else if(v&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype&&Object.values(v).every(e=>e==null||typeof e!=='object'))c[k]=Object.assign({},v);else c[k]=v}return c}
-const RS_LISTS=()=>({mites,foes,beetles,cents,ghouls,skBugs,dflies,salas});
+const RS_LISTS=()=>({mites,foes,beetles,cents,ghouls,skBugs,dflies,salas,rollers,protos});
 function rsSnap(){const L=RS_LISTS(),G=typeof gard!=='undefined'&&gard;RS={lists:{},str:null,mods:[]};
   for(const k in L)RS.lists[k]=(L[k]||[]).filter(e=>!e.dead&&!e.studio).map(rsCopy);
   if(G&&G.striders)RS.str=G.striders.filter(s=>!s.dead).map(rsCopy);
   /* the boosts lying in the map, and what each one hides in (so one in a chest that's been opened since lies out in front of it) */
   for(const d of drops)if(d.kind==='mod'&&d.life>0)RS.mods.push({d:rsCopy(d),hf:d.hid?d.hid.map(k=>furn[k]):null})}
 function rsWake(wx,wy){if(!RS)return;const L=RS.lists,cp=a=>a.filter(e=>Math.hypot(e.x-wx,e.y-wy)>=CND.foeR).map(rsCopy);/* the ground round where he wakes stays clear (as far as a candle needs to go down) */
-  mites=cp(L.mites);foes=cp(L.foes);beetles=cp(L.beetles);cents=cp(L.cents);ghouls=cp(L.ghouls);skBugs=cp(L.skBugs);dflies=cp(L.dflies);salas=cp(L.salas);
+  mites=cp(L.mites);foes=cp(L.foes);beetles=cp(L.beetles);cents=cp(L.cents);ghouls=cp(L.ghouls);skBugs=cp(L.skBugs);dflies=cp(L.dflies);salas=cp(L.salas);rollers=cp(L.rollers);protos=cp(L.protos);prShots=[];
   P.gheld=null;P.gx=[];P.snT=null;skGas=[];P.gasT=null;pmDangerGas();/* the head's poison clouds are gone */const G=typeof gard!=='undefined'&&gard;if(G&&RS.str){G.striders=RS.str.map(rsCopy);for(const Pl of G.pl||[])Pl.awake=0}/* the ponds lie still again till he wades in */
   drops=drops.filter(d=>d.kind!=='mod');for(const{d,hf}of RS.mods){const n=rsCopy(d);if(n.hid&&n.hid.some((k,i)=>furn[k]!==hf[i]||!solid[k])){n.hid=null;n.rise=0}drops.push(n)}
   fieldDirty=true}
@@ -10368,12 +10369,12 @@ function pmFreeNear(x,y,r){for(let i=0;i<24;i++){const a=Math.random()*6.283,d=i
 function pmTemper(e,tm,r,x,y){e.terr={x,y,r};const bug=mites.includes(e);if(bug)e.scout=true;
   if(tm==='calm'){if(bug)e.calm=e.hp||1/* any hurt wakes it (creatures-update.js) */;e.harmless=2/* no calm of its own: harmless till hurt (hurtBogFoe) */}
   if(tm==='harmless'){e.harmless=1;if(bug)e.calm=-1/* never woken */}}
-function pmNestsPlace(){const P=pmPlay();PMN.length=0;if(!P)return;for(const q of P.nests||[]){const N={q,live:[],t:0};PMN.push(N);for(let i=0;i<(q.n||1);i++)pmNestOne(N)}}
-function pmNestOne(N){const q=N.q,[x,y]=pmFreeNear(q.x,q.y,Math.min(2.5,q.r*.4));for(const e of pmMake(q,q.k,x,y)){pmTemper(e,q.tm,q.r||6,q.x,q.y);N.live.push(e)}}
+function pmNestsPlace(){const P=pmPlay();PMN.length=0;if(!P)return;for(const q of P.nests||[]){const N={q,t:0};PMN.push(N);for(let i=0;i<(q.n||1);i++)pmNestOne(N)}}
+function pmNestOne(N){const q=N.q,[x,y]=pmFreeNear(q.x,q.y,Math.min(2.5,q.r*.4));for(const e of pmMake(q,q.k,x,y)){pmTemper(e,q.tm,q.r||6,q.x,q.y);e.pmn=N}}
 /* a nest set to come back forever: once one of its creatures is gone, another hatches q.rt seconds later, while he is not standing on the nest */
 const PMN=[];
-function pmNestTick(dt){if(!PMN.some(N=>N.q.re))return;pmNestTick.c=(pmNestTick.c||0)+dt;if(pmNestTick.c<.5)return;const st=pmNestTick.c;pmNestTick.c=0;const F=new Set(pmFoesNow());
-  for(const N of PMN){if(!N.q.re)continue;N.live=N.live.filter(e=>F.has(e)&&!(e.hp<=0)&&!e.dead);if(N.live.length>=(N.q.n||1)){N.t=0;continue}N.t+=st;if(N.t>=(N.q.rt??20)&&Math.hypot(P.x-N.q.x,P.y-N.q.y)>4){N.t=0;pmNestOne(N)}}}
+function pmNestTick(dt){if(!PMN.some(N=>N.q.re))return;pmNestTick.c=(pmNestTick.c||0)+dt;if(pmNestTick.c<.5)return;const st=pmNestTick.c;pmNestTick.c=0;const F=pmFoesNow();
+  for(const N of PMN){if(!N.q.re)continue;/* its own that still live, found by their mark: a death puts copies back (death-reset.js) */if(F.filter(e=>e.pmn===N&&!(e.hp<=0)&&!e.dead).length>=(N.q.n||1)){N.t=0;continue}N.t+=st;if(N.t>=(N.q.rt??20)&&Math.hypot(P.x-N.q.x,P.y-N.q.y)>4){N.t=0;pmNestOne(N)}}}
 // pickups: oil, bombs and kits are drops; gear lies as its own icon (d.gear); a chest is the stone chest, its thing hidden in it
 const PMP_DROP={mana:{kind:'mana',v:40},bombs:{kind:'bombs',v:2},kit:{kind:'kit'}};
 function pmDropOf(k,x,y){if(PMP_DROP[k])return{...PMP_DROP[k],x,y,life:1e9};if(GEAR_IT[k])return{kind:'gear',gear:k,x,y,life:1e9};return null}
@@ -18526,7 +18527,7 @@ Object.assign(ED_ICON,{nest:'👾',pick:'💎',event:'🚪',npc:'🧙',danger:'�
 {const t0=edTool;edTool=function(t){const was=ED.tool;t0(t);if(t!==was&&ED_TOOLPANEL[t]==='play'&&ED.side==='play')edSideDraw()}}
 ED_LTOOLS.danger={k:'dz',vis:'dz',v:()=>1};
 const edPlayD=()=>{const p=ED.doc.paint;return p.play||(p.play={nests:[],picks:[],ev:[],npcs:[]})};
-ED.plNest={k:'milli',n:5,r:6,tm:'hostile',re:0,rt:20};ED.plPick='mana';ED.plEv='entry';ED.plSel=null;ED.plChest='mana';
+ED.plNest={k:'milli',n:1,r:6,tm:'hostile',re:0,rt:20};ED.plPick='mana';ED.plEv='entry';ED.plSel=null;ED.plChest='mana';
 const ED_TM=[['hostile','Hostile: comes for you'],['calm','Calm: leaves you alone till hurt'],['harmless','Harmless: never hurts you']];
 const ED_EVK=[['entry','Arrival spot'],['door','Door (leads to a map)'],['exit','Edge exit (box)'],['trig','Trigger box']];
 const ED_ACT=[['text','Show a line of text'],['pan','Camera looks at a spot'],['wave','Spawn a wave'],['lock','Lock a door'],['unlock','Unlock a door']];
