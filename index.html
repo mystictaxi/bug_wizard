@@ -2661,7 +2661,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'af3cc51c',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'81c26c4f',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -15390,7 +15390,7 @@ function ghoulUpdate(dt){if(!ghouls.length)return;
         for(const o of ghouls)if(o!==g&&o.st!=='sunk'&&o.st!=='die'&&o.st!=='wait'){const dx=g.x-o.x,dy=g.y-o.y,dd=Math.hypot(dx,dy);if(dd<GH_GAP&&dd>0){const p=(GH_GAP-dd)*.5,nx=g.x+dx/dd*p,ny=g.y+dy/dd*p;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}}}}}
     else if(g.st==='walk'){g.arT=Math.max(0,(g.arT||0)-dt);const[sx,sy]=g.arT>0?steerH(g.x,g.y,P.x,P.y)/* gave up on a piece it can't move alone: round it */:ghoulPackSteer(g)/* its own place in the pack */;g.fx=sx;g.fy=sy;if(d>.8){const s=GH_SLOW*(g.horde?BELL.FAST:1)/* the church's dead: quicker than the rest */*(g.pk?g.pk.slow:1)/* the one out in front holds back for the rest */*dt,nx=g.x+sx*s,ny=g.y+sy*s,ox=g.x,oy=g.y;let bl=0;if(ghoulFree(nx,g.y))g.x=nx;else bl=1;if(ghoulFree(g.x,ny))g.y=ny;else bl=1;if(bl){shoveProbe(g,.3,sx,sy,1,dt)/* furniture in the way: it leans on it */;g.stk=Math.hypot(g.x-ox,g.y-oy)<s*.3?(g.stk||0)+dt:Math.max(0,(g.stk||0)-dt)/* only while it gets nowhere: a piece that gives keeps it pushing */;if(g.stk>1.5){g.stk=0;g.arT=2.5}}else g.stk=Math.max(0,(g.stk||0)-dt*2);g.fr=(g.fr||0)+dt*2;g.mvT=t}/* its rings and the stirred scum come from the water's own pass (cryWaders) */
       for(const o of ghouls)if(o!==g&&o.st!=='sunk'&&o.st!=='die'&&o.st!=='wait'){const dx=g.x-o.x,dy=g.y-o.y,dd=Math.hypot(dx,dy);if(dd<GH_GAP&&dd>0){const p=(GH_GAP-dd)*.5,nx=g.x+dx/dd*p,ny=g.y+dy/dd*p;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}}}
-      if(d<GH_REACH&&g.cd<=0&&(!P.gheld||1+(P.gx?P.gx.length:0)<GH_MAXHOLD)&&!grabHolds(g)&&sightClr(g.x,g.y,P.x,P.y)){g.st='wind';g.k=0;g.fx=P.x-g.x;g.fy=P.y-g.y}}
+      if(d<GH_REACH&&g.cd<=0&&(!P.gheld||1+(P.gx?P.gx.length:0)<GRAB_MAX)&&!grabHolds(g)&&sightClr(g.x,g.y,P.x,P.y)){g.st='wind';g.k=0;g.fx=P.x-g.x;g.fy=P.y-g.y}}
     else if(g.st==='wind'){g.fx=P.x-g.x;g.fy=P.y-g.y;if(g.k>=.28){g.st='lunge';g.k=0;sfx('gswipe');const l=Math.hypot(g.fx,g.fy)||1;g.lx=g.fx/l;g.ly=g.fy/l}}
     else if(g.st==='lunge'){/* a quick lunge with its arms: if it reaches you it has you */const s=GH_LUNGE*dt,nx=g.x+g.lx*s,ny=g.y+g.ly*s;if(ghoulFree(nx,g.y))g.x=nx;if(ghoulFree(g.x,ny))g.y=ny;g.fr=(g.fr||0)+dt*8;
       const r=Math.hypot(P.x-g.x,P.y-g.y)<.75?grabTry(g):0;if(r===1){g.st='hold';g.k=0}
