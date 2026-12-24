@@ -58,8 +58,8 @@ function placeDecor(rooms){decor=[];WTORCH.length=0;scons.d=null;decoOf=new Int1
         for(const x0 of n>0?winRow(s0,x,4,n):[]){const i0=Math.floor(x0+1e-6),i1=Math.ceil(x0+4-1e-6);let ok=(wallH[i0+wy*W]||0)>=WIN_H;for(let q2=i0;q2<i1;q2++)if(decoOf[q2+wy*W]>=0)ok=false;if(!ok)continue;
           for(let q2=i0;q2<i1;q2++)decoOf[q2+wy*W]=decor.length;decor.push({kind:'window',stained:1,lift:0,x:x0,y:wy,w:4,h:wallH[i0+wy*W],rot:r.rot||0,cl:CLOTH.chapel,wing:r.wing,v:0,lit:false,room:r.i,big:false})}s0=-1}
       /* south wall (cut low in the 3/4 view): glazed embrasures in the cut top, the moon casting their colours in on the floor; on whole tiles (the cut is drawn per tile) */
-      for(let x=rx,a=-1;x<=rx+rw;x++){const g=x<rx+rw&&solid[x+sy*W]===1&&!pit[x+sy*W];if(g&&a<0)a=x;if(g||a<0)continue;const L=x-a,n=fitN(L,3,99);
-        for(const x1 of n>0?winRow(a,x,3,n):[]){const x0=Math.round(x1);swins.push({x:x0,y:sy,w:3});for(let q2=x0;q2<x0+3;q2++)swinAt[q2+sy*W]=swins.length}a=-1}}
+      for(let x=rx,a=-1;x<=rx+rw;x++){const g=x<rx+rw&&solid[x+sy*W]===1&&!pit[x+sy*W];if(g&&a<0)a=x;if(g||a<0)continue;const L=x-a,n=fitN(L,4,99);
+        for(const x1 of n>0?winRow(a,x,4,n):[]){const x0=Math.round(x1);swins.push({x:x0,y:sy,w:4});for(let q2=x0;q2<x0+4;q2++)swinAt[q2+sy*W]=swins.length}a=-1}}
     if(r.id==='galW'||r.id==='galE'){for(const[rx,ry,rw]of r.rects){const wy=ry-1;for(let x=rx,s0=-1;x<=rx+rw;x++){const g=x<rx+rw&&open(x,wy,0,1)&&cellOf[x+ry*W]===r.i;if(g&&s0<0)s0=x;if(g||s0<0)continue;
         /* the galleries (their own rule): the pilasters against this run split it at their visible faces; each stretch gets one tall window,
            centred between the pilasters (or corner and pilaster) */
@@ -95,6 +95,8 @@ function placeDecor(rooms){decor=[];WTORCH.length=0;scons.d=null;decoOf=new Int1
 // Wall pieces are painted once, in their own colours, into a cached image and aged there (grime, drip stains, dust, chips); each frame the cache
 // is laid on the wall tinted like the wall: greyed and pulled to the wall's dark blue in the dark, its own colours coming back only in firelight.
 // So nothing stands out from the stone it hangs on. Drawn whole once its last wall tile (i, d.y) is drawn, clipped to the face it hangs on.
+/* the flame light on a wall piece's scratch copy, then cut back to the piece's own shape */
+function decoFlame(g,c,w){g.globalCompositeOperation=NESA?flameOp():'source-atop';g.fillStyle=flameInk(w);g.fillRect(0,0,c.width,c.height);if(NESA){g.globalCompositeOperation='destination-in';g.drawImage(c,0,0)}}
 function drawDeco(d,i,x,top,yb){if(CRM&&cryptSouthA(Math.floor(d.x+d.w/2),d.y)<.02)return;if(d.lift)yb-=d.lift*TS;/* above a raised floor (the chancel): stands on that floor */let glow=null;const u=Math.max(1,Math.round(TS/16)),wy=d.y+1,cx=d.x+d.w/2;if(!faceSeen(cx,wy)&&!(d.kind==='sconce'&&d.lit))return;/* a burning torch shows from anywhere you can see the wall: its iron goes dark with the face, its fire doesn't */
   const lx=d.kind==='gargoyle'?0:cx<(LX||0)?1:0,cut=d.kind==='window'||d.kind==='niche',key=u+'|'+(d.kind==='niche'||d.kind==='gargoyle'?lx:0);
   if(!d.img||d.key!==key){d.key=key;d.img=decoArt(d,u,lx)}const c=d.img;
@@ -105,7 +107,7 @@ function drawDeco(d,i,x,top,yb){if(CRM&&cryptSouthA(Math.floor(d.x+d.w/2),d.y)<.
   // propTone's order: what isn't the walls' stone first takes the cold blue cast (burnt off by flame warmth), then the veil, then the warmth
   if(!cut&&d.kind!=='gargoyle'&&!UNLIT&&!NESA){/* as propTone: no cold cast in the NES look, the palette does that */g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(60,80,190,${(Math.max(0,1-Wm*4)*(d.kind==='sconce'?.18:.6)).toFixed(3)})`;g.fillRect(0,0,c.width,c.height)}
   g.globalCompositeOperation='source-atop';const hid=!faceSeen(d.x+.15,wy)||!faceSeen(d.x+d.w-.15,wy);g.fillStyle=`rgba(0,1,6,${(hid?.9:1-B).toFixed(3)})`;g.fillRect(0,0,c.width,c.height);/* the veil laid on the piece only (soft shadows stay dark); a face partly out of sight goes dark, as shadeWall does */
-  if(Wm>.01){g.fillStyle=`rgba(255,150,70,${Wm.toFixed(3)})`;g.fillRect(0,0,c.width,c.height)}g.globalCompositeOperation='source-over';
+  if(Wm>.01)decoFlame(g,c,Wm);g.globalCompositeOperation='source-over';
   const fTop=top+TS,xl=X(Math.floor(d.x+1e-6)),ox=Math.round(X(d.x)-4*u),oy=Math.round(yb-c.height);ctx.save();ctx.beginPath();ctx.rect(xl,fTop,x+TS-xl,yb-fTop);ctx.clip();
   const paint=()=>ctx.drawImage(T,0,0,c.width,c.height,ox,oy,c.width,c.height);if(c.sh)ctx.drawImage(c.sh,ox,oy);/* shadows on the wall (a gargoyle's): no rim */paint();
   if(c.gl){/* stained glass: the veil only, no flame warmth; in the NES look it darkens in three fixed steps and is kept in the keep mask as drawn, so the palette never re-sorts a piece onto another hue as the light moves (the robes flipped red to purple step by step) */const gB=hid?.1:NESA?(B<.12?0:B<.4?.35:B<.7?.65:1):B;g.globalCompositeOperation='copy';g.drawImage(c.gl,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(0,1,6,${(1-gB).toFixed(3)})`;g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over';ctx.drawImage(T,0,0,c.width,c.height,ox,oy,c.width,c.height);if(NESA&&CMK&&gB>0&&ctx!==CMK.g){const k=CMK.g;k.save();k.setTransform(ctx.getTransform());k.imageSmoothingEnabled=false;k.globalAlpha=.65/* part alpha: kept in its own colours */;k.drawImage(T,0,0,c.width,c.height,ox,oy,c.width,c.height);k.restore();CMK.any=1}}
@@ -119,9 +121,9 @@ function drawDeco(d,i,x,top,yb){if(CRM&&cryptSouthA(Math.floor(d.x+d.w/2),d.y)<.
     if(hid)glow=[x0+8.5*u,yb-(TZ-T-2)*u,ga];/* its face is dark from here (you're behind the wall): the fire still glows, drawn unclipped below */
     torchFire(x0+8.5*u,yb-(TZ-T-4)*u,0,{s:1.05,k:d.x*.37+(d.fl?3:0)});// the fire rises out of the mouth, in front of the back spikes
     if(c.fr){const F=drawDeco.f||(drawDeco.f=document.createElement('canvas'));if(F.width<c.width||F.height<c.height){F.width=Math.max(F.width,c.width);F.height=Math.max(F.height,c.height)}const f=F.getContext('2d');f.globalCompositeOperation='copy';f.drawImage(c.fr,0,0);f.globalCompositeOperation='source-atop';
-      if(!UNLIT){f.fillStyle=`rgba(60,80,190,${(Math.max(0,1-Wm*4)*.18).toFixed(3)})`;f.fillRect(0,0,c.width,c.height);}f.fillStyle=`rgba(0,1,6,${(hid?.9:1-B2).toFixed(3)})`;f.fillRect(0,0,c.width,c.height);if(Wm>.01){f.fillStyle=`rgba(255,150,70,${Wm.toFixed(3)})`;f.fillRect(0,0,c.width,c.height)}f.globalCompositeOperation='source-over';
+      if(!UNLIT){f.fillStyle=`rgba(60,80,190,${(Math.max(0,1-Wm*4)*.18).toFixed(3)})`;f.fillRect(0,0,c.width,c.height);}f.fillStyle=`rgba(0,1,6,${(hid?.9:1-B2).toFixed(3)})`;f.fillRect(0,0,c.width,c.height);if(Wm>.01)decoFlame(f,c.fr,Wm);f.globalCompositeOperation='source-over';
       ctx.drawImage(F,0,0,c.width,c.height,ox,oy,c.width,c.height)}}// its front bars, spikes and rings stand in front of the fire, toned like the rest of it
-  ctx.restore();if(glow){const[sx,sy,ga]=glow,rr=TS*1.6,gg=ctx.createRadialGradient(sx,sy,0,sx,sy,rr);gg.addColorStop(0,`rgba(255,150,70,${(.28*ga).toFixed(3)})`);gg.addColorStop(1,'rgba(255,120,50,0)');ctx.globalCompositeOperation='lighter';ctx.fillStyle=gg;ctx.fillRect(sx-rr,sy-rr,rr*2,rr*2);ctx.globalCompositeOperation='source-over'}}
+  ctx.restore();if(glow&&!NESA/* the fire itself shows; a glow laid over the dark lit its black */){const[sx,sy,ga]=glow,rr=TS*1.6,gg=ctx.createRadialGradient(sx,sy,0,sx,sy,rr);gg.addColorStop(0,`rgba(255,150,70,${(.28*ga).toFixed(3)})`);gg.addColorStop(1,'rgba(255,120,50,0)');ctx.globalCompositeOperation='lighter';ctx.fillStyle=gg;ctx.fillRect(sx-rr,sy-rr,rr*2,rr*2);ctx.globalCompositeOperation='source-over'}}
 
 // dark old glass catching the flame (the abbey's windows, and every painted building's): panes [x, z up from the floor, w, h] in art px from the
 // window's left at world x0w; wy the wall's row; x0, yb its left and floor on the screen

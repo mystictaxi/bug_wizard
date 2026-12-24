@@ -9,7 +9,7 @@ function drawHearths(i0,i1,j0,j1,only){// stone fireplaces set into the north wa
     // hearthstone slab on the floor in front
     R2(-3,0,Wp+6,4,sc(50,55,96));R2(-3,0,Wp+6,1,sc(90,100,170));R2(-3,3,Wp+6,1,sc(22,24,44));if(big)for(let q=6;q<Wp;q+=11)R2(q,1,1,2,sc(28,30,56));
     {// its own fire's glow on the stone round the opening
-      const wm=hh.lit?.55:0;if(wm>.02){ctx.save();ctx.globalCompositeOperation='lighter';const gx=x+cx*u,gy=b-6*u,rr=(big?44:30)*u,g=ctx.createRadialGradient(gx,gy,0,gx,gy,rr);g.addColorStop(0,`rgba(255,110,60,${(wm*.36).toFixed(3)})`);g.addColorStop(.5,`rgba(255,100,55,${(wm*.16).toFixed(3)})`);g.addColorStop(1,'rgba(255,130,50,0)');ctx.fillStyle=g;ctx.fillRect(Math.round(x-4*u),Math.round(b-(H0+3)*u),Math.round((Wp+8)*u),Math.round((H0+7)*u));ctx.restore()}}
+      const wm=hh.lit&&!NESA/* the walls' light below has the fire already */?.55:0;if(wm>.02){ctx.save();ctx.globalCompositeOperation='lighter';const gx=x+cx*u,gy=b-6*u,rr=(big?44:30)*u,g=ctx.createRadialGradient(gx,gy,0,gx,gy,rr);g.addColorStop(0,`rgba(255,110,60,${(wm*.36).toFixed(3)})`);g.addColorStop(.5,`rgba(255,100,55,${(wm*.16).toFixed(3)})`);g.addColorStop(1,'rgba(255,130,50,0)');ctx.fillStyle=g;ctx.fillRect(Math.round(x-4*u),Math.round(b-(H0+3)*u),Math.round((Wp+8)*u),Math.round((H0+7)*u));ctx.restore()}}
     // arched firebox
     R2(4,-FB,Wp-8,FB,'#050308');R2(6,-FB-2,Wp-12,2,'#050308');R2(9,-FB-4,Wp-18,2,'#050308');R2(4,-FB,1,FB,sc(24,26,48));R2(Wp-5,-FB,1,FB,sc(24,26,48));
     for(let q=-FB+2;q<0;q+=3)R2(6,q,Wp-12,1,hh.lit?'rgba(120,40,20,.35)':'rgba(30,30,50,.5)');

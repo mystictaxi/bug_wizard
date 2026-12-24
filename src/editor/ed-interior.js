@@ -64,10 +64,12 @@ function edRoomDel(i,quiet){const I=edInn(),M=ED.lay.rm;for(let k=0;k<M.length;k
 // ---- rooms and halls
 function edRoomNew(kind,o){const I=edInn();if(I.rooms.length>=50){edMsg('That is as many rooms as one map holds (50)');return 0}I.rooms.push(Object.assign({name:'',kind,use:'',floor:'flag',h:'chamber'},o));return I.rooms.length}
 const edBoxOf=D=>[Math.min(D.x0,D.x1),Math.min(D.y0,D.y1),Math.abs(D.x1-D.x0)+1,Math.abs(D.y1-D.y0)+1];
-ED_TOOLDOWN.room=(e,fx,fy,x,y)=>{const v=edRm(x,y),cut=ED.alt;if(!edInside(x,y))return;ED.drag={rect:1,quiet:1,x0:x,y0:y,x1:x,y1:y,up:D=>{const[a,b,w,h]=edBoxOf(D);
+/* a new room is an even number of tiles across, so a fire, a window or a run of niches can sit dead centre: a box an odd number wide takes one more column the way it was dragged, or gives one up where there is no room */
+function edEvenBox(D){const[a,b,w,h]=edBoxOf(D);if(!(w&1)||w<3)return[a,b,w,h];const r=D.x1>=D.x0,c=r?a+w:a-1;let ok=true;for(let j=b;j<b+h;j++)if(!edDig(c,j,0))ok=false;return ok?[r?a:a-1,b,w+1,h]:[r?a:a+1,b,w-1,h]}
+ED_TOOLDOWN.room=(e,fx,fy,x,y)=>{const v=edRm(x,y),cut=ED.alt;if(!edInside(x,y))return;ED.drag={rect:1,quiet:1,x0:x,y0:y,x1:x,y1:y,up:D=>{const[a,b,w,h]=v||cut?edBoxOf(D):edEvenBox(D);
   if(w*h===1){if(v){if(cut)return edInDel({t:'room',i:v-1});return edInPick({t:'room',i:v-1})}ED.inSel=null;edSideDraw();return edMsg('Drag a box to make a room')}
   if(cut){edPush();const M=ED.lay.rm,W0=ED.doc.W;for(let j=b;j<b+h;j++)for(let i=a;i<a+w;i++)if(edInside(i,j))M[i+j*W0]=0;for(let i=edInn().rooms.length;i>0;i--)if(!M.includes(i))edRoomDel(i-1,1);edInTidy();ED.inSel=null;edChanged();edSideDraw();return}
-  const T=[];for(let j=b;j<b+h;j++)for(let i=a;i<a+w;i++)if(edDig(i,j,v))T.push([i,j]);if(!v&&(w<3||h<3||T.length<9))return edMsg('A room is at least 3 by 3 tiles, with a tile of wall to its neighbours');
+  const T=[];for(let j=b;j<b+h;j++)for(let i=a;i<a+w;i++)if(edDig(i,j,v))T.push([i,j]);if(!v&&(w<4||h<3||T.length<9))return edMsg('A room is at least 4 by 3 tiles, with a tile of wall to its neighbours');
   edPush();const n=v||edRoomNew('room',{...ED.nRoom});if(!n)return;for(const[i,j]of T)ED.lay.rm[i+j*ED.doc.W]=n;edInTidy();edInStart(n);ED.inSel={t:'room',i:n-1};edChanged();edSideDraw()}};edDraw()};
 /* the player starts in the first room till he is put elsewhere; never in the rock */
 function edInStart(n){const d=ED.doc,W0=d.W,at=q=>edRm(Math.floor(q[0]),Math.floor(q[1]));if(at(d.start))return;const R=inRects(ED.lay.rm,n,W0,d.H).sort((a,b)=>b[2]*b[3]-a[2]*a[3])[0];if(R)d.start=d.supply=[R[0]+Math.floor(R[2]/2)+.5,R[1]+Math.floor(R[3]/2)+.5]}

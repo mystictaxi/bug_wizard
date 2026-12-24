@@ -2,11 +2,17 @@ function visPoly(x0,y0,R,n=150){const pts=[],TM=trunkM();for(let k=0;k<n;k++){co
     while(d<R){d+=.2;const x=x0+ca*d,y=y0+sa*d,tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=W||ty>=H)break;const v=solid[tx+ty*W];if(v===1||v===6||v===4||v===7||(TM&&TM[tx+ty*W])){d+=.45;break}}pts.push([x0+ca*Math.min(d,R),y0+sa*Math.min(d,R)])}return pts}
 const isWall=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return true;const v=solid[x+y*W];return v===1||v===6||v===12};
 // ONE LIGHT MODEL: everything that stands up from the floor (walls, props, rails, columns, furniture, doors) is lit with these same numbers, from wallLight
-// at its own foot (x,y) and height z: a darkness veil, flame warmth added on top, and for materials that aren't the walls' blue stone (wood, iron, cloth, brass)
+// at its own foot (x,y) and height z: a darkness veil, flame light in proportion (flameOp below), and for materials that aren't the walls' blue stone (wood, iron, cloth, brass)
 // a cold blue cast that the warmth burns off. A face whose foot the player can't see stays dark. Returns [blue|null, dark, warm|null] fill styles.
 // UNLIT (inspect, U): every light function answers 'full light, seen', so the art shows flat, with no darkness, warmth, cold cast or rim
 let UNLIT=0;
-function propTone(x,y,z,cold,seen){if(UNLIT)return[null,'rgba(0,0,0,0)',null];if(seen===undefined)seen=faceSeen(x,Math.floor(y));const v=wallLight(x,y,z);return[cold&&!NESA?`rgba(60,80,190,${(seen?Math.max(0,1-v[1]*4)*.6:.6).toFixed(3)})`:null,`rgba(0,1,6,${(NESA?(seen?Math.max(.38,1-v[0]):1)/* nes: a lit prop never goes past its middle steps: up close a pale statue would wash out */:seen?(1-v[0])*DK88:outAt(x,y)?(1-MOON_B)*DK88:.9).toFixed(3)})`,seen&&v[1]>.01?`rgba(255,150,70,${Math.min(.42,v[1]).toFixed(3)})`:null]}
+// FLAME LIGHT ON A SURFACE, the one way everything takes it (walls, wall pieces, doors, columns, stairs, props): it brightens what is there in
+// proportion, so black (mortar, outlines, holes) stays black and stone keeps its own blue, whatever map. Added on top it filled the black with orange.
+// w is the warmth (0-.42), flameInk(w) the fill, flameOp() the way it is laid; lay it only over solid pixels, or cut the shape out again after.
+// Never lay a flame's glow on a surface with 'lighter'; that is for the flames themselves
+const FLAME_G=181;function flameOp(){return NESA?dodgeOp():'lighter'}
+function flameInk(w){return(NESA?`rgba(${FLAME_G},${FLAME_G},${FLAME_G},`:'rgba(255,150,70,')+(+w).toFixed(3)+')'}
+function propTone(x,y,z,cold,seen){if(UNLIT)return[null,'rgba(0,0,0,0)',null];if(seen===undefined)seen=faceSeen(x,Math.floor(y));const v=wallLight(x,y,z);return[cold&&!NESA?`rgba(60,80,190,${(seen?Math.max(0,1-v[1]*4)*.6:.6).toFixed(3)})`:null,`rgba(0,1,6,${(NESA?(seen?Math.max(.38,1-v[0]):1)/* nes: a lit prop never goes past its middle steps: up close a pale statue would wash out */:seen?(1-v[0])*DK88:outAt(x,y)?(1-MOON_B)*DK88:.9).toFixed(3)})`,!NESA&&seen&&v[1]>.01/* the palette look: a prop's light only lifts its veil, as the plants' does */?`rgba(255,150,70,${Math.min(.42,v[1]).toFixed(3)})`:null]}
 // lay a tone over a shape: paint(style) redraws the shape's own pixels in that style (fill or stroke)
 function toneOver(T,paint){if(T[0])paint(T[0]);paint(T[1]);if(T[2]){ctx.save();ctx.globalCompositeOperation='lighter';paint(T[2]);ctx.restore()}}
 // RIM LIGHT, the player's look for every prop: the light reaching a prop (the player's lantern + every light near it) gives a direction and a colour.
@@ -31,16 +37,16 @@ const RIMB={};function rimLight(cx,cy,z,x0,y0,wc,hc,paint,o){if(UNLIT)return;o=o
   a.globalCompositeOperation='source-in';a.fillStyle=`rgba(60,80,190,${cold.toFixed(3)})`;a.fillRect(0,0,w,h);a.globalCompositeOperation='source-atop';a.fillStyle=`rgba(2,3,8,${Math.min(.9,sil).toFixed(3)})`;a.fillRect(0,0,w,h);a.globalCompositeOperation='source-over';
   ctx.save();ctx.imageSmoothingEnabled=false;const dw=w/dpr,dh=h/dpr;if(cold>=.02||sil>=.02)ctx.drawImage(RB.a,0,0,w,h,x0,y0,dw,dh);if(rim>=.04&&(dx||dy))ctx.drawImage(RB.b,0,0,w,h,x0,y0,dw,dh);ctx.restore()}
 function wallLight(x,y,z){if(UNLIT)return[1,0];// light on a wall face: (x,y) the floor point at its foot, z the height up the face. Same sources and strengths as the floor's light layer, measured in 3D so it fades up the wall
-  const dt=Math.hypot(tdist(x-LX,y-LY),NESA?(z-1)*.45:z-1);/* nes: the torch climbs further up a face, so walls and doors over the player read */let b=(outAt(x,y)?MOON_B:NESA?0:.22)+Math.pow(Math.max(0,1-dt/(NESA?NTR:9.5)),CRM&&NESA?1:1.8)/* the crypt: its dark stone takes the torch further up and out, or a face beyond arm's reach drops to black */,w=Math.max(0,1-dt/(lastTr*.8))*.1/.34;
+  const dt=Math.hypot(tdist(x-LX,y-LY),NESA?(z-1)*.45:z-1);/* nes: the torch climbs further up a face, so walls and doors over the player read */let b=(outAt(x,y)?MOON_B:NESA?0:.22)+Math.pow(Math.max(0,1-dt/(NESA?NTR:9.5)),NESA&&(CRM||!FOM&&!CYM&&!APM&&!outAt(x,y))?1:1.8)/* under a roof, on every map: stone takes the torch further up and out, or a face beyond arm's reach drops to black */,w=Math.max(0,1-dt/(lastTr*.8))*.1/.34;
   for(const[lx2,ly2,r,i,c,cl]of lastLs){if(cl&&(x<cl.x0||x>cl.x1||y<cl.y0||y>cl.y1))continue;const d=Math.hypot(lx2-x,ly2-y,z-.5);if(d>=r)continue;const f=i*(1-d/r);b+=f;if(c&&c[0]==='2'&&c[4]==='1')w+=f}return[Math.min(1,b),w*.34]}
 function shadeWall(xa,xb,wy,sx0,sx1,top,ybot,yb){if(UNLIT)return;// darken + warm a wall face (and its cap) in strips up from the foot yb; xa..xb world x, wy world y of the foot
   // Same strips and 3-stop gradients as shadeWallG, but rasterized here in JS (pixel coverage x gradient, composited like the fillRects were) into a small buffer drawn with one drawImage per face: thousands of createLinearGradient calls a frame were the main cost of draw()
   const T=ctx.getTransform();if(T.b||T.c||T.a<=0||T.d<=0)return shadeWallG(xa,xb,wy,sx0,sx1,top,ybot,yb);
-  yb=yb||ybot;const xm=(xa+xb)/2,e2=Math.min(.3,(xb-xa)*.25),vL=faceSeen(xa+e2,wy),vM=faceSeen(xm,wy),vR=faceSeen(xb-e2,wy),hid=!vL||!vM||!vR,warm=vL&&vM&&vR&&!CRM&&!wallKind().wood/* the crypt: no warm cast on the walls (owner, Dec 10) */;
+  yb=yb||ybot;const xm=(xa+xb)/2,e2=Math.min(.3,(xb-xa)*.25),vL=faceSeen(xa+e2,wy),vM=faceSeen(xm,wy),vR=faceSeen(xb-e2,wy),hid=!vL||!vM||!vR,warm=vL&&vM&&vR&&(NESA||!CRM&&!wallKind().wood);
   const X0=sx0*T.a+T.e,X1=sx1*T.a+T.e,CVW=ctx.canvas.width,CVH=ctx.canvas.height,ST=[];let anyW=false;
   /* each face keeps its own buffer; half the faces are re-lit each frame (alternating) and the other half reuse last frame's light, moved with the face: the light on walls updates 30 times a second, at half the cost (Dec 5) */
   const FC=shadeWall.fc||(shadeWall.fc=new Map()),fk=xa+','+xb+','+wy+','+Math.round((ybot-top)/TS*16)+','+Math.round((yb-ybot)/TS*16),rcx0=Math.max(0,Math.floor(X0)),rcx1=Math.min(CVW,Math.ceil(X1)),rcy0=Math.max(0,Math.floor(top*T.d+T.f)),rcy1=Math.min(CVH,Math.ceil(ybot*T.d+T.f)),rw=rcx1-rcx0,rh=rcy1-rcy0;
-  {const F=FC.get(fk);if(F&&F.fn===draw.fn-1&&!((draw.fn+xa+wy)&1)&&F.w===rw&&F.h===rh&&F.hid===hid&&rw>0&&rh>0){F.fn=draw.fn;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(F.c,0,0,rw,rh,rcx0,rcy0,rw,rh);if(F.anyW){ctx.globalCompositeOperation='lighter';ctx.drawImage(F.c,rw,0,rw,rh,rcx0,rcy0,rw,rh)}ctx.restore();
+  {const F=FC.get(fk);if(F&&F.fn===draw.fn-1&&!((draw.fn+xa+wy)&1)&&F.w===rw&&F.h===rh&&F.hid===hid&&rw>0&&rh>0){F.fn=draw.fn;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(F.c,0,0,rw,rh,rcx0,rcy0,rw,rh);if(F.anyW){ctx.globalCompositeOperation=flameOp();ctx.drawImage(F.c,rw,0,rw,rh,rcx0,rcy0,rw,rh)}ctx.restore();
     if(hid&&ybot>top+TS){const g=ctx.createLinearGradient(sx0,0,sx1,0),a=v=>`rgba(0,1,6,${v?0:.9})`;g.addColorStop(0,a(vL));g.addColorStop(.5,a(vM));g.addColorStop(1,a(vR));ctx.fillStyle=g;ctx.fillRect(sx0,top+TS,sx1-sx0,ybot-top-TS)}return}}
   if(X1>0&&X0<CVW)for(let y1=ybot;y1>top+.01;){const y0=Math.max(top,y1-TS/2);if(y0*T.d+T.f>=CVH){y1=y0;continue}if(y1*T.d+T.f<=0)break;const z=Math.max(0,(yb-(y0+y1)/2)/TS),L=wallLight(xa,wy,z),M=wallLight(xm,wy,z),Rr=wallLight(xb,wy,z),q=v=>+(((1-v)*DK88).toFixed(3)),
       st={Y0:y0*T.d+T.f,Y1:y1*T.d+T.f,d:[q(L[0]),q(M[0]),q(Rr[0])],w:null};
@@ -49,24 +55,24 @@ function shadeWall(xa,xb,wy,sx0,sx1,top,ybot,yb){if(UNLIT)return;// darken + war
   if(ST.length&&X1>X0)for(let once=1;once;once=0){const cx0=Math.max(0,Math.floor(X0)),cx1=Math.min(CVW,Math.ceil(X1)),cy0=Math.max(0,Math.floor(ST[ST.length-1].Y0)),cy1=Math.min(CVH,Math.ceil(ST[0].Y1)),w=cx1-cx0,h=cy1-cy0,W2=anyW?w*2:w;if(w<=0||h<=0)break;
     if(FC.size>600)FC.clear();let e=FC.get(fk);if(!e||e.c.width<W2||e.c.height<h){const c=document.createElement('canvas');c.width=Math.max(W2,e?e.c.width:0,32);c.height=Math.max(h,e?e.c.height:0,32);e={c,g:c.getContext('2d')};e.id=e.g.createImageData(c.width,c.height);e.u=new Uint32Array(e.id.data.buffer);FC.set(fk,e)}e.fn=draw.fn;e.w=w;e.h=h;e.anyW=anyW;e.hid=hid;
     const u=e.u,CW=e.c.width,gw=X1-X0,ns=ST.length,nw=ns*w;let B=shadeWall.buf;if(!B||B.n<nw||B.w<w){const n=Math.max(nw,B?B.n:0,256),m=Math.max(w,B?B.w:0,64);B=shadeWall.buf={n,w:m,ga:new Float32Array(m),gc:new Float32Array(m),a:new Float32Array(n),b:new Float32Array(n),rd:new Uint32Array(n),rw:new Uint32Array(n)}}
-    const ga=B.ga,gc=B.gc,A=B.a,Bw=B.b,RD=B.rd,RW=B.rw;// per strip n, column x at n*w+x: alpha at full row coverage, and the finished pixel for rows inside one strip
+    const WC=NESA?FLAME_G*0x010101:0x4696ff/* flameInk's colour */,ga=B.ga,gc=B.gc,A=B.a,Bw=B.b,RD=B.rd,RW=B.rw;// per strip n, column x at n*w+x: alpha at full row coverage, and the finished pixel for rows inside one strip
     for(let x=0;x<w;x++){const px=cx0+x,tt=Math.max(0,Math.min(1,(px+.5-X0)/gw));ga[x]=tt;gc[x]=Math.min(X1,px+1)-Math.max(X0,px)}
     for(let n=0;n<ns;n++){const S=ST[n],d=S.d,ww=S.w,o=n*w;
       for(let x=0;x<w;x++){const tt=ga[x],h2=tt<.5,f=h2?tt*2:(tt-.5)*2,av=h2?d[0]+(d[1]-d[0])*f:d[1]+(d[2]-d[1])*f;A[o+x]=av;RD[o+x]=Math.round(av*gc[x]*255)<<24|0x060100;
-        if(ww){const bv=h2?ww[0]+(ww[1]-ww[0])*f:ww[1]+(ww[2]-ww[1])*f;Bw[o+x]=bv;RW[o+x]=Math.round(Math.min(1,bv*gc[x])*255)<<24|0x4696ff}else{Bw[o+x]=0;RW[o+x]=0x4696ff}}}
+        if(ww){const bv=h2?ww[0]+(ww[1]-ww[0])*f:ww[1]+(ww[2]-ww[1])*f;Bw[o+x]=bv;RW[o+x]=Math.round(Math.min(1,bv*gc[x])*255)<<24|WC}else{Bw[o+x]=0;RW[o+x]=WC}}}
     let si=ns-1;
     for(let y=0;y<h;y++){const py=cy0+y,o=y*CW;while(si>0&&ST[si].Y1<=py)si--;const S=ST[si],cy=Math.min(S.Y1,py+1)-Math.max(S.Y0,py);
       if(cy>=1-1e-6){u.set(RD.subarray(si*w,si*w+w),o);if(anyW)u.set(RW.subarray(si*w,si*w+w),o+w);continue}
       for(let x=0;x<w;x++){let keep=1,add=0;const cv=gc[x];
         for(let n=si;n>=0;n--){const Q=ST[n];if(Q.Y0>=py+1)break;const c2=cv*(Math.min(Q.Y1,py+1)-Math.max(Q.Y0,py));if(c2<=0)continue;keep*=1-A[n*w+x]*c2;add+=Bw[n*w+x]*c2}
-        u[o+x]=Math.round((1-keep)*255)<<24|0x060100;if(anyW)u[o+w+x]=Math.round(Math.min(1,add)*255)<<24|0x4696ff}}
+        u[o+x]=Math.round((1-keep)*255)<<24|0x060100;if(anyW)u[o+w+x]=Math.round(Math.min(1,add)*255)<<24|WC}}
     e.g.putImageData(e.id,0,0,0,0,W2,h);ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(e.c,0,0,w,h,cx0,cy0,w,h);
-    if(anyW){ctx.globalCompositeOperation='lighter';ctx.drawImage(e.c,w,0,w,h,cx0,cy0,w,h)}ctx.restore()}
+    if(anyW){ctx.globalCompositeOperation=flameOp();ctx.drawImage(e.c,w,0,w,h,cx0,cy0,w,h)}ctx.restore()}
   if(hid&&ybot>top+TS){const g=ctx.createLinearGradient(sx0,0,sx1,0),a=v=>`rgba(0,1,6,${v?0:.9})`;g.addColorStop(0,a(vL));g.addColorStop(.5,a(vM));g.addColorStop(1,a(vR));ctx.fillStyle=g;ctx.fillRect(sx0,top+TS,sx1-sx0,ybot-top-TS)}}
 function shadeWallG(xa,xb,wy,sx0,sx1,top,ybot,yb){if(UNLIT)return;// darken + warm a wall face (and its cap) in strips up from the foot yb; xa..xb world x, wy world y of the foot
   yb=yb||ybot;const xm=(xa+xb)/2,e2=Math.min(.3,(xb-xa)*.25),vL=faceSeen(xa+e2,wy),vM=faceSeen(xm,wy),vR=faceSeen(xb-e2,wy),hid=!vL||!vM||!vR;for(let y1=ybot;y1>top+.01;){const y0=Math.max(top,y1-TS/2),z=Math.max(0,(yb-(y0+y1)/2)/TS),L=wallLight(xa,wy,z),M=wallLight(xm,wy,z),Rr=wallLight(xb,wy,z);
     const g=ctx.createLinearGradient(sx0,0,sx1,0);g.addColorStop(0,`rgba(0,1,6,${((1-L[0])*DK88).toFixed(3)})`);g.addColorStop(.5,`rgba(0,1,6,${((1-M[0])*DK88).toFixed(3)})`);g.addColorStop(1,`rgba(0,1,6,${((1-Rr[0])*DK88).toFixed(3)})`);ctx.fillStyle=g;ctx.fillRect(sx0,y0,sx1-sx0,y1-y0);
-    if(!CRM&&!wallKind().wood&&vL&&vM&&vR&&(L[1]>.01||M[1]>.01||Rr[1]>.01)){ctx.save();ctx.globalCompositeOperation='lighter';const g2=ctx.createLinearGradient(sx0,0,sx1,0),a=v=>Math.min(.42,v).toFixed(3);g2.addColorStop(0,`rgba(255,150,70,${a(L[1])})`);g2.addColorStop(.5,`rgba(255,150,70,${a(M[1])})`);g2.addColorStop(1,`rgba(255,150,70,${a(Rr[1])})`);ctx.fillStyle=g2;ctx.fillRect(sx0,y0,sx1-sx0,y1-y0);ctx.restore()}
+    if((NESA||!CRM&&!wallKind().wood)&&vL&&vM&&vR&&(L[1]>.01||M[1]>.01||Rr[1]>.01)){ctx.save();ctx.globalCompositeOperation=flameOp();const g2=ctx.createLinearGradient(sx0,0,sx1,0),a=v=>flameInk(Math.min(.42,v));g2.addColorStop(0,a(L[1]));g2.addColorStop(.5,a(M[1]));g2.addColorStop(1,a(Rr[1]));ctx.fillStyle=g2;ctx.fillRect(sx0,y0,sx1-sx0,y1-y0);ctx.restore()}
     y1=y0}
   if(hid&&ybot>top+TS){const g=ctx.createLinearGradient(sx0,0,sx1,0),a=v=>`rgba(0,1,6,${v?0:.9})`;g.addColorStop(0,a(vL));g.addColorStop(.5,a(vM));g.addColorStop(1,a(vR));ctx.fillStyle=g;ctx.fillRect(sx0,top+TS,sx1-sx0,ybot-top-TS)}}
 function warmAt(x,y){let w=0;for(const[lx2,ly2,r,i,c,cl]of lastLs){if(!c||c[0]!=='2'||c[4]!=='1')continue;if(cl&&(x<cl.x0||x>cl.x1||y<cl.y0||y>cl.y1))continue;const d=Math.hypot(lx2-x,ly2-y);if(d<r*1.6)w+=i*(1-d/(r*1.6))}return w}
