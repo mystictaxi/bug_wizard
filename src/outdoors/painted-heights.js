@@ -239,3 +239,22 @@ function pmBackDrop(a,b,h,T){if(!gard||!gard.pz||b!==a-W||LDG.F[b])return null;c
 function pmGroundLv(){if(P.bh!=null)return P.bh;if(!LDG)return-9;const k=Math.floor(P.x)+Math.floor(P.y)*W;return LDG.F[k]||(LDG.BK&&LDG.BK[k])?-9:LDG.E[k]}
 // how far in under a plateau he is, behind it: from the first of its back rows in his column
 function pmBackDepth(){const BK=pmBK(),x=Math.floor(P.x);let y=Math.floor(P.y);while(y>0&&BK[x+(y-1)*W])y--;return P.y-y}
+
+/* a painted map's hills and plateau edges never change once it is laid out, but were worked out dot by dot every frame (several ms on a big
+   map). They are drawn once per chunk of the map into a picture of its own, and that picture laid down after; a chunk not drawn yet (at most
+   two made a frame) is drawn the old way meanwhile. A new layout or a change of scale starts them over. */
+const PMST={cs:8/* tiles a side */,max:400/* chunks kept */,perF:2};
+function pmStaticDraw(i0,i1,j0,j1){const G=gard;if(!G||!(G.hill||LDG&&G.pz&&LDG.runs))return;const T=ctx.getTransform(),CS=PMST.cs;
+  let S=G.pmSt;if(!S||S.L!==LDG||S.h!==G.hill||S.a!==T.a||S.d!==T.d||S.ts!==TS){S=G.pmSt={m:new Map(),L:LDG,h:G.hill,a:T.a,d:T.d,ts:TS}}
+  let made=0;const sv=ctx;
+  for(let cy=Math.floor(Math.max(0,j0)/CS);cy<=Math.floor(Math.min(H-1,j1)/CS);cy++)for(let cx=Math.floor(Math.max(0,i0)/CS);cx<=Math.floor(Math.min(W-1,i1)/CS);cx++){
+    const key=cx+cy*4096,x0=X(cx*CS),y0=Y(cy*CS);let c=S.m.get(key);
+    if(c===undefined){if(made>=PMST.perF){ctx.save();ctx.beginPath();ctx.rect(x0,y0,CS*TS,CS*TS);ctx.clip();pmHillDraw(cx*CS,cx*CS+CS-1,cy*CS,cy*CS+CS-1);pmEdgeDraw(cx*CS,cx*CS+CS-1,cy*CS,cy*CS+CS-1);ctx.restore();continue}
+      made++;c=pmStaticBake(cx,cy,CS,T,x0,y0);if(S.m.size>=PMST.max)S.m.delete(S.m.keys().next().value);S.m.set(key,c)}
+    if(c){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,x0,y0,c.width/T.a,c.height/T.d);ctx.restore()}}
+  ctx=sv}
+function pmStaticBake(cx,cy,CS,T,x0,y0){const c=document.createElement('canvas');c.width=Math.ceil(CS*TS*T.a);c.height=Math.ceil(CS*TS*T.d);const g=c.getContext('2d');
+  g.setTransform(T.a,0,0,T.d,-T.a*x0,-T.d*y0);g.imageSmoothingEnabled=false;const sv=ctx;let n=0;
+  /* only if something was drawn: an empty chunk keeps no picture */const o={fillRect:g.fillRect,drawImage:g.drawImage};g.fillRect=function(...a){n++;return o.fillRect.apply(g,a)};g.drawImage=function(...a){n++;return o.drawImage.apply(g,a)};
+  ctx=g;try{pmHillDraw(cx*CS,cx*CS+CS-1,cy*CS,cy*CS+CS-1);pmEdgeDraw(cx*CS,cx*CS+CS-1,cy*CS,cy*CS+CS-1)}finally{ctx=sv}
+  return n?c:null}
