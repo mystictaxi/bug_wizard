@@ -2664,7 +2664,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'d1d43df2',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'d74bca24',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -3398,6 +3398,7 @@ function brFolk(){const P=E.P,o=[];for(const f of E.folk||[]){if(!f.mon||/^(save
 function brTalk(f){const P=E.P,d=D(f.x,f.y,P.x,P.y),R=E.ev('ABS.R');st.mode='npc-talk';
   if(d>R*.7){const sx=f.x+(P.x<f.x?-1:1)*1.1,sy=f.y+.4;return goTo(reach(sx,sy)?sx:f.x,reach(sx,sy)?sy:f.y,.4)}
   if(f.sayT>.6)return[0,0];/* still saying the last line */
+  if(!E.ev(`talkFacing(${f.x},${f.y})`))return[(f.x-P.x)/(d||1)*.5,(f.y-P.y)/(d||1)*.5];/* turn to them first */
   const was=f.state,line=f.li;if(E.ev('actDo()')){if(was==='ask')log('he asks to be got out: yes');else if(f.say)log(`he says: "${f.say}"`)}return[0,0]}
 /* get him out: lead him back to the abbey's front door at a pace he keeps up with, waiting when he falls behind; there he tells what he knows */
 function brEscort(f){const P=E.P,d=D(f.x,f.y,P.x,P.y),[ex,ey]=E.ev('ABS.EXIT');
@@ -4096,7 +4097,7 @@ const ABS={TALK:["You... you're not one of them?","The brothers drank the flood 
 function abSurvivor(){const r=(L1R||[]).find(q=>q.id==='ab_library');if(!r)return;const[x,y]=r.rects[0];
   /* crouched at the west end of the north-west stack, the shelves between him and the door */folk.push({mon:1,x:x+1.45,y:y+4.6,state:'hiding',hid:1,li:0,hp:10,inv:0,say:null,sayT:0,chatT:rnd(7,10),ph:rnd(0,6),face:Math.PI/2,hideT:rnd(2,4)})}
 function abSay(f,s,T){f.say=s;f.sayT=T||3.4;sfx('voice')}
-function abNear(){if(!CRM)return null;for(const f of folk)if(f.mon&&/^(hiding|ask|no)$/.test(f.state)&&Math.hypot(P.x-f.x,P.y-f.y)<ABS.R)return f;return null}
+function abNear(){if(!CRM)return null;for(const f of folk)if(f.mon&&/^(hiding|ask|no)$/.test(f.state)&&Math.hypot(P.x-f.x,P.y-f.y)<ABS.R&&talkFacing(f.x,f.y))return f;return null}
 function abTalk(f){f.face=Math.atan2(P.y-f.y,P.x-f.x);
   if(f.state==='hiding'){abSay(f,ABS.TALK[f.li]);f.li++;if(f.li>=ABS.TALK.length)f.state='ask'}
   else if(f.state==='ask'){f.state='follow';f.hid=0;abSay(f,ABS.YES);f.chatT=rnd(7,10)}
@@ -11506,7 +11507,7 @@ function pmNpcsPlace(){const P=pmPlay();if(!P)return;for(const q of P.npcs||[])n
    the line types out, Action shows it whole, then the next line, and after the last the box closes; while it is open the world holds still and he stays put */
 const PMT={o:null,li:0,r:0,cps:40/* letters a second */};
 function pmNpcTick(dt){const o=PMT.o;if(!o)return;PMT.r+=dt*PMT.cps;if(!npcs.includes(o))PMT.o=null}
-function pmNpcNear(){let b=null,bd=PMP.talkR;for(const o of npcs){if(!o.pm||!(o.pm.lines||[]).length)continue;const d=Math.hypot(P.x-o.x,P.y-o.y);if(d<bd){bd=d;b=o}}return b}
+function pmNpcNear(){let b=null,bd=PMP.talkR;for(const o of npcs){if(!o.pm||!(o.pm.lines||[]).length)continue;const d=Math.hypot(P.x-o.x,P.y-o.y);if(d<bd&&talkFacing(o.x,o.y)){bd=d;b=o}}return b}
 function pmNpcTalk(o){const L=o.pm.lines;if(PMT.o!==o){PMT.o=o;PMT.li=0;PMT.r=0;sfx('voice');return}
   if(PMT.r<String(L[PMT.li]).length){PMT.r=1e9;return}if(++PMT.li>=L.length){PMT.o=null;return}PMT.r=0;sfx('voice')}
 /* the box (Gage): big, a portrait framed on the left with the name under it, the words to its right. No portraits drawn yet: the character's own figure, lit, stands in */
@@ -14596,6 +14597,9 @@ function bogLPCarry(){if(!P.plank||!gard||!gard.crag)return;const u=Math.max(1,M
 piece('loose_plank',{kind:'prop',label:'Loose plank (bog: carry it, lay it any way you face)',studio:['loose_plank'],art:bogLPArt,drawnBy:'bogLPDraw (src/outdoors/bog.js), laid by bogLPLay, gard.lp lists them; carried: bogLPCarry'});
 /* the action button (E, or Action on a phone): does whatever is at hand, in this order: the cart, a plank to lay, a door, a plank to lift.
    Talking to people and other things you use go here too. A small arrow stands over the thing it would use. */
+/* talking is face to face, with anyone: the talk prompt shows, and Action works, only while he faces them (his way, or an eighth turn to either side) */
+const TALK_ARC=Math.PI*3/8;
+function talkFacing(x,y){const d=Math.atan2(y-P.y,x-P.x)-(P.d8??2)*Math.PI/4;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))<=TALK_ARC}
 function actTarget(){if(state!=='play'||DTR.on||P.fly||P.grabbed||P.drop||P.lad)return null;
   {const m=mountAct(true);if(m)return m}/* on the beetle: only getting off */
   if(P.smoke)return{k:'stand',go:pipeStop};
