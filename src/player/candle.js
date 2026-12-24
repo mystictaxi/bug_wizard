@@ -32,7 +32,7 @@ function cndNear(){if(!cndOn())return null;const d=CNDL[0];return d&&Math.hypot(
 function cndPlant(){if(!cndCan())return false;P.candles.sort((a,b)=>b-a);const n=P.candles.shift();CNDL.push({x:P.x,y:P.y,n,t,ph:Math.random()*6.283});sfx('place');return true}
 function cndTake(){const d=CNDL[0];if(!d||P.candles.length>=CND.max)return false;CNDL.length=0;P.candles.push(d.n);sfx('pickup');return true}
 // death on a candle map: the same fall and fade as anywhere (deathTick), then cndWake instead of the camp's wake
-function cndDeath(){if(deathT>0)return true;P.deaths=(P.deaths||0)+1;stkReset();/* boosts go */P.dieA=0;P.dieSw=null;P.sayDie=0;deathT=DIE_T;deathDone=false;introT=DIE_T;P.vx=P.vy=0;burnHeld=false;
+function cndDeath(){if(deathT>0)return true;P.deaths=(P.deaths||0)+1;stkReset();/* boosts go */P.dieA=0;deathT=DIE_T;deathDone=false;introT=DIE_T;P.vx=P.vy=0;burnHeld=false;
   if(flameG)flameG.gain.value=0;if(rollG)rollG.gain.value=0;sfx('hurt');return true}
 function cndWake(){const d=CNDL[0];let x,y;if(d&&d.n>0){x=d.x;y=d.y+.7;if(!cndGround(x,y)&&!cndGround(x,y-.7+.01)){x=d.x+.8;y=d.y}else if(!cndGround(x,y)){y=d.y}d.n--;
     if(d.n<=0){/* its last: it burns out as he wakes */CNDL.length=0;burst(d.x,d.y-.3,10,'#4a4448',2)}}else{x=CNDHOME[0];y=CNDHOME[1]}
@@ -49,7 +49,7 @@ const CND_K='#08070a',CND_GOLD={g:'#b89a52',G:'#7a6030',d:'#3a2c16'},CND_WAX=['#
 /* the chamberstick, like the panel's icon: a gold dish seen from above (3/4), its dark mouth, and a ring handle off the right side; 15 across, 6 high */
 const CND_DISH=['..KKKKKKK......','.KgggggggK..KK.','KgdddddddgKKggK','KgggggggggK.KgK','KGGGGGGGGGKKgK.','.KKKKKKKKKKKK..'];
 function cndH(n){return n>0?3*n+1:0}/* the wax's height in art px: it melts shorter with each death, no segments */
-function cndArt(fx,fy,n,u){const R=(px,py,w,h,c)=>{if(c===CND_K&&NESA&&FMK)return;ctx.fillStyle=c;ctx.fillRect(fx+px*u,fy+py*u,w*u,h*u)};
+function cndArt(fx,fy,n,u){const R=(px,py,w,h,c)=>{if(c===CND_K&&FMK)return;ctx.fillStyle=c;ctx.fillRect(fx+px*u,fy+py*u,w*u,h*u)};
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(fx-5*u,fy,13*u,u);/* contact shadow */
   CND_DISH.forEach((r,j)=>{for(let i=0;i<r.length;i++){const ch=r[i];if(ch==='.')continue;R(i-5,j-6,1,1,ch==='K'?CND_K:CND_GOLD[ch])}});
   /* the candle stands in the dish's mouth: three wide (lit edge, wax, shade) in a black outline, a drip down the lit side; spent, a puddle and a stub of wick */
@@ -61,7 +61,7 @@ function cndFlame(fx,fy,n,u,ph){/* the flame: a teardrop seven high on the wick,
   R(-2,-2,4,2,r);R(-1,-1,2,2,b);R(-2,-4,4,2,b);R(-1+(lean>0?1:0),-6,2,2,b);R(lean,-7,1,1,r);R(-2,-4,1,1,r);R(1,-4,1,1,r);
   R(-1,-3,2,2,h);R(-1+(lean>0?1:0),-5,1,1,h);R(-1,0,1,1,h)}
 function cndDraw(d){const u=Math.max(1,Math.round(TS/16)),fx=Math.round(X(d.x)/u)*u,fy=Math.round(Y(d.y)/u)*u+3*u;nesKeep(()=>cndArt(fx,fy,d.n,u))/* lit by its own flame: kept gold, like the panel's icon */;
-  if(NESA&&FMK){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{cndArt(fx,fy,d.n,u)}finally{ctx.restore();ctx=sv}FMK.any=1}
+  if(FMK){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{cndArt(fx,fy,d.n,u)}finally{ctx.restore();ctx=sv}FMK.any=1}
   if(d.n>0)nesKeep(()=>cndFlame(fx,fy,d.n,u,d.ph))/* kept as drawn, and it glows */}
 function cndQueue(vis){for(const d of CNDL)if(vis(d.x,d.y,2))draw.dq.push([depthRow(d.x,d.y),()=>cndDraw(d),d.x,d.y])}
 // the side panel: the one magic candle, a chamberstick (lit while it's set down, dim when there's none), and beside it three little boxes,

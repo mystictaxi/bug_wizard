@@ -10,7 +10,7 @@ function webBuild(){// orbs hang from solid supports: a centre is only chosen wh
   // spokes run to those anchors and split in a Y at the wall, frame threads join neighbouring anchors, and the spiral fills inside the frame
   const str=new Array(N),R=(h,n)=>((h>>>n)&1023)/1023,push=(k,s)=>{(str[k]||(str[k]=[])).push(s)},tk=(x,y)=>Math.floor(x)+Math.floor(y)*W,MAXR=2.7,NA=24;
   const slab=(x,y)=>{for(const hh of hearths){if(hh.side!==0)continue;const fy=y-hh.ty-1;if(fy>=0&&fy<.26&&x>hh.tx-.2&&x<hh.tx+(hh.wide||2)+.2)return true}return false};// the hearthstone in front of a fireplace stands proud of the floor: strands tie to its edge, not under it
-  const post=(qx,qy)=>{if(!webPost)return false;const q=tk(qx,qy);return webPost[q]&&webT[q]>.05&&Math.hypot(qx-Math.floor(qx)-.5,qy-Math.floor(qy)-.5)<.3},cast=(x,y,a)=>{const dx=Math.cos(a),dy=Math.sin(a);for(let d=.35;d<=MAXR;d+=.06){const qx=x+dx*d,qy=y+dy*d;if(isSolid(Math.floor(qx),Math.floor(qy))||slab(qx,qy)||post(qx,qy))return d-.02}return 0};
+  const cast=(x,y,a)=>{const dx=Math.cos(a),dy=Math.sin(a);for(let d=.35;d<=MAXR;d+=.06){const qx=x+dx*d,qy=y+dy*d;if(isSolid(Math.floor(qx),Math.floor(qy))||slab(qx,qy))return d-.02}return 0};
   const anchors=(x,y)=>{const o=[];for(let q=0;q<NA;q++){const a=q*6.283/NA,d=cast(x,y,a);if(d)o.push([a,d])}return o};
   const maxGap=as=>{let m=0;for(let q=0;q<as.length;q++){const a1=as[q][0],a2=q+1<as.length?as[q+1][0]:as[0][0]+6.283;m=Math.max(m,a2-a1)}return as.length?m:7};
   const cand=[],VK=new Map();for(const w of WEB.walls)if(webT[w.k]>.05)cand.push({k:w.k,x:w.x,y:w.y,sc:1e8,D:1,SP:w.t?w:null});for(const v of webVics()){if(webT[v.k]<=.05)continue;VK.set(v.k,v);cand.push({k:v.k,x:v.x,y:v.y-.5,sc:1e9,V:v})}
@@ -37,9 +37,6 @@ function webBuild(){// orbs hang from solid supports: a centre is only chosen wh
     // spiral: only across sectors closed by a frame thread, and kept inside the frame
     const rs=H0.D?.12:.19;for(let q=0;q<22;q++)for(let s2=0;s2<ns;s2++){const o=sp[s2],o2=sp[(s2+1)%ns];if(!o.fr||ns<2)continue;const r1=r0+(q+s2/ns)*rs,r2=r0+(q+(s2+1)/ns)*rs;if(r1>o.L*.86||r2>o2.L*.86)continue;
       const ax=cx+Math.cos(o.a)*r1,ay=cy+Math.sin(o.a)*r1,bx=cx+Math.cos(o2.a)*r2,by=cy+Math.sin(o2.a)*r2;push(k,{ax,ay,bx,by,sg:.03,ka:kt(ax,ay),kb:kt(bx,by),km:o.km,k2:o2.km,th:.05+q*.012,ph:R(h,q+s2)*6.283,hub:k,ring:1})}}
-  if(webN)for(let k=0;k<N;k++){if(!webN[k]||webT[k]<=.05)continue;/* the nest's web is a mat: silk crossing every tile and tying into its neighbours */const i=k%W,j=(k/W)|0,h=webHash(i,j+77),n3=webWall&&webWall[k]?3:2;
-    for(let q=0;q<n3;q++){const a=R(h,q*3)*6.283,ax=i+.15+R(h,q+1)*.7,ay=j+.15+R(h,q+11)*.7,L=.5+R(h,q+21)*.7,bx=ax+Math.cos(a)*L,by=ay+Math.sin(a)*L,kb=tk(bx,by);push(k,{ax,ay,bx,by,sg:.02+R(h,q+4)*.03,ka:k,kb:kb>=0&&kb<N&&webT[kb]>.05?kb:k,th:.1,ph:R(h,q+2)*6.283})}}
-  if(webPost)for(let k=0;k<N;k++){if(!webPost[k]||webT[k]<=.05)continue;const x=k%W+.5,y=((k/W)|0)+.5,h=webHash(k,3);for(let q=0;q<9;q++){const a=q*.7+R(h,q)*1.2,l=.12+R(h,q+5)*.22;push(k,{ax:x+Math.cos(a)*l,ay:y+Math.sin(a)*l*.7,bx:x-Math.cos(a)*l*.6,by:y-Math.sin(a)*l*.5,sg:.04,ka:k,kb:k,th:0,ph:R(h,q+2)*6.283})}}
   for(const v of webVics()){const k=v.k,sd=v.sd,x=v.x,y=v.y,S=(ax,ay,bx,by,sg)=>push(k,{ax,ay,bx,by,sg,ka:k,kb:k,th:0,ph:(ax*7+by*3)%6.283});
     if(v.p==='cocoon'||v.state){S(x,y-.95,x+sd*.55,y-1.25,.05);S(x,y-.8,x-sd*.35,y-1.3,.04);S(x+sd*.2,y-.5,x+sd*.6,y-.75,.03);S(x-sd*.2,y-.1,x-sd*.55,y+.25,.06);S(x,y-.15,x+sd*.25,y+.4,.05)}
     else{const h=v.p==='sprawl'?.2:.55;S(x-.45,y-h,x+.45,y-h-.35,.05);S(x-.4,y-h-.4,x+.4,y-h+.05,.05);S(x-.35,y+.05,x+.45,y-.3,.04);S(x+sd*.1,y-h-.5,x+sd*.6,y-h-.85,.04);S(x-sd*.3,y-.1,x-sd*.7,y+.3,.06)}}
@@ -50,7 +47,7 @@ function drawWebs(i0,i1,j0,j1){if(!webT)return;if(t-WEB.chk>.3||t<WEB.chk){WEB.c
   const u=Math.max(1,Math.round(TS/16)),bw=Math.ceil(VW/u)+3,bh=Math.ceil(VH/u)+3;
   if(!WEB.cv||WEB.cv.width!==bw||WEB.cv.height!==bh){WEB.cv=document.createElement('canvas');WEB.cv.width=bw;WEB.cv.height=bh;WEB.cx=WEB.cv.getContext('2d');WEB.img=WEB.cx.createImageData(bw,bh);WEB.buf=new Uint32Array(WEB.img.data.buffer)}
   const buf=WEB.buf;buf.fill(0);const ox=((Math.round(X(0))%u)+u)%u-u,oy=((Math.round(Y(0))%u)+u)%u-u,px=v=>(X(v)-ox)/u,py=v=>(Y(v)-oy)/u;
-  const wcx=Math.round(camX*TS/u),wcy=Math.round(camY*TS/u);const plot=(x,y,r,g,b,a)=>{x|=0;y|=0;if(x<0||y<0||x>=bw||y>=bh)return;const i=x+y*bw,A=NESA?(a>.07||a*2.4*16>BAY[((x+wcx)&3)+((y+wcy)&3)*4]+.5?255:0)/* nes: a strand is solid (only the faintest thin out in a world-fixed dither), never a faint wash the palette would swallow */:Math.min(255,a*255)|0;if(!A)return;if(A>(buf[i]>>>24))buf[i]=(A<<24|b<<16|g<<8|r)>>>0};
+  const wcx=Math.round(camX*TS/u),wcy=Math.round(camY*TS/u);const plot=(x,y,r,g,b,a)=>{x|=0;y|=0;if(x<0||y<0||x>=bw||y>=bh)return;const i=x+y*bw,A=(a>.07||a*2.4*16>BAY[((x+wcx)&3)+((y+wcy)&3)*4]+.5?255:0);if(!A)return;if(A>(buf[i]>>>24))buf[i]=(A<<24|b<<16|g<<8|r)>>>0};
   const line=(x0,y0,x1,y1,r,g,b,a)=>{x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy,n=0;
     for(;n<200;n++){plot(x0,y0,r,g,b,a);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}};
   const shakers=[];for(const f of foes)if(f.kind==='spider'&&!f.dead&&webOn(f.x,f.y))shakers.push([f.x,f.y,2.6,1.3]);if(P.webbed>0||P.snare)shakers.push([P.x,P.y,2.2,P.snare?(Math.hypot(P.inx||0,P.iny||0)>.3?1.6:.6):1.6*Math.min(1,P.webbed)]);

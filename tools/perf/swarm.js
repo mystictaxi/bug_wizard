@@ -6,7 +6,7 @@ const p=await b.newPage(mode==='phone'?{...devices['Pixel 7']}:{viewport:{width:
 let html=fs.readFileSync(process.env.F||'/home/user/bug_wizard/index.html','utf8');const tail='resize();requestAnimationFrame(frame);';const i=html.lastIndexOf(tail);html=html.slice(0,i)+'window.EV=s=>eval(s);'+html.slice(i);
 await p.route('http://game.local/',r=>r.fulfill({contentType:'text/html',body:html}));await p.goto('http://game.local/');await p.waitForTimeout(300);
 const E=s=>p.evaluate(a=>EV(a),s);
-await E(`window.L1FORCE=1;MODE='flame';muted=true;mapSeed=11;start();ov.classList.add('hide');state='play';introT=0;banner=null;
+await E(`muted=true;mapSeed=11;start();ov.classList.add('hide');state='play';introT=0;banner=null;
 for(let i=0;i<20;i++){update(1/60);nestCine=null}window.NN=nests.find(q=>!q.bossOnly);NN.found=1;
 const U0=update;window.hold=()=>{P.inv=9;P.hp=P.max;P.armor=P.amax;P.mana=100;burnHeld=true;nestCine=null;banner=null;window.BOTAIM=-1.57};
 window.LQ=!!+'${process.env.LQ||0}';window.UT=0;window.DT=0;update=function(d){hold();const a=performance.now();U0(d);UT+=performance.now()-a};const D0=draw;draw=function(){const a=performance.now();D0();DT+=performance.now()-a};

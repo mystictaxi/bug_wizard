@@ -9,7 +9,7 @@ const CRUM={S:18/* solid code of a heap's tiles (drawn here, not by drawSolid) *
   STONE:{K:'#020208',f:'#1b2050',d:'#11153c',l:'#262d68',e:'#1f276a',t:'#262d68',T:'#3a4490'}/* the wall's ashlar: face, shade, lit edge, left edge, top, top's lip */,
   HEAP:{K:'#020208',f:'#362e72',d:'#183165',l:'#362e72',e:'#362e72',t:'#5c92c8',T:'#6a9ad0'}/* fallen blocks: set a step up, since the prop light darkens a prop by at least .38 in the NES look: tops come out the floor's lit blue, faces the walls' purple */};
 let CRUMS=[],crumOf=null,CRUMB=[];
-function crumReset(){CRUMS=[];CRUMB=[];crumOf=null;if(!L1M||STUDIO&&!studioIsScene())return;for(const o of L1.crumble||[])crumAdd({x:o.at[0],y:o.at[1],w:o.w||1,h:o.h||1,kind:o.kind||'wall'});
+function crumReset(){CRUMS=[];CRUMB=[];crumOf=null;if(STUDIO&&!studioIsScene())return;for(const o of L1.crumble||[])crumAdd({x:o.at[0],y:o.at[1],w:o.w||1,h:o.h||1,kind:o.kind||'wall'});
   /* nothing hangs on a crumbling wall: decor on it or within a tile of it comes off, so the tell is never hidden */
   if(decoOf&&decor)for(const c of CRUMS)if(c.kind==='wall')decor.forEach((d,j)=>{if(d.y!==c.y||d.x+d.w<=c.x-1||d.x>=c.x+c.w+1)return;for(let z=Math.floor(d.x);z<Math.ceil(d.x+d.w);z++)if(decoOf[z+d.y*W]===j)decoOf[z+d.y*W]=-1})}
 function crumAdd(o){if(!crumOf)crumOf=new Int16Array(N).fill(-1);const c={x:o.x,y:o.y,w:o.w||1,h:o.kind==='wall'?1:o.h||1,kind:o.kind||'wall',art:o.art||null,gone:0,ks:[],ph:((o.x*7+o.y*13)%17)/17*CRUM.DUST,

@@ -4,11 +4,11 @@
 // from the pause panel) takes a little off. Dying doesn't rest him. It runs on every map that's played (survOn, src/combat/mana.js).
 //   walk   bar per tile on foot (100 = full), times the ground's own (area); riding costs nothing     cast   per second of fire
 //   swing  per sword swing     hit  per point of life lost     block  a blow met with the shield: small, a brute's, a very big one's
-//   held   per second in something's grip     gas  per second in poison mist or gas (the better mask: times mask; the veil ring: none)
+//   held   per second in something's grip     gas  per second in poison mist or gas (the veil ring: none)
 //   wade   per second in bad water: bog pools, the tower's moat, the flooded abbey, a poison stream (the wading boots: times boots)
 //   slow   how much of his pace is gone with the bar full     tonic  what one takes off     told  the bar at which he's first told what helps
 //   scat   tonics lying on the map per 1000 floor tiles (at least 2), gap tiles apart, none within start tiles of the way in
-const TIRE={walk:.007,area:{forest:1,abbey:1.3,bog:1.6},cast:.12,swing:.06,hit:1,block:[.4,4,8],held:1.5,gas:1,mask:.5,wade:{bog:.15,moat:.4,abbey:.05,stream:1.2},boots:.25,
+const TIRE={walk:.007,area:{forest:1,abbey:1.3,bog:1.6},cast:.12,swing:.06,hit:1,block:[.4,4,8],held:1.5,gas:1,wade:{bog:.15,moat:.4,abbey:.05,stream:1.2},boots:.25,
   slow:.35,tonic:25,told:40,kits:3,scat:.8,gap:24,start:16};
 function tireOn(){return survOn()}
 /* any: from a creature's own attack, which tires him in the monster arena too, where nothing else does */
@@ -23,7 +23,7 @@ function tireWade(){if(P.fly||P.drop||P.z>.3)return null;const k=Math.floor(P.x)
   return G.moat&&gPondD(G.moat,P.x,P.y)<1?'moat':'bog'}
 /* what the poison round him takes out of him, per second */
 function tirePoison(){const w=tireWade();let r=w?TIRE.wade[w]*(BOOTS?TIRE.boots:1):0;
-  if(typeof skGas!=='undefined'&&skGas.length&&!pmVeil()&&skGasIn(P.x,P.y))r+=TIRE.gas*(UP&&UP.mask?TIRE.mask:1);return r}
+  if(typeof skGas!=='undefined'&&skGas.length&&!pmVeil()&&skGasIn(P.x,P.y))r+=TIRE.gas;return r}
 function tireTick(dt){P.poisFast=0;if(P.smoke||!tireOn()||state!=='play'||introT>0||deathT>0)return;const was=P.tired||0,r=tirePoison();P.poisFast=r>=POIS_FLASH;
   tireAdd(r*dt);if(P.gheld||P.grabbed||P.eaten)tireAdd(TIRE.held*dt);else if(!mountRider()&&!P.fly&&!P.drop)tireAdd(TIRE.walk*TIRE.area[tireArea()]*Math.hypot(P.vx,P.vy)*dt);
   if(P.tired>=100&&was<100)showBanner('WORN OUT','find a seat and smoke your pipe',TIRE_COL);else if(P.tired>=TIRE.told)tireTell()}

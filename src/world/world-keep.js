@@ -14,11 +14,11 @@ function wkDiff(a,b){const m=new Uint8Array(a.length);for(let i=0;i<a.length;i++
 function wkKey(){return CGM&&bogTowers.length?'bog':TWM?'tower':null}
 function wkSave(){const k=wkKey();if(!k||!WK.use)return;WK.maps[k]=WK.get();WK.flc[k]={...FLC}/* its floor layer, still good for where you were */}
 function wkLoad(k){const v=WK.maps[k];if(!v)return false;WK.set(v,WK.use);FSPR.clear();Object.assign(FLC,WK.flc[k]||{c:null,lx:0});for(const d of WDOORS)if(d.to&&d.st!=='shut'){/* the door you went through is shut behind you again */d.st='shut';d.t0=0;for(const q of d.ks){solid[q]=d.sv;furn[q]=FT.DOOR}}fieldDirty=true;state='play';return true}
-function wkForce(k){for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE','TWRFORCE','MAZESTART'])window[f]=0;Object.assign(window,DTR_MAP[k]||{});window.L1FORCE=1;window.EXPLOREFORCE=1}
+function wkForce(k){for(const f of['APFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE','TWRFORCE','MAZESTART'])window[f]=0;Object.assign(window,DTR_MAP[k]||{});window.EXPLOREFORCE=1}
 /* one of the pair has just been built (the bog, or the tower from its title button): build the other too, note what changed, and put this
    one back, so every trip between them after is a swap */
 function wkPrebuild(){if(STUDIO)return;const here=wkKey(),other=here==='bog'?'tower':here==='tower'?'bog':null;if(!other||WK.maps[other])return;wkScan();
-  const bot=window.BOT,hash=location.hash,F={};for(const f of['CRAGFORCE','TWRFORCE','TURTFORCE','L1FORCE','EXPLOREFORCE','BOTWATCH'])F[f]=window[f];
+  const bot=window.BOT,hash=location.hash,F={};for(const f of['CRAGFORCE','TWRFORCE','TURTFORCE','EXPLOREFORCE','BOTWATCH'])F[f]=window[f];
   const a=WK.get(),fa={...FLC};try{wkForce(other);window.BOTWATCH=0;start();{/* one frame of it drawn now, out of sight, so its slow first-draw bakes (the bog's pools, its trees overhead) are done before you go */const cx=camX,cy=camY;camX=P.x;camY=P.y;try{draw()}catch(e){}camX=cx;camY=cy}const b=WK.get();wkDiff(a,b);WK.maps[other]=b;WK.maps[here]=a;WK.flc[other]={c:null,lx:0}}catch(e){console.error('prebuild failed',e);WK.maps={};WK.use=null}
   Object.assign(window,F);WK.set(a,WK.use||new Uint8Array(a.length).fill(1));FSPR.clear();Object.assign(FLC,fa);fieldDirty=true;state='play';window.BOT=bot;if(location.hash!==hash)history.replaceState(null,'',location.pathname+location.search+hash)}
 function wkReset(){WK.maps={};WK.flc={};WK.tried=0}

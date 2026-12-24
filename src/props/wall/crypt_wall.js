@@ -23,7 +23,7 @@ function buildCryptWallTex(){const S=64,c=document.createElement('canvas');c.wid
     if(T.chip){for(let a=0;a<3;a++)for(let b2=0;b2<2;b2++)px(x0+T.cx+a,y0b+b2,a===0||b2===1?[4,5,16]:[12,15,42],a===0||b2===1)}
     if(T.crack){let cx=x0+T.cx,cy=y0b;for(let m=0;m<9;m++){px(cx,cy,[3,4,12],1);if(rn()<.65)cy++;else cx+=rn()<.5?1:-1}}
     if(T.st>=0){const len=4+Math.floor(rn()*10);for(let m=0;m<len;m++)px(x0+T.st,y0b+1+m,[12,15,42],0)}}
-  if(!NESA)chipTex(D,S,MK,8675);g.putImageData(id,0,0);CRYWT=c}
+  g.putImageData(id,0,0);CRYWT=c}
 function cryWallTex(){if(!CRYWT)buildCryptWallTex();return CRYWT}
 // algae up the face from the waterline: a ragged band, densest at the water, thinning upward through a dither; now and then a tendril up a joint.
 // R(a,b,w,h,col) draws in art px from the face's foot (b negative = up). Anchored to the world column (gx), so it never swims as you walk.

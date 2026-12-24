@@ -1,10 +1,10 @@
-// ---------- OUTDOORS (any outdoor room: the courtyard test today, the gardens later). A walled garden open to the night sky:
+// ---------- OUTDOORS (any outdoor room). A walled garden open to the night sky:
 // tall grass that sways in travelling gusts and parts round you (and the bugs), old cobbled paths with stones gone to grass, gnarled trees whose
 // leaves stream and fall in the wind, boulders, weathered statues of hooded figures, snapped columns (placed by placeSupports). Everything stands
 // in the depth pass at its own row, lit by the shared model (wallLight/propTone with the cold cast on wood and leaves, rimLight), aged like
 // the walls (ageStone), grounded with contact shadows. The moon is high behind the north wall: a cold ambient (MOON_B), a cold rim from the
 // north, and long soft shadows thrown toward you.
-let gard=null;const FOREST_LEDGES=1,FOREST_STREAM=1;/* the forest's poison stream (streams.js) *//* the forest's terraces and cliffs */const MOON_B=NESA?0:.4,MOONC='130,160,235';
+let gard=null;const FOREST_LEDGES=1,FOREST_STREAM=1;/* the forest's poison stream (streams.js) *//* the forest's terraces and cliffs */const MOON_B=0,MOONC='130,160,235';
 // the wind: always a breeze, never quite steady (its strength wanders), and now and then a gust picks up, holds, and dies away.
 // WIND.g is the gust (0 breeze .. ~1.5 strong), WIND.ph the waves' phase (they roll faster in a gust)
 const FOR_CR=6;/* the forest's rounded corners: radius in tiles */
@@ -77,7 +77,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
       vbox=t=>{if(!t._vb){const A=gTreeSimple(t),b=A.vb,wx=t.x+.5,wy=t.y+.5;t._vb=[wx+(b[0]-A.ax)/16,wy+(b[1]-A.ay)/16,wx+(b[2]-A.ax)/16,wy+(b[3]-A.ay)/16];delete t.art}return t._vb},
       clash=c=>{const a=vbox(c);/* nor standing in the abbey's flood, nor right on its shore */if(G.abbey&&abFloodF(c.x+.5,c.y+.5)<1.18)return true;/* nor over the abbey's platform, steps or rails */if(G.abbey){const A=G.abbey,B=L1.grand.banister,bx0=Math.min(...B.map(r=>r[0])),bx1=Math.max(...B.map(r=>r[0]+r[2]));if(a[0]<bx1+1&&bx0-1<a[2]&&a[1]<A.fy+2)return true}/* (only the steps and rails: up to the building's sides the wood comes right in) *//* nor in front of a ledge's face (owner, Dec 9: trees hid the rock) */if(LDG&&ldgHits(a[0],a[1],a[2],a[3]))return true;/* nor over a pond, its reeds or its muddy rim (owner, Dec 9) */if(G.pools.some(Q=>a[0]<Q.x+Q.r*(Q.sx||1)+2.2&&Q.x-Q.r*(Q.sx||1)-2.2<a[2]&&a[1]<Q.y+Q.r+2&&Q.y-Q.r-2.4<a[3]))return true;return G.trees.some(t=>{const dx=Math.abs(t.x-c.x),dy=Math.abs(t.y-c.y),b=vbox(t);return(dy===0&&dx<20)||(dy<2&&dx<8)||(a[0]<b[2]+.3&&b[0]<a[2]+.3&&a[1]<b[3]+.3&&b[1]<a[3]+.3)})};
     if(G.abbey&&!G.road){const A=G.abbey;for(const x of[A.x0-1,A.x1]){const c=pick(x,A.y1);tree(x,A.y1,0,c)}}/* a tree at each of the abbey's front corners, standing in its flood: the wood closes in on its sides, no black past them */
-    if(G.pz){pmLinesLay(G,rn,mark);pmBldLay(G,mark);swarmMark(G,mark)}/* a painted map's edge style, fences and bridges (src/outdoors/painted-lines.js) */
+    if(G.pz){pmLinesLay(G,rn,mark);pmBldLay(G,mark);swarmMark(G,mark)}brgMark(mark);/* a painted map's edge style, fences and bridges (src/outdoors/painted-lines.js) */
     if(G.pz)pmHillsLay(G);if(G.pz&&(pmHasH(G)||G.hill))pmLedges(G,rx,ry,rw,rh,mark);/* a painted map's own heights (src/outdoors/painted-heights.js) */
     else if(!G.road&&!G.pz&&(G.crag||FOREST_LEDGES))/* the road: level ground; the forest's ledges are off for now */(G.crag?bogLayout:ldgGen)(G,rx,ry,rw,rh,rn,mark);/* the ledges before anything else: nothing straddles an edge (src/world/ledges.js) */
     G.streams=[];if(G.pz)pmStreams(G,rn,mark);else if(!G.crag&&!G.road&&FOREST_STREAM)strmForest(G,rx,ry,rw,rh,rn,mark);/* then the poison stream across it, over a ledge by a fall (src/outdoors/streams.js): ponds and trees keep clear */
@@ -191,6 +191,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   gLooseBones(G);/* no lying skeletons: each one is a skull and a couple of loose bones you can kick about (the abbey's own, crypt-flotsam.js) */
   if(!G.pz)seatsLay(G);/* stumps and low rocks to rest on (src/outdoors/seats.js) */
   if(G.pz){pmPlants(G);pmWallBare(G);pmShoreClear(G);pmDeepField(G);pmEdits(G);pcFillSwap(G);pmLinesAfter(G);pmBreath(G)}/* a painted map's hand edits: trees and rocks taken out, moved or added (src/outdoors/painted.js) */
+  brgLay(G);/* drawbridges (src/outdoors/drawbridge.js) */
   seatLists(G);
   // moon shadows: the high north wall throws a long band, the west wall a narrow one; trees, statues and columns throw theirs toward you
   const stamp=(x0,y0,ax,ay,a)=>{for(let y=Math.floor(y0-ay);y<=y0+ay;y++)for(let x=Math.floor(x0-ax);x<=x0+ax;x++){if(x<0||y<0||x>=W||y>=H)continue;const d=Math.hypot((x+.5-x0)/ax,(y+.5-y0)/ay);if(d<1){const k=x+y*W;G.sh[k]=Math.max(G.sh[k],a*Math.min(1,(1-d)*1.6))}}};

@@ -25,7 +25,6 @@ const E=[
  ['Columns','Fluted column','l1',`COL('fluted')`],
  ['Structures','Fireplace','n',`HE(0)`],
  ['Structures','Lit fireplace','n',`HE(1)`],
- ['Structures','Chandelier','l1',`CH()`],
  ['Structures','Door','n',`DR(d=>d.st==null&&d.horiz)`],
  ['Structures','Front door','l1',`DR(d=>d.st==='front')`],
  ['Structures','Archway','l1',`DR(d=>d.st==='arch')`],
@@ -53,7 +52,6 @@ const COL=st=>L1C.filter(q=>q.st===st).map(s=>[s.x-.5,s.y-(s.h||3)-.5,s.s+1,s.s+
 const HE=l=>hearths.filter(q=>q.side===0).map(h=>{if(l)h.lit=true;return[h.tx-1,h.ty-2,3,4]});
 const DR=f=>doors.filter(f).map(d=>d.horiz?[d.x-1,d.y-2,(d.w||4)+2,4]:[d.x-1,d.y-2,3,(d.h||4)+3]);
 const BN=p=>bones.filter(q=>q.p===p).map(o=>[o.x-1,o.y-1.2,2,2,-1,o]);
-const CH=()=>chands.map(c=>[c.x-2,c.y-4.5,4,5]);
 const DP=kd=>{let L=[];drops.length=0;{for(let k=0;k<N;k++){const x=k%W,y=(k/W)|0;if(!solid[k]&&!furn[k]&&!solid[k-W]&&!solid[k+W]&&Math.hypot(x-P.x,y-P.y)<5&&Math.hypot(x-P.x,y-P.y)>2.5){const d={x:x+.5,y:y+.5,kind:kd,v:1,life:1e9};drops.push(d);L=[d];break}}}return L.map(d=>[d.x-1,d.y-1.2,2,2])};
 const SETD=(L,v)=>{for(const b of L)fdir[b[4]]=v;return L};
 const ONE=b=>b?[b]:[];`;
@@ -61,8 +59,8 @@ const MODES={n:[0,0],l1:[1,0],boss:[1,1]};
 (async()=>{const {b,p}=await L.open();const out=[];
 for(const [sec,name,mode,fd] of E){let got=null;
  for(let seed=3;seed<40&&!got;seed++){
-  const [l1,bo]=MODES[mode];
-  const r=await p.evaluate(a=>EV(a),`window.MINSH=${seed<20?.3:0};window.L1FORCE=${l1};window.BOSSFORCE=${bo};MODE='flame';muted=true;mapSeed=${seed};start();state='paused';ov.classList.add('hide');
+  const [,bo]=MODES[mode];
+  const r=await p.evaluate(a=>EV(a),`window.MINSH=${seed<20?.3:0};window.BOSSFORCE=${bo};muted=true;mapSeed=${seed};start();state='paused';ov.classList.add('hide');
    ${HELP}; let L0=null;try{L0=${fd}}catch(e){L0='ERR '+e.message}
    let box=null;if(Array.isArray(L0)){mites.length=0;beetles.length=0;foes.length=0;cents.length=0;for(let i=folk.length-1;i>=0;i--)if(folk[i].state!=='webbed')folk.splice(i,1);
     const inCl=(x,y,w,h)=>closets.some(c=>x+w>c.a-1&&x<c.a+5&&y+h>c.y0-1&&y<c.y0+7);

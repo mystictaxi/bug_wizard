@@ -3,16 +3,16 @@
 //   hidden in the open: nothing solid just south of him (nothing that could stand in front), yet under 60% of his head and
 //                       shoulders show, i.e. something behind him or beside him is drawn over him (grass round his legs doesn't count).
 // Spots already looked at and passed are listed in tools/check/clip-known.json; only new ones fail the check.
-// Usage: node tools/check/clip.js [--accept] [map ...]   (default: forest crags approach courtyard tower)
+// Usage: node tools/check/clip.js [--accept] [map ...]   (default: forest crags approach tower)
 //   --accept  write the flagged spots as known (only after looking at each crop and finding it right)
 // Writes tools/check/out/clip-<map>.json and a crop of each new flagged spot (up to 6 a map); exit 1 if any new spot is flagged.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..','..'),out=path.join(__dirname,'out');fs.mkdirSync(out,{recursive:true});
-const args=process.argv.slice(2),accept=args.includes('--accept'),pick=args.filter(a=>!a.startsWith('--')),maps=pick.length?pick:['forest','crags','approach','courtyard','tower'];
+const args=process.argv.slice(2),accept=args.includes('--accept'),pick=args.filter(a=>!a.startsWith('--')),maps=pick.length?pick:['forest','crags','approach','tower'];
 const kf=path.join(__dirname,'clip-known.json'),known=fs.existsSync(kf)?JSON.parse(fs.readFileSync(kf,'utf8')):{};
 let html=fs.readFileSync(path.join(root,'index.html'),'utf8');{const tail='resize();requestAnimationFrame(frame);',i=html.lastIndexOf(tail);html=html.slice(0,i)+'window.EV=s=>eval(s);'+html.slice(i)}
 const INIT=fs.readFileSync(path.join(__dirname,'sizes.js'),'utf8').match(/const INIT=`([\s\S]*?)`;/)[1];
-const BTN={forest:'[data-forest]',crags:'[data-crag]'},OUT={tower:'window.L1FORCE=1;window.EXPLOREFORCE=1;window.TWRFORCE=1;',approach:'window.L1FORCE=1;window.APFORCE=1;',courtyard:'window.L1FORCE=1;window.CYFORCE=1;'};
+const BTN={forest:'[data-forest]',crags:'[data-crag]'},OUT={tower:'window.EXPLOREFORCE=1;window.TWRFORCE=1;',approach:'window.APFORCE=1;'};
 // in the page: every spot, two draws, count the pixels that differ in a box round him
 const RUN=(part,parts)=>`(()=>{const C=ctx.canvas,g=C.getContext('2d'),sx=C.width/VW,R=[];UNLIT=1;
   const shoot=()=>{camX=P.x;camY=P.y;window.NOPW=0;draw();const x0=Math.max(0,Math.round(X(P.x-1)*sx)),y0=Math.max(0,Math.round(Y(P.y-2.4)*sx)),w=Math.round(2*TS*sx),h=Math.round(1.4*TS*sx);/* his upper body and head: grass in front may hide his legs, nothing should hide his head from behind */
@@ -31,7 +31,7 @@ const RUN=(part,parts)=>`(()=>{const C=ctx.canvas,g=C.getContext('2d'),sx=C.widt
     await p.addInitScript(INIT);await p.route('http://game.local/**',r=>r.fulfill({contentType:'text/html',body:html}));
     const ev=s=>p.evaluate(s=>window.EV(s),s),step=n=>p.evaluate(n=>window.__step(n),n);
     await p.goto('http://game.local/#nocrt');await p.waitForFunction(()=>window.__pend===0);await ev('RETRO.m=0;RETRO.nes=0');await step(30);
-    if(OUT[m]){await ev(OUT[m]+"mapSeed=7919;MODE='flame';start();introT=0");await step(60)}else{await p.evaluate(()=>document.querySelectorAll('details.more').forEach(d=>d.open=true));/* the title's folded groups */await p.click(BTN[m]);await step(60)}
+    if(OUT[m]){await ev(OUT[m]+"mapSeed=7919;start();introT=0");await step(60)}else{await p.evaluate(()=>document.querySelectorAll('details.more').forEach(d=>d.open=true));/* the title's folded groups */await p.click(BTN[m]);await step(60)}
     await ev('introT=0;banner=null;mites.length=0;beetles.length=0;if(typeof LDG==="undefined")window.LDG=null');
     (got[m]=got[m]||[]).push(...JSON.parse(await ev(RUN(part,parts))));await p.close()};
   const t0=Date.now(),q=[...jobs];await Promise.all([...Array(+(process.env.J||4))].map(async()=>{while(q.length)await one(q.shift())}));
@@ -43,7 +43,7 @@ const RUN=(part,parts)=>`(()=>{const C=ctx.canvas,g=C.getContext('2d'),sx=C.widt
     console.log(`clip ${m}: ${res.length} spots, ${bad.length} hidden in the open, ${nu.length} new${nu.length?' ('+nu.slice(0,6).map(q=>`${q.x},${q.y} ${Math.round(q.shows*100)}%`).join('; ')+'; crops in tools/check/out/)':''}${er.length?' ERRORS '+er.slice(0,2).join(' | '):''}`);
     if(nu.length&&!accept){/* a crop of each new spot, as the game shows it */const p=await b.newPage({viewport:{width:1280,height:800}});await p.addInitScript(INIT);await p.route('http://game.local/**',r=>r.fulfill({contentType:'text/html',body:html}));
       const ev=s=>p.evaluate(s=>window.EV(s),s),step=n=>p.evaluate(n=>window.__step(n),n);await p.goto('http://game.local/#nocrt');await step(30);
-      if(OUT[m]){await ev(OUT[m]+"mapSeed=7919;MODE='flame';start();introT=0");await step(60)}else{await p.evaluate(()=>document.querySelectorAll('details.more').forEach(d=>d.open=true));/* the title's folded groups */await p.click(BTN[m]);await step(60)}
+      if(OUT[m]){await ev(OUT[m]+"mapSeed=7919;start();introT=0");await step(60)}else{await p.evaluate(()=>document.querySelectorAll('details.more').forEach(d=>d.open=true));/* the title's folded groups */await p.click(BTN[m]);await step(60)}
       await ev('introT=0;banner=null;mites.length=0;beetles.length=0');
       for(const[i,B]of nu.slice(0,6).entries()){await ev(`P.x=${B.x}+.5;P.y=${B.y}+.5;camX=P.x;camY=P.y;draw()`);await p.screenshot({path:path.join(out,`clip-${m}-${i}.png`),clip:{x:440,y:200,width:400,height:400}})}await p.close()}}
   console.log(`clip: ${Math.round((Date.now()-t0)/1000)} s`);

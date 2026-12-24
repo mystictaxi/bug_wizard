@@ -188,7 +188,7 @@ function tglUpA(gl,t,src,C,m,sh=1){const CH=TGL.CH,W=src.width,H=Math.max(TGL.ta
   if(sh||all)gl.texSubImage2D(gl.TEXTURE_2D,0,0,CH,gl.RGBA,gl.UNSIGNED_BYTE,src)}
 function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=p.h,H0=h-2*(T.pd||0)/* the screen's height: the frame may be taller (tiltPad) */,tsd=TS*dpr,G=TGL,gl=G.gl,k=T.k;ctx=m;if(!T.bbQ){T.bbQ=1;tfQueue()}
   if(G.bad)return tfEnd();
-  /* the keep mask so far (flowers on the ground...): the floor's, laid like the floor (cards mark the atlas's own mask, so it stays as it is till the mask pass) */const KM=typeof CMK!=='undefined'&&CMK&&NESA?CMK:null;
+  /* the keep mask so far (flowers on the ground...): the floor's, laid like the floor (cards mark the atlas's own mask, so it stays as it is till the mask pass) */const KM=typeof CMK!=='undefined'&&CMK?CMK:null;
   const M=p.M,ax=M.a*(X(1)-X(0)),bx=M.a*X(0)+M.e,ay=M.d*(Y(1)-Y(0)),by=M.d*Y(0)+M.f,uv=(x,y)=>[(ax*x+bx)/w,(ay*y+by)/h];
   /* him: the camera's target, his height eased so a hop down a ledge doesn't jolt it */const eT=tglPosP()[1];if(G.eP==null||Math.abs(G.eP-eT)>6)G.eP=eT;G.eP+=(eT-G.eP)*.2;
   const th=k*T.ang*Math.PI/180,s=Math.sin(th),c=Math.cos(th),cs=p.cs,sn=p.sn,UX=sn*c,UY=-cs*c,UZ=s,SH=(x,y,z)=>[x+UX*z,y+UY*z,UZ*z]/* heights stand along the camera's up, the way the cards lean: walls and ledges lean back with the sprites, never toward the camera */,tz0=G.eP,tx=P.x+UX*tz0,ty=P.y+tz0+UY*tz0,tz=UZ*tz0,dist=p.D/tsd,f=p.Z*tsd*dist,sh=1-k;

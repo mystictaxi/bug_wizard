@@ -51,14 +51,13 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'gard.striders',id:'water_strider',cre:1,box:S=>{const r=S.big?.9:.5;return[X(S.x-r),Y(S.y-r),X(S.x+r),Y(S.y+r*.7),1e6+S.y,S.x,S.y]}},
   {src:'gard.bldA',id:'building',box:B=>[X(B.x0),Y(B.y0-B.wh),X(B.x1+1),Y(B.y1+1),B.y1+.5,(B.x0+B.x1+1)/2,B.y1]},
   {src:'LDG.runs',id:'ledge',box:R=>{const a=Math.min(...R.L),b=Math.max(...R.L)+R.h+1;return[X(R.x0),Y(a)-.5*TS,X(R.x1+1),Y(b),a+.5,(R.x0+R.x1)/2,a]}},
-  {src:'LDG.ramps',id:'ledge',box:R=>[X(R.x0),Y(R.y),X(R.x1+1),Y(R.y+R.h+1),R.y+.6,R.x0,R.y]},
-  {src:'SUPP',id:'supply_camp',box:(p,u)=>{const bx=X(SX+p.tx),by=Y(SY+p.ty);return[bx+p.bx[0]*u,by+p.bx[1]*u,bx+p.bx[2]*u,by+p.bx[3]*u,SY+p.ty,SX+p.tx,SY+p.ty]}}];
+  {src:'LDG.ramps',id:'ledge',box:R=>[X(R.x0),Y(R.y),X(R.x1+1),Y(R.y+R.h+1),R.y+.6,R.x0,R.y]}];
 // effects and markers: lists a map fills that are not things you'd point at
 const INSP_FX={prShots:'a prototype creature\'s spit',skGas:'the monastery head\'s poison cloud (its burp)',WTORCH:'the monastery\'s wall torches again (each is named through decor)',tblFall:'something knocked off a table, falling',tblBits:'broken bits of something knocked off a table',dripSpots:'ceiling drips (water falling from the vault)','gard.mist':'ground mist','gard.leaves':'falling leaves','gard.air':'motes in the air','gard.wr':'rings on the water (rain, wading)',
   'gard.trail':'your trail through the grass','gard.btr':'bugs\' trails through the grass','gard.edgeCs':'the forest edge\'s rounded corners (layout)','gard.pl':'pool bakes (drawing cache)',
   'gard.beds':'moss beds (ground)','gard.rect':'the grounds\' bounds','gard.deer':'deer (off)'};
 const INSP_PICK={mana:'mana_bottle',mod:'boost_orb',bombs:'bomb_pickup',kit:'cure_kit',shield:'shield_pickup'};
-const inspList=n=>{try{return n.split('.').reduce((v,k)=>v&&v[k],{gard:typeof gard!=='undefined'?gard:null,LDG:typeof LDG!=='undefined'?LDG:null,SUPP:typeof SUPP!=='undefined'&&CARTM&&!SUPOFF?SUPP:null})}catch(e){return null}};
+const inspList=n=>{try{return n.split('.').reduce((v,k)=>v&&v[k],{gard:typeof gard!=='undefined'?gard:null,LDG:typeof LDG!=='undefined'?LDG:null})}catch(e){return null}};
 const INSP={root:null,box:null,card:null,tags:[],idx:null};
 // piece lookups by the game's own keys (built on first use: FT is declared later than pieces.js)
 function inspIdx(){if(INSP.idx)return INSP.idx;const I={ft:{},decor:{},door:{},style:{},bug:{},char:{}};
@@ -84,7 +83,7 @@ function inspItems(){const I=inspIdx(),out=[],T=TS;
   {const u=Math.max(1,Math.round(TS/16));for(const S of INSP_SRC)if(S.box)for(const o of inspList(S.src)||[]){let b;try{b=S.box(o,u)}catch(e){continue}if(!b||b[2]<0||b[0]>VW||b[3]<0||b[1]>VH)continue;const n0=out.length;add(PIECES[S.id],S.id,b[0],b[1],b[2],b[3],b[4],b[5],b[6],S.cre);if(S.hit&&out.length>n0)out[n0].hit=S.hit}}
   // pickups lying out (not hidden in furniture, not yet picked up)
   for(const b of bodies||[]){if(b.dead)continue;const id=Object.keys(PIECES).find(q=>PIECES[q].ft===Object.keys(FT).find(n=>FT[n]===b.ft));if(!id)continue;const r=Math.hypot(b.w,b.h)/2;add(PIECES[id],id,X(b.cx-r),Y(b.cy-r-1),X(b.cx+r),Y(b.cy+r),b.cy+r,b.cx,b.cy)}/* loose (pushed) furniture */
-  for(const d of drops||[]){if(d.hid||d.mat||!(d.life>0))continue;const id=INSP_PICK[d.kind];if(!id)continue;add(PIECES[id],id,X(d.x)-.4*T,Y(d.y)-.6*T,X(d.x)+.4*T,Y(d.y)+.3*T,d.y+.3,d.x,d.y)}
+  for(const d of drops||[]){if(d.hid||!(d.life>0))continue;const id=INSP_PICK[d.kind];if(!id)continue;add(PIECES[id],id,X(d.x)-.4*T,Y(d.y)-.6*T,X(d.x)+.4*T,Y(d.y)+.3*T,d.y+.3,d.x,d.y)}
   // the bog's soft mud: the ground itself, named wherever nothing else is
   if(typeof gard!=='undefined'&&gard&&gard.crag&&gard.bw){const n0=out.length;add(PIECES.bog_mud,'bog_mud',0,0,VW,VH,-1e6,camX,camY);if(out.length>n0)out[n0].hit=(i,j)=>bogSoft(i+j*W)}
   // creatures: on top of everything else

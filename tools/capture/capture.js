@@ -5,7 +5,7 @@
 // column's, step `settle` frames, and crop a fixed window of tiles round the anchor at a whole-number scale. Labels go round the grid.
 // Recipe keys (all optional but map):
 //   title     heading over the sheet
-//   map       upgrades | crypt | maze | crags | turt | twr | forest | l1 | approach | courtyard | studio:<subject>   (the title-screen buttons, the outdoor maps, or the studio)
+//   map       upgrades | crypt | maze | crags | turt | twr | forest | l1 | approach | studio:<subject>   (the title-screen buttons, the outdoor maps, or the studio)
 //   look      nes (default) | nes+crt | crt | plain   (the look button's four looks)
 //   view      [tiles wide, tiles high] of the window (default [7,5]), or "full" for the whole game view, HUD included;  anchor: "player" (default), [x,y] in tiles, or code giving [x,y] (run after each cell's set-up, e.g. "[D.x+D.w/2,D.y]")
 //   region    [x, y, w, h] in game-view px instead of a window round the anchor (negative x/y count from the right/bottom), e.g. a HUD corner
@@ -35,8 +35,8 @@ const CLEAN=`mites.length=0;beetles.length=0;parts.length=0;debris.length=0;feed
   await p.addInitScript(INIT);await p.route('http://game.local/**',r=>r.fulfill({contentType:'text/html',body:html}));
   const ev=s=>p.evaluate(s=>window.EV(s),s),step=n=>p.evaluate(n=>window.__step(n),n);
   const st=/^studio:(.+)/.exec(R.map||'');await p.goto('http://game.local/'+(st?`#studio&subj=${st[1]}&nocrt`:'#nocrt'));await p.waitForFunction(()=>window.__pend===0);await step(30);
-  const OUT={tower:'window.L1FORCE=1;window.EXPLOREFORCE=1;window.TWRFORCE=1;',approach:'window.L1FORCE=1;window.APFORCE=1;',courtyard:'window.L1FORCE=1;window.CYFORCE=1;'};
-  if(!st&&OUT[R.map]){await ev("window.L1FORCE=window.APFORCE=window.CYFORCE=window.FORESTFORCE=window.EXPLOREFORCE=window.BOSSFORCE=window.CARTFORCE=window.SWARMFORCE=window.CRYPTFORCE=window.CRAGFORCE=window.ROADFORCE=0;"+OUT[R.map]+"mapSeed=7919;MODE='flame';start();introT=0");await step(60);await ev('introT=0;banner=null')}
+  const OUT={tower:'window.EXPLOREFORCE=1;window.TWRFORCE=1;',approach:'window.APFORCE=1;'};
+  if(!st&&OUT[R.map]){await ev("window.APFORCE=window.FORESTFORCE=window.EXPLOREFORCE=window.BOSSFORCE=window.SWARMFORCE=window.CRYPTFORCE=window.CRAGFORCE=window.ROADFORCE=0;"+OUT[R.map]+"mapSeed=7919;start();introT=0");await step(60);await ev('introT=0;banner=null')}
   else if(!st){const sel=BTN[R.map];if(!sel)throw new Error('unknown map '+R.map);await p.evaluate(()=>document.querySelectorAll('details.more').forEach(d=>d.open=true));/* the title's folded groups */await p.click(sel);await step(60);await ev('introT=0;banner=null')}
   const[lm,ln]=LOOK[R.look||'nes'];await ev(`RETRO.m=${lm};RETRO.nes=${ln}`);
   if(R.setup)await ev(R.setup);await step(5);

@@ -6,7 +6,7 @@
 const MANA={burn:5,drop:.14,low:.2,dropV:20,cans:2.5,canV:35,gap:16,start:12};
 /* the survival rules (mana, the magic candle, exhaustion) are one system on every map that's played. Only the scenes (the road in, the pub) and the test rooms
    (the monster arena and upgrade room, the swarm room, the boss test, the studio) go without */
-function survOn(){return L1M&&!RDM&&!PUBM&&!UPGM&&!SWR&&!BOSSM&&!STUDIO}
+function survOn(){return !RDM&&!PUBM&&!UPGM&&!SWR&&!BOSSM&&!STUDIO}
 function manaOn(){return survOn()}
 function manaBurn(dt){tireAdd(TIRE.cast*dt);if(!manaOn()){P.mana=100;return}P.mana=Math.max(0,P.mana-dt*MANA.burn);if(window.MANAST)MANAST.fire+=dt}
 // a kill in a fight: the drier the tank, the likelier a bottle (drop at full, drop+low when empty)

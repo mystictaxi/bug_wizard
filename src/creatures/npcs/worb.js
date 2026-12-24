@@ -63,7 +63,7 @@ function worbBlit(vi,mir,px,fy,L,A){const u=Math.max(1,Math.round(TS/16)),V=WORB
     const gap=sp.far||vi===1?0:sp.l?-A.sx:A.sx;/* (from behind the arm is lost in his black silhouette) */if(gap>0)for(let r=13;r<H-5;r++){/* the arm reaching out: its sleeve stretched across the gap the staff leaves */const c=sp.l?sp.c-1:sp.c;for(let g=1;g<=gap;g++)ctx.drawImage(cv,c,r,1,1,x0+(c+(sp.l?-g+1:g-1))*u,y0+(r+Math.round(A.sy*g/gap))*u,u,u)}
     for(let r=H-1;r>=0;r--){if(sp.l)seg(r,0,sp.c,A.sx,A.sy);else seg(r,sp.c,W2,A.sx,A.sy)}}
   ctx.restore()}
-function drawWorb(o){if(NESA&&!drawWorb.k){drawWorb.k=1;try{nesKeep(()=>drawWorb(o))}finally{drawWorb.k=0}return}
+function drawWorb(o){if(!drawWorb.k){drawWorb.k=1;try{nesKeep(()=>drawWorb(o))}finally{drawWorb.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(o.x)-gx0)/u)*u,fy=gy0+Math.round((Y(o.y)+u*6-gy0)/u)*u;
   ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(px,fy,u*10,u*2.2,0,0,6.283);ctx.fill();/* flat contact shadow under the robe's hem */
   worbBlit(0,0,px,fy,pmLight(o))}/* the player's torch reaches him as it does a creature */
@@ -86,8 +86,3 @@ function worbPlayer(px,fy,F,mv,f8,fire){const u=Math.max(1,Math.round(TS/16)),vi
   P._pilot=[px+tx*u,fy-(H-(V.dr||0)-V.tip[1]-.5-A.sy)*u];P._tk=null;P._mask=null;P._hb=null;let L=worbLight(P.x,P.y,P);if(vi===1&&L.base>-9)L={base:Math.min(L.base,-2),rx:L.rx,ry:-1,warm:1}/* from behind, nearly a silhouette against his own glow beyond him, rimmed along the top (as the old player was) */;if(mv)worbFeet(vi,mir,px,fy,f8,L)/* behind the robe: only the toe that steps out past the hem shows, the hem stays on the ground */;worbBlit(vi,mir,px,fy,L,A)}
 function npcQueue(vis){for(const o of npcs)if(vis(o.x,o.y)&&o.kind==='worb')draw.dq.push([depthRow(o.x,o.y),()=>drawWorb(o),o.x,o.y])}/* in the depth pass at his own row, so the player and trees layer round him */
 function npcFront(){if(P.grabbed||P.fly)return;for(const o of npcs)if(o.kind==='worb'&&o.y>P.y&&o.y-P.y<3&&Math.abs(o.x-P.x)<2.6)drawWorb(o)}/* the player is drawn after the depth pass: a character standing south of him is drawn again over him */
-/* Worb stands near the start of the forest (owner, Dec 10): the nearest clear spot 2 to 4 tiles from the player, north-east first, never behind a trunk,
-   boulder, bush or log (nothing within reach in front of him to hide him), never on water or over a blocking tile */
-function worbPlace(){const G=gard,cand=[];for(let b=-4;b<=3;b++)for(let a=-5;a<=5;a++){const d=Math.hypot(a,b);if(d<2||d>4.5)continue;cand.push([a,b,d+(a<0?.6:0)+(b>0?.8:0)])}cand.sort((p,q)=>p[2]-q[2]);
-  const hides=(x,y)=>G.trees.some(t=>Math.abs(t.x+.5-x)<3&&t.y>=y-1.5&&t.y<y+6)||(G.rocks||[]).some(r=>x>r.x-1.5&&x<r.x+r.w+1.5&&r.y+r.d>=y-1&&r.y<y+3)||(G.bushes||[]).some(r=>x>r.x-1.5&&x<r.x+r.w+1.5&&r.y>=y-1&&r.y<y+3)||(G.logs||[]).some(r=>x>r.x-1.5&&x<r.x+r.w+1.5&&r.y>=y-1&&r.y<y+3);
-  for(const[a,b]of cand){const tx=Math.floor(P.x+a),ty=Math.floor(P.y+b),x=tx+.5,y=ty+.5;let ok=true;for(let yy=ty-1;yy<=ty;yy++)for(let xx=tx-1;xx<=tx+1;xx++){const k=xx+yy*W;if(solid[k]||(G.wet&&G.wet[k]))ok=false}if(!ok||hides(x,y))continue;npcs.push({kind:'worb',x,y});return}}

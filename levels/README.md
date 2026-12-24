@@ -8,13 +8,13 @@ This is the format the level editor will read and write (`levelIn` in `src/level
 |---|---|---|
 | `level1.json` | Level 1, the castle ground floor (the main game) | `L1MAIN` |
 | `level1-approach.json` | outside the castle up to the great doors (played once) | `L1AP` |
-| `level1-courtyard.json` | the courtyard test: one walled garden | `L1CY` |
 | `forest.json` | the forest test: old trees under the moon, ringed by a treeline (`#forest`) | `L1FO` |
 | `crags.json` | the crags test: the forest's rules on rocky terraces that wind down to a deep pond, with their own art (`#crags`) | `L1CG` |
 | `crypt.json` | the flooded crypt test: a maze of narrow flooded passages, new for each seed (`#crypt`; `cryptLayout` carves its area and writes the regions back) | `L1CR` |
 | `level1-swarm.json` | the swarm test room | `L1SW` |
 | `pub.json` | the pub, the opening scene (`#pub`) | `L1PUB` |
 | `studio-boards.json` | a plain room the studio stands the board wall in (`STUDIO_ROOMS`); not a map of the game | `STUDIO_ROOMS` |
+| `studio-stage.json` | the studio's bare stage, one empty room (`STUDIO_ROOMS`); not a map of the game | `STUDIO_ROOMS` |
 | `edges.json` | what stands at a floor's edge (wall, later treeline, bank) and how tall, by what it touches; any level | `EDGES` |
 | `layout-rules.json` | hall lengths and wall dressing for every builder (design bible: Level layout rules) | `LAYOUT` |
 

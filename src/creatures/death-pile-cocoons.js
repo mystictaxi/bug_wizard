@@ -14,7 +14,7 @@ function drawCocoon(cx,cy,u,fx,alive,ph){const P2=(a,c,w,h,col)=>{ctx.fillStyle=
 // the cocoon rooms' heaps: [dx, dy, z, kind, facing, lean or slope], dx/dy art px from the heap's centre at its row's top edge, z px up the heap
 const COC_HEAP=[[-15,4,0,'up',1,.18],[14,3,0,'up',-1,-.14],[-9,8,0,'lie',1,.05],[9,9,0,'lie',-1,-.04],[0,13,0,'lie',-1,.03],[-17,14,0,'lie',1,.1],[-3,7,7,'lie',1,-.06],[8,8,6,'lie',-1,.1],[2,8,12,'lie',-1,0],[18,14,0,'up',-1,.32]],
   COC_HEAP2=[[-7,6,0,'lie',1,.04],[7,8,0,'lie',-1,-.05],[0,6,6,'lie',-1,.02],[-14,10,0,'up',1,.25],[2,12,0,'lie',1,-.03]];
-// the wrapped dead in art px through R (lit by supDrawPiece like any prop): standing (lean shifts the rows sideways going up; face 2 = you, the mask showing
+// the wrapped dead in art px through R (lit by litPiece like any prop): standing (lean shifts the rows sideways going up; face 2 = you, the mask showing
 // through the silk) or lying on its side, head toward f (the standing rows become columns, a little flattened by the view). Burnt: charred, bones showing.
 function cocUpArt(R,cx,cy,f,lean,face,burnt){const P2=(a,c,w,h,col)=>R(cx+(f>0?a:-a-w)-Math.round(c*(lean||0)),cy+c,w,h,col);
   if(burnt){for(const[r,a,w]of COC_ROWS)if(r>-17)P2(a-3,r,w,1,r%3?'#221c26':'#2a2430');P2(-1,-16,4,3,'#767b93');P2(-1,-16,4,1,'#a2a7bf');P2(0,-15,1,1,'#2c2f42');P2(2,-15,1,1,'#2c2f42');P2(-3,-6,2,1,'#767b93');P2(2,-9,1,5,'#767b93');P2(-1,-11,3,1,'#767b93');return}
@@ -35,5 +35,5 @@ const cocShadow=(x,y,rx2,ry2,a)=>{const u=Math.max(1,Math.round(TS/16));ctx.fill
 function drawCocoonPile(pl){cocShadow(pl.x,pl.y+.7,27,6,.4);const L=pl.items.slice().sort((a,b)=>(a[1]+a[2]*1.5)-(b[1]+b[2]*1.5)),k0=Math.floor(pl.x)+pl.y*W;
   COC_PILE_P.d=R=>{for(const[dx,dy,z,k,f,l]of L){const burnt=webT[Math.floor(pl.x+dx/16)+pl.y*W]<=.05;if(k==='lie')cocLieArt(R,dx,dy-z,f,l,burnt);else cocUpArt(R,dx,dy-z,f,l,0,burnt)}
     if(webT[k0]>.05)for(const[a,b,c2]of[[-20,-10,9],[-2,-13,14],[14,-8,8]])for(let q=0;q<c2;q++)R(a+Math.floor(q*.6),b+q,1,1,'rgba(200,196,186,.35)')};
-  supDrawPiece(COC_PILE_P,pl.x,pl.y)}
-function drawCocoonUp(x,y,f,lean,face,jit){cocShadow(x,y+.06,6,2,.35);const burnt=!face&&webT[Math.floor(x)+Math.floor(y-.05)*W]<=.05;COC_UP_P.d=R=>cocUpArt(R,jit||0,0,f,lean,face,burnt);supDrawPiece(COC_UP_P,x,y)}
+  litPiece(COC_PILE_P,pl.x,pl.y)}
+function drawCocoonUp(x,y,f,lean,face,jit){cocShadow(x,y+.06,6,2,.35);const burnt=!face&&webT[Math.floor(x)+Math.floor(y-.05)*W]<=.05;COC_UP_P.d=R=>cocUpArt(R,jit||0,0,f,lean,face,burnt);litPiece(COC_UP_P,x,y)}

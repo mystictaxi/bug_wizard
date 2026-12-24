@@ -1,0 +1,14 @@
+{
+  "_notes": ["the studio's bare stage: one empty room, big enough that no wall shows. Not a map of the game"],
+  "W": 111,
+  "H": 111,
+  "start": [55, 98],
+  "supply": [55, 98],
+  "regions": [{"id": "stage", "name": "Stage", "kind": "room", "grade": "chamber", "role": "quiet", "wing": "household", "rot": 0, "rects": [[1, 1, 109, 109]]}],
+  "ground": [],
+  "doors": [],
+  "stairs": [],
+  "drop": [],
+  "piles": [],
+  "grand": {"plat": [], "ledge": [], "up": [], "side": [], "front": [], "mass": [], "banister": [], "wells": [], "drop": 0, "foot": 0}
+}

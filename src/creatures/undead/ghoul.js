@@ -52,7 +52,7 @@ function ghoulArt(vi,base,rx,ry,warm,ox=0,sw=null){const k=vi+'|'+base+'|'+rx+'|
 /* which view: toward us (0), away (1), side on (2, the grid faces right; mir for left) */
 function ghoulView(vx,vy){if(Math.abs(vy)>Math.abs(vx)*.9)return vy>0?[0,0]:[1,0];return[2,vx<0?1:0]}
 function ghoulInWater(g){const k=Math.floor(g.x)+Math.floor(g.y)*W;return k>=0&&k<N&&wetD(k)>0}
-function drawGhoul(g){if(!fhTint.in&&flameLit(g))return fhTint(g,()=>drawGhoul(g),TS*.75,2.2);if(NESA&&!drawGhoul.k){drawGhoul.k=1;try{nesKeep(()=>drawGhoul(g))}finally{drawGhoul.k=0}return}
+function drawGhoul(g){if(!fhTint.in&&flameLit(g))return fhTint(g,()=>drawGhoul(g),TS*.75,2.2);if(!drawGhoul.k){drawGhoul.k=1;try{nesKeep(()=>drawGhoul(g))}finally{drawGhoul.k=0}return}
   if(g.st==='sunk'||g.st==='wait')return;const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(g.x)-gx0)/u)*u,fy=gy0+Math.round((Y(g.y)+u*6-gy0)/u)*u,H=GHOUL.H,wet=ghoulInWater(g);
   const[vi,mir]=ghoulView(g.fx??0,g.fy??1);let L=worbLight(g.x,g.y,g);{/* brighter than Worb's steps (owner: "they stay dark too long, you have to get right on them with the light"): your torch reaches them a good
      way out (its full reach, not the pool of light on the floor), as long as nothing stands between you */const dT=Math.hypot(LX-g.x,LY-g.y),tc=sightClr(P.x,P.y,g.x,g.y)?Math.max(0,1-dT/9.5)*.5:0,I=Math.max(g.wl?g.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
@@ -116,7 +116,7 @@ const GH_LURE={R:9/* how far it sees a light */,NEAR:2.6/* you this close and in
 function ghoulLights(){const L=[];for(const s of scons())if(s.lit)L.push({x:s.lx,y:s.ly+.4,s});for(const h of hearths)if(h.lit)L.push({x:h.x,y:h.y+.6,s:h});return L}
 function ghoulLureFind(g,d){if(d<GH_LURE.NEAR+.5)return null;let best=null,bd=GH_LURE.R;for(const L of ghoulLights()){const e=Math.hypot(L.x-g.x,L.y-g.y);if(e<bd&&e<d&&sightClr(g.x,g.y,L.x,L.y)){bd=e;best=L}}return best}
 function hurtGhoul(g,d){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.st==='rise'&&g.k<.4)return;g.hp-=d;g.flash=.1;if(g.hp<=0){grabLetGo(g);g.st='die';killPop(g.x,g.y-.6,1);g.k=0;bigKills++;bestNote('ghoul');manaKillDrop(g.x,g.y);sfx('gdie');ghoulRing(g);award('ghoul');burst(g.x,g.y-.6,26,'#22501f',5);burst(g.x,g.y-.6,12,'#9a90b4',4)}}
-function ghoulJet(j){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&Math.hypot(g.x-j.x,g.y-.3-j.y)<.6&&(g._fh=t))hurtGhoul(g,.25*FHEAT())}
+function ghoulJet(j){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&Math.hypot(g.x-j.x,g.y-.3-j.y)<.6&&(g._fh=t))hurtGhoul(g,.25)}
 /* a bomb (owner, Dec 11: bombs hurt ghouls): 12 of its 15, thrown back up to a tile and staggered; one holding you lets go */
 function ghoulBomb(cx,cy,tx,ty){for(const g of ghouls){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||!inArea(g.x,g.y,tx,ty))continue;
   if(grabHolds(g))grabLetGo(g);hurtGhoul(g,12);if(g.st==='die')continue;g.st='rec';g.k=0;g.cd=Math.max(g.cd||0,1.6);

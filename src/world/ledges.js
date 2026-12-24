@@ -54,7 +54,7 @@ function ldgClearWeeds(G){if(!LDG)return;const F=LDG.F,rn=Math.random;for(let k=
 // does a box (in tiles) cover any of a face?
 function ldgHits(x0,y0,x1,y1){for(let y=Math.max(0,Math.floor(y0));y<=Math.min(H-1,Math.floor(y1));y++)for(let x=Math.max(0,Math.floor(x0));x<=Math.min(W-1,Math.floor(x1));x++){const k=x+y*W;if(LDG.F[k]&&!LDG.RP[k])return true}return false}
 // may a walker go from tile a to the next tile b? 0 no, 1 yes, 2 yes: off a lip (a drop)
-function ldgOk(a,b){if(HLT&&HLT.hi&&(LDG.F===HLT.F||LDG.F===HLT.F2)&&(HLT.br[a]>>(HLT.hi-1)&1)&&!(HLT.br[b]>>(HLT.hi-1)&1)&&hlLv(b)!==hlLv(a))return 0;/* a bridge's rails: off it only onto ground as high as it (its landings), never over the side */if(HLT&&HLT.hs&&(LDG.F===HLT.F||LDG.F===HLT.F2)&&(HLT.hs[a]||HLT.hs[b])){if(LDG.F[b]&&!HLT.hs[b])return 0;const d=hlLv(b)-hlLv(a);return Math.abs(d)<=2?1:d<0?2:0}/* the highlands' rock terraces: hop up or down a tile at a time */if(grandMask&&(grandMask[a]||grandMask[b])&&!LDG.F[a]&&!LDG.F[b])return 1;/* a platform and its steps (the abbey's) stand outside the ledge grid's ground: walk them, never hop */const r=ldgOk0(a,b);if(!r&&LDG.cl&&!LDG.F[a]&&!LDG.F[b]&&LDG.E[b]-LDG.E[a]===1)return 1;/* LDG.cl (the crags): a bank one step high you can climb back up */return r}
+function ldgOk(a,b){if(grandMask&&(grandMask[a]||grandMask[b])&&!LDG.F[a]&&!LDG.F[b])return 1;/* a platform and its steps (the abbey's) stand outside the ledge grid's ground: walk them, never hop */const r=ldgOk0(a,b);if(!r&&LDG.cl&&!LDG.F[a]&&!LDG.F[b]&&LDG.E[b]-LDG.E[a]===1)return 1;/* LDG.cl (the crags): a bank one step high you can climb back up */return r}
 // how high a cell's middle stands: on a face row (a ramp) part way down from its lip
 const ldgMid=k=>LDG.F[k]?LDG.E[k]+(LDG.FH[k]||1)*(1-LDG.F[k]/((LDG.FH[k]||1)+1)):LDG.E[k];
 function ldgOk0(a,b){const E=LDG.E,F=LDG.F,RP=LDG.RP;if(LDG.SLP){const S=LDG.SLP;if(S[b]&&!F[a]&&E[a]>=E[b])return S[a]?1:2/* onto a slope from the top: you slide off it (painted-heights.js) */;if(S[a]&&!S[b])return E[b]<E[a]&&!F[b]?2:0}if(RP[a]||RP[b]){if(F[b]&&!RP[b])return 0;if((b-a===1||a-b===1)&&Math.abs(ldgMid(a)-ldgMid(b))>.55)return 0/* a ramp's side is a drop like any other: no stepping onto one part way up (it lifted him onto nothing) */;return 1}
@@ -65,7 +65,7 @@ function ldgSplash(x,y,h){const n=12+Math.min(10,Math.round(h*2)),C=['#183165','
   for(let i=0;i<8;i++){const a=i/8*6.283;parts.push({x:x+Math.cos(a)*.35,y:y+Math.sin(a)*.18,vx:Math.cos(a)*.9,vy:Math.sin(a)*.45,life:.4,c:C[1],s:.06})}/* the ring spreading on the water */
   sfxAt('stepwater',1.2+Math.min(.8,h*.12))}
 // the player: walking (or knocked) off a lip is a hop out and down to the foot
-function ldgPlayer(a,b,dt){if(!LDG)return;hlTier(a,b);
+function ldgPlayer(a,b,dt){if(!LDG)return;
   if(!P.drop&&pmBackTrack(a,b))return/* behind a painted plateau: ground under the cliff, no lips there */;
   if(P.drop){const D=P.drop;D.t+=dt;const s=Math.min(1,D.t/D.T);P.x=D.x0+D.dx*s;P.y=D.y0+(D.y1-D.y0)*(D.lin?s:s*s);P.vx=P.vy=0;/* lin: a level hop (stepping stones) */
     if(s>=1){if(D.bh!=null)P.bh=D.bh;P.drop=null;P.hopT=0;for(let i=0;i<10;i++)parts.push({x:P.x+rnd(-.35,.35),y:P.y+.3,vx:rnd(-1.6,1.6),vy:rnd(-.7,.1),life:rnd(.35,.7),c:gard&&gard.wet&&gard.wet[Math.floor(P.x)+Math.floor(P.y)*W]?'#424c98':'#55536a',s:rnd(.06,.12)});/* a puff of dust, or a splash landing in water */
@@ -91,7 +91,7 @@ function ldgPlayer(a,b,dt){if(!LDG)return;hlTier(a,b);
     P.lipT=0;P.drop={x0:P.x,y0:P.y,dx:x1-P.x,y1,t:0,T,h};P.hop=P.hopT=T;sfx('whoosh');for(let i=0;i<6;i++)parts.push({x:P.x+rnd(-.3,.3),y:P.y+.3,vx:dx*rnd(.5,1.5),vy:rnd(.2,1),life:rnd(.3,.6),c:'#55536a',s:rnd(.04,.08)});return}
   let k=b;while(LDG.F[k]&&!LDG.RP[k])k+=W;const h=LDG.F[b]?LDG.FH[b]:LDG.E[a]-LDG.E[b],T=.2+.11*h;
   {const D=pmBackDrop(a,b,h,T);if(D){P.drop=D;P.hop=P.hopT=T;sfx('whoosh');return}}
-  let y1=LDG.F[b]?Math.max(P.y,Math.floor(k/W)+.4):P.y;if((HLT||gard&&gard.pz)&&!LDG.F[b]&&(b%W)!==(a%W)&&Math.floor(b/W)>=Math.floor(a/W)){/* the highlands and painted maps: off a cap's side you fall its whole height */const bx=b%W,y0=Math.floor(P.y);for(let r=y0+h;r>y0;r--){const q=bx+r*W;if(!LDG.F[q]&&!solid[q]&&LDG.E[q]===LDG.E[b]&&!(HLT&&HLT.hs&&HLT.hs[q])){y1=P.y+(r-y0);break}}}
+  let y1=LDG.F[b]?Math.max(P.y,Math.floor(k/W)+.4):P.y;if(gard&&gard.pz&&!LDG.F[b]&&(b%W)!==(a%W)&&Math.floor(b/W)>=Math.floor(a/W)){/* painted maps: off a cap's side you fall its whole height */const bx=b%W,y0=Math.floor(P.y);for(let r=y0+h;r>y0;r--){const q=bx+r*W;if(!LDG.F[q]&&!solid[q]&&LDG.E[q]===LDG.E[b]){y1=P.y+(r-y0);break}}}
   P.drop={x0:P.x,y0:P.y,dx:clamp(P.vx*.1,-.4,.4),y1,t:0,T,h};P.hop=P.hopT=T;sfx('whoosh')}
 // bugs and the ledges: they crawl up and down a face, slowly (ldgMite; ldgDropM is a hop down, unused now)
 function ldgMite(m,dt){const F=LDG.F,RP=LDG.RP,a=Math.floor(m.pbx)+Math.floor(m.pby)*W,b=Math.floor(m.x)+Math.floor(m.y)*W;
@@ -164,7 +164,7 @@ function ldgArt(R){if(R.c)return R.c;const n=R.x1-R.x0+1,w=n*16,fh=R.h*16,T=LDG_
 const LDG_GC=['#000000','#162430','#243b45','#314b55','#4a6a72'];
 const LDG_GRASS=0;/* the hanging clumps off the lip: off for now (owner, Dec 9: messy) */
 function ldgGrass(R,ci,dx,dy,u,wx,wy){if(!LDG_GRASS)return;const C=R.cl&&R.cl[ci];if(!C||!C.length)return;const Lv=UNLIT?5:Math.max(0,Math.min(5,Math.round(Math.min(1,lightLv(wx,wy)*1.25)*5)));if(Lv<=0)return;
-  const PAL=NESA?NGR:LDG_GC,st=f=>Math.max(0,Math.min(4,Math.round(Lv*.6+f*2.4-2.8)/* the field's shade (its light comes from nesLv, a little lower) */)),X0=Math.round(dx),Y0=Math.round(dy);
+  const PAL=NGR,st=f=>Math.max(0,Math.min(4,Math.round(Lv*.6+f*2.4-2.8)/* the field's shade (its light comes from nesLv, a little lower) */)),X0=Math.round(dx),Y0=Math.round(dy);
   const px=[];for(const K of C){/* the field's wind: the same gusts and the same nine bend steps as the tufts beside it (gBend) */const bd=Math.round(clamp(gBend(wx-.5+(K.x%16)/16,wy),-4,4))/4*1.3;for(const B of K.bl){let x=K.x+B.dx+.5,y=K.y,d=B.a*.9;const n=B.len,cc=.7+B.ph/6.3*.6;
     for(let q=0;q<n;q++){const f=q/n;px.push(Math.floor(x),Math.round(y),st(.15+f*.85));
       d+=(d>0?.22:-.22)*(.4+f)/* droop away from upright */;d=clamp(d,-3,3);const ang=d+bd*Math.pow(f,1.3)*cc*Math.cos(d);x+=Math.sin(ang);y-=Math.cos(ang)*.9}}}
@@ -190,10 +190,10 @@ function ldgFadeArt(R){if(R.cf)return R.cf;const c=ldgArt(R),n=R.x1-R.x0+1,cov=[
 function ldgColBB(c,ci){let B=c._cbb;if(!B){B=c._cbb=[];const w=c.width,h=c.height,D=c.getContext('2d').getImageData(0,0,w,h).data;for(let q=0;q*16<w;q++){let y0=h,y1=-1;for(let y=0;y<h;y++)for(let x=q*16;x<Math.min(w,q*16+16);x++)if(D[(x+y*w)*4+3]){if(y<y0)y0=y;y1=y;break}B.push(y1<0?null:[q*16,y0,16,y1-y0+1])}}return B[ci]}
 function ldgDrawRow(j,i0,i1,j0){const u=Math.max(1,Math.round(TS/16)),hit=y=>j===j0?y<=j+1:y===j+1;
   for(const R of LDG.runs){let src=null,dx=0,dy=0;for(let x=Math.max(R.x0,i0-1);x<=Math.min(R.x1,i1+1);x++){const ci=x-R.x0,l=R.L[ci];if(!hit(l)||l+R.h<j0-1)continue;ldgFadeArt(R);if(R.cd&&R.cd[ci]<-32)continue;/* gone by 1.5 tiles under the creep *//* the lip, the face or its foot under the creep *//* nothing past the wood's edge: the rock stops at the wall (owner, Dec 9) */
-      if(!src){const c=ldgFadeArt(R);src=NESA?(gard.crag?crgFlat(c):nesFlat(c)):c;dx=X(R.x0);dy=Y(R.y0/16)}{const bb=ldgColBB(src,ci);if(bb)gBlit(src,src.width,src.height,dx,dy,x+.5,l+1+R.h,0,R.h,false,.5,bb)}if(gard.forest&&!(R.cd&&R.cd[ci]<32))gMoonDraw(R.rim[ci],dx,dy,u,R.x0,R.y0/16,l+1);ldgGrass(R,ci,dx,dy,u,x+.5,l+.5)}}
+      if(!src){const c=ldgFadeArt(R);src=(gard.crag?crgFlat(c):nesFlat(c));dx=X(R.x0);dy=Y(R.y0/16)}{const bb=ldgColBB(src,ci);if(bb)gBlit(src,src.width,src.height,dx,dy,x+.5,l+1+R.h,0,R.h,false,.5,bb)}if(gard.forest&&!(R.cd&&R.cd[ci]<32))gMoonDraw(R.rim[ci],dx,dy,u,R.x0,R.y0/16,l+1);ldgGrass(R,ci,dx,dy,u,x+.5,l+.5)}}
   /* a stream's fall: drawn in its foot's row, once the whole face above is down, so no row of the face covers the curtain */
   for(const R of LDG.runs)if(R.sf){let ft=-1e9;for(const ci of R.swf)ft=Math.max(ft,R.L[ci]+R.h+1);if(!(j===j0?ft<=j+1&&ft>=j0-R.h-2:ft===j+1))continue;strmFallDraw(R,u)}
-  if(LDG_STEPS)for(const Q of LDG.ramps){if(!hit(Q.y)||Q.y+Q.h<j0-1||Q.x1<i0-1||Q.x0>i1+1)continue;const c=ldgRampArt(Q),s=NESA?nesFlat(c):c,dx=X(Q.x0),dy=Y(Q.y+1)-LDG_TOP*u;for(let x=Math.max(Q.x0,i0-1);x<=Math.min(Q.x1,i1+1);x++)gBlit(s,c.width,c.height,dx,dy,x+.5,Q.y+1+Q.h,0,0,false,.5,[(x-Q.x0)*16,0,16,c.height])}}
+  if(LDG_STEPS)for(const Q of LDG.ramps){if(!hit(Q.y)||Q.y+Q.h<j0-1||Q.x1<i0-1||Q.x0>i1+1)continue;const c=ldgRampArt(Q),s=nesFlat(c),dx=X(Q.x0),dy=Y(Q.y+1)-LDG_TOP*u;for(let x=Math.max(Q.x0,i0-1);x<=Math.min(Q.x1,i1+1);x++)gBlit(s,c.width,c.height,dx,dy,x+.5,Q.y+1+Q.h,0,0,false,.5,[(x-Q.x0)*16,0,16,c.height])}}
 /* the crag's top line under world x0..x1 (its highest point there), so grass on the top row roots above the rock, never on it (owner, Dec 9) */
 function ldgTopY(x0,x1){let m=1e9;for(const R of LDG.runs){if(x1<R.x0||x0>=R.x1+1)continue;const c=ldgArt(R);if(!R.tp){const w=c.width,h=c.height,D=c.getContext('2d').getImageData(0,0,w,h).data;R.tp=new Int16Array(w).fill(h);for(let x=0;x<w;x++)for(let y=0;y<h;y++)if(D[(x+y*w)*4+3]>0){R.tp[x]=y;break}}
   for(let p=Math.max(0,Math.floor((x0-R.x0)*16));p<=Math.min(R.tp.length-1,Math.floor((x1-R.x0)*16));p++)m=Math.min(m,(R.y0+R.tp[p])/16)}return m}

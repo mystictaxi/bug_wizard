@@ -1,7 +1,7 @@
 const L=require('./lib');process.chdir(__dirname);require('fs').mkdirSync('cap',{recursive:true});const fs=require('fs');
 const NM={plate:'Plate',bowl:'Bowl',mug:'Mug',tank:'Tankard',candle:'Candle',bread:'Bread',jug:'Jug',spill:'Spilled cup',board:'Chopping board',knife:'Knife',pot:'Cooking pot',veg:'Turnips',mortar:'Mortar and pestle',sack:'Flour sack',linen:'Folded linen',basin:'Wash basin',iron:'Flat iron',soap:'Soap',rag:'Rag',basket:'Laundry basket',helm:'Helm',dice:'Dice',cards:'Playing cards',whet:'Whetstone',dagger:'Dagger',coins:'Coins',ink:'Ink and quill',letter:'Letter',goblet:'Goblet'};
 const CP={kit:'Roast fowl',dine:'Joint of meat',wash:'Wash tub',guard:'Dice and coins',capt:'Campaign map'};
-(async()=>{const {b,p}=await L.open();await p.evaluate(()=>EV(`window.L1FORCE=1;window.BOSSFORCE=0;MODE='flame';muted=true;mapSeed=3;start();state='paused';0`));
+(async()=>{const {b,p}=await L.open();await p.evaluate(()=>EV(`window.BOSSFORCE=0;muted=true;mapSeed=3;start();state='paused';0`));
 const out=JSON.parse(fs.readFileSync('cap/index.json'));const idx=out.filter(e=>e.sec!=='Table items');
 const run=async(key,nm,cp)=>{const url=await p.evaluate(a=>EV(a),`(()=>{const S=${cp?10:15},c=document.createElement('canvas');c.width=c.height=200;const g=c.getContext('2d');g.fillStyle='#4a3626';g.fillRect(0,0,200,200);
  g.fillStyle='#2e2018';for(const y of[45,95,145])g.fillRect(0,y,200,S);

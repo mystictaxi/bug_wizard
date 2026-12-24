@@ -85,7 +85,7 @@ function pmEdgeDraw(i0,i1,j0,j1){if(!LDG||!gard||!gard.pz||!LDG.runs)return;cons
       for(let t=0;t<16;t++){const r=Math.sin((i*16+t)*.9+j*3.1)*Math.sin((j*16+t)*.37+i)*1.2,wd=PMH.lip+(r>.5?1:0),px=d===-W?x+t*u:x+(d<0?0:(16-wd)*u),py=d===-W?y:y+t*u;
         ctx.fillStyle=C[0];if(d===-W)ctx.fillRect(px,py,u,wd*u);else ctx.fillRect(px,py,wd*u,u);}}}
   pmRimDraw(i0,i1,j0,j1)}
-/* THE RIM (Gage, Dec 21: "all edges need to be highlighted"): the highlands' rim (highlands.js, the cap's rimC) traced round every top: along
+/* THE RIM (Gage, Dec 21: "all edges need to be highlighted"): a rim traced round every top: along
    each edge where the ground falls away (north, sides, the lip of a south face) and along a slope's crest, two art pixels on the high side, kept
    through the palette pass so it shows out of the torchlight too: you always see where a plateau begins and ends */
 // the rim round every plateau top (Gage, Dec 21: "all edges need to be highlighted", then "natural moon lit stone, not a harsh thick line",
@@ -211,7 +211,7 @@ function pmHillDraw(i0,i1,j0,j1){const G=gard;if(!G||!G.hill)return;const u=Math
     for(let b=0;b<8;b++)for(let a=0;a<8;a++){const x=i+(a+.5)/8,y=j+(b+.5)/8,e=.25,gx=pmHillAt(x+e,y)-pmHillAt(x-e,y),gy=pmHillAt(x,y+e)-pmHillAt(x,y-e),s=(gx*.6+gy*.8)/(2*e)*PMHL.lit;/* + leans toward the moon (up and left) */
       const th=(BY[(a&3)+(b&3)*4]+.5)/16,hh=pmHillAt(x,y);if(s<=th*.9&&hh>.15&&th<hh*.35){ctx.fillStyle=C[1];ctx.fillRect(X(i)+a*2*u,Y(j)+b*2*u,2*u,2*u);continue}/* a rise's top catches a little light all over */if(s>th*.9){ctx.fillStyle=s>th*1.8?C[3]:C[2];ctx.fillRect(X(i)+a*2*u,Y(j)+b*2*u,2*u,2*u)}else if(-s>th*.9){ctx.fillStyle='#000';ctx.fillRect(X(i)+a*2*u,Y(j)+b*2*u,2*u,2*u)}}}}
 // his body has width on a painted map's tiers too (Gage: 'can half clip through plateau tiers'): beside a higher tier or a face his shoulder stops at
-// its edge, as the highlands' hlSideFit
+// its edge
 function pmSideFit(){if(!gard||!gard.pz||!LDG||!LDG.E||P.drop||P.fly||P.bh!=null)return;const BW=.3,cy=Math.floor(P.y),a=Math.floor(P.x)+cy*W;for(const d of[-1,1]){const tx=Math.floor(P.x+d*BW),k=tx+cy*W;if(k===a||ldgOk(a,k)!==0||pmBackOk(a,k)===1)continue;P.x=d>0?tx-BW-.001:tx+1+BW+.001;if(P.vx*d>0)P.vx=0}}
 // BEHIND A PLATEAU (Gage: 'I can only walk one tile deep behind it'). The tilted view draws a top where it is painted and hangs its face below,
 // so the ground its cliff hides lies under the top's own back rows: as many rows as it is high, counted from its back edge. Those cells are

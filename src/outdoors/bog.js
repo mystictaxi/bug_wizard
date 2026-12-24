@@ -93,10 +93,6 @@ function bogDeep(o,dt){const G=gard;if(!G||!G.crag)return;const ox=o.bdX,oy=o.bd
   if(o.hopOK&&!bogOnBoard(o.x,o.y))o.hopOK=0;
   if(ox!=null&&bogDeepQ(o.x,o.y)&&Math.hypot(o.x-ox,o.y-oy)<1.5){o.x=ox+(o.x-ox)*BOG_DEEPV;o.y=oy+(o.y-oy)*BOG_DEEPV}/* the deep: you wade it slowly (it never shuts you in) */
   o.bdX=o.x;o.bdY=o.y}
-// the turtle coming up under the ring: the boards round (x,y) smashed (only the ring's: the stones and the rest of the walk hold)
-function bogBreakBoards(x,y,r){const G=gard;if(!G||!G.bw||!G.arena)return 0;const A=G.arena;let n=0;for(let b=-Math.ceil(r);b<=r;b++)for(let a=-Math.ceil(r);a<=r;a++){const tx=Math.floor(x)+a,ty=Math.floor(y)+b,k=tx+ty*W;if(k<0||k>=N||Math.hypot(tx+.5-x,ty+.5-y)>r)continue;
-    if(Math.abs(Math.hypot(tx+.5-A.x,ty+.5-A.y)-A.r)>1.6||A.stones.some(q=>Math.hypot(tx+.5-q[0],ty+.5-q[1])<1.6)||G.bwGap[k])continue;G.bwGap[k]=1;if(G.bwT)G.bwT[k]=0;G.path[k]=0;n++}
-  if(n){G.bwA=undefined;for(let q=0;q<26;q++)debris.push({x:x+rnd(-1.5,1.5),y:y+rnd(-1,1),z:rnd(0,1),vx:rnd(-3,3),vy:rnd(-3,1),vz:rnd(2,6),spin:rnd(0,6),vs:rnd(-9,9),s:rnd(.06,.16),c:['#3f2b23','#513929','#24120e'][q%3],life:rnd(1,2)})}return n}
 // soft ground: in the bog everything off the boards sinks you, but the few firm spots (G.firm) and the water
 function bogTowerMud(x,y){const A=gard&&gard.arena;return!!(A&&A.tower&&Math.hypot(x-A.x,y-A.y)<TWR_R+BOG_TWR_GAP)}
 function bogSoft(k){const G=gard;return!!(G&&G.crag&&k>=0&&k<N&&!G.path[k]&&!(G.wet&&G.wet[k])&&!(G.firm&&G.firm[k])&&!solid[k])}
@@ -119,7 +115,7 @@ function bogGround(i0,i1,j0,j1){const G=gard;if(!G.crag)return;const u=Math.max(
   if(G.fpA){const A=G.fpA,sx=Math.max(0,(i0-1)*16),sy=Math.max(0,(j0-1)*16),w=Math.min(A.W0-sx,(i1-i0+3)*16),h=Math.min(A.H0-sy,(j1-j0+4)*16);if(w>0&&h>0){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(A.c,sx,sy,w,h,Math.round(X(sx/16)),Math.round(Y(sy/16)),w*u,h*u);ctx.restore()}}/* the tracks: wet prints holding a little sky */
   gDrawBoard(i0,i1,j0,j1);bogLPDraw(i0,i1,j0,j1);bogGroundMask(i0,i1,j0,j1);
   /* the mud and the tracks are cut out of the peat's umber mask, so the palette keeps them black and wet-blue instead of turning them peat brown */
-  if(NESA&&FMK){const f=FMK.g;f.save();f.setTransform(ctx.getTransform());f.imageSmoothingEnabled=false;f.globalCompositeOperation='destination-out';for(const A of[]){if(!A)continue;const sx=Math.max(0,(i0-1)*16),sy=Math.max(0,(j0-1)*16),w=Math.min(A.W0-sx,(i1-i0+3)*16),h=Math.min(A.H0-sy,(j1-j0+4)*16);if(w>0&&h>0)f.drawImage(A.c,sx,sy,w,h,Math.round(X(sx/16)),Math.round(Y(sy/16)),w*u,h*u)}f.restore()}}
+  if(FMK){const f=FMK.g;f.save();f.setTransform(ctx.getTransform());f.imageSmoothingEnabled=false;f.globalCompositeOperation='destination-out';for(const A of[]){if(!A)continue;const sx=Math.max(0,(i0-1)*16),sy=Math.max(0,(j0-1)*16),w=Math.min(A.W0-sx,(i1-i0+3)*16),h=Math.min(A.H0-sy,(j1-j0+4)*16);if(w>0&&h>0)f.drawImage(A.c,sx,sy,w,h,Math.round(X(sx/16)),Math.round(Y(sy/16)),w*u,h*u)}f.restore()}}
 // the soft mud, baked once for the whole map: wet black ooze with a blue sheen where it catches the sky, its edge dithered into the peat
 // (the tiles' mud share eased across each tile, so it never ends on a tile's square edge)
 // a foot track pressed into the peat or the mud, stamped once into a map-sized layer (kept for good): a black print, in the mud a wet
@@ -195,12 +191,12 @@ function gDrawBoard(i0,i1,j0,j1,A0,noWood){const A=A0||bogBoardArt();if(!A)retur
   const im=g.getImageData(0,0,w,h),D=im.data,tx0=A.x0+(sx>>4),ty0=A.y0+(sy>>4),cw=(w>>4)+2,LC=new Float32Array(cw*((h>>4)+2)).fill(-1),lc=(a,b)=>{const q=a+b*cw;if(LC[q]<0){const x=tx0+a,y=ty0+b;LC[q]=UNLIT?1:Math.min(1,nesLit(x,y,Math.max(0,Math.min(N-1,x+y*W)),1)*1.25)}return LC[q]};
   for(let y=0;y<h;y++){const b=y>>4,fy=(y&15)/16,ay=A.y0*16+sy+y;for(let x=0;x<w;x++){const q=(x+y*w)*4;if(!D[q+3])continue;const a=x>>4,fx=(x&15)/16,v=(lc(a,b)*(1-fx)+lc(a+1,b)*fx)*(1-fy)+(lc(a,b+1)*(1-fx)+lc(a+1,b+1)*fx)*fy,l=v*5,s0=Math.floor(l),st=Math.min(5,s0+((l-s0)*16>BAY[((A.x0*16+sx+x)&3)+(ay&3)*4]?1:0))/5;D[q]*=st;D[q+1]*=st;D[q+2]*=st}}
   g.putImageData(im,0,0);const dx=Math.round(X(A.x0+sx/16)),dy=Math.round(Y(A.y0+sy/16));ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(S,0,0,w,h,dx,dy,w*u,h*u);ctx.restore();
-  if(!noWood&&NESA&&FMK){const f=FMK.g;f.save();f.setTransform(ctx.getTransform());f.imageSmoothingEnabled=false;f.globalAlpha=1;f.drawImage(A.c,sx,sy,w,h,dx,dy,w*u,h*u);f.restore();FMK.any=1}/* wood: the furniture mask's walnut ramp and black outline */}
+  if(!noWood&&FMK){const f=FMK.g;f.save();f.setTransform(ctx.getTransform());f.imageSmoothingEnabled=false;f.globalAlpha=1;f.drawImage(A.c,sx,sy,w,h,dx,dy,w*u,h*u);f.restore();FMK.any=1}/* wood: the furniture mask's walnut ramp and black outline */}
 function bogPeatTex(x,y,S){const h=(a,b,c)=>ghs(((a%S)+S)%S,((b%S)+S)%S,c),vn=(fx,fy,c,g)=>{const ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy,sx=tx*tx*(3-2*tx),sy=ty*ty*(3-2*ty),q=(a,b)=>h(a*g,b*g,c);return(q(ix,iy)*(1-sx)+q(ix+1,iy)*sx)*(1-sy)+(q(ix,iy+1)*(1-sx)+q(ix+1,iy+1)*sx)*sy};
   const n=vn(x/8,y/8,31,8)*.6+vn(x/4,y/4,32,4)*.4,f=h(x,y,33);/* clods: cells that divide 64, so the repeat has no seam */
   if(n<.34)return f<.5?[3,2,2]:[8,6,5];/* wet hollows: near black */if(f<.06)return[3,2,2];/* pits */if(f>.97)return[52,36,26];/* a pale fibre */
   if(n>.66&&(x+y)%3)return[30,21,16];/* drier tops of the clods */return((x>>1)+(y>>1))&1?[16,11,9]:[20,14,11]}
-function bogGroundMask(i0,i1,j0,j1){if(!NESA||!FMK||bogGroundMask.f===draw.fn)return;bogGroundMask.f=draw.fn;const f=FMK.g;f.save();f.setTransform(1,0,0,1,0,0);f.globalAlpha=.4;f.fillStyle='#0f0';f.fillRect(0,0,f.canvas.width,f.canvas.height);f.restore();FMK.any=1}
+function bogGroundMask(i0,i1,j0,j1){if(!FMK||bogGroundMask.f===draw.fn)return;bogGroundMask.f=draw.fn;const f=FMK.g;f.save();f.setTransform(1,0,0,1,0,0);f.globalAlpha=.4;f.fillStyle='#0f0';f.fillRect(0,0,f.canvas.width,f.canvas.height);f.restore();FMK.any=1}
 
 // ---- rain, off and on: a shower comes over every so often and passes; streaks fall round you (whole art pixels, lit by your torch, dim
 // out of it), each drop a ring where it lands in a pool (the wading rings, small) or a splash of two pixels on the peat

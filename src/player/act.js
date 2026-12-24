@@ -1,4 +1,4 @@
-/* the action button (E, or Action on a phone): does whatever is at hand, in this order: the cart, a plank to lay, a door, a plank to lift.
+/* the action button (E, or Action on a phone): does whatever is at hand, in this order: a plank to lay, a door, a plank to lift.
    Talking to people and other things you use go here too. A small arrow stands over the thing it would use. */
 /* talking is face to face, with anyone: the talk prompt shows, and Action works, only while he faces them (his way, or an eighth turn to either side) */
 const TALK_ARC=Math.PI*3/8;
@@ -6,7 +6,6 @@ function talkFacing(x,y){const d=Math.atan2(y-P.y,x-P.x)-(P.d8??2)*Math.PI/4;ret
 function actTarget(){if(state!=='play'||DTR.on||P.fly||P.grabbed||P.drop||P.lad)return null;
   {const m=mountAct(true);if(m)return m}/* on the beetle: only getting off */
   if(P.smoke)return{k:'stand',go:pipeStop};
-  if(cartNear())return{k:'cart',go:()=>cartMenu(true)};
   if(P.plank)return{k:'lay',go:bogLPKey};
   {const l=ladTarget();if(l)return l}
   {const l=towerAct()||twInAct();if(l)return l}/* the bog tower's ladders and chest */
@@ -23,7 +22,7 @@ function actTarget(){if(state!=='play'||DTR.on||P.fly||P.grabbed||P.drop||P.lad)
   return null}
 function actDo(){if(state==='play'&&PMT.o){pmNpcTalk(PMT.o);return true}const a=actTarget();if(!a)return false;a.go();actTick.a=undefined;return true}
 /* each frame, on the layer over the world: the button's label, and the arrow over the target */
-function actTick(){const a=actTarget(),k=a?a.k:'';if(actTick.a!==k){actTick.a=k;const b=document.getElementById('actBtn'),l=document.getElementById('actLbl');if(b)b.classList.toggle('off',!a);if(l)l.textContent=a?{cart:'cart',lay:'lay plank',lift:'lift plank',door:'open',locked:'locked',bell:'ring',climb:'climb',down:'climb down',drop:'drop down',burnt:'burnt',cndup:'take candle',ride:'ride',dismount:'get off',chest:'open',rest:'rest',stand:'get up',leave:'leave',talk:'talk',help:'help'}[k]:'·'}
+function actTick(){const a=actTarget(),k=a?a.k:'';if(actTick.a!==k){actTick.a=k;const b=document.getElementById('actBtn'),l=document.getElementById('actLbl');if(b)b.classList.toggle('off',!a);if(l)l.textContent=a?{lay:'lay plank',lift:'lift plank',door:'open',locked:'locked',bell:'ring',climb:'climb',down:'climb down',drop:'drop down',burnt:'burnt',cndup:'take candle',ride:'ride',dismount:'get off',chest:'open',rest:'rest',stand:'get up',leave:'leave',talk:'talk',help:'help'}[k]:'·'}
   if(!a||a.x==null)return;const u=Math.max(1,Math.round(TS/16)),bob=(Math.floor(t*3)&1)*u,cx=Math.round(X(a.x)/u)*u,cy=Math.round((Y(a.y)-TS*.55)/u)*u-bob;
   if(a.ic){/* something he does where he is: its own small icon over his head, while he stands still (tilted, it stands on its own card: actCard) */if(actCard.t!==t)actIc(a);return}
   /* a down-pointing arrow, 7 art px across: pale gold on a black outline */

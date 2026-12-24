@@ -57,7 +57,7 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   const H=FJ.H,S=FJ.S,B=FJ.B,M=FJ.M,O=FJ.O,G=FJ.G;H.fill(0);S.fill(0);B.fill(0);M.fill(0);G.fill(0);const ch=(P.flame-1)/7,blu=0/* no blue core: the fire is FIRE4 only, at every level */,R=flameR(),wm=.85+((P.fW||P.flame)-1)*.06,pal=P.flame>=7?FJ_HOT:FJ_PAL,gp=TS*dpr/16;
   let x0=w,y0=h,x1=-1,y1=-1;FJ.lift=0;FJ.rows=[];
   /* fire, sparks and smoke on or in a nest heap are drawn in front of it (the heap is drawn at its base row and would hide them) */const NB=nests.filter(n=>NESTB(n)&&n.state!=='dead'&&Math.abs(n.fx-camX)<VW/TS/2+6),nRow=(x,y,r)=>{for(const n of NB)if(x>n.tx-3.2&&x<n.tx+4.2&&y>n.ty-2.8&&y<n.ty+1.1)return Math.max(r,n.ty+1);return r};
-  const me=FJ_OVER(),pr=me?depthRow(P.x,P.y):0;const scr=(x,y,hh)=>{const lf=L1M||P.onShell?l1Lift(x,y):0;if(lf>0)FJ.lift=1;const r=lf>0?-1:nRow(x,y,depthRow(x,y));return[X(x)*dpr,(Y(y)+(FJ_FOOT-hh-lf)*TS)*dpr,me&&r>=pr&&r<=pr+1&&Math.abs(x-P.x)<1?FJ_ME:r]};
+  const me=FJ_OVER(),pr=me?depthRow(P.x,P.y):0;const scr=(x,y,hh)=>{const lf=l1Lift(x,y);if(lf>0)FJ.lift=1;const r=lf>0?-1:nRow(x,y,depthRow(x,y));return[X(x)*dpr,(Y(y)+(FJ_FOOT-hh-lf)*TS)*dpr,me&&r>=pr&&r<=pr+1&&Math.abs(x-P.x)<1?FJ_ME:r]};
   const stamp=(A,x,y,r,v,row,ow=1)=>{r*=gp;if(r<.5)r=.5;const a0=Math.max(0,Math.floor(x-r)),a1=Math.min(w-1,Math.ceil(x+r)),b0=Math.max(0,Math.floor(y-r)),b1=Math.min(h-1,Math.ceil(y+r)),r2=r*r;if(a0>a1||b0>b1)return;
     if(a0<x0)x0=a0;if(a1>x1)x1=a1;if(b0<y0)y0=b0;if(b1>y1)y1=b1;for(let yy=b0;yy<=b1;yy++)for(let xx=a0;xx<=a1;xx++){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r2){const i=yy*w+xx,c=v*(1-d2/r2);A[i]+=c;if(c*ow>M[i]){M[i]=c*ow;O[i]=row}}}};
   for(const p of FJ.P){const k=Math.min(1.3,p.d/R),sp=Math.hypot(p.vx,p.vy)||1,[sx,sy,rw]=scr(p.x,p.y,p.z),ox=-p.vy/sp*p.o*gp,oy=p.vx/sp*p.o*gp;let r=(.7+5.2*Math.pow(k,1.05))*wm,v=(1.25-.75*Math.min(1,k))*(1+ch*2.2*Math.max(0,1-k*2.2));
@@ -73,10 +73,10 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   // each pixel belongs to the floor row of whatever put the most heat there: one layer per row, so the walls' depth pass can slot each between the right walls
   const bw=x1-x0+1,bh=y1-y0+1,L=new Map(),lay=r=>{let o=L.get(r);if(!o){o={r,img:new ImageData(bw,bh),a:1e9,b:-1}; L.set(r,o)}return o};
   const gain=.36*(1-.38*ch),ns=.21/gp,nv=66*(1+.5*ch)*gp,na=1+.35*ch,cx=camX*TS*dpr,cy=camY*TS*dpr,tv=t*nv,sc=[98,96,110],/* smoke: a cool grey that reads on the blue floor and against the brown nests */put=(o,x,y,c,al)=>{const q=((y-y0)*bw+x-x0)*4,d=o.img.data;d[q]=c[0];d[q+1]=c[1];d[q+2]=c[2];d[q+3]=al;if(x<o.a)o.a=x;if(x>o.b)o.b=x};
-  /* nes: the stream is worked out once per art pixel on the ground's grid and laid in hard steps (no dither between bands), so it reads as stepped sprite fire */const NQ=NESA,GQ=Math.max(1,Math.round(gp)),gx0=((Math.round(X(0)*dpr)%GQ)+GQ)%GQ,gy0=((Math.round(Y(0)*dpr)%GQ)+GQ)%GQ;
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const ax=NQ?Math.max(0,gx0+Math.floor((x-gx0)/GQ)*GQ):x,ay=NQ?Math.max(0,gy0+Math.floor((y-gy0)/GQ)*GQ):y,i=ay*w+ax,bz=NQ?FJ_B4[((ay/GQ|0)&3)*4+((ax/GQ|0)&3)]:FJ_B4[(y&3)*4+(x&3)];if(M[i]<=0)continue;let v=H[i];
+  /* nes: the stream is worked out once per art pixel on the ground's grid and laid in hard steps (no dither between bands), so it reads as stepped sprite fire */const GQ=Math.max(1,Math.round(gp)),gx0=((Math.round(X(0)*dpr)%GQ)+GQ)%GQ,gy0=((Math.round(Y(0)*dpr)%GQ)+GQ)%GQ;
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const ax=Math.max(0,gx0+Math.floor((x-gx0)/GQ)*GQ),ay=Math.max(0,gy0+Math.floor((y-gy0)/GQ)*GQ),i=ay*w+ax,bz=FJ_B4[((ay/GQ|0)&3)*4+((ax/GQ|0)&3)];if(M[i]<=0)continue;let v=H[i];
     if(v>.01){const wx=ax+cx,wy=ay+cy+tv,n=fjN(wx*ns,wy*ns)*.65+fjN(wx*ns*2.3+9,(ay+cy+tv*1.4)*ns*2.3)*.35;v*=1-na*.5+na*n;v=1-Math.exp(-v*gain*3)}else v=0;
-    if(!NQ)v+=bz*.1;let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;// the darkest step (0) is left out: it read as a dark outline round every flame
+    let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;// the darkest step (0) is left out: it read as a dark outline round every flame
     if(ci>=0){let c=pal[ci];put(lay(O[i]),x,y,c,255)}
     else{const s=S[i]+bz*.25;if(s>.28)put(lay(O[i]),x,y,G[i]>S[i]*.5?ASH_SC:sc,s>.5?225:160)}}
   for(const[a,b,u,kind,rw]of pt){if(a<0||b<0||a>=w||b>=h)continue;const o=lay(rw),q=((b-y0)*bw+a-x0)*4,d=o.img.data;
@@ -98,7 +98,7 @@ function torchFire(bx,by,lean,o){const gp=TS*dpr/16*(o&&o.s||1),Wd=Math.ceil(16*
   st(cx,cy,2.6,1.7);for(let k=0;k<7;k++){const p=(t*1.7+k/7+ok*.13)%1,x=cx+(fjN(k*7.3+ok,t*2.4)-.5)*3*gp*p+lean*p*p*4*gp,y=cy-p*14*gp;st(x,y,2.6*(1-p)+.7,1.35*(1-p*.75))}
   const ch=o?0:(P.flame-1)/7,pal=o||P.flame<7?FJ_PAL:FJ_HOT,gain=.36*(1-.38*ch),ns=.21/gp,tv=t*66*gp,g=c.getContext('2d'),img=g.createImageData(Wd,Hd),d=img.data;
   for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){let v=H[y*Wd+x];if(v<=.01)continue;const ax=x+ox,ay=y+oy,bz=FJ_B4[(ay&3)*4+(ax&3)],n=fjN(ax*ns,(ay+tv)*ns)*.65+fjN(ax*ns*2.3+9,(ay+tv*1.4)*ns*2.3)*.35;
-    v*=.5+n;v=1-Math.exp(-v*gain*3)+(NESA?0:bz*.1)/* nes: hard bands, no dither between them */;let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;if(ci<0)continue;const q=(y*Wd+x)*4,cc=pal[ci];d[q]=cc[0];d[q+1]=cc[1];d[q+2]=cc[2];d[q+3]=255}
+    v*=.5+n;v=1-Math.exp(-v*gain*3)+(0)/* nes: hard bands, no dither between them */;let ci=-1;for(let q=1;q<6;q++)if(v>=FJ_THR[q])ci=q;if(ci<0)continue;const q=(y*Wd+x)*4,cc=pal[ci];d[q]=cc[0];d[q+1]=cc[1];d[q+2]=cc[2];d[q+3]=255}
   g.putImageData(img,0,0);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,ox/dpr,oy/dpr,Wd/dpr,Hd/dpr);ctx.restore()}
 // draw the stream's row layers (all, or one row; the raised L1 flights are row -1) with the current transform
 function fjDraw(row){if(FJ.empty)return;fjRender();if(!FJ.bb)return;const[x0,y0,bw,bh]=FJ.bb;ctx.save();ctx.imageSmoothingEnabled=false;

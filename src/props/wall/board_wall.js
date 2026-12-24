@@ -8,10 +8,10 @@ piece('board_wall',{kind:'edge',label:'Board wall (the abandoned house, inside)'
 const WALL_KIND={stone:{tex:()=>WALLT||(buildWallTex(),WALLT),cap:['#1b2050','#262d68','#0b0e26']},crypt:{tex:()=>cryWallTex(),cap:['#1b2050','#262d68','#0b0e26']},
   boards:{tex:()=>boardWallTex(),foot:1,cap:['#38281b','#4e3625','#0a0604'],wood:1,bare:1}};
 /* the map's own kind of wall */
-const wallKind=()=>CRM?WALL_KIND.crypt:L1M&&L1&&WALL_KIND[L1.walls]||WALL_KIND.stone;
+const wallKind=()=>CRM?WALL_KIND.crypt:L1&&WALL_KIND[L1.walls]||WALL_KIND.stone;
 /* wood in a wall, told to the palette pass (keep mask, one flat code: crt-shader.js wd): it takes the furniture's browns, never the stone's blue or a flame's orange */
 const WOODK='#993366';
-function woodKeep(x,y,w,h){if(!NESA||!CMK||ctx===CMK.g)return;const g=CMK.g;g.save();g.setTransform(ctx.getTransform());g.globalAlpha=1;g.fillStyle=WOODK;const u=PIXS()/* whole art pixels: a half-covered edge pixel would blend the code */,x0=Math.round(x/u)*u,y0=Math.round(y/u)*u;g.fillRect(x0,y0,Math.round((x+w)/u)*u-x0,Math.round((y+h)/u)*u-y0);g.restore();CMK.any=1}
+function woodKeep(x,y,w,h){if(!CMK||ctx===CMK.g)return;const g=CMK.g;g.save();g.setTransform(ctx.getTransform());g.globalAlpha=1;g.fillStyle=WOODK;const u=PIXS()/* whole art pixels: a half-covered edge pixel would blend the code */,x0=Math.round(x/u)*u,y0=Math.round(y/u)*u;g.fillRect(x0,y0,Math.round((x+w)/u)*u-x0,Math.round((y+h)/u)*u-y0);g.restore();CMK.any=1}
 let BOARDT=null;
 function boardWallTex(){if(BOARDT)return BOARDT;const S=128,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),rn=seedRng(7741),ri=n=>Math.floor(rn()*n),R=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)};
   const K='#0a0604',SH='#2a1c12',LO='#38281b',MD='#4e3625',HI='#62442e',SK=7/* the skirting's height */,F=S-SK/* the boards' foot */;

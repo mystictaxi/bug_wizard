@@ -21,7 +21,7 @@ function layRunners(clr,room){for(const S of RUNNERS){const R=L1R.find(r=>r.id==
 const RUNPAL=[{edge:[23,18,26],field:[59,32,38],fieldD:[52,28,34],band:[33,31,56],bandL:[42,40,70],gold:[90,78,58],goldD:[70,60,46],red:[76,42,42]},
   {edge:[21,15,22],field:[55,26,31],fieldD:[47,22,27],fieldL:[64,33,40],band:[30,28,52],bandL:[41,39,74],gold:[92,79,56],goldD:[72,61,44]},
   {edge:[17,13,22],field:[33,27,52],fieldD:[28,23,45],fieldL:[41,34,62],band:[54,30,44],bandL:[64,38,53],gold:[84,74,58],grey:[70,64,70]}];
-/* nes: the runners in the castle's cold colours (owner, Dec 7): their reds go to the stone's purple, their gold to a slate blue, same lightness, so they sink into the floor and keep their pattern */if(NESA){const cool=c=>{const[r,g,b]=c,L=Math.max(r,g,b);if(b>=r)return c;return(g>b*1.15&&g>r*.75?[L*.95,L*1.1,L*1.5]/* the gold: a pale steel, the pattern's bright lines */:[L*.5,L*.42,L*.95]/* the red field: a deep violet */).map(v=>Math.min(255,Math.round(v)))};for(const P of RUNPAL)for(const k in P)P[k]=cool(P[k])}
+/* nes: the runners in the castle's cold colours (owner, Dec 7): their reds go to the stone's purple, their gold to a slate blue, same lightness, so they sink into the floor and keep their pattern */{const cool=c=>{const[r,g,b]=c,L=Math.max(r,g,b);if(b>=r)return c;return(g>b*1.15&&g>r*.75?[L*.95,L*1.1,L*1.5]/* the gold: a pale steel, the pattern's bright lines */:[L*.5,L*.42,L*.95]/* the red field: a deep violet */).map(v=>Math.min(255,Math.round(v)))};for(const P of RUNPAL)for(const k in P)P[k]=cool(P[k])}
 // one pixel of the woven pattern: u across (0..Wc-1), v along the body from the door end, du/dv distances to side/end, d the border ring, al the position along that ring
 function runPix(pat,P,u,v,Wc,Lb,du,dv,d,al){const cx=(Wc-1)/2,dx=u-cx;
   if(pat===0){if(d===0)return P.edge;if(d<=2)return P.goldD;
@@ -108,8 +108,7 @@ const RUNB={};function drawRunners(i0,i1,j0,j1){if(!runners.length)return;const 
     const b=RUNB.x;b.globalCompositeOperation='source-over';b.clearRect(0,0,sw,sh);b.imageSmoothingEnabled=false;b.drawImage(R.img,sx,sy,sw,sh,0,0,sw,sh);
     b.globalCompositeOperation='source-atop';
     // cloth's cold blue cast, per tile, smoothed: flame warmth burns it off
-    if(!NESA){const D=RUNB.mx.createImageData(aw,bh);for(let j=0;j<bh;j++)for(let i=0;i<aw;i++){const w=wallLight(a0+i+.5,b0+j+.5,0)[1],o=(j*aw+i)*4;D.data[o]=60;D.data[o+1]=80;D.data[o+2]=190;D.data[o+3]=Math.round(255*.32*Math.max(0,1-w*4))}
-      RUNB.mx.putImageData(D,0,0);b.imageSmoothingEnabled=true;b.drawImage(RUNB.m,0,0,aw,bh,1,1,aw*16,bh*16);b.imageSmoothingEnabled=false}
+    
     b.globalCompositeOperation='source-over';ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(RUNB.c,0,0,sw,sh,Math.round(X(a0)-u),Math.round(Y(b0)-u),sw*u,sh*u);ctx.restore();if(R.dye)dyeKeep(R.dye,sx,sy,sw,sh,Math.round(X(a0)-u),Math.round(Y(b0)-u),sw*u,sh*u);
     // rim light on the cloth's edges facing the light (flat: no silhouette), lit in short lengths so each takes its own light
     const A0=R.vert?b0:a0,A1=R.vert?b1:a1,S0=R.vert?R.y:R.x,S1=R.vert?R.y+R.h:R.x+R.w;
@@ -117,5 +116,5 @@ const RUNB={};function drawRunners(i0,i1,j0,j1){if(!runners.length)return;const 
         ax0=R.vert?R.x:e0,ax1=R.vert?R.x+R.w:e1,ay0=R.vert?e0:R.y,ay1=R.vert?e1:R.y+R.h,
         X0=X(ax0)-u,Y0=Y(ay0)-u,WW=((ax1-ax0)*16+2)*u,HH=((ay1-ay0)*16+2)*u,cx=R.vert?R.x+R.w/2:(t0+t1)/2,cy=R.vert?(t0+t1)/2:R.y+R.h/2;
       ctx.save();ctx.beginPath();if(R.vert)ctx.rect(X(R.x)-u,Y(t0)-(t0===S0?u:0),R.w*TS+2*u,(t1-t0)*TS+(t0===S0?u:0)+(t1===S1?u:0));else ctx.rect(X(t0)-(t0===S0?u:0),Y(R.y)-u,(t1-t0)*TS+(t0===S0?u:0)+(t1===S1?u:0),R.h*TS+2*u);ctx.clip();
-      if(!NESA)rimLight(cx,cy,0,X0,Y0,WW,HH,()=>{ctx.imageSmoothingEnabled=false;ctx.drawImage(R.rim,(ax0-R.x)*16,(ay0-R.y)*16,(ax1-ax0)*16+2,(ay1-ay0)*16+2,X0,Y0,WW,HH)},{flat:true,rk:.5});ctx.restore()}}}
+      ctx.restore()}}}
 piece('rug',{kind:'prop',label:'Rug (any size; its own pattern, or one loaded in the map editor)',studio:['rug','rug_oxblood','rug_wine','rug_long'],drawnBy:'drawRunners (src/props/rugs.js); a map lists them in runners'});

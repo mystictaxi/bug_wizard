@@ -3,7 +3,7 @@
    it saves how it ran (fps, slowest frames, the game's own work and where it goes, as in the timing box) to the page's database (collection "perf"),
    so the speed work is measured on the owner's own machine. Off: PR.on 0, or #noperf in the address. */
 const PR={on:1,every:10,sid:Date.now().toString(36)+(performance.now()*1e3%1e4|0).toString(36)/* no Math.random: the game's art draws from a seeded one */,n:0,acc:null,db:null,dbTried:0};
-function prState(){const g=typeof gard!=='undefined'&&gard;return{map:g?(g.forest?'forest':g.crag?'crags':'outdoors'):(typeof CRM!=='undefined'&&CRM?'monastery':typeof L1M!=='undefined'&&L1M?'castle':'other'),
+function prState(){const g=typeof gard!=='undefined'&&gard;return{map:g?(g.forest?'forest':g.crag?'crags':'outdoors'):(typeof CRM!=='undefined'&&CRM?'monastery':'castle'),
   tilt:typeof TILT!=='undefined'?+(TILT.k||0).toFixed(2):0,gpuA:typeof TGL!=='undefined'?TGL.gpuA:null,view:typeof cv!=='undefined'?cv.width+'x'+cv.height:'',
   hud:typeof hud!=='undefined'&&hud?hud.width+'x'+hud.height:'',screen:innerWidth+'x'+innerHeight+'@'+devicePixelRatio,crt:typeof RETRO!=='undefined'?RETRO.m+'/'+RETRO.nes:'',
   mites:typeof mites!=='undefined'?mites.length:0,lv:typeof PB!=='undefined'?+PB.lv.toFixed(2):1,x:typeof P!=='undefined'?Math.round(P.x):0,y:typeof P!=='undefined'?Math.round(P.y):0}}

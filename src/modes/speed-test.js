@@ -2,7 +2,7 @@
 // south of the nest, can't be hurt and sweeps the flame back and forth; bugs are topped up around him to each count in turn (4 s each, the first second not
 // counted). Ends on a results card on the title screen: average fps and the worst 5% of frames at each count, and up to how many bugs it holds 60.
 const BENCH_N=[0,50,100,200,300,400,550,700],BENCH_S=4,BENCH_KS=['mite','mite','big','sticky','acid'];let BENCH=null,BENCHSHOW=false,BENCHTXT='';
-function benchStart(dev){window.EXPLOREFORCE=0;window.BOSSFORCE=0;window.BOTWATCH=false;window.SWARMFORCE=0;window.CARTFORCE=0;window.CYFORCE=0;window.L1FORCE=1;MODE='flame';start();
+function benchStart(dev){window.EXPLOREFORCE=0;window.BOSSFORCE=0;window.BOTWATCH=false;window.SWARMFORCE=0;start();
   BENCH={dev,t0:0,st:0,ft:[],lv:[],R:[],nn:nests.find(q=>!q.bossOnly&&!q.isQueen)}}
 /* speed test: where each frame's time goes (ms a frame, measured on the player's own machine; the slow parts there may not be slow here) */
 const BPROF_FN=['update','draw','retroFx','drawWalls','drawLights','gDrawMist','drawGardenRow','gDrawGrass','nesSprite','nesCrit','rimLight','drawSupport','drawFurn','nesTall','drawPlayerLit','updateNests','updateFloor','drawWebs','pubDraw'];let BP={};

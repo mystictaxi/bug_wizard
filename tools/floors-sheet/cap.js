@@ -3,7 +3,7 @@ const L=require('../objects-sheet/lib');const fs=require('fs');process.chdir(__d
 const NM={0:'Chamber flagstone',1:'Hall flagstone',flag:'Flagstone',run:'Runner',brick:'Brick',dirt:'Dirt',plank:'Planks',drain:'Drain stone',checker:'Checkerboard',tile:'Tile',cobble:'Cobble',inlaid:'Inlaid stone',nave:'Nave aisle'};
 (async()=>{const {b,p}=await L.open();const use={};const best={};
 for(const seed of[11,5,7]){
-  const r=JSON.parse(await p.evaluate(a=>EV(a),`window.L1FORCE=1;window.BOSSFORCE=0;MODE='flame';muted=true;mapSeed=${seed};start();state='paused';ov.classList.add('hide');if(!FLOORT)buildFloor();
+  const r=JSON.parse(await p.evaluate(a=>EV(a),`window.BOSSFORCE=0;muted=true;mapSeed=${seed};start();state='paused';ov.classList.add('hide');if(!FLOORT)buildFloor();
    (()=>{const fl=k=>{const v=solid[k];return v===1||v===12||v===9?-1:flOv&&flOv[k]>=0?flOv[k]:ftheme[cellOf[k]]|0};const per={};
     for(let k=0;k<N;k++){const f=fl(k);if(f<0)continue;const rm=L1R[cellOf[k]];if(!rm)continue;const key=f+'|'+rm.name;per[key]=(per[key]||0)+1}
     /* a clear 4x3 patch of each floor, as open as possible */const spot={};

@@ -6,13 +6,11 @@ const LINES={webbed:['Get it off meâ€¦','*muffled screaming*','It\'s still hereâ
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function say(f,kind){f.say=pick(LINES[kind]);f.sayT=2.6;sfx(kind==='scared'?'scream':'voice')}
 const FOLK_ON=0;/* survivors off for now (Dec 5) */
-function placeFolk(){folk=[];if(CRM){abSurvivor();return}if(BOSSM||!FOLK_ON)return;if(L1M){const wings=shuffle(['kitchen','guard','household','chapel']).slice(0,3);
+function placeFolk(){folk=[];if(CRM){abSurvivor();return}if(BOSSM||!FOLK_ON)return;{const wings=shuffle(['kitchen','guard','household','chapel']).slice(0,3);
    for(const wg of wings){const rs=L1R.filter(r=>r.wing===wg&&(r.role==='search'||r.role==='payoff')&&!nests.some(n=>n.cells&&n.cells.includes(r.i)));if(!rs.length)continue;
      for(let tr=0;tr<200;tr++){const r=rs[Math.floor(Math.random()*rs.length)],[rx,ry,rw,rh]=r.rects[Math.floor(Math.random()*r.rects.length)],x=rx+1+Math.floor(Math.random()*Math.max(1,rw-2)),y=ry+1+Math.floor(Math.random()*Math.max(1,rh-2));
        let ok=!isSolid(x,y)&&!lvl[x+y*W];for(const d of[1,-1,W,-W])if(solid[x+y*W+d])ok=false;if(!ok||nests.some(q=>Math.hypot(q.fx-x,q.fy-y)<5))continue;
-       folk.push({x:x+.5,y:y+.5,state:'hiding',hp:10,inv:0,say:null,sayT:0,chatT:rnd(5,9),ph:rnd(0,6),face:0,hideT:rnd(2,6)});break}}return}const n=3;let tries=0;
-  const FPOOL=OTHERC.filter(c=>role[c]==='chamber').length?OTHERC.filter(c=>role[c]==='chamber'):OTHERC;while(folk.length<n&&tries++<400){const c=FPOOL[Math.floor(Math.random()*FPOOL.length)],x0=(c%G)*C+1,y0=Math.floor(c/G)*C+1,x=x0+2+Math.floor(Math.random()*(C-5)),y=y0+2+Math.floor(Math.random()*(C-5));
-    if(isSolid(x,y)||(water&&water[x+y*W])||closets.some(cl=>x>=cl.a&&x<=cl.a+3&&y>=cl.y0&&y<=cl.y0+2)||nests.some(q=>Math.hypot(q.fx-x,q.fy-y)<5)||folk.some(f=>Math.hypot(f.x-x,f.y-y)<12))continue;folk.push({x:x+.5,y:y+.5,state:'hiding',hp:10,inv:0,say:null,sayT:0,chatT:rnd(5,9),ph:rnd(0,6),face:0,hideT:rnd(2,6)})}}
+       folk.push({x:x+.5,y:y+.5,state:'hiding',hp:10,inv:0,say:null,sayT:0,chatT:rnd(5,9),ph:rnd(0,6),face:0,hideT:rnd(2,6)});break}}}}
 function hurtFolk(f,d){if(f.state==='saved'||f.state==='dead'||f.inv>0)return;f.hp-=d;f.inv=.9;burst(f.x,f.y,6,'#ff6a5a',3);if(f.hp<=0)killFolk(f,'mauled');else if(f.sayT<1)say(f,'scared')}
 function killFolk(f,how){f.state='dead';f.say='';f.sayT=0;if(f.mon){burst(f.x,f.y,30,'#c23a3a',6);sfx('scream');return}const p=award('lost');burst(f.x,f.y,30,'#c23a3a',6);sfx('scream');showBanner('SURVIVOR '+(how==='eaten'?'EATEN':'KILLED'),'','#ff5a4a');shake=Math.max(shake,.3)}
 function updateFolk(dt){for(const f of folk){if(f.state==='saved'||f.state==='dead')continue;f.inv-=dt;f.sayT-=dt;const d=Math.hypot(P.x-f.x,P.y-f.y);

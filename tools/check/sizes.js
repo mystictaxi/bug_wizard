@@ -7,11 +7,11 @@
 // (shadows and anything see-through drop out). The player the studio stands beside a creature is left out. Facing 90 (towards the viewer), first frame of its default action.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..','..'),base=path.join(__dirname,'sizes.json'),arg=process.argv.slice(2);
-let html=fs.readFileSync(path.join(root,'index.html'),'utf8');{const tail='resize();requestAnimationFrame(frame);',i=html.lastIndexOf(tail);html=html.slice(0,i)+'window.EV=s=>eval(s);'+html.slice(i)}
+let html=fs.readFileSync(path.join(root,'index.html'),'utf8');{const tail='resize();requestAnimationFrame(frame);',i=html.lastIndexOf(tail);html=html.slice(0,i)+'window.EV=s=>eval(s);{const o=studioSubject;studioSubject=function(...a){__seed();return o.apply(this,a)}}/* the same random numbers for a subject whatever stage was built before it */'+html.slice(i)}
 const subs=JSON.parse(html.match(/^const STUDIO_SUBJECTS=(\{.*?\});$/m)[1]);
 const KINDS=new Set(['char','small','big','furn','col','bones','crate','cart']);
 const INIT=`(()=>{window.AudioContext=window.webkitAudioContext=undefined;/* no sound: its clock is real time (the bog's rain draws random numbers by it) */const OI=window.Image;window.__pend=0;window.Image=function(...a){const i=new OI(...a);window.__pend++;const d=()=>window.__pend--;i.addEventListener('load',d);i.addEventListener('error',d);return i};/* images (sprite sheets) count down as they load: wait for none pending before the first frame, or a frame may draw a creature before its sheet is ready */
-let s=12345;Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+let s=12345;window.__seed=()=>{s=12345};Math.random=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
 let T=1000;performance.now=()=>T;Date.now=()=>1.7e12+T;let q=[];window.requestAnimationFrame=f=>{q.push(f);return q.length};window.cancelAnimationFrame=()=>{};
 const rq=[];window.setTimeout=(f,ms,...a)=>{const due=T+(ms||0);const tick=()=>{if(T>=due)f(...a);else rq.push(tick)};rq.push(tick);return 0};window.setInterval=()=>0;
 window.__step=n=>{for(let i=0;i<n;i++){T+=1000/60;const r=rq.splice(0);for(const f of r)f();const a=q;q=[];for(const f of a)f(T)}}})();`;

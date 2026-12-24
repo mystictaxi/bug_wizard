@@ -1,5 +1,5 @@
 // ---------- actions ----------
-/* one button: the bomb goes off where you stand (it can't hurt you); time it for when the swarm is packed round you *//* a short wait between bombs so they can't be fired off back to back */const BOMB_CD=1;let bombT=-9;function dropBomb(){if(mountRider())return;/* no weapons on the beetle */if(state!=='play'||charges<=0||t-bombT<BOMB_CD||P.plank||P.lad)return;/* a plank in both arms, or on a ladder: no bombs */bombT=t;cartLetGo();charges--;updBtns();detId++;sfx('bomb');const tx=tileX(P.x),ty=tileY(P.y);explode(tx,ty);rings.push({x:tx+.5,y:ty+.5,r:.3,life:.45,c:'255,170,80',lf:towerFxLift(tx+.5,ty+.5)})}
+/* one button: the bomb goes off where you stand (it can't hurt you); time it for when the swarm is packed round you *//* a short wait between bombs so they can't be fired off back to back */const BOMB_CD=1;let bombT=-9;function dropBomb(){if(mountRider())return;/* no weapons on the beetle */if(state!=='play'||charges<=0||t-bombT<BOMB_CD||P.plank||P.lad)return;/* a plank in both arms, or on a ladder: no bombs */bombT=t;charges--;updBtns();detId++;sfx('bomb');const tx=tileX(P.x),ty=tileY(P.y);explode(tx,ty);rings.push({x:tx+.5,y:ty+.5,r:.3,life:.45,c:'255,170,80',lf:towerFxLift(tx+.5,ty+.5)})}
 function dropBait(){if(state!=='play'||bait||baitCd>0)return;bait={x:P.x,y:P.y,life:5};buildField(fieldB,tileX(P.x),tileY(P.y));updBtns()}
 const BOMB_R=2.5/* owner, Dec 11: was 2.05; the blast as drawn reaches 2.8 */;function inArea(x,y,tx,ty){return Math.hypot(x-tx-.5,y-ty-.5)<=BOMB_R}
 function explode(tx,ty){let n=0;const cx=tx+.5,cy=ty+.5;for(let b=-3;b<=3;b++)for(let a=-3;a<=3;a++){const xx=tx+a,yy=ty+b;if(xx<0||yy<0||xx>=W||yy>=H||Math.hypot(a,b)>BOMB_R+.5)continue;const k=xx+yy*W,v=solid[k];if((v===2||v===8)&&furn){fheat[k]=99;heatUp(k)}else if(v===3)setTimeout(()=>{if(state==='play')blowBarrel(xx,yy)},150)}for(const f of folk)if((f.state==='follow'||f.state==='hiding')&&inArea(f.x,f.y,tx,ty)){hurtFolk(f,3);f.sayT=0;f.say='Watch it!';f.sayT=2}
@@ -24,27 +24,11 @@ function drawGlints(vis){const u=Math.max(1,Math.round(TS/16));ctx.save();ctx.tr
   const head=m=>{const mil=m.kind==='milli'&&!m.skin,r=mil?.1*TS*(m.sc||1):(m.skin?SKIN_R[m.skin]:m.r)*TS,h=m.h||0,f=mil?r*.5:r*((m.skin||m.kind)==='slick'?.9:.75);return[X(m.x)+Math.cos(h)*f,Y(m.y)+Math.sin(h)*f,r]};
   const litEye=(m,seed)=>{if(!SEEN(m.x,m.y,m)||Math.sin(t*1.7+seed*5.1)>.93)return;const mil=m.kind==='milli'&&!m.skin,h=m.h||0,ca=Math.cos(h),sa=Math.sin(h),[cx,cy,r]=head(m),w=mil?u:Math.max(u,r*.3),E=[-1,1].map(sd=>[Math.round((cx-sa*w*sd-u/2)/u)*u,Math.round((cy+ca*w*sd-u/2)/u)*u]);
     for(const e of E)LE.push(e)};const LE=[];/* lit eyes are gathered and laid in three fills after the loop, not a save, a blend switch and a restore per bug (Dec 5) */
-  const eye=(x,y,sz,seed,o)=>{if(!onScreen(x,y)||!vis(x,y))return;const dk=1-lightLv(x,y);if(dk<.3){if(o&&PO().eyes)litEye(o,seed);return}const bl=Math.sin(t*1.7+seed*5.1)>.93;if(bl)return;const a=Math.min(1,(dk-.3)*2.2)*(.7+.2*Math.sin(t*3+seed));const hp=o&&PO().eyes?head(o):null,sx=Math.round((hp?hp[0]:X(x))/u)*u,sy=Math.round((hp?hp[1]:Y(y)-TS*.15)/u)*u,g=sz>.3?u*2:u;if(NESA){if(a<.25)return;ctx.fillStyle='#39ff14';ctx.fillRect(sx-g-u,sy,g,u);ctx.fillRect(sx+u,sy,g,u);return}/* nes: sharp eyes, solid pixels only, no glow round them */ctx.fillStyle=`rgba(80,255,60,${(a*.35).toFixed(2)})`;ctx.fillRect(sx-g-u*2,sy-u,g+u*2,u*3);ctx.fillRect(sx,sy-u,g+u*2,u*3);ctx.fillStyle=`rgba(110,255,80,${a.toFixed(2)})`;ctx.fillRect(sx-g-u,sy,g,u);ctx.fillRect(sx+u,sy,g,u)};
+  const eye=(x,y,sz,seed,o)=>{if(!onScreen(x,y)||!vis(x,y))return;const dk=1-lightLv(x,y);if(dk<.3){if(o&&PO().eyes)litEye(o,seed);return}const bl=Math.sin(t*1.7+seed*5.1)>.93;if(bl)return;const a=Math.min(1,(dk-.3)*2.2)*(.7+.2*Math.sin(t*3+seed));const hp=o&&PO().eyes?head(o):null,sx=Math.round((hp?hp[0]:X(x))/u)*u,sy=Math.round((hp?hp[1]:Y(y)-TS*.15)/u)*u,g=sz>.3?u*2:u;if(a<.25)return;ctx.fillStyle='#39ff14';ctx.fillRect(sx-g-u,sy,g,u);ctx.fillRect(sx+u,sy,g,u);return;/* nes: sharp eyes, solid pixels only, no glow round them */};
   let q=0;for(const m of mites){if(m.dead||m.climb>0||!m.nest)continue;eye(m.x,m.y,m.r,q++,m)}for(const b of beetles)if(!b.dead&&b.nest)eye(b.x,b.y,.5,q++);for(const f of foes)if(!f.dead&&f.nest)eye(f.x,f.y,.5,q++);for(const c of cents){const h=c.segs[0];if(!c.dead&&c.nest&&h&&!h.hidden)eye(h.x,h.y,.5,q++)}
-  if(LE.length){const rs=(d,w)=>{for(const[ex,ey]of LE)ctx.fillRect(ex-d,ey-d,w,w)};ctx.globalCompositeOperation='source-over';if(NESA){ctx.fillStyle='#39ff14';rs(0,u)}else{ctx.fillStyle='rgba(0,10,2,.8)';rs(u,u*3);ctx.fillStyle='#39ff14';rs(0,u);ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(80,255,60,.22)';rs(u,u*3)}}/* nes: the lit eyes too, solid pixels with no halo or glow */ctx.restore()}
-function spinPush(SR){// long sword combo finisher: a full spin that throws everything back
-  const RR=SR+1.3;shake=Math.max(shake,.35);hitstop=Math.max(hitstop,.05);rings.push({x:P.x,y:P.y,r:.3,life:.45,c:'230,235,255'});rings.push({x:P.x,y:P.y,r:.1,life:.3,c:'255,220,160'});sfx('crack');
-  const push=(o,str)=>{const dx=o.x-P.x,dy=o.y-P.y,d=Math.hypot(dx,dy)||1;if(d>RR)return false;const k=(RR-d)/RR*str+.4;for(let s2=0;s2<6;s2++){const nx=o.x+dx/d*k/6,ny=o.y+dy/d*k/6;if(isSolid(Math.floor(nx),Math.floor(ny)))break;o.x=nx;o.y=ny}if('vx'in o){o.vx=(o.vx||0)+dx/d*4;o.vy=(o.vy||0)+dy/d*4}return true};
-  for(const m of mites)if(!m.dead&&!(m.climb>0)&&push(m,2.2)){m.fleeT=.7;m.fleeX=P.x;m.fleeY=P.y;m.paused=false;m.ring=null}
-  for(const b of beetles)push(b,1.4);for(const f of foes)push(f,1.6)}
-function useShield(){if(!SHLD()||state!=='play'||introT>0)return;if((P.shCh??100)<100||P.shield>0)return;P.shCh=0;P.shield=2.6;P.shMax=2.6;sfx('shield');rings.push({x:P.x,y:P.y,r:.2,life:.5,c:'200,190,255'});burst(P.x,P.y,16,'#d8ccff',4);updShBtn()}
-function updShBtn(){const b=document.getElementById('shBtn');if(!b)return;const on=state==='play'&&SHLD();if(b.hidden===on)b.hidden=!on;if(!on)return;const c=P.shCh??100,lbl=P.shield>0?'active':c>=100?'ready':Math.floor(c)+'%';if(updShBtn.l!==lbl){updShBtn.l=lbl;document.getElementById('shLbl').textContent=lbl;b.classList.toggle('empty',c<100&&!(P.shield>0))}}
-function candleR(){const c=P.candle/100;return P.candle<=0?1.3:2.2+c*2.6}
-function candleTick(dt){// candle burns down; fireplaces relight it; the flame lights hearths, closet doors and webs you touch
-  if(P.mana>0){P.candle=Math.min(100,P.candle+P.mana*1.2);P.mana=0;txt(P.x,P.y-1.2,'CANDLE','#ffd27a',14)}
-  const was=P.candle;P.candle=Math.max(0,P.candle-dt*.8);if(was>15&&P.candle<=15){txt(P.x,P.y-1.2,'candle low','#ffd27a',15)}if(was>0&&P.candle<=0){showBanner('CANDLE OUT','find a lit fireplace','#ff9ad0');sfx('lowmana')}
-  if(SHLD()&&!(P.shield>0))P.shCh=Math.min(100,(P.shCh??100)+dt*100/13);updShBtn();
-  const lit=P.candle>0;let near=null;
-  for(const hh of hearths){const d=Math.hypot(hh.x-P.x,hh.y-P.y);if(hh.lit){if(d<3.2&&P.candle<100){P.candle=Math.min(100,P.candle+dt*35);near=hh}}else if(lit&&P.y>=hh.ty+1&&d<2.2){near=hh;P.litT+=dt;if(Math.random()<dt*12)parts.push({x:hh.tx+1+rnd(-.5,.5),y:hh.ty+1,vx:rnd(-.3,.3),vy:-1,life:.4,c:'#ffb040',s:.06});if(P.litT>=.9){P.litT=0;lightHearth(hh)}}}
-  if(!near||near.lit)P.litT=Math.max(0,P.litT-dt);
-  chopTick();}
+  if(LE.length){const rs=(d,w)=>{for(const[ex,ey]of LE)ctx.fillRect(ex-d,ey-d,w,w)};ctx.globalCompositeOperation='source-over';ctx.fillStyle='#39ff14';rs(0,u);}/* nes: the lit eyes too, solid pixels with no halo or glow */ctx.restore()}
 const chopHits=new Map();
-function chopTick(){// candlelit: the sword hacks through closet doors and webs, 3 hits each
+function chopTick(){// the sword hacks through closet doors and webs, 3 hits each
   if(P.swordCd>0||introT>0||P.ice)return;/* frozen: his arm is too */
   if(!P.snare){/* caught in a web: cutting free comes first (a bug in reach still gets the swing, above) */for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.calm&&Math.hypot(m.x-P.x,m.y-P.y)<1.7)return;for(const b of beetles)if(Math.hypot(b.x-P.x,b.y-P.y)<1.9)return;for(const f of foes)if(Math.hypot(f.x-P.x,f.y-P.y)<1.9)return}
   let tg=null,bd=1.45;const x0=Math.floor(P.x),y0=Math.floor(P.y);
@@ -54,7 +38,7 @@ function chopTick(){// candlelit: the sword hacks through closet doors and webs,
     else if(webT&&webT[k]>WEB_STICK&&!(webB[k]>0)&&(d<bd||(P.webbed>0&&d<1.1))){bd=d;tg={k,web:1,x:x+.5,y:y+.5}}}
   if(!tg&&P.webbed>0)tg={k:-1,web:1,x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5};
   if(!tg)return;
-  P.swordCd=.3;P.swordT=.24;P.swDur=.24;P.swMode=.75;jets.length=0;FJ.on=0;P.swSweep=0;P.swA=Math.atan2(tg.y-P.y,tg.x-P.x);P.aim=P.swA;P.swId++;sfx('slash');
+  P.swordCd=.3;P.swordT=.24;P.swDur=.24;P.swMode=.75;jets.length=0;FJ.on=0;P.swA=Math.atan2(tg.y-P.y,tg.x-P.x);P.aim=P.swA;P.swId++;sfx('slash');
   if(P.webbed>0)P.webbed=Math.max(0,P.webbed-.4);
   const n=(chopHits.get(tg.k)||0)+1;
   if(tg.door){burst(tg.x,tg.y,8,'#8a5a32',4);shake=Math.max(shake,.1);if(n>=3){chopHits.delete(tg.k);for(const kk of[tg.k,tg.k+1])if(solid[kk]===8){solid[kk]=0;furn[kk]=0}fieldDirty=true;sfx('crack');burst(tg.x+.5,tg.y,22,'#a8743e',6);txt(tg.x+.5,tg.y-1,'SMASHED','#e8c890',15)}else{chopHits.set(tg.k,n);txt(tg.x,tg.y-.8,'×'.repeat(n),'#e8c890',12)}}
@@ -75,7 +59,6 @@ function swingPose(p){const A=P.swA,Wr=a=>((a+Math.PI)%6.283+6.283)%6.283-Math.P
   /* back cut: every swing also cuts behind him, a little shorter and lighter, longer and harder each level */bcutR=SR=>SR*(.7+.06*MOD('bcut')),bcutD=D=>Math.round(D*(.4+.12*MOD('bcut')));
 function swordTick(){const q=P.swPend;if(!q)return;if(!(P.swordT>0)||1-P.swordT/(P.swDur||SW_DUR)>=SW_LAND){P.swPend=null;sfx('slash');swordBlow(q.A,q.SR,q.arc,q.D);const bk=MOD('bcut')&&q.arc<Math.PI;
   if(bk)swordBlow(q.A+Math.PI,bcutR(q.SR),Math.min(1.15,Math.PI-q.arc),bcutD(q.D));if(MOD('wide')||MOD('blade')||bk)P.cutFx={A:q.A,hw:q.arc,R:q.SR,w:MOD('wide'),l:MOD('blade'),bk:bk?{hw:Math.min(1.15,Math.PI-q.arc),R:bcutR(q.SR)}:null,t:.2,T:.2}/* drawCutFx */}}
-function swordHit(A,SR,arc,D){P.swordT=.24;P.swDur=.24;P.swMode=.75;P.swA=A;P.aim=A;P.swId++;sfx('slash');swordBlow(A,SR,arc,D)}
 function swordBlow(A,SR,arc,D){jets.length=0;FJ.on=0;const inArc=(x,y,rad)=>Math.hypot(x-P.x,y-P.y)-rad<SR&&angDiff(Math.atan2(y-P.y,x-P.x),A)<arc;let hit=false;
   for(const m of mites)if(!m.dead&&!(m.climb>0)&&!m.dig&&inArc(m.x,m.y,m.r)){if(m.kind==='pill'&&curl(m,Math.cos(A),Math.sin(A)))continue;if(m.giant){m.hp-=D;hit=true;burst(m.x,m.y,4,'#5a6e98',2);if(m.hp<=0)killMite(m);continue}/* a forest centipede takes a dozen swings */killMite(m)}
   for(const b of beetles)if(!b.dead&&inArc(b.x,b.y,.55)){hurtBeetle(b,b.state==='stun'||b.state==='rest'?D*2:D);hit=true}
@@ -86,7 +69,7 @@ function swordBlow(A,SR,arc,D){jets.length=0;FJ.on=0;const inArc=(x,y,rad)=>Math
     if(i===0&&(!BC(c)||sg.flesh))hurtCent(c,D*1.2,sg);else if(sg.flesh){hurtCent(c,D*.9,sg);recoil(c)}else if(BC(c)){sfx('clang')}else{sg.armor--;burst(sg.x,sg.y,8,'#8a6a50',4);if(sg.armor<=0){sg.flesh=true;burst(sg.x,sg.y,14,'#e07a8a',5);txt(sg.x,sg.y-.7,'ARMOR OFF','#ffcf5a',16)}}});
   if(hit){sfx('clang');shake=Math.max(shake,.12);hitstop=Math.max(hitstop,.04);burst(P.x+Math.cos(A)*1,P.y+Math.sin(A)*1,10,'#fff6d8',5)}return hit}
 /* Tab (or the phone's Sword/Flame button): one weapon in hand at a time; the flamethrower hangs on his back with its torch lit while the sword is out */
-function swapWeapon(){if(state!=='play'||CANDLE())return;if(BOTH()){P.swReq=.25;return}/* both in hand: the button swings by hand */P.weapon=P.weapon==='sword'?'flame':'sword';jets.length=0;FJ.on=0;P.swordT=0;P.swordCd=Math.max(P.swordCd,.15);sfx(P.weapon==='sword'?'slash':'whoosh');updBtns()}
+function swapWeapon(){if(state!=='play')return;if(BOTH()){P.swReq=.25;return}/* both in hand: the button swings by hand */P.weapon=P.weapon==='sword'?'flame':'sword';jets.length=0;FJ.on=0;P.swordT=0;P.swordCd=Math.max(P.swordCd,.15);sfx(P.weapon==='sword'?'slash':'whoosh');updBtns()}
 function grantWhip(){sfx('up');const first=!whipUnlocked;if(first){whipUnlocked=true;try{localStorage.setItem('wx_whip','1')}catch(e){}}
   P.whip=Math.min(10,P.whip+1);showBanner(first?'BOSS WEAPON: SEGMENT WHIP':'WHIP GROWS',`${P.whip+3} segments · reach ${whipR().toFixed(1)}`,'#ff8a6a');txt(P.x,P.y-1.6,first?'BOSS WEAPON UNLOCKED':P.whip>1?'WHIP GROWS':'SEGMENT WHIP','#ffcf5a',first?22:20);txt(P.x,P.y-.9,`segment whip · ${P.whip+3} segments`,'#ff8a6a',16);hitstop=.12;shake=.3}
 
