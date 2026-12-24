@@ -236,11 +236,14 @@ function arenaWanInput(T){const m=ARN.mon,q=m||ARN.sel;if(!q)return;const b=m?wa
 /* in the hall with nothing to fight: they leave him be and go about their ground */
 function arenaWatch(id){arenaClear();ARN.wave=[];P.hp=ARN.hp=P.max;for(let i=0;i<ARN.n;i++){const was=new Set(pmFoesNow()),[x,y]=arenaSpot();arenaPut(id,[x,y]);for(const e of pmFoesNow())if(!was.has(e))pmTemper(e,'harmless',6,x,y)}arenaOpen(false)}
 /* its sliders: life runs to six times its own */
-const ARN_ML=d=>{const B=monOwn(d.base),s=B.hp<10?.5:1;return[['hp','Life',s,Math.max(20,Math.ceil(Math.max(B.hp*6,d.hp))),s,v=>v+(v===B.hp?' (its own)':'')],...(B.dmg?[['dmg','Damage',0,8,.5,v=>v?v+' of '+P.max:'none']]:[]),['sp','Speed',...MON_SP,.1,v=>v===1?'its own':v+'\u00d7']]};
+const ARN_ML=d=>{const B=monOwn(d.base),s=B.hp<10?.5:1;return[['hp','Life',s,Math.max(20,Math.ceil(Math.max(B.hp*6,d.hp))),s,v=>v+(v===B.hp?' (its own)':'')],...(B.dmg?[['dmg','Damage',0,8,.5,v=>v?v+' of '+P.max:'none']]:[]),['sp','Speed',...MON_SP,.1,v=>v===1?'its own':v+'\u00d7']]},
+  arnSl=([k,n,a,b,s,f],v)=>`<label class="sl"><span>${n}</span><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}" value="${v}"><i data-o="${k}">${f(v)}</i></label>`,
+  /* the numbers of its own (MONK's knobs), as they are now */arnKv=(d,k)=>d.k&&d.k[k]!==undefined?d.k[k]:MONK[d.base].stats()[k],arnKf=(d,q)=>v=>{const o=MONK[d.base].stats()[q[0]];return q[5](v)+(v===o?'':', was '+q[5](o).split(' ')[0])};
 function arenaMon(){const d=ARN.mon,K=MONK[d.base];return`<div class="row"><button data-a="back">\u2039 All</button><input type="text" data-f="name" aria-label="Name" value="${edEsc(d.name)}" maxlength="40" class="grow" style="min-width:0"></div>
   ${K.ramp?'<canvas id="arnC" width="300" height="130"></canvas>':''}
   ${K.ramp?arenaCols(d.col,monCols([K.ramp()])):'<p class="note">The small bugs are drawn black, so they have no colors to swap.</p>'}
-  ${ARN_ML(d).map(([k,n,a,b,s,f])=>`<label class="sl"><span>${n}</span><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}" value="${d[k]}"><i data-o="${k}">${f(d[k])}</i></label>`).join('')}
+  ${ARN_ML(d).map(q=>arnSl(q,d[q[0]])).join('')}
+  ${monKnobs(d.base).map(([h,L])=>`<b class="h">${h}</b>${L.map(q=>arnSl([...q.slice(0,5),arnKf(d,q)],arnKv(d,q[0]))).join('')}`).join('')}
   ${ARN_NOWAN[d.base]?`<b class="h">When left alone</b><p class="note">${ARN_NOWAN[d.base]}</p>`:arenaWan(d.wan,wanKind(d.base))}
   ${arenaSaves(d.of)}`}
 const arenaSaves=v=>`<div class="row"><button data-a="mtry" class="go">Fight it</button><button data-a="msave" class="go">${v?'Save':'Save to the game'}</button><button data-a="mvar">Save as a variant</button><button data-a="${v?'mdel':'mown'}">${v?'Delete':'Back to original'}</button></div><p class="note">${v?'A variant is its own monster: fight it here, or put it in a nest in the map editor.':'Save to the game changes this monster on every map. A variant is a new monster beside it, and leaves this one alone. A new name is used for a variant.'}</p>`;
@@ -250,7 +253,8 @@ function arenaCols(col,L){if(!L.length)return'';const c=col||{},s=ARN.col;return
   ${L.includes(s)?`<p class="note">Change it to:</p><div class="sw">${MON_PAL.map(p=>`<button data-a="mcol2" data-v="${p}" class="${(c[s]||s)===p?'on':''}" style="background:${p}" aria-label="Change to ${p===MON_BLACK?'black':p}"></button>`).join('')}</div><button data-a="mcol0">Back to its own color</button>`:''}`}
 function arenaMonPrev(){const c=document.getElementById('arnC'),d=ARN.mon;if(!c||!d)return;const g=c.getContext('2d'),T=performance.now(),f=[0,1,2,3,4,-3,-2,-1][Math.floor(T/900)%8],u=MONK[d.base].u||2/* a huge one is shown smaller, he with it */,[a,ax,ay,flip]=MONK[d.base].pic(Math.abs(f),f<0,Math.floor(T/150)&3,{base:0,rx:0,ry:0,warm:0,sw:monSwap(d.col)});
   g.fillStyle='#0b0d1c';g.fillRect(0,0,c.width,c.height);gearWorb(g,48,122,u);g.imageSmoothingEnabled=false;g.save();g.translate(195,0);if(flip)g.scale(-1,1);g.drawImage(a,-ax*u,122-ay*u,a.width*u,a.height*u);g.restore()}
-function arenaMonInput(T){const d=ARN.mon;if(T.dataset.f==='name'){d.name=T.value;return}const S=ARN_ML(d).find(q=>q[0]===T.dataset.s);if(!S)return;d[S[0]]=+T.value;const o=document.querySelector('#arn [data-o="'+S[0]+'"]');if(o)o.textContent=S[5](d[S[0]])}
+function arenaMonInput(T){const d=ARN.mon;if(T.dataset.f==='name'){d.name=T.value;return}const K=monKnob(d.base,T.dataset.s);if(K){const v=+T.value;d.k=d.k||{};if(v===MONK[d.base].stats()[K[0]])delete d.k[K[0]];else d.k[K[0]]=v;const o=document.querySelector('#arn [data-o="'+K[0]+'"]');if(o)o.textContent=arnKf(d,K)(v);return}
+  const S=ARN_ML(d).find(q=>q[0]===T.dataset.s);if(!S)return;d[S[0]]=+T.value;const o=document.querySelector('#arn [data-o="'+S[0]+'"]');if(o)o.textContent=S[5](d[S[0]])}
 /* a name no other has: the one typed, or the next number after it */
 function arenaNew(n){const has=new Set([...(PRL||[]),...MON.vars].map(q=>q.name).concat(Object.values(ARN_HOW).map(k=>k[1]),'Homunculus'));n=(n||'').trim().slice(0,36)||'Variant';if(!has.has(n))return n;n=n.replace(/ \d+$/,'');let i=2;while(has.has(n+' '+i))i++;return n+' '+i}
 const arenaSaved=(p,s)=>p.then(ok=>arenaMsg(ok?s:"This browser wouldn't keep it"));
@@ -260,9 +264,9 @@ function arenaMonClick(A,v,b){const m=ARN.mon,q=m||ARN.sel;
   if(A==='mcol2'||A==='mcol0'){const c=q.col||(q.col={});if(A==='mcol0'||v===ARN.col)delete c[ARN.col];else c[ARN.col]=v;if(!m)arenaKeep();arenaDraw();return true}
   if(A==='mwatch'){arenaWatch((m?'~':'@')+q.id);return true}
   if(A==='mtry'){arenaClear();ARN.wave=[];P.hp=ARN.hp=P.max;arenaAdd((m?'~':'@')+q.id,ARN.n);arenaOpen(false);return true}
-  if(A==='mown'){if(m){ARN.mon={...m,...monOwn(m.base)};delete MON.edits[m.base];monGone('e:'+m.base)}else{for(const k of HOMUN_ED)q[k]=JSON.parse(JSON.stringify(HOMUN0[k]??null));delete MON.edits.homun;monGone('e:homun');monHomun(null);arenaKeep()}arenaSaved(monSave(),'Back to the original, on every map');return true}
+  if(A==='mown'){if(m){ARN.mon={...m,...monOwn(m.base)};delete MON.edits[m.base];monGone('e:'+m.base);monRedress(m.base);arenaDraw()}else{for(const k of HOMUN_ED)q[k]=JSON.parse(JSON.stringify(HOMUN0[k]??null));delete MON.edits.homun;monGone('e:homun');monHomun(null);arenaKeep()}arenaSaved(monSave(),'Back to the original, on every map');return true}
   if(A==='msave'){if(!m){const e={};for(const k of HOMUN_ED)e[k]=q[k];MON.edits.homun=JSON.parse(JSON.stringify(e));MON.gone=MON.gone.filter(k=>k!=='e:homun');monHomun(MON.edits.homun)}
-    else if(m.of){const i=MON.vars.findIndex(x=>x.id===m.of);if(i>=0)MON.vars[i]=monReadVar({...m,id:m.of})}else{MON.edits[m.base]=monRead(m,m.base);MON.gone=MON.gone.filter(k=>k!=='e:'+m.base)}
+    else if(m.of){const i=MON.vars.findIndex(x=>x.id===m.of);if(i>=0)MON.vars[i]=monReadVar({...m,id:m.of})}else{MON.edits[m.base]=monRead(m,m.base);monRedress(m.base);MON.gone=MON.gone.filter(k=>k!=='e:'+m.base)}
     arenaSaved(monSave(),m&&m.of?'Saved':'Saved: this is what it is now, on every map');return true}
   if(A==='mvar'){const n=arenaNew(q.name);if(m){const id='v'+Date.now().toString(36);MON.vars.push(monReadVar({...m,id,name:n}));arenaSaved(monSave(),'Saved as '+n);arenaEdit('~'+id)}
     else{const d=JSON.parse(JSON.stringify(q));delete d.game;d.id=protoNew().id;d.name=n;PRL=PRL||[];PRL.push(d);arenaSel(d);arenaSaved(protoSave(d),'Saved as '+n)}return true}

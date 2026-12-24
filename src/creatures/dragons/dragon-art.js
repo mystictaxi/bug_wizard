@@ -30,7 +30,7 @@ const DRG_WING={fold:{e:[-6,24,66],w:[10,32,108],t:[[-84,62,44],[-66,50,24],[-42
   open:{e:[4,50,82],w:[14,92,112],t:[[0,166,58],[-26,140,30],[-36,98,20]],b:[-30,14,32],o:[2,20,26]},
   sweep:{e:[16,44,20],w:[36,92,10],t:[[30,152,4],[-38,138,3],[-80,94,3]],b:[-46,12,14],o:[9,14,3]}/* flat on the ground on both sides, as long and as broad as they go, all the skin to be seen: the sweep, and left lying open */,
   down:{e:[4,46,58],w:[12,86,60],t:[[2,142,4],[-20,122,-6],[-34,88,0]],b:[-30,14,30],o:[4,22,12]}};
-/* torn 0-3: whole, slightly torn, badly torn, in ribbons (a step every e.D.WTEAR hits) */
+/* torn 0-3: whole, slightly torn, badly torn, in ribbons (a step every third of e.D.WING hits) */
 function drgWing(D,P,s,pose,torn){const K=D.SC,V=DRG_WING[pose],S=[12,11*s,38],m=q=>[12+(q[0]-12)*D.WINGS,(11+(q[1]-11)*D.WINGS)*s,Math.max(3,38+(q[2]-38)*D.WINGS)]/* all of it from the shoulder out */,E=m(V.e),Wr=m(V.w),B=[V.b[0],V.b[1]*s,V.b[2]],bow=[V.o[0],V.o[1]*s,V.o[2]],g='w'+s,
     fg=(A,k)=>f=>drgLerp(Wr,A,f).map((v,i)=>v+bow[i]*k*4*f*(1-f))/* a finger, bowed */,F=V.t.map((q,i)=>fg(m(q),[1,.8,.55][i])),st=(O,A)=>f=>drgLerp(O,A,f),
     len=(c,n=6)=>{let l=0,p=c(0);for(let i=1;i<=n;i++){const q=c(i/n);l+=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]);p=q}return l},
@@ -117,7 +117,7 @@ function drgArt(D,K,v,mir,b,N,key,L){const ink=drgInk(D,L),B=drgBare(D,v,b),k=B.
 /* standing still, in a stance {fr, wing, dead, neck, aim, tail, sd}, all as one canvas: for the arena's panel */
 function drgWhole(D,v,mir,o,L){const N=drgLimbs(D,o.neck||'idle',0);N.ph=1;N.tp=.6;for(let i=0;i<14;i++){drgLimbStep(D,N,{neck:'idle',aim:0,h:0,...o,sd:o.sd||1});if(!o.move){N.ph=1;N.tp=.6}}const A=drgArt(D,{},v,mir,{fr:0,wing:'fold',dead:0,...o},drgLimbLines(D,N,0,0,mir?-1:1),'',L),x=Math.max(...A.map(a=>a[1])),y=Math.max(...A.map(a=>a[2])),c=document.createElement('canvas');c.width=x+Math.max(...A.map(a=>a[3]-a[1]));c.height=y+Math.max(...A.map(a=>a[4]-a[2]));const g=c.getContext('2d');for(const a of A)g.drawImage(a[0],0,0,a[3],a[4],x-a[1],y-a[2],a[3],a[4]);return[c,x,y]}
 /* how many hits each wing has taken: e.wg [left, right]. How torn it is, 0 to 3; at 3 it is no more use */
-const dragonTorn=(e,i)=>e.wg?Math.min(3,Math.floor(e.wg[i]/e.D.WTEAR)):0,dragonWhole=(e,i)=>dragonTorn(e,i)<3;
+const dragonTorn=(e,i)=>e.wg?Math.min(3,Math.floor(e.wg[i]*3/e.D.WING)):0,dragonWhole=(e,i)=>dragonTorn(e,i)<3;
 /* what it is doing: its body's stance, and what its neck and tail make for. Each state says its own (dragon-moves.js) */
 function dragonPose(e){const b={fr:DRS[e.st].air?8:e.mv?DRG_WALK[Math.floor(e.fr||0)&3]:0,wing:'fold',dead:0,neck:e.D.HOLD,tail:'',tl:dragonTorn(e,0),tr:dragonTorn(e,1)},S=DRS[e.st];return Object.assign(b,S.pose&&S.pose(e,e.D))}
 /* the same for a body drawn mirrored: its left is its right */

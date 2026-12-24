@@ -30,11 +30,11 @@ const drgShot=(e,D)=>{const h=dragonHead(e,24);sfx('whoosh');sfx('hchomp');foeBl
    time to hit it in the face */
 drgMove('bite',{near:1,label:'Bite',start:'bwind',when:(e,q)=>q.f<2.8&&q.d<q.D.REACH?3:0,begin(e){e.n=1+Math.floor(Math.random()*3)},show:D=>[['walk',.7],['bwind',D.BWIND],['bite',.8]],states:{
   bwind:{pose:()=>({neck:'wind'}),tick(e,q){if(e.k<q.D.BWIND-.08){e.aim=dragonAim(e);e.near=dragonOff(e)[1]<62;e.str=dragonReach(e,e.near?'near':'far')}if(e.k>=q.D.BWIND){q.to('bite');sfx('whoosh')}}},
-  bite:{open:1,reach:1,pose:e=>({neck:e.near?'near':'far'}),tick(e,{D,d,f,live,toP,to,done}){if(e.k>.09&&!e.hit){/* anywhere along its head */if(live&&drgJaw(e,D)){e.hit=1;if(!hurtPlayer(D.DMG,e))dragonShove(toP,6)}if(e.k>.24){const h=dragonHead(e,14);e.hit=1;sfx('hchomp');shake=Math.max(shake,.3);burst(h[0],h[1],8,DRG_DUST,3)}}if(e.n>1&&e.k>=D.SNAP&&live&&f<2.8&&d<D.REACH){e.n--;to('bwind')}else if(e.k>=D.DOWN)done()}}}});
+  bite:{open:1,reach:1,pose:e=>({neck:e.near?'near':'far'}),tick(e,{D,d,f,live,toP,to,done}){if(e.k>.09&&!e.hit){/* anywhere along its head */if(live&&drgJaw(e,D)){e.hit=1;if(!hurtPlayer(D.BITE,e))dragonShove(toP,6)}if(e.k>.24){const h=dragonHead(e,14);e.hit=1;sfx('hchomp');shake=Math.max(shake,.3);burst(h[0],h[1],8,DRG_DUST,3)}}if(e.n>1&&e.k>=D.SNAP&&live&&f<2.8&&d<D.REACH){e.n--;to('bwind')}else if(e.k>=D.DOWN)done()}}}});
 /* the whole of it springs at him, its neck out straight, from farther off than it can bite. The tell: it sinks back, its head drawn in along the ground */
 drgMove('lunge',{label:'Lunge, head first',start:'crouch',when:(e,q)=>q.f<1.2&&q.d>q.D.REACH-1.5&&q.d<q.D.FAR?2:0,begin(){sfx('hgroan')},show:D=>[['walk',.6],['crouch',D.LWIND],['spring',D.LTIME],['sprawl',D.DOWN]],states:{
   crouch:{watch:1,pose:()=>({neck:'wind'}),tick(e,q){if(e.k<.25)dragonStep(e,e.h+Math.PI,2,q.dt);if(e.k>=q.D.LWIND){e.la=e.h+clamp(q.dif,-1,1);e.aim=dragonAim(e);q.to('spring');sfx('roar');sfx('whoosh')}}},
-  spring:{pose:()=>({neck:'far'}),tick(e,{D,dt,live,toP,to}){dragonStep(e,e.la,D.LV,dt);if(live&&!e.hit&&drgJaw(e,D,1.8)){e.hit=1;if(!hurtPlayer(D.DMG,e))dragonShove(toP,10)}if(e.k>=D.LTIME){const h=dragonHead(e,14);burst(h[0],h[1],10,DRG_DUST,4);sfx('hchomp');sfx('thud');shake=Math.max(shake,.4);to('sprawl')}}},
+  spring:{pose:()=>({neck:'far'}),tick(e,{D,dt,live,toP,to}){dragonStep(e,e.la,D.LV,dt);if(live&&!e.hit&&drgJaw(e,D,1.8)){e.hit=1;if(!hurtPlayer(D.LUNGE,e))dragonShove(toP,10)}if(e.k>=D.LTIME){const h=dragonHead(e,14);burst(h[0],h[1],10,DRG_DUST,4);sfx('hchomp');sfx('thud');shake=Math.max(shake,.4);to('sprawl')}}},
   /* its head on the ground where it ended up */sprawl:{open:1,pose:()=>({neck:'far'}),tick(e,q){if(e.k>=q.D.DOWN)q.done()}}}});
 /* small blasts of fire, one at a time, each at where he is. Its throat lights before each */
 drgMove('shots',{label:'Small fire blasts',start:'hawk',when:(e,q)=>q.f<2.8&&q.d<q.D.FAR+3&&q.d>4?2:0,begin(e){e.n=1+Math.floor(Math.random()*3)},show:D=>[['walk',.5],['hawk',D.HAWK],['shot',.3],['hawk',D.HAWK],['shot',.3]],states:{
@@ -47,7 +47,7 @@ drgMove('breath',{big:1,label:'Breathe fire',start:'pwind',when:(e,q)=>q.f<1.6&&
 /* in under its chest: a front foot lifted on his side, then the slash */
 drgMove('claw',{near:1,label:'Front claws',start:'cwind',when:(e,q)=>q.f<1.5&&q.d<q.D.CNEAR?2:0,begin(){sfx('hgroan')},show:D=>[['walk',.6],['cwind',D.CWIND],['claw',.32]],states:{
   cwind:{watch:1,pose:e=>({fr:e.sd>0?4:6}),tick(e,q){if(e.k>=q.D.CWIND){q.to('claw');sfx('whoosh')}}},
-  claw:{pose:e=>({fr:e.sd>0?5:7}),tick(e,{D,live,toP,done}){if(!e.hit&&e.k>.03){const c=dragonOut(e,36,e.sd*8);if(live&&Math.hypot(P.x-c[0],P.y-c[1])<D.CLAW){e.hit=1;if(!hurtPlayer(D.DMG,e))dragonShove(toP,9);sfx('thud')}else if(e.k>.14){e.hit=1;burst(c[0],c[1],6,DRG_DUST,3)}}if(e.k>=.32)done()}}}});
+  claw:{pose:e=>({fr:e.sd>0?5:7}),tick(e,{D,live,toP,done}){if(!e.hit&&e.k>.03){const c=dragonOut(e,36,e.sd*8);if(live&&Math.hypot(P.x-c[0],P.y-c[1])<D.CLAW){e.hit=1;if(!hurtPlayer(D.SLASH,e))dragonShove(toP,9);sfx('thud')}else if(e.k>.14){e.hit=1;burst(c[0],c[1],6,DRG_DUST,3)}}if(e.k>=.32)done()}}}});
 // ---- round the side of it, and behind
 /* the wings go up (the tell), then come down and sweep out to both sides: whoever is in their reach is thrown several tiles off, back toward the front of it.
    They are left lying open a while: the time to hurt them. A wing in ribbons no longer sweeps */
@@ -58,7 +58,7 @@ drgMove('sweep',{label:'Wing sweep, then lying open',guard:1,start:'gwind',when:
   spread:{spread:1,open:1,watch:1,pose:()=>({wing:'sweep'}),tick(e,q){if(e.k>=q.D.SPREAD)q.done()}}}});
 drgMove('tail',{label:'Tail whip',guard:1,start:'twind',when:(e,q)=>q.f>1.75&&q.d<q.D.TAIL_R-.4&&!drgSpan(e,q.D,q.x+.4,q.y*.95)?1:0,show:D=>[['walk',.8],['twind',D.TWIND],['whip',D.WHIP+.1]],states:{
   twind:{pose:()=>({tail:'tw'}),tick(e,q){if(e.k>=q.D.TWIND){q.to('whip');sfx('whoosh')}}},
-  whip:{pose:()=>({tail:'wh'}),tick(e,{D,live,d,dif,toP,done}){if(!e.hit&&e.k>.05&&live&&d<D.TAIL_R&&Math.cos(dif)<.25){e.hit=1;if(!hurtPlayer(D.DMG,e)){dragonShove(toP,14);sfx('thud')}shake=Math.max(shake,.45)}if(e.k>=D.WHIP+.1)done()}}}});
+  whip:{pose:()=>({tail:'wh'}),tick(e,{D,live,d,dif,toP,done}){if(!e.hit&&e.k>.05&&live&&d<D.TAIL_R&&Math.cos(dif)<.25){e.hit=1;if(!hurtPlayer(D.WHIPD,e)){dragonShove(toP,14);sfx('thud')}shake=Math.max(shake,.45)}if(e.k>=D.WHIP+.1)done()}}}});
 drgMove('torn',{label:'Its wings: whole, torn, more torn, ruined',when:()=>0,show:()=>[['spread',9.6]],states:{}});
 drgMove('stun',{label:'Stunned, then up again',when:()=>0,show:D=>[['stun',3],['wake',1.4]],states:{}});
 // ---- up in the air: only its shadow is left, and nothing of his reaches it. It flies the legs of its `flight`, one after another; the last is the stomp, always
@@ -73,7 +73,7 @@ const drgUp=(e,dt)=>{e.z=Math.min(DRG.HIGH,e.z+700*dt)}/* back out of sight */,d
 drgMove('run',{label:'A run of fire from the air',leg:1,when:()=>0,start:'away',show:D=>[['line',D.LINE],['pass',1.4]],states:{
   away:{air:1,pose:drgFlap,tick(e,{D,dt,to}){drgBeat(e);drgUp(e,dt);if(!e.ln){e.ln=Math.atan2(e.y-P.y,e.x-P.x)+rnd(-.8,.8);e.wa2=0}/* the drawings it will come down in, one at a time */const w=e.wa2++;if(w%4===2&&w<12)drgBare(D,dragonView({...e,h:e.ln+Math.PI}).v,{fr:8,wing:['up','open','down'][w>>2],dead:0,tl:dragonTorn(e,0),tr:dragonTorn(e,1)});const x=P.x+Math.cos(e.ln)*D.RUN,y=P.y+Math.sin(e.ln)*D.RUN;drgBank(e,Math.atan2(y-e.y,x-e.x),5,dt);if(drgGo(e,x,y,D.GLIDE,dt)<.6||e.k>2.5)to('line')}},
   line:{air:1,pose:drgDive,show(e,D){const f=Math.min(1,e.k/D.LINE);e.z=DRG.HIGH+(D.SWOOP-DRG.HIGH)*f*(2-f)},tick(e,{D,dt,toP,to}){drgBeat(e);this.show(e,D);drgBank(e,toP,7,dt);if(!e.hit){e.hit=1;sfx('roar')}if(e.k>=D.LINE){e.h=toP;to('pass')}}},
-  pass:{air:1,pose:drgDive,show(e,D,dt){e.z=D.SWOOP;const h=dragonHead(e,24);foeFlame({x:h[0],y:h[1],z:(h[2]+e.z)/16,a:e.h+Math.sin(e.k*23)*.16,D:2.6,R:D.FIRE_R,V:D.FIRE_V+D.PASS*.3,wm:D.FIRE_W*1.1,r0:2,dmg:D.BURN,e},dt)},tick(e,q){const{D,dt}=q,m=D.PASS*dt;drgBeat(e);e.x+=Math.cos(e.h)*m;e.y+=Math.sin(e.h)*m;const l=D.PASS*e.k,out=e.x<2||e.y<2||e.x>W-2||e.y>H-2;
+  pass:{air:1,pose:drgDive,show(e,D,dt){e.z=D.SWOOP;const h=dragonHead(e,24);foeFlame({x:h[0],y:h[1],z:(h[2]+e.z)/16,a:e.h+Math.sin(e.k*23)*.16,D:2.6,R:D.FIRE_R,V:D.FIRE_V+D.PASS*.3,wm:D.FIRE_W*1.1,r0:2,dmg:D.SKY,e},dt)},tick(e,q){const{D,dt}=q,m=D.PASS*dt;drgBeat(e);e.x+=Math.cos(e.h)*m;e.y+=Math.sin(e.h)*m;const l=D.PASS*e.k,out=e.x<2||e.y<2||e.x>W-2||e.y>H-2;
     /* its fire comes down out of its mouth, wide, and runs on along the floor */if(l>1&&l<D.RUN*2-1)this.show(e,D,dt);
     if(l>D.RUN*2+1||out){e.x=clamp(e.x,2,W-2);e.y=clamp(e.y,2,H-2);e.ln=null;drgLeg(e,q)}}}}});
 /* down on top of him. The tell: the shadow stops over the spot, swells and darkens. It lies winded a while after that */
