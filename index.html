@@ -2427,7 +2427,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'1584ebc0',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'e0328ae2',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -16497,10 +16497,12 @@ function drawLights(a,b,c,d,e){if(UNLIT)return;const R=Math.random,T0=t,k=Math.f
 function dodgeOp(){if(dodgeOp.v)return dodgeOp.v;let v='color-dodge';try{const c=document.createElement('canvas');c.width=2;c.height=1;const g=c.getContext('2d');g.fillStyle='rgb(8,8,16)';g.fillRect(0,0,2,1);g.globalCompositeOperation='color-dodge';
   for(const[x,a]of[[0,0],[1,.065]]){const gr=g.createLinearGradient(x,0,x+1,0);gr.addColorStop(0,`rgba(255,170,90,${a})`);gr.addColorStop(1,`rgba(255,170,90,${a})`);g.fillStyle=gr;g.fillRect(x,0,1,1)}
   const d=g.getImageData(0,0,2,1).data;/* by the spec: about (8,8,16) and (24,9,17) */if(d[0]>14||d[4]>40||d[5]>20||d[6]>30)v='soft-light'}catch(e){v='soft-light'}return dodgeOp.v=v}
-// THE LIGHT ON THE GROUND, one for every map: his torch's pool (TORCH_POOL) and every flame or lamp brighten the floor in proportion with the same
+// THE LIGHT ON THE GROUND, one for every room: his torch's pool (TORCH_POOL) and every flame or lamp brighten the floor in proportion with the same
 // colourless light the walls take (flameInk, light-model.js), so stone goes up its own blue steps to teal and never to purple, and black joints stay black.
+// Out of doors (outAt: any region with out:1, so the forest and every painted map) the ground takes the flame's own faint warmth instead (OUT_POOL):
+// earth and moss keep their greens, where the colourless light turned them teal. It is laid in proportion too, so black stays black.
 // Only magic keeps its own colour (moonlight, the blue candle, moths, a nest). A new light is just an add() in drawLights0: no per-map strengths or tints
-const TORCH_POOL=[[0,.46],[.25,.38],[.5,.17],[.75,.05],[1,0]]/* [share of his torch's reach, brightness] */,plainLight=c=>{const p=c.split(',');return +p[0]>=200&&+p[1]>=100};
+const TORCH_POOL=[[0,.46],[.25,.38],[.5,.17],[.75,.05],[1,0]]/* [share of his torch's reach, brightness] */,OUT_POOL='255,170,90',plainLight=c=>{const p=c.split(',');return +p[0]>=200&&+p[1]>=100};
 function drawLights0(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl,nc)=>{if(vis(x,y,Math.min(r+1,12)))Ls.push(nc?[x,y,r,i,c,cl,1]:[x,y,r,i,c,cl])};
   for(let j=j0;j<=j1&&Ls.length<70;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(fire[k]>0&&(i+j)%2===0)add(i+.5,j+.5-l1Lift(i+.5,j+.5),1.6,.6,'255,140,50');else if(acid[k]>.35&&(i+j)%2===0)add(i+.5,j+.5,1.2,.28,'240,210,60')}
   if(typeof gard!=='undefined'&&gard&&gard.pm)pcLights(add);/* a painted map's own campfires and glow caps */
@@ -16546,8 +16548,8 @@ function drawLights0(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl,nc)=>{if(vis
   g=lx.createRadialGradient(px,py,0,px,py,TS*1.6);g.addColorStop(0,`rgba(0,0,0,${dkLift(.8).toFixed(3)})`);g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(px-TS*1.6,py-TS*1.6,TS*3.2,TS*3.2);
   for(const[x,y,r,i,c,cl,,cm]of Ls){if(cm)continue;const sx=X(x)+shx,sy=Y(y)+shy,rr=r*TS;if(cl){lx.save();lx.beginPath();lx.rect(X(cl.x0)+shx,Y(cl.y0+1)+shy,(cl.x1-cl.x0)*TS,(cl.y1-cl.y0-1)*TS);lx.clip()}g=lx.createRadialGradient(sx,sy,0,sx,sy,rr);g.addColorStop(0,`rgba(0,0,0,${dkLift(i).toFixed(3)})`);g.addColorStop(1,'rgba(0,0,0,0)');lx.fillStyle=g;lx.fillRect(sx-rr,sy-rr,rr*2,rr*2);if(cl)lx.restore()}lx.restore();roomLitFill(lx,`rgba(0,0,0,${ROOML.v})`,farClip);
   lx.globalCompositeOperation='source-over';ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);if(STB())ctx.globalCompositeOperation='source-atop';ctx.drawImage(lc,0,0,VW,VH);ctx.globalCompositeOperation=STB()?'source-atop':dodgeOp();/* nes: the lights' warm glow brightens what it falls on in proportion, so black stays black (joints, cracks, outlines); added light filled the joints round a big fire */roomLitFill(ctx,flameInk(ROOML.g),farClip);farClip(ctx);
-  g=ctx.createRadialGradient(px,py,0,px,py,tr*TS*.8);for(const[o,v]of TORCH_POOL)g.addColorStop(o,flameInk(LX>-100?v:0));ctx.fillStyle=g;ctx.fillRect(px-tr*TS,py-tr*TS,tr*TS*2,tr*TS*2);
-  for(const[x,y,r,i,c,cl,nc]of Ls){if(nc)continue;const sx=X(x)+shx,sy=Y(y)+shy,rr=r*TS;if(cl){ctx.save();ctx.beginPath();ctx.rect(X(cl.x0)+shx,Y(cl.y0+1)+shy,(cl.x1-cl.x0)*TS,(cl.y1-cl.y0-1)*TS);ctx.clip()}g=ctx.createRadialGradient(sx,sy,0,sx,sy,rr);if(plainLight(c)){g.addColorStop(0,flameInk(i*.3));g.addColorStop(1,flameInk(0))}else{g.addColorStop(0,`rgba(${c},${i*(c[0]==='2'&&c[4]==='1'?(PO().flame&&r<4?.065:.23):.22)})`);g.addColorStop(1,`rgba(${c},0)`)}ctx.fillStyle=g;ctx.fillRect(sx-rr,sy-rr,rr*2,rr*2);if(cl)ctx.restore()}ctx.restore()}
+  g=ctx.createRadialGradient(px,py,0,px,py,tr*TS*.8);if(outAt(LX,LY)){g.addColorStop(0,`rgba(${OUT_POOL},${LX>-100?.065:0})`);g.addColorStop(1,`rgba(${OUT_POOL},0)`)}else for(const[o,v]of TORCH_POOL)g.addColorStop(o,flameInk(LX>-100?v:0));ctx.fillStyle=g;ctx.fillRect(px-tr*TS,py-tr*TS,tr*TS*2,tr*TS*2);
+  for(const[x,y,r,i,c,cl,nc]of Ls){if(nc)continue;const sx=X(x)+shx,sy=Y(y)+shy,rr=r*TS;if(cl){ctx.save();ctx.beginPath();ctx.rect(X(cl.x0)+shx,Y(cl.y0+1)+shy,(cl.x1-cl.x0)*TS,(cl.y1-cl.y0-1)*TS);ctx.clip()}g=ctx.createRadialGradient(sx,sy,0,sx,sy,rr);if(plainLight(c)&&!outAt(x,y)){g.addColorStop(0,flameInk(i*.3));g.addColorStop(1,flameInk(0))}else{g.addColorStop(0,`rgba(${c},${i*(c[0]==='2'&&c[4]==='1'?(PO().flame&&r<4?.065:.23):.22)})`);g.addColorStop(1,`rgba(${c},0)`)}ctx.fillStyle=g;ctx.fillRect(sx-rr,sy-rr,rr*2,rr*2);if(cl)ctx.restore()}ctx.restore()}
 /* the dark layer is drawn fresh each frame, solid, so a shadow is dark the frame it falls (it used to build up over several frames, never wiped:
    shadows lagged behind the torch). A light's lift v is set to what the old build-up settled at (each frame .6 more dark, then v cut out of it),
    so the pool looks as it did */
