@@ -213,7 +213,7 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
   const SL=tglHeights().sl,slp=(x,y)=>x<0||y<0||x>=W||y>=H?-1:SL[x+y*W];
   /* indoor walls (tglHeights wd): the face as drawn up to its drawn height, the wall's own stone above that (west and east faces black), lit like the walls (wallLight) */
   const WD=tglHeights().wd,VW=tvb(G,'vW'),KD=wallKind(),KT=gard&&gard.forest&&TGL.fol?null:KD.tex(),ktw=KT?KT.width/16:4,kth=KT?KT.height/16:4/* the picture's size in tiles */,wq=(E0,E1,z0,z1,ax,nf)=>{const pt=(E,z)=>{const a=E[ax],o=nf===1?[0,.1]:nf===2?[.1,0]:nf===3?[-.1,0]:[0,-.1]/* the light just out in front of the face, on the ground it looks at (on the line it read the wall's own cell: side faces stood dark) */,L=wallLight(E[0]+o[0],E[1]+o[1],z)[0];return[E[0],E[1],z,a/ktw,((KT&&KD.foot?0:E[1])-z)/kth,nf*2+Math.min(.999,L)]/* the face's facing (tglShadow) and its light, in one number */},A=pt(E0,z1),B=pt(E1,z1),C=pt(E1,z0),D=pt(E0,z0);for(const t of[A,B,C,A,C,D])VW.push(...t)},blk=[-1,-1];
-  const FD=tglHeights().fd,FK=G.fk||(G.fk=[[0,0],[0,0],[0,0],[0,0]]),FT4=G.ft4||(G.ft4=[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]]),fzC=(cx,cy,out)=>{/* the wall of leaves at a cell corner: [height, how lit]. It rises from the ground at the open edge to its full height (TGL.folH,
+  const wo=gard&&gard.forest?Math.round(windAt(P.x,P.y)*FEDG.wind)/64:0/* the leaf wall's leaves move with the wind too, in whole pixels */,FD=tglHeights().fd,FK=G.fk||(G.fk=[[0,0],[0,0],[0,0],[0,0]]),FT4=G.ft4||(G.ft4=[[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]]),fzC=(cx,cy,out)=>{/* the wall of leaves at a cell corner: [height, how lit]. It rises from the ground at the open edge to its full height (TGL.folH,
     less a ragged crest) TGL.folRise cells in, a slope, never a slab: so it is black where it meets the ground and green higher up, and
     further in, past its crest, it fades back to black. Shared by the cells round the corner, so the top is one smooth surface with no steps. Worked out once a map (tglHeights fz) */
     const FZ=tglHeights().fz,fi=(cx+cy*(W+1))*2;if(FZ[fi]===FZ[fi]){out[0]=FZ[fi];out[1]=FZ[fi+1];return out}
@@ -225,12 +225,12 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
     if(dw===-3){/* the wall of leaves (tglFolTex): one smooth leafy top over all its cells (corner heights shared, no steps between cells), lit at the
       ground beside it and fading to black going in; a face only toward open ground, black at its foot and full green toward its top */
       fzC(x,y,FK[0]);fzC(x+1,y,FK[1]);fzC(x+1,y+1,FK[2]);fzC(x,y+1,FK[3]);const K=FK;
-      for(let n=0;n<4;n++){const X=x+TGL_CX[n],Y=y+TGL_CY[n],t=FT4[n],z=K[n][0];t[0]=X;t[1]=Y;t[2]=z;t[3]=X/4;t[4]=(Y-z)/4;t[5]=K[n][1]?Math.min(.999,Math.min(1,wallLight(X,Y,TGL.folL)[0]*TGL.folW)*K[n][1]):0}for(const n of TGL_T6){const t=FT4[n];VW.push(t[0],t[1],t[2],t[3],t[4],t[5])}
+      for(let n=0;n<4;n++){const X=x+TGL_CX[n],Y=y+TGL_CY[n],t=FT4[n],z=K[n][0];t[0]=X;t[1]=Y;t[2]=z;t[3]=X/4-wo;t[4]=(Y-z)/4;t[5]=K[n][1]?Math.min(.999,Math.min(1,wallLight(X,Y,TGL.folL)[0]*TGL.folW)*K[n][1]):0}for(const n of TGL_T6){const t=FT4[n];VW.push(t[0],t[1],t[2],t[3],t[4],t[5])}
       for(const[nx,ny,c0,c1,nf]of TGL_FS){const i=x+nx,j=y+ny;if(i>=0&&j>=0&&i<W&&j<H&&WD[i+j*W]===-3)continue;
         const E0x=x+TGL_CX[c0],E0y=y+TGL_CY[c0],E1x=x+TGL_CX[c1],E1y=y+TGL_CY[c1],z0=K[c0][0],z1=K[c1][0],b=hg(i,j);if(b<0||b>=Math.min(z0,z1))continue;
         if(i>=0&&j>=0&&i<W&&j<H&&WD[i+j*W]===-1){const r=(X,Y,z)=>{const q=P5R[p5i=(p5i+1)&15];q[0]=X;q[1]=Y;q[2]=z;q[3]=-1;q[4]=-1;return q};q4(r(E0x,E0y,z0),r(E1x,E1y,z1),r(E1x,E1y,b),r(E0x,E0y,b));continue}/* toward the dark deep in: black */
         const ox=nf===2?.1:nf===3?-.1:0,oy=nf===1?.1:nf===0?-.1:0,ea0=ny?E0x:E0y,ea1=ny?E1x:E1y,L=(X,Y,f)=>!f?0:Math.min(.999,Math.min(1,wallLight(X+ox,Y+oy,TGL.folL)[0]*TGL.folW)*f),g=TGL.folG,m0=b+(z0-b)*g,m1=b+(z1-b)*g,k0=K[c0][1],k1=K[c1][1],
-          l0=L(E0x,E0y,k0),l1=L(E1x,E1y,k1),l00=L(E0x,E0y,0),l10=L(E1x,E1y,0),vx=(X,Y,z,ea,l)=>VW.push(X,Y,z,ea/4,(Y-z)/4,nf*2+l),
+          l0=L(E0x,E0y,k0),l1=L(E1x,E1y,k1),l00=L(E0x,E0y,0),l10=L(E1x,E1y,0),vx=(X,Y,z,ea,l)=>VW.push(X,Y,z,ea/4-wo,(Y-z)/4,nf*2+l),
           quad=(za,zb,zc,zd,la,lb,lc,ld)=>{vx(E0x,E0y,za,ea0,la);vx(E1x,E1y,zb,ea1,lb);vx(E1x,E1y,zc,ea1,lc);vx(E0x,E0y,za,ea0,la);vx(E1x,E1y,zc,ea1,lc);vx(E0x,E0y,zd,ea0,ld)};
         quad(m0,m1,b,b,l0,l1,l10,l00);quad(z0,z1,m1,m0,l0,l1,l1,l0)}
       continue}

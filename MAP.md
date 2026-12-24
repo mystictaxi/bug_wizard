@@ -294,7 +294,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/row-drawers.js` | 4 | drawNestRow, drawCocoonRow |
 | `props/bones.js` | 67 | BSPR, SKM, skmCode, boneSpr, drawBones, boneSprite |
 | `props/columns.js` | 188 | drawRailTile, COL_FADE, supportBehind, HALF_D, WALLCOL_FADE, supSpan, halfBox, halfAt, halfIn, halfCols, ageStone, drawSupport, SUP_LF, supLift, supFace, supFaceR, supCells, drawSupport0, drawFallen, drawColumnAt, wallNicks |
-| `outdoors/painted.js` | 135 | PM_CH, PM, pmDecode, pmEncode, PM_RL, pmRle, pmUnrle, pmSamples, pmField, pmF, pmN, pmLayout, PM_WE, wallPush, pmGrass, pmTreeN, pmTreeOk, PM_WATER, pmPonds, pmWallBare, pmShoreClear, pmDeepField, deepAt, deepPush, pmDeep, pmWaterEdge, pmPondRim, pmStreams, pmStreamCut, PMW, pmWall, pmPush, PM_TK, PM_ROCKS, pmTreeLook, pmTreeOf, pmTrunk, pmEdits |
+| `outdoors/painted.js` | 137 | PM_CH, PM, pmDecode, pmEncode, PM_RL, pmRle, pmUnrle, pmSamples, pmField, pmF, pmN, pmLayout, PM_WE, wallPush, pmGrass, pmTreeN, pmTreeOk, PM_WATER, pmPonds, pmWallBare, pmShoreClear, pmDeepField, deepAt, deepPush, pmDeep, pmWaterEdge, pmPondRim, pmStreams, pmStreamCut, PMW, pmWall, pmUnder, pmPush, PM_TK, PM_ROCKS, pmTreeLook, pmTreeOf, pmTrunk, pmEdits |
 | `outdoors/painted-ground.js` | 49 | PMG, PMG_B, PMG_IMG, pmImg, PMG_BI, pmTexSrc, pmTexBake, pmGroundCells, pmGroundDraw, pmSheetDraw, pmFloorDraw |
 | `outdoors/painted-pieces.js` | 55 | PC_PLANT, pcFind, PC_C, pcCanvas, pcCells, pcPlace, pcDrawAt, pcDraw, pcBox, pcWide, pcFillSwap, PC_LIGHT, pcLights, pcLightDraw, PC_PL, pmPlants |
 | `outdoors/painted-heights.js` | 262 | PMH, PMH_MAX, pmLv, pmBehind, pmBehindLv, pmBehindFix, pmFlatBehind, pmHasH, pmLedges, pmSlopes, pmSlJ, pmSlopeZ, PM_BLD, pmBoulder, pmSlopeArt, pmEdgeDraw, PM_RIMC, pmHash, pmArc, PM_RIMR, pmRimLay, PM_SW, pmNoise, pmSweep, rimCap, PM_RIMRAMP, pmRimDraw, pmCliffSkin, pmBreath, PMHL, pmHillsLay, pmHillAt, pmHillDraw, pmSideFit, PMBK, pmBK, pmBackOk, pmBackTrack, pmBackDrop, pmGroundLv, pmBackDepth, PMST, pmStaticDraw, pmStaticBake |
@@ -312,7 +312,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/wind-sway.js` | 44 | WIND_SWAY, swayOff, swaySpr, swayBend, swayTip, swaySet, swayRow, leafFlutter, leafSet, leafBeat |
 | `debug/sway-test.js` | 26 | SWAYTEST, SWT_PL, swtWind, swtTip, swayTestDraw, swayTestPin |
 | `outdoors/forest-canopy.js` | 21 | FCAN_PAD, fCanopyBake, fCanopy, fCanopyDraw |
-| `outdoors/forest-edge.js` | 94 | FEDG, fEdge, fEdgeTree, fLeaves, FTOP, fTopArt, fEdgeSheet, tglWood |
+| `outdoors/forest-edge.js` | 96 | FEDG, fEdge, fEdgeTree, fLeaves, FTOP, fTopArt, fEdgeSheet, tglWood |
 | `outdoors/tile-pieces.js` | 17 | TP, TP_DIR, tpOcto |
 | `outdoors/pools.js` | 209 | PLHALF, gPoolsInit, algCell, algB, gPondD, gPoolBake, gDrawPools, gPoolAlg, gPoolRim, PWV, gPoolFar, gPoolCham, gPoolDT, gPoolWaves, gSeaWashC, gSeaWashO, gWashOff, gSeaWash, gPoolTide, PCOL, gPxOwn, gPxPut, PLS, gLakeStones |
 | `outdoors/streams.js` | 214 | STRM, STRM_DS, strmMean, strmForest, strmLay, STRM_FALL, strmFallArt, strmFallDraw, strmNear, strmDH, strmHW, strmHold, strmDeepT, strmOf, strmBakeF, STRM_BK, strmBankPx, strmClearBanks, strmOnStone, strmHop, strmBank, strmRocks, STRM_PURPLE, STRM_FC, strmFlecks, strmStones, STRM_SND, strmNearAll, strmFalls, strmLoop, strmSnd |
