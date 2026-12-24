@@ -15,7 +15,7 @@ function drawLights0(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl,nc)=>{if(vis
   if(typeof gard!=='undefined'&&gard&&gard.pm)pcLights(add);/* a painted map's own campfires and glow caps */
   const fc=FL_COL[P.flame-1];jets.forEach((jt,k)=>{if(k%3===0)add(jt.x,jt.y-l1Lift(jt.x,jt.y),2.4,.6,'255,150,60',null,1)/* nes: the jet lifts the dark steadily and casts no coloured disc */});
   for(const d of doors)if(d.horiz&&d.st==='front'&&d.ajar>0)add(d.x+d.w/2,d.y-.6,1+d.ajar*3.4,.5*Math.min(1,d.ajar),'110,150,255');/* the night coming in while the great doors close */
-  for(const b of booms)if(b.t<.7)add(b.x,b.y,9*(1-b.t/.7),1,'255,200,120',null,1)/* nes: lifts the dark like the jet, no coloured disc (it tinted the mortar purple) */;
+  /* a bomb blast casts no light (Gage): it is drawn in its own four flat colours and lights nothing round it */
   KS.tr.forEach((e,q)=>{if(q%3===0)add(e.x,e.y,1.6,.55*Math.min(1,e.life),'255,140,50')});if(MOD('orbit'))for(const[ex,ey]of emberPos())add(ex,ey,1.3,.4,'255,150,60');for(const w of KS.wv){const fd=Math.min(1,((w.max||4.5)-w.r)/1.2);for(let q=0;q<6;q++){const a=q/6*6.283;add(w.x+Math.cos(a)*w.r,w.y+Math.sin(a)*w.r,1.8,.6*fd,'255,140,50')}}for(const b of KS.fb)add(b.x,b.y,1.4,.5,'255,150,60');
   for(const c of cracks)add(c.x,c.y,2.6,.9,'255,240,200');ladLights(add);rideLights(add);
   for(const m of mites)if(m.kind==='moth'){if(MOTH_GLOW&&!(gard&&!gInMap(m.x,m.y)))add(m.x,m.y,1.2,.6,'80,160,255')}else if(m.kind==='acid')add(m.x,m.y,.8,.3,'90,130,200');
