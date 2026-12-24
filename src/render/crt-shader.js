@@ -15,16 +15,16 @@ const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileS
 gl.attachShader(p,sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0,1);}'));
 gl.attachShader(p,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D t;uniform sampler2D ovl;uniform float outd,crt,nesm;uniform vec2 src;uniform vec2 dst;
 vec2 shp(vec2 q){/* sharp scaling: whole screen pixels per art pixel, a one-pixel blend only at the seams, so at an odd scale (a phone) no column comes out wider than its neighbours and a checker never streaks */vec2 px=q*src,sc=max(floor(dst/src),1.),fl=floor(px),s=fract(px)-.5,rr=.5-.5/sc;return(fl+(s-clamp(s,-rr,rr))*sc+.5)/src;}
-float fxa(vec2 p){float d=length((p-.5)*2.)/1.41421;/* #fx's vignette, which the CRT now carries (it would dim the HUD) */if(outd>.5)return d<.28?0.:d<.58?(d-.28)/.3*.6:d<.88?.6+(d-.58)/.3*.36:.96;return d<.55?0.:(d-.55)/.45*.55;}uniform float lift,zm,po,pr,cpass,cpOn;uniform sampler2D cpt;uniform sampler2D bl;uniform float blm,sig;/* sig: the composite signal: a softer beam, colour trailing to the right, red and blue out of register, under a slot mask */varying vec2 uv;
+float fxa(vec2 p){float d=length((p-.5)*2.)/1.41421;/* #fx's vignette, which the CRT now carries (it would dim the HUD) */if(outd>.5)return d<.28?0.:d<.58?(d-.28)/.3*.6:d<.88?.6+(d-.58)/.3*.36:.96;return d<.55?0.:(d-.55)/.45*.55;}uniform float lift,zm,po,pr,cpass,cpOn;uniform sampler2D cpt;uniform sampler2D bl;uniform float blm,sig;/* sig: the composite signal, kept gentle so the art reads: a slightly softer beam, colour trailing to the right, a little red and blue fringe, the dot columns staggered */varying vec2 uv;
 const mat3 YIQ=mat3(.299,.596,.211,.587,-.274,-.523,.114,-.322,.312),RGB=mat3(1.,1.,1.,.956,-.272,-1.106,.621,-.647,1.703);
 vec3 tp(vec2 q){vec3 c=texture2D(t,nesm>.5?shp(q):q).rgb;if(nesm>.5)return YIQ*c;/* the palette is already set: no extra punch */c=(c-.5)*1.2+.5;float l=dot(c,vec3(.3,.59,.11));return YIQ*clamp(mix(vec3(l),c,1.45),0.,1.);}
 vec3 composite(vec2 q,float row){float d=1./src.x;vec3 c0=tp(q);
-float yw=d*mix(.4,.8,sig),yc=mix(6.,2.,sig),yb=(tp(q-vec2(yw,0.)).x+c0.x*yc+tp(q+vec2(yw,0.)).x)/(yc+2.);
-vec2 iq=vec2(0.);float ws=0.;for(int k=-4;k<=4;k++){float fk=float(k),w=exp(-fk*fk/6.);iq+=tp(q+vec2((sig>.5?fk*.7-1.1:fk*.35+.35)*d,0.)).yz*w;ws+=w;}iq/=ws;
+float yw=d*mix(.4,.5,sig),yc=mix(6.,4.,sig),yb=(tp(q-vec2(yw,0.)).x+c0.x*yc+tp(q+vec2(yw,0.)).x)/(yc+2.);
+vec2 iq=vec2(0.);float ws=0.;for(int k=-4;k<=4;k++){float fk=float(k),w=exp(-fk*fk/6.);iq+=tp(q+vec2((sig>.5?fk*.45-.3:fk*.35+.35)*d,0.)).yz*w;ws+=w;}iq/=ws;
 float ph=floor(q.x*src.x)*1.5708+row*3.1416,cs=cos(ph),sn=sin(ph);
 float hf=c0.x-(tp(q-vec2(d,0.)).x+tp(q+vec2(d,0.)).x)*.5;
-float y=yb+(c0.y*cs+c0.z*sn)*mix(.12,.18,sig);iq+=vec2(cs,sn)*hf*mix(.25,.45,sig);vec3 r0=RGB*c0;iq=mix(c0.yz,iq,mix(.6,.95,sig))*max(smoothstep(0.,.07,max(r0.r,max(r0.g,r0.b))),sig);/* composite: the colour runs on into the black beside it */
-vec3 o=RGB*vec3(y,iq);if(sig>.5){o.r+=(tp(q-vec2(d*.7,0.)).x-c0.x)*.45;o.b+=(tp(q+vec2(d*.7,0.)).x-c0.x)*.45;}
+float y=yb+(c0.y*cs+c0.z*sn)*mix(.12,.14,sig);iq+=vec2(cs,sn)*hf*mix(.25,.3,sig);vec3 r0=RGB*c0;iq=mix(c0.yz,iq,mix(.6,.75,sig))*max(smoothstep(0.,.07,max(r0.r,max(r0.g,r0.b))),sig*.5);/* composite: a little colour runs on into the black beside it */
+vec3 o=RGB*vec3(y,iq);if(sig>.5){o.r+=(tp(q-vec2(d*.5,0.)).x-c0.x)*.2;o.b+=(tp(q+vec2(d*.5,0.)).x-c0.x)*.2;}
 return clamp(o,0.,1.);}
 vec3 lf(vec3 c,float k){float l=max(c.r,max(c.g,c.b));return l>0.?c*mix(l,pow(l,1./(1.+k)),smoothstep(.06,.3,l))/l:c;}
 void main(){vec2 uz=.5+(uv-.5)/zm;if(cpass>.5){/* the beam's colour for one source row along every screen column, worked out once a row instead of once a screen pixel (the same numbers the main pass used to work out itself) */float j=floor(gl_FragCoord.y);gl_FragColor=vec4(lf(composite(vec2(uz.x,(j+.5)/src.y),j),lift),1.);return;}/* a scene's zoom glide: the game (never the HUD) scaled about the middle, scanlines and mask with it */if(crt<.5){vec4 O0=texture2D(ovl,uv);gl_FragColor=vec4(mix(texture2D(t,nesm>.5?shp(uz):uz).rgb,O0.rgb,O0.a),1.);return;}/* opening wide (po): the game is drawn a step finer and scaled up, so the scanlines and mask hold still on screen at the normal
@@ -35,7 +35,7 @@ c=clamp(mix(vec3(dot(c,vec3(.3,.59,.11))),c,nesm>.5?1.:1.25),0.,1.);float l=max(
 vec3 gw;if(blm>0.)gw=texture2D(bl,uz).rgb*blm;/* the bloom (src/render/bloom.js) */else{vec2 d=1./src;gw=vec3(0.);for(int k=0;k<8;k++){float a=float(k)*.785;gw+=RGB*tp(uz+vec2(cos(a),sin(a))*d*1.6);}gw=max(gw/8.-.3,0.)*(nesm>.5?.3:.6);}gw*=1.-O.a;/* no glow from the game through the HUD's panels */
 float tri=pz.x*ps.x,sx=fract(tri)*3.,cx=floor(sx),dx=fract(sx)-.5;float dt=exp(-dx*dx*7.)*exp(-(f-.5)*(f-.5)*5.);
 vec3 m=(cx<1.?vec3(1.,.3,.3):cx<2.?vec3(.3,1.,.3):vec3(.3,.3,1.))*mix(.35,1.15,dt);
-if(sig>.5){/* slot mask: every other triad sits half a row lower, so the dots stagger like a honeycomb; the scanlines soften so they don't rule it back into a grid */float fy=fract(ry+mod(floor(tri),2.)*.5),bead=exp(-dx*dx*4.)*(1.-smoothstep(.28,.5,abs(fy-.5)));m=(cx<1.?vec3(1.,.25,.25):cx<2.?vec3(.25,1.,.25):vec3(.25,.25,1.))*mix(.15,1.05,bead)*.88;sc=mix(1.,sc,.25);}
+if(sig>.5){/* every other dot column sits half a row lower. Shallow dots, and the scanlines only partly follow, so the art still reads; each averages what it did before, so nothing gets darker */float fy=fract(ry+mod(floor(tri),2.)*.5),ds=exp(-dx*dx*7.)*exp(-(fy-.5)*(fy-.5)*5.);m=(cx<1.?vec3(1.,.3,.3):cx<2.?vec3(.3,1.,.3):vec3(.3,.3,1.))*mix(.53,.93,ds);sc=mix(sc,exp(-(fy-.5)*(fy-.5)/(2.*w*w)),.4);}
 vec2 v=uv-.5;float vg=nesm>.5?1.:1.-dot(v,v)*.5;
 vec3 o=(c*sc*m*2.1+gw+c*.1)*vg*(nesm>.5?.8:1.);/* nes: a gentler tube, so the shrine palette stays muted */o=o/(1.+o*.55)*1.45;o*=mix(nesm>.5?1.:1.-fxa(uv),1.,O.a);gl_FragColor=vec4(clamp(o,0.,1.),1.);}`));
 gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){RETRO.bad=1;g.style.display='none';return}gl.useProgram(p);
