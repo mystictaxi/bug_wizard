@@ -3,7 +3,7 @@
 // a big creature (pushing harder) (ghoul, spider, skull crab, bombardier) moves a chair alone but needs another pushing the same way for anything bigger.
 // Each tile keeps its own seed (FSH.seed) so its art doesn't change when it moves, and what's on a table lags behind a shove (FSH.ox/oy, in art px):
 // pushed far enough off the trailing edge it falls and breaks on the floor (tblFall -> tblBits). Furniture crashes alert nothing.
-const SHOVE_FT=new Set([FT.CHAIR,FT.TABLE,FT.PEW,FT.BED,FT.BARREL,FT.CRATE,FT.BLOCK,FT.SACK,FT.STALL,FT.BIER,FT.DESK].filter(v=>v!=null));
+const SHOVE_FT=new Set([FT.CHAIR,FT.TABLE,FT.PEW,FT.BARREL,FT.CRATE,FT.BLOCK,FT.SACK,FT.BIER,FT.DESK].filter(v=>v!=null));
 const SHOVE={start:.15,chairCr:.08,vPl:22,vBig:30,vN:.04,jam:2,cost:{chair:1,big:1}};/* v: art px a second while pushed, slower the more tiles (vN) */
 const FSH={f:null,seed:null,ox:null,oy:null,px:null,py:null};let shoves=new Map(),tblFall=[],tblBits=[];
 function fshInit(){if(FSH.f===furn&&FSH.seed&&FSH.seed.length===N)return;FSH.f=furn;FSH.seed=new Int32Array(N);FSH.ox=new Int8Array(N);FSH.oy=new Int8Array(N);FSH.px=new Float32Array(N);FSH.py=new Float32Array(N);shoves=new Map();tblFall=[];tblBits=[]}

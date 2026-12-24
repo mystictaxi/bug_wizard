@@ -8,7 +8,7 @@
  ],
  "zoom": 3,
  "setup": "",
- "each": "const x=24,y=16;for(let b=0;b<2;b++)for(let a=0;a<2;a++){const k=x+a+(y+b)*W;solid[k]=2;furn[k]=FT.BIGBED;coverOf[k]=covers.length}covers.push({id:covers.length,x,y,w:2,h:2,f:FT.BIGBED,cot:1,nest:null,tiles:[],left:4,loot:null,lair:false,emitT:-99,gone:false});P.x=23;P.y=17.4",
+ "each": "const x=24,y=16;for(let b=0;b<2;b++)for(let a=0;a<2;a++){const k=x+a+(y+b)*W;solid[k]=2;furn[k]=FT.BED;coverOf[k]=covers.length}covers.push({id:covers.length,x,y,w:2,h:2,f:FT.BED,cot:1,nest:null,tiles:[],left:4,loot:null,lair:false,emitT:-99,gone:false});P.x=23;P.y=17.4",
  "rows": [
   {
    "label": "Even light",

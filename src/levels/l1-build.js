@@ -54,7 +54,7 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
   covers=[];coverOf=new Int16Array(N).fill(-1);runners=[];runAt=new Int16Array(N).fill(-1);nests=[];tabTop=new Uint8Array(N);
   /* no fallen stone heaps outdoors (owner, Dec 6): the balustrades run whole */
   // barricades: furniture wedged against the doors; it doesn't burn, blow or let anything through
-  {const PILE=[FT.CRATE,FT.TABLE,FT.BARREL,FT.CHAIR,FT.SHELF,FT.CRATE,FT.PEW,FT.BED];
+  {const PILE=[FT.CRATE,FT.TABLE,FT.BARREL,FT.CHAIR,FT.CRATE,FT.PEW];
    for(const[dx,dy,rows]of L1.piles){const bi=doors.find(d=>d.x===dx&&d.y===dy).bi;for(const[x,y,len]of rows)for(let q=0;q<len;q++){const k=x+q+y*W;if(solid[k]||room[k]<0)continue;if((q===0||q===len-1)&&Math.random()<.5)continue;solid[k]=11;furn[k]=PILE[Math.floor(Math.random()*PILE.length)];fdir[k]=Math.floor(Math.random()*4);blockOf[k]=bi}}}
   /* nests: three of the four rooms that can hold one, picked before the hearths and furniture: each takes the middle of its room's north wall and the floor before it (nest-lane.js) */
   NESTR=SWR?['arena']:QTM?[]:window.NESTFORCE||shuffle(['kitchen','guard','nave','servants']).slice(0,3);NEST_KEEP=[];if(CARTM)for(const id of NESTR){const r=L1R.find(q=>q.id===id),s=r&&nestSpotN(r);if(s)NEST_KEEP.push(nestKeep(r,s))}
@@ -91,25 +91,26 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
      block(x,y+h-3,2,2,FT.CRATE,2);for(let q=0;q<3;q++)put(x+w-2,y+h-5+q,FT.BARREL,3);
      for(let yy=y+10;yy<=y+13;yy++)for(let xx=x;xx<x+w;xx++)clr[xx+yy*W]=1});/* the walkway stays clear of covers too */
    // every search room hides its crack (or its decoys) under two or three of its own things, each at least 3x3 so a hole in the floor could really be under it.
-   // C() places a piece of furniture and lists it; Rg() lists a rug to lay as a cover later (rugs are walkable)
-   const C=(id,x,y,w,h,f,v)=>{if(!block(x,y,w,h,f,v))return false;if(w>=3&&h>=3)(NATIVE[id]||(NATIVE[id]=[])).push([x,y,w,h]);return true},Cd=(id,x,y,L)=>{if(dine(x,y,L,3))(NATIVE[id]||(NATIVE[id]=[])).push([x,y,L,3])},Rg=(id,x,y)=>{for(let b=0;b<3;b++)for(let a=0;a<3;a++)if(!free(x+a,y+b))return;for(let b=0;b<3;b++)for(let a=0;a<3;a++)clr[x+a+(y+b)*W]=1;(NATIVE[id]||(NATIVE[id]=[])).push({rug:[x,y]})};/* its spot is reserved now, so loose chairs stay off it */
+   // C() places a piece of furniture and lists it; Rg() keeps a place for a rug, laid after the runners
+   const C=(id,x,y,w,h,f,v)=>{if(!block(x,y,w,h,f,v))return false;if(w>=3&&h>=3)(NATIVE[id]||(NATIVE[id]=[])).push([x,y,w,h]);return true},Cd=(id,x,y,L)=>{if(dine(x,y,L,3))(NATIVE[id]||(NATIVE[id]=[])).push([x,y,L,3])},Rg=(id,x,y)=>{for(let b=0;b<3;b++)for(let a=0;a<3;a++)if(!free(x+a,y+b))return;for(let b=0;b<3;b++)for(let a=0;a<3;a++)clr[x+a+(y+b)*W]=1;RUGS.push([x,y])},RUGS=[],/* its spot is reserved now, so loose chairs stay off it */
+     stock=(x,y,n)=>{for(let q=0;q<n;q++)Math.min(q,n-1-q)%3===1?put(x+q,y,FT.BARREL,3):put(x+q,y,FT.CRATE,2)};/* a row of stores along a wall, the same from either end */
    kit('scullery',(x,y,w,h)=>{for(let q=0;q<4;q++)put(x+1,y+2+q,FT.BARREL,3);block(x+w-3,y+2,2,2,FT.CRATE,2)});
    kit('larder',(x,y,w,h)=>{C('larder',x+1,y+1,4,3,FT.TABLE,2);C('larder',x+1,y+h-4,3,3,FT.HEAP,2);put(x+w-2,y+5,FT.BARREL,3);put(x+w-2,y+6,FT.BARREL,3)});/* a salting table, crates of salt meat */
-   kit('pantry',(x,y,w,h)=>{block(x+1,y+1,w-2,1,FT.SHELF,2);C('pantry',x+1,y+4,4,3,FT.TABLE,2);C('pantry',x+6,y+4,3,3,FT.HEAP,2)});
+   kit('pantry',(x,y,w,h)=>{stock(x+1,y+1,w-2);C('pantry',x+1,y+4,4,3,FT.TABLE,2);C('pantry',x+6,y+4,3,3,FT.HEAP,2)});
    kit('servants',(x,y,w,h)=>{Cd('servants',x+3,y+5,8);Cd('servants',x+18,y+5,8);Cd('servants',x+10,y+13,8)});/* three long trestle tables */
    kit('laundry',(x,y,w,h)=>{block(x+3,y+3,4,2,FT.TABLE,2);put(x+w-2,y+2,FT.BARREL,3);put(x+w-2,y+3,FT.BARREL,3)});
-   kit('stores',(x,y,w,h)=>{block(x+2,y+1,w-4,1,FT.SHELF,2);C('stores',x+2,y+4,3,3,FT.HEAP,2);C('stores',x+7,y+7,3,3,FT.HEAP,2);block(x+2,y+h-2,w-4,1,FT.SHELF,2)});
+   kit('stores',(x,y,w,h)=>{stock(x+2,y+1,w-4);C('stores',x+2,y+4,3,3,FT.HEAP,2);C('stores',x+7,y+7,3,3,FT.HEAP,2);stock(x+2,y+h-2,w-4)});
    // the chapel: the altar before the apse, pews either side of the aisle; shrouded bodies on draped biers (the aisle's runner means no small rugs; the biers by the west wall keep three covers)
    const vrun=(x,y,len,f,v,d)=>{for(let q=0;q<len;q++)if(!free(x,y+q))return false;for(let q=0;q<len;q++)put(x,y+q,f,v,d);return true};
-   kit('nave',(x,y,w,h)=>{const ay=y+Math.floor(h/2);{const ax=x+w-4;for(let q=0;q<2;q++){const k=ax+(ay-1+q)*W;solid[k]=2;furn[k]=FT.ALTAR;fdir[k]=1}altars.push({x:ax+.5,y:ay})}/* on the chancel platform (raised floor: placed directly) */;
+   kit('nave',(x,y,w,h)=>{const ay=y+Math.floor(h/2);coverPut(x+w-8,ay-1,7,2,FT.HALTAR);/* on the chancel platform (raised floor: placed directly) */
      C('nave',x+w-14,ay-1,3,3,FT.BIER,2);
-     /* the chancel: tall candle stands either side of the altar, and choir stalls facing each other across it (south-facing stalls on the north side, the pews' north-facing benches on the south), two tiers each */
+     /* the chancel: tall candle stands round the altar, and pews either side of it, two rows each */
      {const ax=x+w-4,sp=(xx,yy,f,dd)=>{const k=xx+yy*W;if(solid[k]||!lvl[k]||stair[k])return false;solid[k]=2;furn[k]=f;fdir[k]=dd||0;return true};for(const[xx,yy]of[[ax,ay-3],[ax,ay+2],[ax+6,ay-3],[ax+6,ay+2]])if(sp(xx,yy,FT.CANDST))altars.push({x:xx+.5,y:yy+.3});
-      const x0=ax-4,x1=ax+3;for(let xx=x0;xx<=x1;xx++){sp(xx,y+1,FT.STALL);if(xx>x0&&xx<x1)sp(xx,y+3,FT.STALL);sp(xx,y+h-2,FT.PEW);if(xx>x0&&xx<x1)sp(xx,y+h-4,FT.PEW)}}for(let px=x+6;px<=x+w-17;px+=2){vrun(px,ay-5,3,FT.PEW,2,1);vrun(px,ay+3,3,FT.PEW,2,1)}C('nave',x+2,ay-6,3,3,FT.BIER,2);C('nave',x+2,ay+3,3,3,FT.BIER,2)});
+      const x0=ax-4,x1=ax+3;for(let xx=x0;xx<=x1;xx++){sp(xx,y+1,FT.PEW);if(xx>x0&&xx<x1)sp(xx,y+3,FT.PEW);sp(xx,y+h-2,FT.PEW);if(xx>x0&&xx<x1)sp(xx,y+h-4,FT.PEW)}}for(let px=x+6;px<=x+w-17;px+=2){vrun(px,ay-5,3,FT.PEW,2,1);vrun(px,ay+3,3,FT.PEW,2,1)}C('nave',x+2,ay-6,3,3,FT.BIER,2);C('nave',x+2,ay+3,3,3,FT.BIER,2)});
    kit('guard',(x,y,w,h)=>{Cd('guard',x+4,y+5,6);C('guard',x+2,y+h-5,3,3,FT.HEAP,2);block(x+w-8,y+1,6,1,FT.RACK,2);Rg('guard',x+w-7,y+h-6)});/* the mess table, a crate stack, a worn rug; a weapon rack on the wall */
    kit('armory',(x,y,w,h)=>{for(let yy=y+1;yy<y+h-6;yy+=4)block(x+2,yy,w-6,1,FT.RACK,2);C('armory',x+1,y+h-4,3,3,FT.HEAP,2);C('armory',x+6,y+h-4,3,3,FT.HEAP,2)});/* racks and two big arms chests */
-   kit('captain',(x,y,w,h)=>{block(x+w-2,y+1,1,2,FT.BED,2);C('captain',x+1,y+5,4,3,FT.TABLE,2);C('captain',x+w-4,y+h-4,3,3,FT.HEAP,2);Rg('captain',x+5,y+4)});
-   kit('barracks',(x,y,w,h)=>{for(let by=y+1;by<y+h-2;by+=3){block(x+1,by,1,2,FT.BED,2);block(x+w-2,by,1,2,FT.BED,2)}Rg('barracks',x+4,y+3);C('barracks',x+4,y+h-5,3,3,FT.HEAP,2);Rg('barracks',x+4,y+8)});
+   kit('captain',(x,y,w,h)=>{coverPut(x+w-3,y+1,2,2,FT.BED,free);C('captain',x+1,y+5,4,3,FT.TABLE,2);C('captain',x+w-4,y+h-4,3,3,FT.HEAP,2);Rg('captain',x+5,y+4)});
+   kit('barracks',(x,y,w,h)=>{for(let by=y+1;by<y+h-2;by+=3){coverPut(x+1,by,2,2,FT.BED,free);coverPut(x+w-3,by,2,2,FT.BED,free)}Rg('barracks',x+4,y+3);C('barracks',x+4,y+h-5,3,3,FT.HEAP,2);Rg('barracks',x+4,y+8)});
    if(PUBM)pubKit(put,block,run);
    const MR0=Math.random;if(CGM)Math.random=gRng(BOG_SEED)/* the bog's layout is fixed for now (one seed), so it plays the same every time */;
    if(INM)inThings(room);if(CYM)gardenLayout(L1R);else gard=null;
@@ -120,27 +121,26 @@ function genL10(){solid=new Uint8Array(N);cellOf=new Uint8Array(N);ftheme=[];
 
    // the boss hall's four columns stand in the table lines (laid with the furniture); the middle chandeliers' ropes come down the west pair
    if(BOSSL){const gi=L1R.findIndex(r=>r.id==='great');for(const[x,y]of GREATCOLS){const n=L1C.length,h=wallH[x+y*W];L1C.push({x,y,s:2,h,st:'fluted',r:gi,sd:(x*73856093^y*19349663)>>>0});for(let b=0;b<2;b++)for(let a=0;a<2;a++)colAt[x+a+(y+b)*W]=n}}
-   if(!INM)layRunners(clr,room);
+   if(!INM){layRunners(clr,room);for(const[x,y]of RUGS)if(!runners.some(q=>q.room===room[x+y*W]))rugPut(x,y,3,3)}/* no small rugs in a room with a runner */
    /* big columns stand solid as high as the room's tallest wall, then fade out over COL_FADE tiles above it */
    for(const S of L1C){if(S.s<2||S.hv||S.cap)continue;const r=L1R[S.r];let mx=S.h;if(r)for(const[rx,ry,rw,rh]of r.rects)for(let x=rx-1;x<=rx+rw;x++)for(const y of[ry-1,ry+rh])if(solid[x+y*W]===1)mx=Math.max(mx,wallH[x+y*W]||0);S.h=mx+COL_FADE;S.fz=COL_FADE}
    // everything must stay reachable: strip the furniture out of any room that got boxed in
    {const seen=new Uint8Array(N),st=[Math.floor(SCX)+Math.floor(SCY)*W];seen[st[0]]=1;while(st.length){const k=st.pop();for(const d of[1,-1,W,-W]){const j=k+d;if(j<0||j>=N||seen[j]||solid[j])continue;seen[j]=1;st.push(j)}}
     for(const r of L1R){if((BOSSL&&r.id==='great')||APM||INM)continue;/* an interior: what the editor put down stays (its Check says what can't be reached) *//* the approach's grounds run on past its fence, out of reach: its fallen stone stays */let bad=false;for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh&&!bad;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(!solid[k]&&!seen[k]){bad=true;break}}
-      if(bad)for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(solid[k]===2||solid[k]===3){solid[k]=0;furn[k]=0}}}}
-   // ---- the infestation: one crack per wing, hidden under a big bed, grand table or rug; decoys just like it stand in every search room
+      if(bad)for(const[rx,ry,rw,rh]of r.rects)for(let y=ry;y<ry+rh;y++)for(let x=rx;x<rx+rw;x++){const k=x+y*W;if(solid[k]===2||solid[k]===3){if(coverOf[k]>=0){const c=covers[coverOf[k]];c.gone=true;for(const q of c.tiles){solid[q]=0;furn[q]=0;coverOf[q]=-1}}solid[k]=0;furn[k]=0}}}}
+   // ---- the infestation: one crack per wing, hidden under a bed or a table; decoys just like it stand in every search room
    if(BOSSL){const g=L1R.find(r=>r.id==='great');let best=null,bd=1e9;for(let y=g.y+2;y<g.y+g.h-2;y++)for(let x=g.x+2;x<g.x+g.w-2;x++){let ok=true;for(let b=-1;b<=1&&ok;b++)for(let a=-1;a<=1;a++)if(!free(x+a,y+b)){ok=false;break}if(!ok)continue;const d=Math.hypot(x+.5-82.5,y+.5-96);if(d<bd){bd=d;best=[x,y]}}
     if(best){const[x,y]=best;nests.push({tx:x,ty:y,fx:x+.5,fy:y+.5,tier:1,cells:[g.i],key:'centi',th:THEMES.centi,kind:'floor',hp:CARTM?NEST_LIFE:NEST_HP,max:CARTM?NEST_LIFE:NEST_HP,state:'dormant',covered:true,seen:false,bossOnly:true,isQueen:true,script:[],bi:0,zt:0,qt:0,bigT:1e9,waveN:0,waveT:0,queue:0,qrate:0,qacc:0,flankBuf:0,bossN:0,burst:0,centWave:4,flash:0,ramId:-1,scoutT:1e9,mtheme:0})}}
-   if(!BOSSM&&!INM){const CK=[{f:FT.BIGBED,w:2,h:3},{f:FT.TABLE,w:4,h:2},{f:FT.RUG,w:3,h:3}],rk=()=>CK[Math.floor(Math.random()*3)],ri=n=>Math.floor(Math.random()*n);
+   if(!BOSSM&&!INM){const CK=[{f:FT.BED,w:2,h:2},{f:FT.TABLE,w:4,h:2}],rk=()=>CK[Math.floor(Math.random()*2)],ri=n=>Math.floor(Math.random()*n);
     const LOOT=()=>{if(Math.random()<.5)return null;const r=Math.random();return r<.42?'bombs':r<.68?'bombs':r<.9?'kit':'shield'};
-    const placeCover=(x,y,K,nest,margin,ro)=>{if(K.f===FT.RUG&&runners.some(q=>q.room===ro))return null;/* no small rugs in a room with a runner */for(let b=-margin;b<K.h+margin;b++)for(let a=-margin;a<K.w+margin;a++){const xx=x+a,yy=y+b;if(!free(xx,yy)||room[xx+yy*W]!==ro||coverOf[xx+yy*W]>=0)return null}
-      const id=covers.length,rug=K.f===FT.RUG,c={id,x,y,w:K.w,h:K.h,f:K.f,nest:nest||null,tiles:[],left:0,loot:nest?null:LOOT(),lair:!nest&&Math.random()<.45,emitT:-99,gone:false,native:K.f===FT.TABLE};
-      for(let b=0;b<K.h;b++)for(let a=0;a<K.w;a++){const k=x+a+(y+b)*W;solid[k]=rug?0:2;furn[k]=K.f;coverOf[k]=id;c.tiles.push(k)}c.left=c.tiles.length;covers.push(c);return c};
+    const placeCover=(x,y,K,nest,margin,ro)=>{for(let b=-margin;b<K.h+margin;b++)for(let a=-margin;a<K.w+margin;a++){const xx=x+a,yy=y+b;if(!free(xx,yy)||room[xx+yy*W]!==ro||coverOf[xx+yy*W]>=0)return null}
+      const id=covers.length,c={id,x,y,w:K.w,h:K.h,f:K.f,nest:nest||null,tiles:[],left:0,loot:nest?null:LOOT(),lair:!nest&&Math.random()<.45,emitT:-99,gone:false,native:K.f===FT.TABLE};
+      for(let b=0;b<K.h;b++)for(let a=0;a<K.w;a++){const k=x+a+(y+b)*W;solid[k]=2;furn[k]=K.f;coverOf[k]=id;c.tiles.push(k)}c.left=c.tiles.length;covers.push(c);return c};
     // nothing tall south of the crack (walls draw over it in the 3/4 view)
     const tall=(x,y)=>{for(let b=1;b<=9;b++)for(let a=-3;a<=3;a++){const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)return true;const v=solid[xx+yy*W];if((v===1||v===6||v===7||v===8||v===10)&&(wallH[xx+yy*W]||4)+.6>=b)return true}return false};
     const th=shuffle(Object.keys(THEMES));
     const native=(x,y,w,h,ro)=>{const id=covers.length,c={id,x,y,w,h,f:furn[x+y*W],nest:null,tiles:[],left:0,loot:LOOT(),lair:Math.random()<.45,emitT:-99,gone:false,native:true};for(let b=0;b<h;b++)for(let a=0;a<w;a++){const k=x+a+(y+b)*W;coverOf[k]=id;c.tiles.push(k)}c.left=c.tiles.length;covers.push(c);return c};
-     const rugCov=(x,y)=>{if(runners.some(q=>q.room===room[x+y*W]))return null;for(let b=0;b<3;b++)for(let a=0;a<3;a++){const k=x+a+(y+b)*W;if(solid[k]||coverOf[k]>=0)return null}const id=covers.length,c={id,x,y,w:3,h:3,f:FT.RUG,nest:null,tiles:[],left:0,loot:LOOT(),lair:Math.random()<.45,emitT:-99,gone:false};for(let b=0;b<3;b++)for(let a=0;a<3;a++){const k=x+a+(y+b)*W;furn[k]=FT.RUG;coverOf[k]=id;c.tiles.push(k)}c.left=9;covers.push(c);return c},
-       mkCov=(q,ro)=>q.rug?rugCov(q.rug[0],q.rug[1]):native(q[0],q[1],q[2],q[3],ro),cen=q=>q.rug?[q.rug[0]+1,q.rug[1]+1]:[q[0]+(q[2]>>1),q[1]+(q[3]>>1)];
+     const mkCov=(q,ro)=>native(q[0],q[1],q[2],q[3],ro),cen=q=>[q[0]+(q[2]>>1),q[1]+(q[3]>>1)];
      NESTR.forEach((id,i)=>{/* three infestation zones before the boss, picked at random from the four rooms that can hold one */const r=L1R.find(q=>q.id===id);if(!r)return;const[rx,ry,rw,rh]=r.rects[0];let n=null,nc=null;
        const NK=CARTM&&NEST_KEEP.find(q=>q.id===id);if(NK){n={tx:NK.x,ty:NK.y,fx:NK.x+.5,fy:NK.y+.5};nestClear(NK,r.i)}
        else if(NATIVE[id]&&NATIVE[id].length){const L3=shuffle(NATIVE[id].slice()).slice(0,3),pick=ri(L3.length);L3.forEach((q,qi)=>{const c=mkCov(q,r.i);if(c&&(qi===pick||!nc&&qi===L3.length-1)){nc=c;const[tx,ty]=cen(q);n={tx,ty,fx:tx+.5,fy:ty+.5}}})}

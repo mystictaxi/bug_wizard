@@ -162,6 +162,6 @@ function cryptTollTick(dt){if(!CRM||state!=='play')return;cryptSouthTick(dt);con
   if(L1.tense&&inMaze)L1.tense=0;if(!T)return;T.T+=dt;if(T.T>BTOLL.FOR||(inMaze&&T.T>20)){L1.toll=null;return}
 }
 /* the high altar stands tall (its steps, the cross): drawn in the depth pass at its front row, so the north wall behind never covers it */
-function cryptAltarQueue(vis){if(!(CRM||INM)||!L1.altar)return;if(INM){for(const cv of covers)if(cv.f===FT.HALTAR)cryptAltar1(cv,vis);return}const k=Math.floor(L1.altar.x)+Math.floor(L1.altar.y)*W;cryptAltar1(coverOf&&coverOf[k]>=0?covers[coverOf[k]]:null,vis)}
+function cryptAltarQueue(vis){for(const cv of covers)if(cv.f===FT.HALTAR&&!cv.gone)cryptAltar1(cv,vis)}
 function cryptAltar1(cv,vis){if(!cv||cv.f!==FT.HALTAR||!vis(cv.x+cv.w/2,cv.y,8))return;
   const cx=cv.x+cv.w/2;draw.dq.push([depthRow(cx,cv.y+cv.h-.05),()=>drawCover(cv),cx,cv.y+cv.h])}

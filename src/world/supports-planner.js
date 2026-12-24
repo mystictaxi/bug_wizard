@@ -30,7 +30,7 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
     // Try fewer columns / the other size until the centres land on whole tiles; only if nothing fits exactly, take the nearest.
     const centred=(ok,a0,a1,step,sizes)=>{const out=[];let s0=-1;for(let p=a0;p<=a1+1;p++){const g=p<=a1&&ok(p);if(g&&s0<0)s0=p;if(!g&&s0>=0){const L=p-s0;let pick=null;
         for(let n=Math.max(1,Math.floor(L/step));n>=1&&!pick;n--)for(const sz of sizes){if(sz>L)continue;const ps=[];let ex=true;for(let i=0;i<n;i++){const st=s0+L*(i+.5)/n-sz/2;if(Math.abs(st-Math.round(st))>1e-6)ex=false;ps.push([Math.round(st),sz])}if(ex){pick=ps;break}}
-        if(!pick){const n=Math.max(1,Math.floor(L/step));pick=[];for(let i=0;i<n;i++)pick.push([Math.floor(s0+L*(i+.5)/n-.5),1])}out.push(...pick);s0=-1}}return out};
+        if(!pick){const n=Math.max(1,Math.floor(L/step));pick=[];for(let i=0;i<n;i++)if(L>=sizes[0])pick.push([Math.floor(s0+L*(i+.5)/n-sizes[0]/2),sizes[0]])}out.push(...pick);s0=-1}}return out};
     const spread=(ok,a0,a1,step)=>{const out=[];let s0=-1;for(let p=a0;p<=a1+1;p++){const g=p<=a1&&ok(p);if(g&&s0<0)s0=p;if(!g&&s0>=0){const L=p-s0,n=Math.floor((L-1)/step)+1,sp=n>1?Math.floor((L-1)/(n-1)):0,o=s0+Math.floor((L-1-(n-1)*sp)/2);for(let q=0;q<n;q++)out.push(o+q*sp);s0=-1}}return out};
     const big=rooms.filter(r=>r.kind==='room'&&r.g==='arena'&&!(BOSSL&&r.id==='great')),mid=rooms.filter(r=>r.kind==='room'&&r.g!=='arena'&&r.wing!=='court'&&r.wing!=='crypt'/* the crypt lays its own (cryptCols) */),halls=rooms.filter(r=>r.kind==='hall'&&!CRM)/* the monastery's passages stay bare: no pilasters in its halls */;
     for(const r of[...big,...mid]){const[rx,ry,rw,rh]=r.rects.reduce((a,b)=>a[2]*a[3]>=b[2]*b[3]?a:b),area=rw*rh,h=r.H,st=STY(r),stepY=Math.ceil(h+1);
@@ -53,16 +53,14 @@ const dc=new Uint8Array(N),dm=new Uint8Array(N),dhH=new Float32Array(N),setc=(x,
             for(const y of ys)if(tryAll(half.map(x=>[x,y,s]),h,st,r.i)){done=true;break}}}
         else{// squarish: four piers on the quarter lines
           const xL=rx+Math.round(rw/4-s/2),xR=mir(xL,s);for(let y=ry+1;y+stepY+s<=ry+rh;y++)if(tryAll([[xL,y,s],[xR,y,s],[xL,y+stepY,s],[xR,y+stepY,s]],h,st,r.i))break}}
-      else if(Math.min(rw,rh)>=12&&area>=250){// mid-sized room: posts on the third lines, two rows if they fit, else one
-        const xL=rx+Math.round((rw-1)/3),xR=mir(xL,1),c=ry+rh*.42,rows=[...Array(rh).keys()].map(q=>ry+q);let done=false;
-        for(const y of rows.slice().sort((a,b)=>Math.abs(a+stepY/2-c)-Math.abs(b+stepY/2-c)))if(tryAll([[xL,y,1],[xR,y,1],[xL,y+stepY,1],[xR,y+stepY,1]],h,st,r.i)){done=true;break}
-        if(!done)for(const y of rows.slice().sort((a,b)=>Math.abs(a-c)-Math.abs(b-c)))if(tryAll([[xL,y,1],[xR,y,1]],h,st,r.i))break}}
-    // halls: pilasters engaged with the side walls (pairs, facing each other) on north-south runs, against the north wall on east-west runs
+      else if(Math.min(rw,rh)>=12&&area>=250){// mid-sized room: columns on the third lines, two rows if they fit, else one
+        const xL=rx+Math.round((rw-2)/3),xR=mir(xL,2),c=ry+rh*.42,rows=[...Array(rh).keys()].map(q=>ry+q);let done=false;
+        for(const y of rows.slice().sort((a,b)=>Math.abs(a+stepY/2-c)-Math.abs(b+stepY/2-c)))if(tryAll([[xL,y,2],[xR,y,2],[xL,y+stepY+1,2],[xR,y+stepY+1,2]],h,st,r.i)){done=true;break}
+        if(!done)for(const y of rows.slice().sort((a,b)=>Math.abs(a-c)-Math.abs(b-c)))if(tryAll([[xL,y,2],[xR,y,2]],h,st,r.i))break}}
+    // halls: pilasters engaged with the north wall on east-west runs (a side wall shows only its end-on edge, so a north-south hall has none)
     for(const r of halls){const st=STY(r);for(const[rx,ry,rw,rh]of r.rects){
-      if(rw<=rh){if(rh<8||rw<4)continue;const xa=rx,xb=rx+rw-1,hA=y=>Math.max(wallH[xa-1+y*W],wallH[xb+1+y*W])||r.H,okR=y=>solid[xa-1+y*W]===1&&solid[xb+1+y*W]===1&&wallH[xa-1+y*W]>=2&&wallH[xb+1+y*W]>=2/* a low stretch of wall breaks the run like an opening */&&fits(xa,y,1,hA(y),r.i)&&fits(xb,y,1,hA(y),r.i);
-        for(const[y]of centred(okR,ry,ry+rh-1,Math.ceil(r.H+1)+1,[1]))if(tryAll([[xa,y,1],[xb,y,1]],hA(y),st,r.i)){L1C[L1C.length-2].half='w';L1C[L1C.length-1].half='e'}}
-      else{if(rw<8)continue;const y=ry,hN=x=>wallH[x+(y-1)*W]||r.H,okC=x=>solid[x+(y-1)*W]===1;/* wall rhythm: centred on the run of wall itself (between doorways and corners); a spot that doesn't fit is left out, never shifted */
-        const gal=r.id==='galW'||r.id==='galE';for(const[x,sz]of centred(okC,rx,rx+rw-1,8,gal?[1]:rh>=5?[1,2]:[1])){const h=Math.max(hN(x),hN(x+sz-1));
+      {if(rw<=rh||rw<8)continue;const y=ry,hN=x=>wallH[x+(y-1)*W]||r.H,okC=x=>solid[x+(y-1)*W]===1;/* wall rhythm: centred on the run of wall itself (between doorways and corners); a spot that doesn't fit is left out, never shifted */
+        const gal=r.id==='galW'||r.id==='galE';for(const[x,sz]of centred(okC,rx,rx+rw-1,8,gal?[1]:[2])){const h=Math.max(hN(x),hN(x+sz-1));
           /* the galleries: an engaged half-column (fluted, round, half sunk in the wall), wider than its tile: the tiles either side are kept for it */
           if(gal&&![x-1,x+1].every(xx=>{const k=xx+y*W;return!solid[k]&&room[k]===r.i&&!dc[k]&&solid[k-W]===1}))continue;
           if(tryAll([[x,y,sz]],h,gal?'fluted':st,r.i)){const S=L1C[L1C.length-1];S.half='n';S.dep=1;if(gal){S.eng=1;S.ww=1.6;for(const xx of[x-1,x+1]){const k=xx+y*W;solid[k]=7;wallH[k]=h;colAt[k]=L1C.length-1}}for(let b=1;b<sz;b++)for(let a=0;a<sz;a++){const k=x+a+(y+b)*W;solid[k]=0;wallH[k]=0;colAt[k]=-1}}}}}}

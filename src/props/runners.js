@@ -78,4 +78,4 @@ function runnerArt(R){const Wc=(R.vert?R.w:R.h)*16,Lc=(R.vert?R.h:R.w)*16,sd=(R.
   const orient=g=>{g.imageSmoothingEnabled=false;g.translate(1,1);if(R.vert){if(R.dend==='s'){g.translate(0,Lc);g.scale(1,-1)}}else if(R.dend==='w')g.transform(0,1,1,0,0,0);else g.transform(0,1,-1,0,Lc,0)};orient(g);g.drawImage(can,0,0);const rm=mk(),rg=rm.getContext('2d');orient(rg);rg.drawImage(mc,0,0);R.rim=rm;
   // contact shadow: a dark ring just outside the cloth (and round the holes), a little heavier on the south
   const im=mk(),h=im.getContext('2d');for(const[ox,oy]of[[1,0],[-1,0],[0,-1],[0,1],[1,1],[-1,1]])h.drawImage(cl,ox,oy);h.globalCompositeOperation='source-in';h.fillStyle='rgba(0,0,6,.5)';h.fillRect(0,0,fw,fh);h.globalCompositeOperation='source-over';h.drawImage(cl,0,0);
-  R.cloth=cl;R.img=im;R.sc=mk();R.scx=R.sc.getContext('2d')}
+  R.cloth=cl;R.img=im}

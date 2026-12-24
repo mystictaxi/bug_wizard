@@ -92,7 +92,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
       let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const k of g){const i=k%W,j=(k/W)|0;a0=Math.min(a0,i);a1=Math.max(a1,i);b0=Math.min(b0,j);b1=Math.max(b1,j)}
       furnRim(f,a0,b0,a1-a0+1,b1-b0+1,()=>{for(const k of g)drawFurn(X(k%W),Y((k/W)|0),k%W,(k/W)|0,k)})}
     draw.fl.length=0}
-  if(draw.cl&&draw.cl.length){for(const cv of draw.cl){const cx=cv.x+cv.w/2;rimLight(cx,cv.y+cv.h-.1,.5,X(cv.x)-TS*.5,Y(cv.y)-TS*1.6,(cv.w+1)*TS,(cv.h+2.6)*TS,()=>drawCover(cv),{seen:sightClr(P.x,P.y,cx,cv.y+cv.h+.15)||sightClr(P.x,P.y,cx,cv.y-.15),cold:cv.f!==FT.ALTAR&&cv.f!==FT.FOUNT?.35:0})}draw.cl.length=0}
+  if(draw.cl&&draw.cl.length){for(const cv of draw.cl){const cx=cv.x+cv.w/2;rimLight(cx,cv.y+cv.h-.1,.5,X(cv.x)-TS*.5,Y(cv.y)-TS*1.6,(cv.w+1)*TS,(cv.h+2.6)*TS,()=>drawCover(cv),{seen:sightClr(P.x,P.y,cx,cv.y+cv.h+.15)||sightClr(P.x,P.y,cx,cv.y-.15),cold:cv.f!==FT.FOUNT?.35:0})}draw.cl.length=0}
   // nests
   if(BF)drawBossFloor(vis);if(chands.length)drawChandFloor(chands,vis,Math.max(1,Math.round(TS/16)));
   for(const n of nests){if(n.covered||!vis(n.tx,n.ty,2))continue;const x=X(n.tx+.5),y=Y(n.ty+.5),c=n.th.col,pu=n.state==='active'?.5+.5*Math.sin(t*6):.3;
@@ -250,7 +250,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   // anything standing just south of a wall is in FRONT of that wall's base: re-lay the bug/character layer (and its darkness) over the wall's bottom tile
   drawWallFront(i0,i1,j0,j1);
   drawFireOverWalls(i0,i1,j0,j1);
-  if(gard&&gard.forest&&!(TILT.act&&TILT.free&&tglOk()))fCanopy(j0,j1)/* tilted, the south edge's treetops stand in the 3D view (tglFount) */;if(NESA&&gard&&!(TILT.act&&TILT.free))nesMoths(vis,0)/* moths fly over everything, the canopy too (tilted, each moth is a card in front of all: tfAir) */;/* the crags are open: no canopy, their edge crags (crgEdge) *//* the forest's canopy over its edges, over every layer (src/outdoors/forest-canopy.js) */
+  if(gard&&gard.forest&&!(TILT.act&&TILT.free&&tglOk()))fCanopy(j0,j1)/* tilted, the south edge's treetops stand in the 3D view (tglFount) */;if(NESA&&gard&&!(TILT.act&&TILT.free))nesMoths(vis,0)/* moths fly over everything, the canopy too (tilted, each moth is a card in front of all: tfAir) */;/* the crags are open: no canopy *//* the forest's canopy over its edges, over every layer (src/outdoors/forest-canopy.js) */
   drawFlSplash();/* fire splashing on big enemies, over their bodies */
   dtrOver(drawPlayerLit);/* going through a door to another map: the world goes black round him and the door */
   // foe health bars are read-outs, not part of the body: drawn after the walls so a wall never hides them

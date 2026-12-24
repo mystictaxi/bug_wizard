@@ -466,7 +466,7 @@ function skullFlee(e,dt,face){const F=SK_FLEE,away=Math.atan2(e.x-P.x,e.y-P.y);
   if(e.sk>=1){e.fk=e.fy=null;e.k=0;e.sk=1;e.tl=0;skullLetGo(e);e.st='under';e.to=skullSurfaceSpot(e)/* gone: it glides on under the water to come up somewhere else */}}
 /* charging, it smashes any free-standing column in its way: the pier is gone, a burst of stone and a crack, the water open where it stood */
 function skullSmash(x,y){const r=SK_BODY+.1;for(let b=Math.floor(y-r);b<=Math.floor(y+r);b++)for(let a=Math.floor(x-r);a<=Math.floor(x+r);a++){const k=a+b*W;if(k<0||k>=N||solid[k]!==7||!colAt||colAt[k]<0)continue;const S=L1C[colAt[k]];if(!S||!S.hall)continue;
-  if(Math.hypot(x-clamp(x,a,a+1),y-clamp(y,b,b+1))>=r)continue;solid[k]=0;wallH[k]=0;colAt[k]=-1;const cx=a+.5,cy=b+.5;S.x=-99;S.y=-99;
+  if(Math.hypot(x-clamp(x,a,a+1),y-clamp(y,b,b+1))>=r)continue;const cx=S.x+S.s/2,cy=S.y+S.s/2;for(let q=0;q<S.s*S.s;q++){const j=S.x+q%S.s+(S.y+((q/S.s)|0))*W;solid[j]=0;wallH[j]=0;colAt[j]=-1}S.x=-99;S.y=-99;
   sfx('crack');sfx('thud');shake=Math.max(shake,.7);hitstop=Math.max(hitstop,.05);burst(cx,cy-1,30,'#6a6082',6);burst(cx,cy-.4,18,'#3a3448',5);
   for(let q=0;q<14;q++){const an=Math.random()*6.283,sp=rnd(3,8);debris.push({x:cx,y:cy,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,z:rnd(.5,3),vz:rnd(4,9),life:rnd(.8,1.4),s:rnd(.1,.25),c:Math.random()<.5?'#4a4458':'#2a2634',spin:rnd(0,6)})}}}
 let skRubQ=[];

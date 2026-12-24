@@ -6,13 +6,13 @@ function drawRailTile(i,j,only){const e=Math.max(1,Math.round(TS/16)),k=i+j*W;if
 // shaded per light (each strip faces its own way, so the side toward a flame or the torch is bright and the far side falls dark), top fades out.
 const COL_FADE=1.4;const SUPW={fluted:.62,pilaster:.8,pier:.74};
 function supportBehind(S){const dx=Math.abs(P.x-(S.x+S.s/2));if(P.y>S.y-.1&&dx>supSpan(S)/2+.15)return false;/* standing beside it (feet level with its footprint): he's in front, not clipped by its side */return P.y<S.y+.2&&P.y>=supFront(S)-(S.hv||S.h)-1.2&&dx<supSpan(S)/2+.9}
-// hall pilasters stand half a tile out from their wall (design bible: columns): 'w'/'e' engaged with a side wall, 'n' with the north wall.
+// hall pilasters stand half a tile out from their wall (design bible: columns): half 'n', engaged with the north wall.
 // Their tile stays floor once the level is built (halfCols); the player and bugs are pushed off the half the pilaster fills, flames stop at it.
 const HALF_D=.5;function supFront(S){return S.y+(S.half==='n'?HALF_D+.12:S.s)}
-// against a wall: solid up to that wall's top edge on screen, then fading out over WALLCOL_FADE tiles above it (the wall never shows through it) (its own wall's height; 'n' reaches the face top, 'w'/'e' the cap's front edge)
-const WALLCOL_FADE=1;function supTopH(S){const k=S.half==='w'?S.x-1+S.y*W:S.half==='e'?S.x+S.s+S.y*W:S.x+(S.y-1)*W,h=wallH[k]||S.h;return h+supFront(S)-.12-(S.half==='n'?S.y:S.y+1)}
+// against a wall: solid up to that wall's top edge on screen, then fading out over WALLCOL_FADE tiles above it (the wall never shows through it) (its own wall's height)
+const WALLCOL_FADE=1;function supTopH(S){return(wallH[S.x+(S.y-1)*W]||S.h)+supFront(S)-.12-S.y}
 function supSpan(S){return S.ww||S.s}// how many tiles wide it's drawn (an engaged half-column is wider than its footprint)
-function halfBox(S){if(S.half==='w')return[S.x,S.y,S.x+HALF_D,S.y+1];if(S.half==='e')return[S.x+1-HALF_D,S.y,S.x+1,S.y+1];const w=S.ww||(S.s>1?S.s*.6:SUPW.pilaster),hw=w/2,c=S.ew<0?S.x+hw:S.ew>0?S.x+S.s-hw:S.x+S.s/2;return[c-hw,S.y,c+hw,S.y+HALF_D]}
+function halfBox(S){const w=S.ww||(S.s>1?S.s*.6:SUPW.pilaster),hw=w/2,c=S.ew<0?S.x+hw:S.ew>0?S.x+S.s-hw:S.x+S.s/2;return[c-hw,S.y,c+hw,S.y+HALF_D]}
 function halfAt(k){if(!L1M||!colAt||k<0||k>=N)return null;const n=colAt[k];if(n<0)return null;const S=L1C[n];return S&&S.half&&!solid[k]?S:null}
 function halfIn(x,y){const S=halfAt(Math.floor(x)+Math.floor(y)*W);if(!S)return false;if(S.eng){const a=S.ww*.65,dx=(x-(S.x+S.s/2))/a,dy=(y-S.y)/HALF_D;return y>=S.y&&dx*dx+dy*dy<=1}const b=halfBox(S);return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3]}
 function halfCols(){if(!L1M||!colAt)return;for(const S of L1C)if(S.half)for(let b=0;b<(S.dep||S.s);b++)for(let a=S.eng?-1:0;a<S.s+(S.eng?1:0);a++){const k=S.x+a+(S.y+b)*W;if(colAt[k]>=0&&solid[k]===7)solid[k]=0}}
@@ -58,7 +58,7 @@ function supCells(ch,rs,cw,cs,yB,ox,hw,pw,round,u,sx0,Sy,s,tr,LA,nL,VU,WU,BW){co
       if(NESA)ar=ag=ab=Math.max(ar,ag,ab)*FLAME_G/255;/* flame light: in proportion (flameOp), no colour of its own */WU[o]=ar+ag+ab>3?(0xff000000|Math.min(255,ab|0)<<16|Math.min(255,ag|0)<<8|Math.min(255,ar|0)):0}}}
 /* nes outdoors: things laid on the ground after its light (slime, its shine) show only inside the torch's reach, a hard edge like the rest */function nesClip(){ctx.beginPath();ctx.ellipse(X(LX),Y(LY),TS*NTR*.84,TS*NTR*.78,0,0,6.283);ctx.clip()}
 function drawSupport0(S){const s=S.s,u=Math.max(1,Math.round(TS/16)),st=S.st,round=st==='fluted',
-    w=Math.max(u*4,Math.round(s*TS*(S.ww?S.ww/s:S.half==='w'||S.half==='e'?HALF_D:s>1?(st==='pilaster'?.6:round?.88:.9):round?Math.min(.62,SUPW[st]):SUPW[st]||.7)/u)*u),pw=round?(S.ww?Math.round(w*1.3/u)*u:Math.min(s>1?Math.round(s*TS*1.12):TS-u*2,Math.round(w*1.3/u)*u)):s>1?Math.min(s*TS-u*2,w+u*4):Math.min(TS-u*2,Math.round(w*1.3/u)*u),
+    w=Math.max(u*4,Math.round(s*TS*(S.ww?S.ww/s:s>1?(st==='pilaster'?.6:round?.88:.9):round?Math.min(.62,SUPW[st]):SUPW[st]||.7)/u)*u),pw=round?(S.ww?Math.round(w*1.3/u)*u:Math.min(s>1?Math.round(s*TS*1.12):TS-u*2,Math.round(w*1.3/u)*u)):s>1?Math.min(s*TS-u*2,w+u*4):Math.min(TS-u*2,Math.round(w*1.3/u)*u),
     H2=Math.round(S.half&&!S.hv?(supTopH(S)+WALLCOL_FADE)*TS:(S.hv||S.h)*TS),cx=Math.round(S.ew<0?X(S.x)+w/2:S.ew>0?X(S.x+s)-w/2:X(S.x+s/2)),base=Math.round(Y(supFront(S))-TS*.12),cw=pw+u*2,ch=H2+u*2,x0=cx-cw/2,y0=base+u-ch,ox=cw/2,yB=ch-u;
   if(x0>VW+TS||x0+cw<-TS||y0>VH+TS||base<-TS)return;
   const k=ctx.getTransform().a||1;if(!draw.supC)draw.supC=document.createElement('canvas');const oc=APM?(S.lit||(S.lit=document.createElement('canvas'))):draw.supC,/* outdoors each column keeps its own lit image (relit every 3rd frame, staggered): the avenue was a sixth of a phone frame */cwp=Math.ceil(cw*k),chp=Math.ceil(ch*k);if(oc.width<cwp||oc.height<chp){oc.width=Math.max(oc.width,cwp);oc.height=Math.max(oc.height,chp)}

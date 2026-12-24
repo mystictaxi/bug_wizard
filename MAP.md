@@ -25,30 +25,25 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `crate` | furn CRATE | Crate | `props/furniture/crate.js` | `crate` |
 | `chest` | furn CHEST | Chest (stone; monastery side rooms) | `props/furniture/chest.js` | `chest` |
 | `bier` | furn BIER | Bier (chapel) | `props/furniture/bier.js` | `bier` |
-| `sarcophagus` | furn SARC | Sarcophagus (no map places it now; the monk statues took its place) | `props/furniture/sarcophagus.js` | `sarcophagus` |
 | `monk_statue` | furn STATUE | Monk statue (monastery) | `props/furniture/monk_statue.js` | `monk_statue` |
 | `sheeted_heap` | furn HEAP | Dust-sheeted heap | `props/furniture/sheeted_heap.js` | `sheeted_heap` |
 | `bread_oven` | furn OVEN | Bread oven | `props/furniture/bread_oven.js` | `bread_oven` |
 | `cauldron` | furn CAULD | Cauldron | `props/furniture/cauldron.js` | `cauldron` |
 | `chopping_block` | furn BLOCK | Chopping block | `props/furniture/chopping_block.js` | `chopping_block` |
 | `flour_sacks` | furn SACK | Flour sacks | `props/furniture/flour_sacks.js` | `flour_sacks` |
-| `choir_stall` | furn STALL | Choir stall (chapel) | `props/furniture/choir_stall.js` | `choir_stall` |
 | `candle_stand` | furn CANDST | Candle stand (chapel) | `props/furniture/candle_stand.js` | `candle_stand` |
 | `pew` | furn PEW | Pew | `props/furniture/pew.js` | `pew` |
-| `bed` | furn BED | Bed | `props/furniture/bed.js` | `bed` |
-| `shelf` | furn SHELF | Shelf | `props/furniture/shelf.js` | `shelf` |
+| `bed` | cover BED | Bed | `props/furniture/bed.js` | `bed`, `bed_wide` |
 | `bookcase` | furn BOOKCASE | Bookcase (against a wall) | `props/furniture/bookcase.js` | `bookcase` |
 | `book_stack` | furn BSTACK | Book stack (free-standing) | `props/furniture/bookcase.js` | `book_stack` |
 | `nightstand` | furn NSTAND | Nightstand (dormitory) | `props/furniture/nightstand.js` | `nightstand` |
 | `bone_heap` | cover BHEAP | Bone heap (maze corner) | `props/furniture/bone_heap.js` | `bone_heap` |
 | `weapon_rack` | furn RACK | Weapon rack | `props/furniture/weapon_rack.js` | `weapon_rack` |
-| `altar` | furn ALTAR | Altar (chapel) | `props/furniture/altar.js` | `altar` |
 | `door_wood` | furn DOOR | Wooden door (Action opens it; locked ones burn) | `props/furniture/door_wood.js` | `door_wood` |
 | `ladder` | prop | Ladder (Action climbs to the floor above; wood burns) | `world/ladders.js` | `ladder` |
 | `stair_steps` | prop STEPS | Stairs up (interiors: walk on to climb) | `props/furniture/stair_steps.js` | `stair_steps` |
 | `crumble` | prop | Crumbling stone (a bomb breaks it open; fire does nothing) | `world/crumble.js` | `crumble` |
 | `fountain` | furn FOUNT | Fountain | `props/furniture/fountain.js` | `fountain` |
-| `big_bed` | cover BIGBED | Big bed | `props/furniture/big_bed.js` | `big_bed` |
 | `high_altar` | cover HALTAR | High altar (monastery) | `props/furniture/high_altar.js` | `high_altar` |
 | `rug` | cover RUG | Rug | `props/furniture/rug.js` | `rug` |
 | `window` | wall window | Window | `props/wall/window.js` | `win_clear`, `win_stained` |
@@ -88,13 +83,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `treeline` | edge treeline | Treeline (forest edge) | `outdoors/props/forest_tree.js` | `treeline` |
 | `rest_stump` | prop | Stump to sit on | `outdoors/seats.js` | `rest_stump` |
 | `rest_rock` | prop | Low rock to sit on | `outdoors/seats.js` | `rest_rock` |
-| `waterfall` | terrain | Waterfall (toxic; old crags, no map places it now) | `outdoors/crags.js` | `crag_ledge` |
-| `crag` | prop | Crag (old crags, no map places it now) | `outdoors/crags.js` | `crag` |
-| `gnarled_tree` | prop | Gnarled dead tree (old crags, no map places it now) | `outdoors/crags.js` | `gnarled_tree` |
 | `worb_hut` | prop | Worb's hut (bog: walk up to it for the wading boots) | `outdoors/crags.js` | `worb_hut` |
-| `toxic_water` | terrain | Toxic water (old crags, no map places it now; bog pools are "pool") | `outdoors/crags.js` | `toxic_water` |
-| `thrift` | plant | Thrift (old crags, no map places it now) | `outdoors/crags.js` | `thrift` |
-| `bane` | plant | Bane (old crags, no map places it now) | `outdoors/crags.js` | `bane` |
 | `thorn_bush` | prop | Thorn bush (bog: blocks the way, burns) | `outdoors/bog.js` | `thorn_bush` |
 | `ruined_hut` | prop | Abandoned hut (bog: half fallen in, mana and a boost inside) | `outdoors/bog.js` | `ruined_hut` |
 | `boardwalk` | terrain | Boardwalk (bog: planks on cross-boards; raised over pools; the turtle\ | `outdoors/bog.js` | `boardwalk` |
@@ -152,7 +141,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/territory.js` | 9 | TERR_PAD, terrSet, terrWander |
 | `data/piece-files.js` | 2 | PIECE_FILES |
 | `audio/sfx.js` | 185 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, hiss, skitterBake, skitter, tone, gvox, GAP, sfxAt, voiceVol, voiceTick, sfx |
-| `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
+| `world/textures-mapgen.js` | 205 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
 | `world/floors-doors.js` | 115 | FLOORK, CBS, cobTex, cobSlabs, cobEdge, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
 | `props/chandeliers.js` | 31 | chands, chandLit, chandInit, chandKill, chandCrash |
 | `bosses/centipede-fight.js` | 305 | BF, BC, bfDoors, bfGate, bfSealIn, bfInit, bfCine, nestCine, nestSpot, nestCineTick, scurSpawn, scurTick, bfTailOff, bfOverPlayer, bfLight, bfLip, bfOff, drawBossBody, bfSees, bfFling, bfWreck, bfMilli, bfPop, bfDrop, l1Explore, bfOpenFront, bfBreakOut, bossBrain, bfAgony, bfDown, bfToss, bfLanding, bfMouthPt, bfGrabTick, bfFlyTick, bfHoleOpen, bfHoleIn, bfHolePush, pxOval, bfDish, drawBossFloor, bfBar, CH_BURN, chandTick, drawChandFloor, chandHz, chandPulleys, drawChandAir, drawBossAir |
@@ -160,10 +149,10 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/level-format.js` | 12 | EDGES, edgeRule, outAt, outMask, levelIn |
 | `levels/layout-rules.js` | 81 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
 | `levels/l1-layout-data.js` | 25 | L1CY, L1FO, L1AP, AP_FALLEN, AP_RAILS, abFront, apCX, apRails, L1SW, L1UP, L1, apIn, cellRect |
-| `levels/crypt.js` | 245 | L1CR, CRY_G, cryptLayout, cryptChests, J0start, cryptAbbey, cryptRooms, cryptChapelBug, cryptAbbeyOrbs, cryptChestOrbs, cryptChestTick, CRY_BONES, cryptBones, cryptDress, cryptWalls, CRY_TALLW, cryptWater, cryptCols, cryptHalls, CRY_WAVES, crySwarmTick, wetD, COB, cryptCobwebs, cryptDecorMirror |
+| `levels/crypt.js` | 243 | L1CR, CRY_G, cryptLayout, cryptChests, J0start, cryptAbbey, cryptRooms, cryptChapelBug, cryptAbbeyOrbs, cryptChestOrbs, cryptChestTick, CRY_BONES, cryptBones, cryptDress, cryptWalls, CRY_TALLW, cryptWater, cryptCols, cryptHalls, CRY_WAVES, crySwarmTick, wetD, COB, cryptCobwebs, cryptDecorMirror |
 | `levels/crypt-bell.js` | 167 | BELL, cryptHorde, cryptBellAt, cryptBellNear, cryptRing, cryptFieldStep, cryptHordeStep, cryptBellQueue, cryptBellDraw, cryptSecretSet, cryptSecretTick, cryptLiftAt, chCine, cryptChurchTick, cryptChurchWake, cryptInChurch, cryptAltarField, cryptWade, cryptLeash, cryptHordeGround, cryptHordeRefill, MZR, cryptHeadFound, cryptMazeRise, cryptStir, chCineTick, bwCine, cryptWallCine, bwCineTick, cineEye, BTOLL, CHW, cryptSouthTick, cryptInChurchOrDoor, cryptSouthVeil, cryptSouthA, cryptTollTick, cryptAltarQueue, cryptAltar1 |
 | `levels/crypt-flotsam.js` | 80 | FLOT, FLOT_K, cryptFlotLay, wetAt, cryptFlotSpill, cryptFlotTick, flotPhys, cryptFlotQueue, cryptFlotDead, cryptFlotDraw |
-| `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
+| `world/supports-planner.js` | 86 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
 | `props/wall-decor.js` | 139 | WTORCH, wallPeak, GBODY, gHead, GARG, placeDecor, decoFlame, drawDeco, winGlint |
 | `props/sconces-decor-art.js` | 34 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
 | `levels/l1-build.js` | 176 | genL1, genL10, l1Spores, l1Tick |
@@ -183,7 +172,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `debug/perf-report.js` | 24 | PR, prState, prSecond, prSend, prDb |
 | `debug/bot-hook.js` | 1034 | st, log, D, stepOK, field, bfs, BFS_TOX, bogW, footLine, BW_D, bwStep, boardPt, BOG_MUD, bfsTox, goTo, reach, pd, swd, canHit, pathLen, threats, bugs, HGAS, sporeAt, flameClear, walkable, wallGap, steer, fight, nestFight, nestBox, isNest, nestApproach, gasOut, dodge, aimAt, burnNear, folkInLine, bombRule, pickWeapon, INWAY_BOSS, inWay, engage, home, survive, coverReach, bombCover, CM, BUY, CARRYL, cartStand, supXY, atSup, cartBlock, nextBuy, wantShop, shopPick, FIGOF, bought, menuShop, shop, cartField, fieldStep, cartFurnBlock, pushTo, grab, openNear, parkFor, lightAt, rebuild, cartDefend, crushable, cartWebAhead, cartBetween, litStep, footStep, bushSpot, bushDo, bossReady, ears, cueStep, bellStep, wallStep, headStep, doorStep, crumStep, hordeMask, kmap, look, slitStep, towerStep, vis, sawT, kd, spot, known, hallFound, frontier, exploreStep, patrolStep, rainbowStep, pickStep, CNDB, cndBoss, cndStep, BR, brainMap, BR_BLK, brPlaces, BR_HIDE, brAt, brHidden, brRim, brPiece, brOpen, brLeft, brHold, holdTick, brTick, brCands, BR_EXIT, brSpot, brUrgent, BR_WAIT, brStill, brChoose, brName, brSet, brFolk, brTalk, brEscort, brDo, chestStep, brMeet, brPass, brStep, want0, sealOpen, sealStand, pathLen, explore |
 | `debug/dbg-helpers.js` | 1 | — |
-| `debug/inspect.js` | 139 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, INSP_PICK, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
+| `debug/inspect.js` | 136 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, INSP_PICK, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
 | `debug/wall-debug.js` | 33 | WALLDBG, wallDbgDraw |
 | `combat/streak-mods-pickups.js` | 114 | smash, KS, MODS, stkAt, MOD, layBoost, modGive, boostTick, stkFight, stkReset, stkKill, SP, spreeBonus, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, LITP, litPick, drawTopUp, drawOrb, boostHud |
 | `combat/mana.js` | 20 | MANA, manaOn, manaBurn, manaKillDrop, manaFloor, manaFloor0, manaCans |
@@ -202,9 +191,9 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/tilt-free.js` | 184 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfWarm, tfDrops, tfQueue, tfHim, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft, bayPat |
 | `render/tilt-gl.js` | 376 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFolTex, tglFolMask, tglFolTrunks, tglFace, tglCnvTex, tglWallTex, tglMarginE, tglPosP, tglPos, tglRimSubs, tglFillSub, tglSub, tglSeeCover, tglElev, tglElev0, TGL_N4, tvb, tglCC, tglCCGet, tglShelf, tglRing, tglUpA, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
 | `render/tilt-box.js` | 48 | FBOX, boxParts, furnSink, boxView, boxPush, boxGrid, boxCover, boxTile, boxFaces |
-| `world/covers.js` | 12 | clearCrackAsh, revealCover, coverEdge, coverLoose, coverLift |
+| `world/covers.js` | 17 | coverPut, rugPut, clearCrackAsh, revealCover, coverEdge, coverLoose, coverLift |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
-| `props/furniture-burning.js` | 67 | scorchRunner, runnerFire, RUNB, drawCover, drawCoverM, drawCover0, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
+| `props/furniture-burning.js` | 62 | RUNB, drawCover, drawCoverM, drawCover0, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
 | `audio/music.js` | 99 | MUS, MTHEMES, musInit, musChain, mBell, mThump, mNote, mKick, mHit, musCue, updMusic, updateNests |
 | `player/actions.js` | 92 | dropBait, BOMB_R, explode, lightHearth, drawGlints, spinPush, useShield, updShBtn, candleR, candleTick, chopHits, chopTick, SW_DUR, swingPose, swordTick, swordHit, swordBlow, swapWeapon, grantWhip |
 | `bosses/beetle.js` | 62 | bSpan, beetleAt, CHARGE_TILES, MINI_AIM, lane, RB, wrapA, bFree, bMove, bTurn, bLineClear, beetleTick |
@@ -230,7 +219,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `core/update-player.js` | 22 | updFloor, updGait |
 | `creatures/creatures-update.js` | 95 | updMites, updFoes, updCents |
 | `creatures/crowd.js` | 20 | CROWD, crowdBodies, crowdApart |
-| `fx/flame-jets.js` | 18 | JET_CARRY |
+| `fx/flame-jets.js` | 17 | JET_CARRY |
 | `render/draw-helpers.js` | 20 | X, legs, drawFireOverWalls, wadeRing, ringY, wadeCut, pWaterY |
 | `render/cam-zoom.js` | 43 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, HUD_W, viewRect, viewPanels, zoomOut |
 | `fx/webs.js` | 78 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
@@ -261,34 +250,29 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/furniture/crate.js` | 7 | — |
 | `props/furniture/chest.js` | 24 | — |
 | `props/furniture/bier.js` | 10 | — |
-| `props/furniture/sarcophagus.js` | 35 | — |
 | `props/furniture/monk_statue.js` | 33 | — |
 | `props/furniture/sheeted_heap.js` | 38 | — |
 | `props/furniture/bread_oven.js` | 11 | — |
 | `props/furniture/cauldron.js` | 7 | — |
 | `props/furniture/chopping_block.js` | 7 | — |
 | `props/furniture/flour_sacks.js` | 7 | — |
-| `props/furniture/choir_stall.js` | 8 | — |
 | `props/furniture/candle_stand.js` | 9 | — |
 | `props/furniture/pew.js` | 14 | — |
-| `props/furniture/bed.js` | 6 | — |
-| `props/furniture/shelf.js` | 5 | — |
+| `props/furniture/bed.js` | 12 | — |
 | `props/furniture/bookcase.js` | 30 | BKC, bookRow |
 | `props/furniture/nightstand.js` | 14 | — |
 | `props/furniture/bone_heap.js` | 7 | — |
 | `props/furniture/weapon_rack.js` | 5 | — |
-| `props/furniture/altar.js` | 14 | — |
 | `props/furniture/door_wood.js` | 4 | — |
 | `world/wood-doors.js` | 161 | WDR, WD_ALG, WD_PAL, WDOORS, wdPal, wdIdx, wdPlace, wdAdopt, wdOf, wdWhole, wdNear, wdBarred, WD_SAY, wdOpen, wdAng, wdFade, WD_B4, wdLeaf, dwOpenH, dwArch, wdFit, wdDark, wdArchTop, wdArchDraw, wdFillDraw, wdDraw, wdDraw0, wdWet, wdWetDraw, wdQueue |
 | `world/door-travel.js` | 41 | DTR, DTR_MAP, DTR_MAPS, dtrGo, dtrLeaveNear, dtrLeave, dtrTurn, dtrTick, dtrCam, dtrJump, dtrSwap, dtrOver |
 | `world/world-keep.js` | 24 | WK, WK_SKIP, wkScan, wkDiff, wkKey, wkSave, wkLoad, wkForce, wkPrebuild, wkReset |
 | `world/ladders.js` | 98 | LAD, LADS, ladReset, ladFade, ladFoot, ladHatch, LAD_SAY, ladTarget, ladGo, ladPin, ladDone, ladJet, ladTick, ladLights, ladPal, ladArt, ladDraw, ladFlames, LADP, ladLit, ladHatchArt, ladHatchDraw, ladHole, ladQueue, ladNes |
 | `props/furniture/stair_steps.js` | 15 | STEP, stairArt, stairQueue |
-| `world/interior.js` | 153 | INM, IN_WALLS, INK, IN_CLOTH, inOf, inRects, IN_FLIGHT, inTables, inCompile, inRoomAt, inWallOk, inHearths, inStep, inStairs, inThings, inColK, inCols, inDecor, inDressed, IN_COLD, candHeat, altarHeat, inWater, inCobwebs, inHs, inWoodF, inFloor, inWallWear, INST, stairTick, stairGo, stairPin, stairArrive, inNewDoc, inDemo, inCheck |
+| `world/interior.js` | 159 | INM, IN_WALLS, INK, IN_CLOTH, inOf, inRects, IN_FLIGHT, inOldKinds, inFloorAt, inCompile, inRoomAt, inWallOk, inHearths, inStep, inStairs, inThings, inColK, inCols, inDecor, inDressed, IN_COLD, candHeat, altarHeat, inWater, inCobwebs, inHs, inWoodF, inFloor, inWallWear, INST, stairTick, stairGo, stairPin, stairArrive, inNewDoc, inDemo, inCheck |
 | `world/interior-furnish.js` | 47 | IN_USE, IN_FIRES, inFurnish |
 | `world/crumble.js` | 77 | CRUM, CRUMS, crumReset, crumAdd, crumBomb, crumBreak, crumH, crumTell, crumGrit, crumFace, crumHeapArt, crumHeapDraw, crumFootDraw, crumBitsDraw, crumQueue |
 | `props/furniture/fountain.js` | 26 | — |
-| `props/furniture/big_bed.js` | 19 | — |
 | `props/furniture/high_altar.js` | 20 | — |
 | `props/furniture/rug.js` | 7 | — |
 | `props/wall/window.js` | 56 | — |
@@ -330,7 +314,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/painted-nest.js` | 33 | SWN, swarmGround, swarmFit, swarmSpot, swarmRect, swarmPlaces, SWP, swarmMark, swarmNestsPlace, swarmCheck |
 | `outdoors/garden-setup.js` | 279 | gard, FOR_CR, WIND, windTick, windAt, ghs, gRng, TRAIL_RUN, gardenLayout, gardenProps, REED_MATE, gReedClump, FEATHER, gFeather, gFlowers, SPORE, sporeTick, BONE_MIX, BONES, gLooseBones, gBonesTick, stridPonds, gLookApart |
 | `outdoors/abbey-flood.js` | 38 | ABF, abFloodF, abFloodTile, abFloodLay |
-| `outdoors/garden-art.js` | 333 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, ROCK_OFF_FOREST, ROCK_TWIN, gRockArt, gBushArt, GWS, gWeedSpr, GPS, GFLW, gPlantSpr, GPI, gBedArt, gDrawBeds |
+| `outdoors/garden-art.js` | 331 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, ROCK_OFF_FOREST, ROCK_TWIN, gRockArt, gBushArt, GWS, gWeedSpr, GPS, GFLW, gPlantSpr, GPI, gBedArt, gDrawBeds |
 | `outdoors/grass.js` | 119 | GRS, nesBig, NGR, NGR_DEAD, nesTuftDraw, nesLv, nesBake, nesFlowerKeep, gOutline, nesGrassSpr, nesLit, nesTuft, gGrassSpr, gCanopy, gTone, gTarget, gArtSpan, gBB, gMoonRim, gMoonDraw, bbJoin, gBlit, gBlitOut, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
 | `render/nes-flat-art.js` | 103 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, NES_GMO, waterMaskOf, waterKeep, nesEyeKeep, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock, fbarDraw, BAR_RED |
 | `outdoors/garden-draw.js` | 158 | IVC, gIvyArt, gDrawIvy, gDrawBush, gB5, gBend, gPart, gBake, gDrawGrass, gDrawLeaves, NLEAF, gDrawLeavesN, gDustDot, gAirDot, gLeafDot, BAY4, gDrawSkel, drawGardenRow, gMistIn, gDrawMist, NES_EARTH, nesPebble, nesTex, drawGardenFloor, SPECK_R, gardenOcc, gardenDrips |
@@ -342,11 +326,11 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/streams.js` | 214 | STRM, STRM_DS, strmMean, strmForest, strmLay, STRM_FALL, strmFallArt, strmFallDraw, strmNear, strmDH, strmHW, strmHold, strmDeepT, strmOf, strmBakeF, STRM_BK, strmBankPx, strmClearBanks, strmOnStone, strmHop, strmBank, strmRocks, STRM_PURPLE, STRM_FC, strmFlecks, strmStones, STRM_SND, strmNearAll, strmFalls, strmLoop, strmSnd |
 | `render/crypt-water.js` | 96 | CRY_CH, cryChunk, cryStill, cryMoved, cryStill1, cryAlgB, cryWaders, cryptWaterDraw |
 | `creatures/bugs/water_strider.js` | 66 | STRID_BODY, striders, stridDraw, stridDodge, stridHurt, tfStriders |
-| `world/ledges.js` | 209 | LDG, LDG_PUSH, LDG_TP, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgMid, ldgOk0, ldgSplash, ldgPlayer, ldgMite, ldgDropM, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgColBB, ldgDrawRow, ldgTopY, ldgRockK, ldgRockV |
+| `world/ledges.js` | 208 | LDG, LDG_PUSH, LDG_TP, ldgGen, ldgClearWeeds, ldgHits, ldgOk, ldgMid, ldgOk0, ldgSplash, ldgPlayer, ldgMite, ldgDropM, LDG_STEPS, ldgPix, ldgArt, LDG_GC, LDG_GRASS, ldgGrass, ldgRampArt, ldgFadeArt, ldgColBB, ldgDrawRow, ldgTopY, ldgRockK, ldgRockV |
 | `outdoors/props/fallen_log.js` | 28 | gLogArt, gDrawLog |
 | `outdoors/props/forest_tree.js` | 113 | GTREE_S, GFUNG, GSHROOM, gShroomy, gTreeSimple |
 | `outdoors/seats.js` | 24 | SEATS, seatOf, seatPut, seatLists, seatsLay, gSeatStump |
-| `outdoors/crags.js` | 266 | CRG_WADE, CRG_K, CRG_LST, crgDeep, crgWetD, CRG_MSF, crgFlat, CRG_HS, crgIsles, CRG_FALL, crgFallDraw, crgShoreStones, gCragArt, CRG_SIZES, gDrawCrag, gStumpArt, CRG_TH, gHutArt, CRG_TOX, crgToxic, crgRocks, crgEdge, crgPlants, crgGroundTex |
+| `outdoors/crags.js` | 72 | CRG_WADE, CRG_K, CRG_LST, crgDeep, crgWetD, CRG_MSF, crgFlat, crgShoreStones, gCragArt, gDrawCrag, CRG_TH, gHutArt, CRG_TOX, crgToxic, crgRocks |
 | `outdoors/highlands.js` | 417 | HL_R, gBoneArt, gVentArt, hlLichenPaint, hlColonies, gLichenArt, hlBlack, hlSide, hlLookTest, hlCarveTest, hlWalk, HLM, HLLAY, hlLayMask, hlUp, hlSlack, hlSideFit, hlPH, hlRel, hlBelow, hlChAt, gChasmArt, hlRockAt, HLT, hlEdgeD, hlMorph, hlRound, hlSmooth, hlSAt, hlDist, hlLump, hlStrata, gCliffArt, hlOffSteps, hlCliffs, hlBeside, hlLv, hlTier, hlTrail, hlSlices, hlSideRamp, hlSideBake, hlTrailSlide, hlTrailBake, hlSpurBake, gSpurArt, hlSpurOwn, hlSpurCut, gStepArt, gGroundArt, gStairArt, HLBR, hlOnBridge, hlBrSag, hlBrKeep, hlDip, gBridgeArt, gBridgeNSArt, hlBridgeFront, HLB, hlBotPick, hlBotTick |
 | `outdoors/highlands-draw.js` | 13 | hlDrawCrag, hlLitDraw, hlFMKOff, hlRimQ, hlRockRow, hlArt |
 | `outdoors/bog.js` | 371 | BOOTS, BOG_ARENA, bogOct, bogOct2, bogHutSpur, bogLayout, bogBoardPools, BOG_ISLE, bogMoat, bogMudLay, bogOnBoard, BOG_FOOT, bogDeepQ, BOG_HOP, bogOverW, bogDeep, bogBreakBoards, bogTowerMud, bogSoft, bogMud, bogGround, BOG_FP, bogStep, bogPrints, bogPrint, bogMudArt, bogPlants, bogHut, bogBoardArt, gDrawBoard, bogPeatTex, bogGroundMask, bogRainOn, bogRain, bogRainDraw, bogRainSnd, BOG_NDL, bogPine, BOG_BRUSH_S, BOG_BRUSH_ON, bogBrushLay, bogBrushHit, bogBrushLight, bogBrushStep, bogBushArt, bogBrushDraw, bogRuinWalls, gRuinArt, bogRuinFloor, bogRuinLoot, LP, bogLPAt, bogOnLP, bogLPEnds, bogLPFirm, bogLPHold, bogLPTick, bogLPLay, bogLPKey, bogLPNear, bogLPArt, bogLPDraw, bogLPCarry |
@@ -423,7 +407,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/conversation.js` | 153 | pWallFor, pEnter, pSay, pPh, pCanAtk, pMood, pRest, pAttack, pSparks, pParry, pJSwing, pGuardOdds, pJResolve, pDeck, pCards, pOutcome, pAfterOutcome, pAfter, pChoose, pThreat, pPortEnd, pToRoom, pubEnd, pAct, pubAct, pTick, JFC, pDrawCards, pubMove, pubTick, pubStudioQueue, pubQueue, pubSmoke |
 | `pub/talk-overlay.js` | 68 | TKC, pubCanvas, pubSkip, pubPhone, pubTopH, pubBoxH, pubBoxOn, pDrawPort, pDrawJoryn, pDrawBox, pubDraw, PUBKEY |
 | `pub/cart-ride.js` | 192 | RIDE_TALK, RIDE_CRAWL, RIDE_CRAWL_COL, RIDE_STOP, RIDE_WHO, RIDE_K, RIDE, rideStart, rideInit, rideSeat, rideBars, rideCamX, rideCamY, rideSay, rideLine, rideAdvance, rideCrawlEnd, rideLogoEnd, rideOn, rideSkip, rideEnd, rideClop, rideZoom, rideTick, RIDEP, RIDE_W, rideArt, rideOutline, rideBack, rideDriver, rideSnail, rideFrontArt, RIDE_LAMP, rideLampDraw, rideLights, rideBlit, rideDraw1, rideQueue, rideFront, rideCanvas, rideDraw, rideCrawlDraw, RIDE_LOGO, rideLogoDraw |
-| `studio/studio.js` | 117 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioAsP, studioPre, studioPin, studioLights, studioStart, studioInit |
+| `studio/studio.js` | 115 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioAsP, studioPre, studioPin, studioLights, studioStart, studioInit |
 | `ui/play-maps.js` | 7 | PLAYMAPS, playPainted |
 | `editor/editor.js` | 229 | ED_KEY, ED_COL, ED_TOOLS, ED, edNew, edLoad, edSave, ED_SNAPK, edSnap, edPush, edRestore, edUndo, edChanged, edBlankFill, edFill, edPieces, edHit, edEdits, edOwn, edDelete, ED_GROUPS, edToolGroups, ED_TIP, edTipSet, edUI, edFileSave, edFileOpen, edToolCol, edFileName, edBox, edMsg, edTool, edToolPanel, edOnly, edBrush, edFit, edTile, edInside, edZv, ED_LTOOLS, edIsBrush, edSet, edPaintAt, edStamp, edSnap8, edLineEnd, edNearLine, edDown, edMove, edUp, edPlaying, edKey, edDraw, edOpen, edClose, edPlay, edBack, edReal, edBakeOn, edBakeOff, edBakeGrab, edBake, edBakeHim, edWipeLay, edEraseAt, edBldMove |
 | `editor/ed-store.js` | 40 | EDS, edsOpen, edsTx, edsGet, edsAll, edsId, edsLoadCur, edsSave, edsCanDir, edsDirPick, edsFile, edsB64, edsUrl, edsImgs, edsDirSave, edsDirLoad, edsWatch |

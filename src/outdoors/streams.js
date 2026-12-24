@@ -5,7 +5,7 @@
 //   - the deep channel down the middle can't be waded: you are held at its edge (strmHold), the bot sees it as solid (strmDeepT);
 //     it reads by its black water between the paler shallows
 //   - fords: the deep channel gives out where a trail crosses (shallow from bank to bank); wading it tires him fast (TIRE.wade.stream)
-//   - where it crosses a ledge it falls over the lip (the crags' falls: crgFall), narrowing to the notch, shallow above and below
+//   - where it crosses a ledge it falls over the lip (strmFallDraw), narrowing to the notch, shallow above and below
 // Banks get the ponds' reeds and the grass's ragged fade for free (G.wet). Bugs keep out of it (pushWater); only striders go in water.
 //   hw     half its width (tiles), wobbling by hwW        deep   the deep channel's half width is hw less this (shallows either side)
 //   ford   half width at a ford                           fordL  tiles of stream past the trail either side of a ford, shallow all across
@@ -85,7 +85,7 @@ function strmLay(G,rn,mark,spec){const P0=spec.pts,n=P0.length,ph=rn()*6.283,ph2
   for(const k of S.bk.keys()){if(G.strmId[k]!==si+1)continue;const x=k%W,y=(k/W)|0,q=strmNear(S,x+.5,y+.5);if(!q||strmBank(S,q.j*STRM_DS)<.6||rn()>STRM.edge||S.hs.some(T=>Math.hypot(T.x-x-.5,T.y-y-.5)<12))continue;/* none in sight of the ford: its stones are the only set on screen */
     for(const[a,b]of[[0,-1],[0,1],[-1,0],[1,0]]){const n=k+a+b*W;if(G.strmId[n]||LDG&&LDG.F[n])continue;stones.push({x:x+.5+a*.32,y:y+.5+b*.32,r:3,sd:(rn()*1e9)>>>0,low:1});break}}
   // the fall: the columns of the ledge's face with the stream on its lip and at its foot
-  for(const F of FA){const Q=F.run,cs=[];for(let x=F.x-4;x<=F.x+4;x++){const ci=x-Q.x0,l=Q.L[ci];if(G.strmId[x+l*W]===si+1&&G.strmId[x+(l+Q.h+1)*W]===si+1)cs.push(ci)}if(cs.length){Q.wf=Q.wf||new Set();Q.swf=Q.swf||new Set();for(const c of cs){Q.wf.add(c);Q.swf.add(c)}{const c0=Math.min(...cs),c1=Math.max(...cs);Q.sf={cx:Q.x0+(c0+c1+1)/2,hw:(c1-c0+1)/2-.2}}/* the curtain is the stream's own width where it meets the lip, whole tiles */S.fall={x:F.x,y:F.l,h:F.h}}}
+  for(const F of FA){const Q=F.run,cs=[];for(let x=F.x-4;x<=F.x+4;x++){const ci=x-Q.x0,l=Q.L[ci];if(G.strmId[x+l*W]===si+1&&G.strmId[x+(l+Q.h+1)*W]===si+1)cs.push(ci)}if(cs.length){Q.swf=Q.swf||new Set();for(const c of cs){Q.swf.add(c)}{const c0=Math.min(...cs),c1=Math.max(...cs);Q.sf={cx:Q.x0+(c0+c1+1)/2,hw:(c1-c0+1)/2-.2}}/* the curtain is the stream's own width where it meets the lip, whole tiles */S.fall={x:F.x,y:F.l,h:F.h}}}
   return S}
 // a stream's waterfall: the whole stream pours over the lip as one wide curtain (the crags' falls were thin spouts), a pale lip where it
 // bends over, strands of light sliding down, dark edges with a black line, a rock or two breaking it, foam and scum churning at its foot
@@ -181,7 +181,7 @@ function strmStones(Pl){const S=Pl.st,c=document.createElement('canvas');c.width
   for(const T of S.stones){const cx=Math.round((T.x-Pl.x0)*16),cy=Math.round((T.y-Pl.y0)*16),rx=T.r,ry=Math.round(T.r*.55),r=gRng(T.sd);if(cx<-8||cy<-8||cx>Pl.W0+8||cy>Pl.H0+8)continue;
     for(let y=Math.floor(cy-ry-2);y<=cy+ry+2;y++)for(let x=Math.floor(cx-rx-2);x<=cx+rx+2;x++){const nx=(x+.5-cx)/rx,ny=(y+.5-cy)/ry,d=nx*nx+ny*ny*(1+.15*Math.sin(nx*3+T.sd));
       if(d>1.55||T.low&&ny>.3)continue;/* an edge stone: only its top breaks the water */P(x,y,d>1.25?'#0c1418'/* the wet ring */:d>1?'#000000':ny<-.35&&nx<.3?'#373d6e':ny<.3?'#2b315e':'#161a34')}if(r()<.5)P(Math.round(cx-rx*.3),Math.round(cy-ry*.5),'#4a528c')/* stone is black and blue, like the ledges */}return c}
-piece('stream',{kind:'terrain',label:'Poison stream (deep channel, fords, falls)',studio:['stream'],drawnBy:'gDrawPools (src/outdoors/pools.js) from the line strmLay lays (src/outdoors/streams.js); falls by crgFallDraw over the ledge; gard.streams'});
+piece('stream',{kind:'terrain',label:'Poison stream (deep channel, fords, falls)',studio:['stream'],drawnBy:'gDrawPools (src/outdoors/pools.js) from the line strmLay lays (src/outdoors/streams.js); falls by strmFallDraw over the ledge; gard.streams'});
 /* ---- the stream's sound: a low babble of running water that swells as you near the bank and pans to the side it's on, now and then a thick
    poisoned gloop of gas coming up through it, and the falls' roar louder and further. All filtered noise, no tones; silent off a stream map */
 const STRM_SND={near:11,fall:18,babble:.13,roar:.16,gloop:2.2};

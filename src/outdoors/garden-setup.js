@@ -34,7 +34,7 @@ function gardenLayout(rooms){gard=null;const r=rooms.find(q=>q.wing==='court'||q
     /* the edge not a box (owner, Dec 9: "walls look too straight"): on each side the wood creeps in by 0-3 tiles, a slow wander with the odd bulge,
        never where the trail meets the edge; the creep is solid like the margin and the canopy follows it (G.edgeD, forest-canopy.js) */
     const wav=n=>{const a=new Float32Array(n),p1=rn()*6.283,p2=rn()*6.283,p3=rn()*6.283,f1=.09+rn()*.05,f2=.21+rn()*.08,b0=rn()*n,bw=4+rn()*5;for(let i=0;i<n;i++)a[i]=Math.max(0,1.2+Math.sin(i*f1+p1)*1+Math.sin(i*f2+p2)*.6+Math.sin(i*.47+p3)*.3+1.6*Math.exp(-(((i-b0)/bw)**2)));return a};
-    const ED=G.edgeD={N:wav(W),S:wav(W),W:wav(H),E:wav(H)};/* the crags: a tile deeper, so the edge's crags (crgEdge) stand on it everywhere */
+    const ED=G.edgeD={N:wav(W),S:wav(W),W:wav(H),E:wav(H)};/* the crags: a tile deeper */
     for(const[sd,yy]of[['N',ry],['S',ry+rh-1]])for(let x=0;x<W;x++){let nr=0;for(let a=-4;a<=4;a++)if(G.path[x+a+yy*W])nr=1;if(nr)for(let a=-1;a<=1;a++)ED[sd][x]=0}
     for(let x=rx;x<rx+rw;x++){let pn=0,ps=0;for(let a=-4;a<=4;a++){if(G.path[x+a+ry*W])pn=1;if(G.path[x+a+(ry+rh-1)*W])ps=1}if(pn)ED.N[x]=0;if(ps)ED.S[x]=0}
     if(G.road)for(let y=0;y<H;y++){let nr=0;for(const x of[rx,rx+rw-1])for(let a=-3;a<=3;a++)if(G.path[x+(y+a)*W])nr=1;if(nr){ED.W[y]=0;ED.E[y]=0}}/* the road runs out through the west and east edges */
@@ -185,7 +185,7 @@ function gardenProps(){const G=gard;if(!G)return;const[rx,ry,rw,rh]=G.rect,cx=G.
   // or slumped against a boulder's foot; the turf round each cut short and the weeds cleared so the grass doesn't bury them. Drawn in the row pass
   // and lit like the rocks (gDrawSkel)
   gFeather(G,rx,ry,rw,rh);ftnCobGrass(G);if(G.streams&&G.streams.length)strmClearBanks(G);/* every edge of the grass and weeds thins out gradually, never a straight line (src: gFeather below) */
-  if(G.crag){bogPlants(G,rn);G.crags=G.rocks.filter(R=>R.crag);G.stumps=G.rocks.filter(R=>R.stump&&!R.seat);G.huts=G.rocks.filter(R=>R.hut)}/* the crags' edge and plants; their pieces listed for inspect */
+  if(G.crag){bogPlants(G,rn);G.huts=G.rocks.filter(R=>R.hut)}/* the crags' edge and plants; their pieces listed for inspect */
   gReedClump(G);/* a tall reed never stands alone: short weeds round it, or it goes */if(G.strmId)for(let k=0;k<N;k++)if(G.strmId[k]&&G.weed)G.weed[k]=0;/* and nothing grows in a stream */
   G.skel=[];if(G.forest&&!G.crag/* no bodies in the crags */&&!G.road){const clr=(x,y)=>{for(let b=-1;b<=1;b++)for(let a=-2;a<=2;a++){const k=x+a+(y+b)*W;if(k<0||k>=N||solid[k])continue;G.grass[k]=Math.abs(a)<2&&b===0?0:Math.min(G.grass[k],1);if(G.weed)G.weed[k]=0}},
       near=(x,y)=>G.skel.some(b=>Math.hypot(b.x-x,b.y-y)<10),bad=k=>solid[k]||G.path[k]||(G.wet&&G.wet[k])||(CRY&&CRY.d[k])||(LDG&&LDG.F[k]),

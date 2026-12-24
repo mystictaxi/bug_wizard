@@ -281,7 +281,7 @@ function fieldStep(f,x,y){const W=E.W,px=Math.floor(x),py=Math.floor(y);let bv=f
   if(!best)return null;const dx=best[0]-x,dy=best[1]-y,l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]}
 // furniture hemming the cart in: the nearest burnable piece just ahead of it or beside it (not iron or stone, not a barrel, not one that wouldn't take)
 function cartFurnBlock(c,pk){const S=E.ev('solid'),F=E.ev('furn'),FT=E.ev('FT'),W=E.W,hx=Math.cos(c.a),hy=Math.sin(c.a),tx=Math.floor(c.x),ty=Math.floor(c.y);let best=null,bs=1e9;
-  for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=tx+a,y=ty+b,k=x+y*W;if(!(S[k]===2||S[k]===8)||!F[k]||F[k]===FT.ALTAR||F[k]===FT.CANDST||F[k]===FT.STABLE||F[k]===FT.TIPPED||(pk.skip&&pk.skip.has(k)))continue;
+  for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=tx+a,y=ty+b,k=x+y*W;if(!(S[k]===2||S[k]===8)||!F[k]||F[k]===FT.HALTAR||F[k]===FT.CANDST||(pk.skip&&pk.skip.has(k)))continue;
     const dx=x+.5-c.x,dy=y+.5-c.y,d=Math.hypot(dx,dy),fw=(dx*hx+dy*hy)/(d||1);if(d>1.9||fw<-.2)continue;const sc=d-fw*.6;if(sc<bs){bs=sc;best=k}}return best}
 // push the cart to (x,y); returns an input, or null once it's there (or the push is given up)
 function pushTo(x,y){const c=E.CART,P=E.P,cd=c.d??c.f*2,dir=[Math.cos(cd*Math.PI/4),Math.sin(cd*Math.PI/4)];
@@ -626,7 +626,7 @@ const brainMap=()=>!!(window.__CY&&window.__CY.gard&&window.__CY.gard())||!!E.ev
 const BR_BLK=13,BR_BIG=420;
 function brPlaces(){if(BR.pl)return BR.pl;const W=E.W,H=E.H,R=E.ev('L1.regions')||[],m=new Int16Array(W*H).fill(-1),pl=[],G=window.__CY&&window.__CY.gard&&window.__CY.gard(),
     MF=!E.ev('typeof BOOTS!=="undefined"&&BOOTS')&&mudFn(),deep=k=>!!(G&&G.wet&&G.wet[k]&&!(G.path&&G.path[k]))||!!(MF&&MF(k))/* pools, and mud that swallows you: looked over from firm ground, never walked into to look */,open=new Map();
-  if(!BR_HIDE)BR_HIDE=new Set(E.ev('[FT.BARREL,FT.CRATE,FT.SACK,FT.SHELF,FT.BOOKCASE,FT.BSTACK]'));
+  if(!BR_HIDE)BR_HIDE=new Set(E.ev('[FT.BARREL,FT.CRATE,FT.SACK,FT.BOOKCASE,FT.BSTACK]'));
   const mk=(id,name)=>{const p={id,name,i:pl.length,tiles:[],seen:0,in:false,done:false,first:null,lastIn:-1e9,t:0,cx:0,cy:0};pl.push(p);return p},
     fin=p=>{for(const k of p.tiles){p.cx+=k%W+.5;p.cy+=((k/W)|0)+.5}if(p.tiles.length){p.cx/=p.tiles.length;p.cy/=p.tiles.length}else p.done=true};
   for(const r of R){if(!r.id||!r.rects)continue;const ks=[],all=[];

@@ -1,3 +1,8 @@
+/* a piece drawn whole from its north-west corner (a bed, the high altar): put down if every tile of it is free. It hides nothing until something is put in it */
+function coverPut(x,y,w,h,f,free){if(free)for(let b=0;b<h;b++)for(let a=0;a<w;a++)if(!free(x+a,y+b))return null;
+  const c={id:covers.length,x,y,w,h,f,nest:null,tiles:[],left:0,loot:null,lair:false,emitT:-99,gone:false};for(let b=0;b<h;b++)for(let a=0;a<w;a++){const k=x+a+(y+b)*W;solid[k]=2;furn[k]=f;coverOf[k]=c.id;c.tiles.push(k)}c.left=c.tiles.length;covers.push(c);return c}
+/* a rug lies flat: it is drawn with the pieces above, but it covers no tile, so nothing hides under it and no flame takes it */
+function rugPut(x,y,w,h){for(let b=0;b<h;b++)for(let a=0;a<w;a++)furn[x+a+(y+b)*W]=FT.RUG;const c={id:covers.length,x,y,w,h,f:FT.RUG,nest:null,tiles:[],left:0,loot:null,lair:false,emitT:-99,gone:false};covers.push(c);return c}
 // a crack found under a burnt piece: its ash and smoke are swept off (the bugs boil out through it) so the crack reads clearly
 function clearCrackAsh(n){const cv=n.cover!=null?covers[n.cover]:null,K=new Set();if(cv)for(const k of cv.tiles){const x=k%W,y=(k/W)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)K.add(x+a+(y+b)*W)}
   for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++)K.add(Math.floor(n.fx)+a+(Math.floor(n.fy)+b)*W);const inK=(x,y)=>K.has(Math.floor(x)+Math.floor(y)*W);

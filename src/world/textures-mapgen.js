@@ -36,7 +36,7 @@ function buildFloor(){// tileable 4x4-tile castle flagstone texture (two tones: 
       const q=(x+y*S)*4;D[q]=r;D[q+1]=gg;D[q+2]=b;D[q+3]=255}
     if(!NESA)chipTex(D,S,MK,th?5311:5303);g.putImageData(id,0,0);FLOORT.push(c)}for(const k of FLOORK)FLOORT.push(floorTex(k))}
 let dripSpots=[],fallers=[],splashes=[];let ripples=[],drips=[],WATERF=null,wpools=[];let mapSeed=0,genTry=0,furn=null,fdir=null,fheat=null,fburn=null,fgen=null,fcaught=null,smoulder=[],igniteQ=[],water=null,burning=[],bones=[],loot=[],closets=[],altars=[],fountains=[];
-const FT={TABLE:1,CHAIR:2,BARREL:3,CRATE:4,PEW:5,BED:6,SHELF:7,ALTAR:8,RACK:9,DOOR:10,FOUNT:11,BIGBED:12,RUG:14,OVEN:17,CAULD:18,BLOCK:19,SACK:20,BIER:21,HEAP:22,CANDST:23,STALL:24,RUBBLE:25,SARC:26,CHEST:27,CHESTO:28,STATUE:29,DESK:30,HALTAR:31,BOOKCASE:32,BSTACK:33,NSTAND:34,BHEAP:35,STEPS:36};let covers=[],coverOf=null,runners=[],runAt=null;
+const FT={TABLE:1,CHAIR:2,BARREL:3,CRATE:4,PEW:5,BED:6,RACK:9,DOOR:10,FOUNT:11,RUG:14,OVEN:17,CAULD:18,BLOCK:19,SACK:20,BIER:21,HEAP:22,CANDST:23,RUBBLE:25,CHEST:27,CHESTO:28,STATUE:29,DESK:30,HALTAR:31,BOOKCASE:32,BSTACK:33,NSTAND:34,BHEAP:35,STEPS:36};let covers=[],coverOf=null,runners=[],runAt=null;
 function seedRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function newSeed(){mapSeed=(Math.random()*4294967296)>>>0;try{localStorage.setItem('wx_seed',mapSeed);localStorage.setItem('wx_seedjob',job)}catch(e){}}
 function loadSeed(){try{const v=localStorage.getItem('wx_seed'),j=localStorage.getItem('wx_seedjob');if(v!==null&&+j===job){mapSeed=+v;return}}catch(e){}newSeed()}
@@ -82,7 +82,7 @@ function genMap0(){daisLift=null;flOv=null;OUTM=null;solid=new Uint8Array(N);L1C
   // arenas: knock out the shared wall, leave a pair of columns where it stood
   for(const[a,b]of merges){const[ax,ay]=cxy(a),[bx,by]=cxy(b);if(ay===by){const wx=Math.max(ax,bx)*C;for(let y=ay*C+1;y<ay*C+C;y++)solid[wx+y*W]=0;for(const f2 of[.33,.67])solid[wx+(f2<.5?-1:1)+(ay*C+1+Math.round((C-2)*f2))*W]=7}else{const wy=Math.max(ay,by)*C;for(let x=ax*C+1;x<ax*C+C;x++)solid[x+wy*W]=0;for(const f2 of[.33,.67])solid[(ax*C+1+Math.round((C-2)*f2))+wy*W]=7}}
   // small rooms tucked into the corners of side chambers (and one at the gatehouse): bedrooms + store rooms, usually behind a wooden door you have to burn
-  furn=new Uint8Array(N);fdir=new Uint8Array(N);fheat=new Float32Array(N);fburn=new Float32Array(N);fgen=new Uint8Array(N);fcaught=new Uint8Array(N);smoulder=[];igniteQ=[];water=new Uint8Array(N);wpools=[];burning=[];bones=[];loot=[];closets=[];altars=[];fountains=[];
+  furn=new Uint8Array(N);fdir=new Uint8Array(N);fheat=new Float32Array(N);fburn=new Float32Array(N);fgen=new Uint8Array(N);fcaught=new Uint8Array(N);smoulder=[];igniteQ=[];water=new Uint8Array(N);wpools=[];burning=[];bones=[];loot=[];closets=[];altars=[];fountains=[];covers=[];coverOf=new Int16Array(N).fill(-1);runners=[];runAt=new Int16Array(N).fill(-1);
   for(let c=0;c<G*G;c++){const r0=role[c];if(r0!=='chamber'&&c!==SC)continue;const x0=(c%G)*C+1,y0=Math.floor(c/G)*C+1;
     for(const right of[false,true]){if(c===SC?right:Math.random()<.4)continue;const a=right?x0+C-2-3:x0;
       for(let y=y0;y<=y0+3;y++){solid[(a-1)+y*W]=1;solid[(a+4)+y*W]=1}for(let x=a-1;x<=a+4;x++)solid[x+(y0+3)*W]=1;
@@ -90,7 +90,7 @@ function genMap0(){daisLift=null;flOv=null;OUTM=null;solid=new Uint8Array(N);L1C
       for(const x of[a+1,a+2]){const k=x+(y0+3)*W;if(locked){solid[k]=8;furn[k]=FT.DOOR}else solid[k]=0}
       closets.push({c,a,y0,kind,locked});
       const put=(x,y,f,v,d)=>{const k=x+y*W;solid[k]=v;furn[k]=f;fdir[k]=d||0};
-      if(kind==='bed'){const bx=right?a+3:a;put(bx,y0,FT.BED,2);put(bx,y0+1,FT.BED,2);put(right?a:a+3,y0,FT.CRATE,2);
+      if(kind==='bed'){coverPut(right?a+2:a,y0,2,2,FT.BED);put(right?a:a+3,y0,FT.CRATE,2);
         loot.push({x:(right?a+1:a+2)+.5,y:y0+1.5,kind:Math.random()<.35?'shield':'kit',v:3});if(Math.random()<.4)bones.push({x:(right?a+1:a+2)+.5,y:y0+2.2,p:'curl',fx:Math.random()<.5?1:-1})}
       else{put(a,y0,FT.BARREL,3);put(a+3,y0,FT.BARREL,3);put(a,y0+1,FT.CRATE,2);put(a+3,y0+1,FT.CRATE,2);if(Math.random()<.5)put(a,y0+2,FT.BARREL,3);
         loot.push({x:a+1.5,y:y0+.6,kind:'bombs',v:2});loot.push({x:a+2.5,y:y0+1.4,kind:Math.random()<.5?'kit':'bombs',v:Math.random()<.5?3:2})}}}
@@ -164,28 +164,27 @@ function genMap0(){daisLift=null;flOv=null;OUTM=null;solid=new Uint8Array(N);L1C
        if(nests.some(n=>Math.hypot(n.fx-x-w/2,n.fy-y-h/2)<5+Math.max(w,h)/2))continue;if(pool(x,y,w,h,statue))return}};
    for(const[a,b]of merges){if(Math.random()>.55)continue;const ax=(a%G)*C+1,ay=Math.floor(a/G)*C+1,bx=(b%G)*C+1,by=Math.floor(b/G)*C+1;tryPool(Math.min(ax,bx),Math.min(ay,by),Math.max(ax,bx)+C-2,Math.max(ay,by)+C-2)}
    for(let c=0;c<G*G;c++){if(role[c]!=='chamber'||Math.random()>.3)continue;const x0=(c%G)*C+1,y0=Math.floor(c/G)*C+1;tryPool(x0,y0,x0+C-2,y0+C-2)}
-   // ---- covers: every crack starts hidden under a big bed, grand table or rug; more of them stand around as decoys
-   covers=[];coverOf=new Int16Array(N).fill(-1);runners=[];runAt=new Int16Array(N).fill(-1);
-   const CK=[{f:FT.BIGBED,w:2,h:3},{f:FT.TABLE,w:4,h:2},{f:FT.RUG,w:3,h:3}];
+   // ---- covers: every crack starts hidden under a bed or a table; more of them stand around as decoys
+   const CK=[{f:FT.BED,w:2,h:2},{f:FT.TABLE,w:4,h:2}];
    const LOOT=()=>{if(Math.random()<.5)return null;const r=Math.random();return r<.4?'bombs':r<.65?'bombs':r<.9?'kit':'shield'};
    const placeCover=(x,y,K,nest,margin)=>{for(let b=-margin;b<K.h+margin;b++)for(let a=-margin;a<K.w+margin;a++){const xx=x+a,yy=y+b;if(xx<1||yy<1||xx>=W-1||yy>=H-1)return null;const k=xx+yy*W,inside=a>=0&&b>=0&&a<K.w&&b<K.h;if(solid[k]||pit[k]||lvl[k]||stair[k]||water[k]||coverOf[k]>=0)return null;if(!inside&&!nest&&clr[k])return null;if(inside&&!nest&&clr[k])return null}
-     const id=covers.length,rug=K.f===FT.RUG,c={id,x,y,w:K.w,h:K.h,f:K.f,nest:nest||null,tiles:[],left:0,loot:nest?null:LOOT(),lair:!nest&&Math.random()<.45,emitT:-99,gone:false,native:K.f===FT.TABLE};
-     for(let b=0;b<K.h;b++)for(let a=0;a<K.w;a++){const k=x+a+(y+b)*W;solid[k]=rug?0:2;furn[k]=K.f;coverOf[k]=id;c.tiles.push(k)}c.left=c.tiles.length;covers.push(c);return c};
-   for(const n of nests){let c=null;for(let tr=0;tr<40&&!c;tr++){const K=CK[Math.floor(Math.random()*3)];c=placeCover(n.tx-Math.floor(Math.random()*K.w),n.ty-Math.floor(Math.random()*K.h),K,n,0)}if(c){n.covered=true;n.cover=c.id}}
+     const id=covers.length,c={id,x,y,w:K.w,h:K.h,f:K.f,nest:nest||null,tiles:[],left:0,loot:nest?null:LOOT(),lair:!nest&&Math.random()<.45,emitT:-99,gone:false,native:K.f===FT.TABLE};
+     for(let b=0;b<K.h;b++)for(let a=0;a<K.w;a++){const k=x+a+(y+b)*W;solid[k]=2;furn[k]=K.f;coverOf[k]=id;c.tiles.push(k)}c.left=c.tiles.length;covers.push(c);return c};
+   for(const n of nests){let c=null;for(let tr=0;tr<40&&!c;tr++){const K=CK[Math.floor(Math.random()*2)];c=placeCover(n.tx-Math.floor(Math.random()*K.w),n.ty-Math.floor(Math.random()*K.h),K,n,0)}if(c){n.covered=true;n.cover=c.id}}
    // decoys: every chamber ends up with 2-3 big objects, so the one over the crack doesn't stand out
    for(let c=0;c<G*G;c++){if((role[c]!=='chamber'&&role[c]!=='arena')||c===SC)continue;const x0=(c%G)*C+1,y0=Math.floor(c/G)*C+1;const real=covers.filter(q=>q.nest&&cellOf[q.x+q.y*W]===c).length,want=Math.max(1,Math.floor(rnd(2,4))-real);
-     for(let q=0,tr=0;q<want&&tr<80;tr++){const K=CK[Math.floor(Math.random()*3)],x=x0+2+Math.floor(Math.random()*(C-4-K.w)),y=y0+3+Math.floor(Math.random()*(C-5-K.h));if(covers.some(o=>Math.abs(o.x+o.w/2-x-K.w/2)<K.w/2+o.w/2+2&&Math.abs(o.y+o.h/2-y-K.h/2)<K.h/2+o.h/2+2))continue;if(placeCover(x,y,K,null,1))q++}}
+     for(let q=0,tr=0;q<want&&tr<80;tr++){const K=CK[Math.floor(Math.random()*2)],x=x0+2+Math.floor(Math.random()*(C-4-K.w)),y=y0+3+Math.floor(Math.random()*(C-5-K.h));if(covers.some(o=>Math.abs(o.x+o.w/2-x-K.w/2)<K.w/2+o.w/2+2&&Math.abs(o.y+o.h/2-y-K.h/2)<K.h/2+o.h/2+2))continue;if(placeCover(x,y,K,null,1))q++}}
    // ---- room kits
    const kits=['dining','barracks','store','chapel','armory','library'];
    for(let c=0;c<G*G;c++){const x0=(c%G)*C+1,y0=Math.floor(c/G)*C+1,mx=x0+10,my=y0+10;
      if(c===SC){run(x0+12,y0+5,3,FT.RACK,2);block(x0+16,y0+15,1,2,FT.BARREL,3);put(x0+17,y0+16,FT.CRATE,2);continue}
      if(role[c]!=='chamber')continue;const kit=kits[Math.floor(Math.random()*kits.length)];
      if(kit==='dining'){for(const ty of Math.random()<.5?[my-1]:[y0+6,y0+13]){const L=2*Math.floor(rnd(3,5)),tx=mx-(L>>1);if(!block(tx,ty,L,2,FT.TABLE,2))continue;for(let q=0;q<L;q++){if(Math.random()<.8)put(tx+q,ty-1,FT.CHAIR,2,2);if(Math.random()<.8)put(tx+q,ty+2,FT.CHAIR,2,0)}}}
-     else if(kit==='barracks'){for(const by of[y0+5,y0+15])for(let bx=x0+2;bx<=x0+18;bx+=3){if(block(bx,by,1,2,FT.BED,2)&&Math.random()<.5)put(bx,by===y0+5?by+2:by-1,FT.CRATE,2)}}
+     else if(kit==='barracks'){for(const by of[y0+5,y0+15])for(let bx=x0+2;bx<=x0+18;bx+=3){if(coverPut(bx,by,2,2,FT.BED,free)&&Math.random()<.5)put(bx,by===y0+5?by+2:by-1,FT.CRATE,2)}}
      else if(kit==='store'){for(let q=0,tr=0;q<6&&tr<60;tr++){const w=Math.floor(rnd(1,4)),h=Math.floor(rnd(1,3)),x=x0+2+Math.floor(Math.random()*(C-5-w)),y=y0+5+Math.floor(Math.random()*(C-8-h));let ok=true;for(let b=-1;b<=h;b++)for(let a=-1;a<=w;a++)if(!free(x+a,y+b))ok=false;if(!ok)continue;for(let b=0;b<h;b++)for(let a=0;a<w;a++)Math.random()<.55?put(x+a,y+b,FT.BARREL,3):put(x+a,y+b,FT.CRATE,2);q++}}
-     else if(kit==='chapel'){if(run(mx-1,y0+5,3,FT.ALTAR,2))altars.push({x:mx+.5,y:y0+5.2});for(let py=y0+8;py<=y0+17;py+=3){run(mx-7,py,5,FT.PEW,2);run(mx+3,py,5,FT.PEW,2)}}
+     else if(kit==='chapel'){coverPut(mx-3,y0+4,7,2,FT.HALTAR,free);for(let py=y0+8;py<=y0+17;py+=3){run(mx-7,py,5,FT.PEW,2);run(mx+3,py,5,FT.PEW,2)}}
      else if(kit==='armory'){run(x0+5,y0+5,4,FT.RACK,2);run(x0+12,y0+5,4,FT.RACK,2);block(mx-1,my+1,4,2,FT.TABLE,2);put(mx,my,FT.CHAIR,2,2);block(x0+2,y0+15,2,2,FT.CRATE,2);block(x0+17,y0+15,2,2,FT.BARREL,3)}
-     else if(kit==='library'){for(const sy of[y0+6,y0+10,y0+14]){run(x0+3,sy,5,FT.SHELF,2);run(x0+13,sy,5,FT.SHELF,2)}if(block(mx-1,y0+17,4,1,FT.TABLE,2)){put(mx-1,y0+16,FT.CHAIR,2,2);put(mx+2,y0+18,FT.CHAIR,2,0)}}}
+     else if(kit==='library'){for(const sy of[y0+6,y0+10,y0+14]){run(x0+3,sy,5,FT.BSTACK,2);run(x0+13,sy,5,FT.BSTACK,2)}if(block(mx-1,y0+17,4,1,FT.TABLE,2)){put(mx-1,y0+16,FT.CHAIR,2,2);put(mx+2,y0+18,FT.CHAIR,2,0)}}}
    // everything must stay reachable: if a chamber got boxed in, strip its furniture
    {const seen=new Uint8Array(N),st=[Math.floor(SCX)+Math.floor(SCY)*W];seen[st[0]]=1;while(st.length){const k=st.pop();for(const d of[1,-1,W,-W]){const j=k+d;if(j<0||j>=N||seen[j])continue;const v=solid[j];if(v&&v!==8)continue;seen[j]=1;st.push(j)}}
     for(let c=0;c<G*G;c++){if(role[c]!=='chamber'&&c!==SC)continue;const x0=(c%G)*C+1,y0=Math.floor(c/G)*C+1;let tot=0,got=0;for(let y=y0;y<y0+C-1;y++)for(let x=x0;x<x0+C-1;x++){const k=x+y*W;if(solid[k]||pit[k]||water[k])continue;tot++;if(seen[k])got++}
