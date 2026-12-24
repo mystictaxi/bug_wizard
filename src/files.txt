@@ -242,6 +242,7 @@ creatures/centipede-sprite.js
 render/lights.js
 modes/speed-test.js
 render/eye-glow.js
+render/bloom.js
 render/crt-shader.js
 core/main-loop.js
 modes/swarm-test.js

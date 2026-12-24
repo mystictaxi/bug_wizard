@@ -380,7 +380,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/lights.js` | 64 | drawLights, dodgeOp, TORCH_POOL, drawLights0, dkLift, lastPoly |
 | `modes/speed-test.js` | 28 | BENCH_N, benchStart, BPROF_FN, benchProf, benchProfTable, benchProfLine, benchTick, benchEnd, benchCopy |
 | `render/eye-glow.js` | 23 | EYE_RED, eyeGlowInit, eyeGlowRun |
-| `render/crt-shader.js` | 100 | HUD_SIG, hudSig, texPut, RETRO, retroInit, sh, mat3, b, tx, t2, vec3, crtRowsInit, crtRows, retroOv, GQ, gqStart, gqStop, gqPoll, retroFx, g |
+| `render/bloom.js` | 18 | bloomInit, bloomRun |
+| `render/crt-shader.js` | 105 | HUD_SIG, hudSig, texPut, RETRO, retroInit, sh, mat3, b, tx, t2, vec3, crtRowsInit, crtRows, bloomToggle, sigToggle, retroOv, GQ, gqStart, gqStop, gqPoll, retroFx, g |
 | `core/main-loop.js` | 8 | frame, start, invoice |
 | `modes/swarm-test.js` | 15 | SWARMM, swarmDrop, gameOver, cryptWon, win, clock |
 | `modes/upgrade-room.js` | 14 | UPG_BUGS, upgRect, upgSpots, upgOrb, upgStart, upgTick |
