@@ -12,7 +12,7 @@
 // between him and the camera opens the see-through circle round him (tilt-gl.js) rather than being cut down like a castle wall.
 const BLD={floor:3/* levels (tiles of wall) a storey */,gap:2.3/* tiles at least between two openings' middles */,edge:1.15/* tiles from a corner to the nearest opening's middle */,chim:1.5/* tiles a chimney stands over the roof */,wh:3,lip:2/* px of eave shadow under the roof's edge */,
   WALL:{stone:['#0b0e26','#1b2050','#262d68','#141838'],plank:['#1c120a','#3a2614','#5a3c20','#7a5430']/* the bridges' boards: whole palette steps */,plaster:['#0e0d12','#3a5e83','#183165','#1c1018']}/* plaster on the palette's own steps (lighter, no checker), dark timbers */,
-  ROOF:{slate:['#0a0c18','#14182c','#202844','#2e3a5c'],thatch:['#100c06','#2a2414','#3e3420','#56482a'],tile:['#120808','#2a1414','#43201c','#5a2c24']},
+  ROOF:{slate:['#0a0c18','#28366e','#3c5290','#5a78b4'],thatch:['#100c06','#46361c','#6a5230','#86693c'],tile:['#120808','#5a2620','#86402f','#a8543c']}/* bright enough that the torch brings the slates out: darker, the palette took the whole roof to black */,
   IVY:['#0a140c','#16301a','#2a4a24','#3e6230']};
 const bldRng=s=>{let a=s>>>0||1;return()=>{a=Math.imul(a^a>>>15,2246822507)^Math.imul(a^a>>>13,3266489909);a^=a>>>16;return(a>>>0)/4294967296}};
 // ---- the built-in surfaces, 64 px square, repeating (exported like any piece's picture, and his own PNG can stand in for them)
@@ -108,6 +108,7 @@ function bldParts(G,B,A,mark){B.pc=[];const wh=B.wh,eAt=k=>G.pL&&G.pL.h?pmHL(G.p
     for(const[cx,cy,h]of cells){const q=cx+cy*W;if(s==='r'?!B.M.has(q):!free(q))continue;solid[q]=11;G.bldH[q]=h;G.grass[q]=0;if(G.weed)G.weed[q]=0;mark(cx,cy,1,1,1);B.pc.push({k,x:cx,y:cy,h,s,in:s==='r'})}}
   /* the picture's bounds: the footprint, its wall's height and every part */B.cx0=B.x0;B.cx1=B.x1;B.cy0=B.y0-wh;B.cy1=B.y1+1;for(const c of B.pc){B.cx0=Math.min(B.cx0,c.x);B.cx1=Math.max(B.cx1,c.x);B.cy0=Math.min(B.cy0,Math.floor(c.y-c.h));B.cy1=Math.max(B.cy1,c.y+1)}}
 // ---- the picture: the whole building once, in art px: its top-left is world (x0, y0 - wh)
+const bldFallen=(B,x,y)=>gVN(x*.9,y*.9,B.sd%997)>.55;/* a collapsed roof's holes */
 function bldArt(B){if(B.art)return B.art;const wh=B.wh,OX=x=>(x-B.cx0)*16,OY=y=>Math.round((y-B.cy0)*16),Wc=(B.cx1-B.cx0+1)*16,Hc=OY(B.cy1),c=document.createElement('canvas');c.width=Wc;c.height=Hc;const g=c.getContext('2d'),rn=bldRng(B.sd),wt=bldSrcW(B),rt=bldSrcR(B),on=(x,y)=>B.M.has(x+y*W),
     px=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)},tile=(src,x,y,w,h,ox,oy)=>{const tw=src.width||src.naturalWidth,th=src.height||src.naturalHeight;g.save();g.beginPath();g.rect(x,y,w,h);g.clip();for(let yy=y-((oy%th)+th)%th;yy<y+h;yy+=th)for(let xx=x-((ox%tw)+tw)%tw;xx<x+w;xx+=tw)g.drawImage(src,xx,yy);g.restore()},
     shade=(x,y,w,h,a)=>{if(a>0){g.fillStyle=`rgba(2,3,10,${a})`;g.fillRect(x,y,w,h)}},WP=BLD.WALL[B.wall]||BLD.WALL.stone,K0='#03040a',w8=Math.max(0,Math.min(1,B.weather||0));
@@ -117,13 +118,13 @@ function bldArt(B){if(B.art)return B.art;const wh=B.wh,OX=x=>(x-B.cx0)*16,OY=y=>
     if(rf==='none'){px(ox,oy,16,16,K0);continue}
     tile(rt,ox,oy,16,16,x*16,y*16);
     for(let q=0;q<16;q++)for(let p=0;p<16;p+=1){const wx=x+(p+.5)/16,wy=y+(q+.5)/16;let a=0;
-      if(rf==='pitched'||rf==='collapsed'){const d=ridgeEW?wy-rc:wx-rc;a=ridgeEW?(d<0?.45:0):(d<0?.3:.08);if(Math.abs(d)<1/16)a=-1}
-      else if(rf==='cone'){const dx=wx-cx,dy=wy-cy,r=Math.hypot(dx,dy);a=.35-.35*Math.max(0,dy/(r||1))+(r%.5<.07?.25:0);if(r<.12)a=-1}
+      if(rf==='pitched'||rf==='collapsed'){const d=ridgeEW?wy-rc:wx-rc;a=ridgeEW?(d<0?.2:0):(d<0?.2:.08)/* the far slope only a step darker: from the north it is all you see of a building, and it read as a black hole (Gage) */;if(Math.abs(d)<1/16)a=-1}
+      else if(rf==='cone'){const dx=wx-cx,dy=wy-cy,r=Math.hypot(dx,dy);a=.2-.2*Math.max(0,dy/(r||1))+(r%.5<.07?.25:0);if(r<.12)a=-1}
       else if(rf==='flat')a=.3;
       if(a<0){px(ox+p,oy+q,1,1,(BLD.ROOF[B.rm]||BLD.ROOF.slate)[3])}else if(a>0&&(a*16>PMG_B[(p&3)+(q&3)*4]))px(ox+p,oy+q,1,1,(BLD.ROOF[B.rm]||BLD.ROOF.slate)[0])}
     // eaves: a dark edge where the roof ends; a flat roof's parapet, an open top's wall heads
     for(const[d,ex,ey,ew2,eh2]of[[-W,0,0,16,1],[W,0,15,16,1],[-1,0,0,1,16],[1,15,0,1,16]])if(!B.M.has(k+d)){if(rf==='flat'||rf==='none'){px(ox+ex*(ew2>1?0:1),oy+ey*(eh2>1?0:1),ew2>1?16:3,eh2>1?16:3,WP[2]);px(ox+ex,oy+ey,ew2,eh2,WP[0])}else px(ox+ex,oy+ey,ew2,eh2,K0)}
-    if(rf==='collapsed'&&gVN(x*.9,y*.9,B.sd%997)>.55){/* fallen in: the dark inside, a beam or two across it */px(ox+2,oy+2,12,12,K0);px(ox+1,oy+4,2,8,K0);const Wd=BLD.WALL.plank;for(let i=0;i<14;i++)px(ox+1+i,oy+3+Math.floor(i*.6),2,2,Wd[2])}
+    if(rf==='collapsed'&&bldFallen(B,x,y)){/* fallen in: the dark inside, a beam or two across it */px(ox+2,oy+2,12,12,K0);px(ox+1,oy+4,2,8,K0);const Wd=BLD.WALL.plank;for(let i=0;i<14;i++)px(ox+1+i,oy+3+Math.floor(i*.6),2,2,Wd[2])}
     if(w8>0&&(rf!=='none')){for(let i=0;i<Math.round(w8*10);i++){const p=Math.floor(rn()*16),q=Math.floor(rn()*16),edge=!B.M.has(k+W)||!B.M.has(k-1)||!B.M.has(k+1);if(edge||rn()<.3)px(ox+p,oy+q,1+Math.floor(rn()*2),1,BLD.IVY[1+Math.floor(rn()*2)])}}/* moss */}
   // the south faces: the wall's surface, dark under the eaves, grime rising from the foot
   for(const s of B.seg){const ox=OX(s.x),top=OY(s.ys+1-wh),hh=wh*16;tile(wt,ox,top,16,hh,s.x*16,0);px(ox,top,16,BLD.lip,K0);shade(ox,top+BLD.lip,16,2,.5);
@@ -145,11 +146,30 @@ function bldArt(B){if(B.art)return B.art;const wh=B.wh,OX=x=>(x-B.cx0)*16,OY=y=>
     if(rn()<w8*.6){let x=ox+3+Math.floor(rn()*10),y=top+BLD.lip+2+Math.floor(rn()*hh/3);for(let i=0;i<10+rn()*12;i++){px(x,y,1,1,K0);y++;x+=rn()<.3?(rn()<.5?-1:1):0}}/* a crack */
     if(rn()<w8){for(let i=0;i<3;i++){const p=Math.floor(rn()*13);px(ox+p,top+hh-3,3,3,WP[0]);px(ox+p+1,top+hh-3,2,1,WP[2])}}/* rubble at its foot */}
   const ok=(!B.wimg||pmImg(B.wimg))&&(!B.rimg||pmImg(B.rimg))&&B.decs.every(D=>!D.k.startsWith('c:')||bldDecArt(D.k,B));if(ok)B.art=c/* his pictures still loading: made again next time */;return c}
+/* THE MOON RIM (Gage: from the north a building was "just a black void"): the plateau's rim (painted-heights.js: its colours, its broken stones, never
+   gone in the dark) along the roof's north and side edges, a sparser line along the ridge, round a chimney, and down the south face's corners, thinning
+   to the foot. Laid once a building: [art x, art y, colour step, light tile x, y] per pixel, kept on the piece it is drawn with (a column s, a part q) */
+function bldRimLay(B){if(B.rimd)return;B.rimd=1;const wh=B.wh,OX=x=>(x-B.cx0)*16,OY=y=>Math.round((y-B.cy0)*16),rf=B.roof||'pitched',cov=[];for(const s of B.seg)s.rim=[];for(const q of B.pc)q.rim=[];
+  const chim=q=>[OX(q.x)+1,OY(q.y-q.h)+2,OY(q.in?q.y+1-wh:q.y+1)];/* its left edge (14 wide), its top, its foot */
+  for(const s of B.seg)cov.push([OX(s.x),OY(s.ys+1-wh),16,wh*16]);for(const q of B.pc)if(q.in&&q.k==='chimney'){const[x,y,b]=chim(q);cov.push([x,y,14,b-y])}
+  const hid=(x,y)=>cov.some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h);
+  /* a tile's edge in stones 3 to 6 px long, a joint between; put(t, depth, step) */const run=(a,b,gap,put)=>{let t=0,n=0;while(t<16){const h=pmHash(a*7+n,b*13+n*3),L=3+Math.floor(h*4),D=h*97%1<.3?2:1,C=h*31%1<.35?1:2;for(let p=t;p<Math.min(16,t+L);p++)for(let d=0;d<D;d++)put(p,d,d===0&&D>1?3:C);t+=L+gap;n++}};
+  const segAt=(x,y)=>B.seg.find(s=>s.x===x&&y>=s.ya&&y<=s.ys);
+  for(const k of B.M){const x=k%W,y=(k/W)|0,s=segAt(x,y),ox=OX(x),oy=OY(y-wh),add=(px,py,c)=>{if(!hid(px,py))s.rim.push(px,py,c,x,y)};
+    if(!B.M.has(k-W))run(x,y,1,(p,d,c)=>add(ox+p,oy+d,c));if(!B.M.has(k-1))run(x+911,y,1,(p,d,c)=>add(ox+d,oy+p,c));if(!B.M.has(k+1))run(x+577,y,1,(p,d,c)=>add(ox+15-d,oy+p,c));
+    if((rf==='pitched'||rf==='collapsed'&&!bldFallen(B,x,y))){const ew=B.x1-B.x0>=B.y1-B.y0,r=(ew?B.y0+B.y1+1:B.x0+B.x1+1)*8-1/* the line's world art px */;if(r>>4===(ew?y:x))run(x+233,y,3,(p,d,c)=>{if(!d)ew?add(ox+p,oy+(r&15),Math.min(2,c)):add(ox+(r&15),oy+p,Math.min(2,c))})}}
+  for(const q of B.pc)if(q.k==='chimney'){const[cx,cy,cb]=chim(q),s=q.in?segAt(q.x,q.y):q;if(!s)continue;const add=(x,y,c)=>s.rim.push(x,y,c,q.x,q.y);for(let p=0;p<14;p++)add(cx+p,cy,p%5===4?1:2);
+    for(let y=cy+1;y<cb;y++){const st=y>=OY(q.y+1-q.h)+1?1:0/* the stack under its cap is a pixel in */;if(pmHash(y>>2,q.x)<.8){add(cx+st,y,2);add(cx+13-st,y,1)}}}
+  for(const s of B.seg){const top=OY(s.ys+1-wh),hh=wh*16;for(const[d,c]of[[-1,0],[1,15]]){if(B.M.has(s.x+d+s.ys*W)&&B.south[s.x+d]===s.ys)continue;for(let y=BLD.lip;y<hh;y++)if(pmHash((s.x*16+c)*3+(y>>2),s.ys)>.1+.6*y/hh)s.rim.push(OX(s.x)+c,top+y,2,s.x,s.ys+1)}}}
+/* rim pixels [x, y, step, light tile x, y] at (dx,dy), u px an art px: the light read once a tile */
+function rimPut(L,dx,dy,u){let i=null,j=null,cp=1;for(let n=0;n<L.length;n+=5){if(L[n+3]!==i||L[n+4]!==j){i=L[n+3];j=L[n+4];cp=rimCap(i,j)}ctx.fillStyle=rimCol(L[n+2],cp);ctx.fillRect(Math.round(dx)+L[n]*u,Math.round(dy)+L[n+1]*u,u,u)}}
 // a tile column of it, in that column's own row (top-down and the tilted view's ground picture)
 function pmBldDrawRow(j,i0,i1){const G=gard;if(!G||!G.bldA||!G.bldA.length)return;const u=Math.max(1,Math.round(TS/16));
-  for(const B of G.bldA){if(B.cx1<i0-2||B.cx0>i1+2)continue;let c=null;const dx=X(B.cx0),dy=Y(B.cy0),blit=(x,top,ys,h)=>{c=c||bldArt(B);const bb=[(x-B.cx0)*16,Math.round((top-B.cy0)*16),16,Math.round((ys+1-top)*16)];gTarget(x,x+1,top,ys+1,1);gBlit(c,c.width,c.height,dx,dy,x+.5,ys+1,0,h,false,false,bb)};
-    for(const s of B.seg){if(s.ys!==j||s.x<i0-1||s.x>i1+1)continue;let top=s.ya-B.wh,h=B.wh;for(const q of B.pc)if(q.in&&q.x===s.x){top=Math.min(top,q.y-q.h);h=Math.max(h,q.h)}blit(s.x,top,s.ys,h);bldGlint(B,s)}
-    for(const q of B.pc)if(!q.in&&q.y===j&&q.x>=i0-1&&q.x<=i1+1)blit(q.x,q.y-q.h,q.y,q.h)}}
+  for(const B of G.bldA){if(B.cx1<i0-2||B.cx0>i1+2)continue;let c=null;const dx=X(B.cx0),dy=Y(B.cy0),blit=(x,top,ys,h,ya)=>{c=c||bldArt(B);gTarget(x,x+1,top,ys+1,1);const band=(a,b,wy,z0,z1)=>gBlit(c,c.width,c.height,dx,dy,x+.5,wy,z0,z1,false,false,[(x-B.cx0)*16,Math.round((a-B.cy0)*16),16,Math.round((b-B.cy0)*16)-Math.round((a-B.cy0)*16)]);
+      if(ya==null)return band(top,ys+1,ys+1,0,h);/* the roof takes the light row by row where it lies (lit at the south wall's foot, it stayed black to a torch on its north side); the face by its foot */
+      for(let y=ya;y<=ys;y++)band(y===ya?top:y-B.wh,y+1-B.wh,y+.5,B.wh,B.wh);band(ys+1-B.wh,ys+1,ys+1,0,h)};bldRimLay(B);
+    for(const s of B.seg){if(s.ys!==j||s.x<i0-1||s.x>i1+1)continue;let top=s.ya-B.wh,h=B.wh;for(const q of B.pc)if(q.in&&q.x===s.x){top=Math.min(top,q.y-q.h);h=Math.max(h,q.h)}blit(s.x,top,s.ys,h,s.ya);bldGlint(B,s);rimPut(s.rim,dx,dy,u)}
+    for(const q of B.pc)if(!q.in&&q.y===j&&q.x>=i0-1&&q.x<=i1+1){blit(q.x,q.y-q.h,q.y,q.h);rimPut(q.rim,dx,dy,u)}}}
 // the windows catch his torch the way the abbey's do (winGlint, src/props/wall-decor.js): each pane where the flame would mirror toward you
 function bldGlint(B,s){if(UNLIT)return;const u=Math.max(1,Math.round(TS/16));for(const D of B.decs){if(D.x!==s.x||(D.k!=='window'&&D.k!=='broken'&&D.k!=='shutters'))continue;const S=BLD_DEC[D.k],ox=D.k==='shutters'?5:0,lift=(D.f||0)*BLD.floor*16+S.lift,x0=D.x+.5+(D.o||0)/16-S.w/32;
   winGlint(BLD_PANES.filter((p,n)=>D.k!=='broken'||n!==0&&n!==3).map(([px,py,pw,ph])=>[px+ox,lift+(S.h-(py+ph)),pw,ph]),x0,s.ys+1,X(x0),Y(s.ys+1),u)}}
