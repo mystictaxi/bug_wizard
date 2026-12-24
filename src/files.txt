@@ -171,6 +171,7 @@ outdoors/abbey-flood.js
 outdoors/garden-art.js
 outdoors/grass.js
 render/nes-flat-art.js
+outdoors/grass-part.js
 outdoors/garden-draw.js
 render/wind-sway.js
 debug/sway-test.js

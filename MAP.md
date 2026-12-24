@@ -309,7 +309,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `outdoors/garden-art.js` | 315 | GTREE_BARK, GLEAF_F, gHgt, gVN, GMOSS, gMoss, gFoliage, GBARK, GTREE_C, gTreeArt0, gStatueArt, ROCK_KEEP, ROCK_OFF_FOREST, ROCK_TWIN, gRockArt, gBushArt, GWS, gWeedSpr, GPS, GFLW, gPlantSpr, GPI, gDrawBeds |
 | `outdoors/grass.js` | 110 | GRS, nesBig, NGR, NGR_DEAD, nesLv, nesBake, nesFlowerKeep, gOutline, nesLit, gGrassSpr, gCanopy, gTone, gTarget, gArtSpan, gBB, gMoonRim, gMoonDraw, bbJoin, gBlit, gBlitOut, gProp, GHM, GHM32, gLeafPx, gDrawBeards, gBeardBB, gDrawTree, gTreeFlame |
 | `render/nes-flat-art.js` | 106 | NESPAL, NRAMP, nesMaskCol, nesSprite, CRR, nesTall, nesCMClear, nesCrit, nesCritPass, NES_GMO, waterMaskOf, waterKeep, dyeOf, dyeKeep, nesEyeKeep, nesCritPx, nesMoths, nesFlat, gDrawStatue, gDrawRock, fbarDraw, BAR_RED |
-| `outdoors/garden-draw.js` | 132 | IVC, gIvyArt, gDrawIvy, gDrawBush, gB5, gBend, gPart, gDrawGrass, gDrawLeaves, NLEAF, gDrawLeavesN, gDustDot, gAirDot, gLeafDot, BAY4, gDrawSkel, drawGardenRow, gDrawMist, NES_EARTH, nesPebble, nesTex, drawGardenFloor, SPECK_R, gardenOcc, gardenDrips |
+| `outdoors/grass-part.js` | 27 | GP, gpPoint, gpSpine, gpBody, gpBuild, gpFirst, gPart, gpPush |
+| `outdoors/garden-draw.js` | 125 | IVC, gIvyArt, gDrawIvy, gDrawBush, gB5, gBend, gDrawGrass, gDrawLeaves, NLEAF, gDrawLeavesN, gDustDot, gAirDot, gLeafDot, BAY4, gDrawSkel, drawGardenRow, gDrawMist, NES_EARTH, nesPebble, nesTex, drawGardenFloor, SPECK_R, gardenOcc, gardenDrips |
 | `render/wind-sway.js` | 44 | WIND_SWAY, swayOff, swaySpr, swayBend, swayTip, swaySet, swayRow, leafFlutter, leafSet, leafBeat |
 | `debug/sway-test.js` | 26 | SWAYTEST, SWT_PL, swtWind, swtTip, swayTestDraw, swayTestPin |
 | `outdoors/forest-canopy.js` | 21 | FCAN_PAD, fCanopyBake, fCanopy, fCanopyDraw |
