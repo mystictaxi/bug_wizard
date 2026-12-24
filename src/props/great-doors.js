@@ -41,14 +41,14 @@ function drawGreatDoors(d,x0,x1,yb,oy,OH,ah,e,dk){const u=e,hw=(x1-x0)/2,cxs=(x0
   /* the one light model (design bible: Look & sound): each tile column and each half tile of height takes the darkness veil and the flame warmth
      from its own foot and height, like the wall round it, so a torch on the terrace lights the foot of the doors and fades up them */
   for(let i=d.x;i<d.x+d.w;i++)for(let hh=0;hh*TS<OH;hh+=.5){const wy=d.y+1-hh-.25,B=shadeAt(i+.5,wy),wm2=warmAt(i+.5,wy),px=X(i),py=yb-(hh+.5)*TS,ph=Math.min(TS*.5,py+TS*.5-oy);if(ph<=0)continue;const y0=Math.max(oy,py);
-    R(px,y0,TS+1,ph,`rgba(0,1,6,${((1-B)*.85).toFixed(3)})`);if(wm2>.02){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,175,100,${Math.min(.22,wm2*.14).toFixed(3)})`;ctx.fillRect(px,y0,TS+1,ph);ctx.restore()}}
+    R(px,y0,TS+1,ph,`rgba(0,1,6,${((1-B)*.85).toFixed(3)})`);if(wm2>.02){ctx.save();ctx.globalCompositeOperation=flameOp();ctx.fillStyle=flameInk(Math.min(.22,wm2*.14));ctx.fillRect(px,y0,TS+1,ph);ctx.restore()}}
 }
 function drawDoorSt(d,x0,x1,yb,fy,lh,ah,e){// what fills a doorway that isn't open, drawn inside the arch
   const st=d.st,cxs=(x0+x1)/2,hw=(x1-x0)/2,oy=fy+lh,OH=yb-oy,B=shadeAt(d.x+d.w/2,d.y+1.3),dk=(1-B)*.82,hs=d.x*131+d.y*17,rn=q=>(((hs+q*7919)*2654435761)>>>0)%1000/1000;
   const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
   ctx.save();ctx.beginPath();ctx.moveTo(x0,yb);ctx.lineTo(x0,oy+ah);for(let q=0;q<=24;q++){const f=-1+q/12;ctx.lineTo(cxs+f*hw,oy+ah*(1-Math.sqrt(Math.max(0,1-f*f))))}ctx.lineTo(x1,yb);ctx.closePath();ctx.clip();
   {const A=(DOOR_ART||pieceArt(),DOOR_ART)[st];if(A)A(d,x0,x1,yb,fy,lh,ah,e,st,cxs,hw,oy,OH,B,dk,hs,rn,R)}/* a doorway's fill is its piece's art (src/props/doors/<id>.js) */
-  {const wm=warmAt(d.x+d.w/2,d.y+1.2);if(wm>.02&&st!=='arch'){ctx.globalCompositeOperation='lighter';R(x0,oy,x1-x0,OH,`rgba(255,160,90,${Math.min(.14,wm*.09).toFixed(3)})`)}}
+  {const wm=warmAt(d.x+d.w/2,d.y+1.2);if(wm>.02&&st!=='arch'){ctx.globalCompositeOperation=flameOp();R(x0,oy,x1-x0,OH,flameInk(Math.min(.14,wm*.09)));ctx.globalCompositeOperation='source-over'}}
   if(NESA&&st!=='arch'){/* nes: the doors' dark oak and iron sit under the palette's black; added to itself once, it reads in the torch's reach */const T=ctx.getTransform(),X0=Math.max(0,Math.floor(T.a*x0+T.e)),Y0=Math.max(0,Math.floor(T.d*oy+T.f)),X1=Math.min(ctx.canvas.width,Math.ceil(T.a*x1+T.e)),Y1=Math.min(ctx.canvas.height,Math.ceil(T.d*yb+T.f));if(X1>X0&&Y1>Y0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';ctx.drawImage(ctx.canvas,X0,Y0,X1-X0,Y1-Y0,X0,Y0,X1-X0,Y1-Y0);ctx.restore()}}
   ctx.restore()}
 

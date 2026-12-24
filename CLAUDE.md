@@ -10,6 +10,8 @@ Read this only. Details, history and the long checklists are in `docs/rules-deta
 - Bug and creature legs are 1 px wide. Bug eyes solid pixels, no glow.
 - Enemy frames: walk = idle, step, idle, other step; attacks 2 frames; no ground shadow (salamander is the template); attached limbs snap between set poses on the same beat, never swing smoothly. One creature template, creature stats in `data/creatures.json`, `threats()` entry in the bot.
 - Maps are built on latest main behind their own title-screen button, via hooks and `levels/` JSON; no map-specific branches in shared files; reuse shared terrain templates.
+- One light on every map (`flameInk`, `TORCH_POOL`): light brightens a surface in proportion and never lays colour on it. The arena is the reference: floor by him teal, then purple, then the dark. Black (mortar, outlines, joints, holes) stays black beside any fire. No per-map strengths, tints or exemptions; never `'lighter'` on a surface, only on the flames themselves.
+- Even widths, so everything can be centred: every wall piece, fireplace and piece of decor or furniture is an even number of tiles across (a single one-tile thing, such as a wall torch, chair or barrel, goes in a mirrored pair), and so is every room. The editor makes new rooms even and Check names odd ones.
 - World art sits on the tile grid (16 px tiles, 8-way runs, rounded organic edges).
 - NES palette, nothing white, nothing glows except real flames, ember moths, the magic candle, glow fungi and the cyclops's eye beam.
 - No screenshots, GIFs, previews or bot runs unless Gage asks.

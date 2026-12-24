@@ -171,7 +171,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/crypt-bell.js` | 167 | BELL, cryptHorde, cryptBellAt, cryptBellNear, cryptRing, cryptFieldStep, cryptHordeStep, cryptBellQueue, cryptBellDraw, cryptSecretSet, cryptSecretTick, cryptLiftAt, chCine, cryptChurchTick, cryptChurchWake, cryptInChurch, cryptAltarField, cryptWade, cryptLeash, cryptHordeGround, cryptHordeRefill, MZR, cryptHeadFound, cryptMazeRise, cryptStir, chCineTick, bwCine, cryptWallCine, bwCineTick, cineEye, BTOLL, CHW, cryptSouthTick, cryptInChurchOrDoor, cryptSouthVeil, cryptSouthA, cryptTollTick, cryptAltarQueue, cryptAltar1 |
 | `levels/crypt-flotsam.js` | 80 | FLOT, FLOT_K, cryptFlotLay, wetAt, cryptFlotSpill, cryptFlotTick, flotPhys, cryptFlotQueue, cryptFlotDead, cryptFlotDraw |
 | `world/supports-planner.js` | 88 | TOP_DEPTH, BROKEN_COLS, placeSupports, dc |
-| `props/wall-decor.js` | 137 | WTORCH, wallPeak, GBODY, gHead, GARG, placeDecor, drawDeco, winGlint |
+| `props/wall-decor.js` | 139 | WTORCH, wallPeak, GBODY, gHead, GARG, placeDecor, decoFlame, drawDeco, winGlint |
 | `props/sconces-decor-art.js` | 34 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
 | `levels/l1-build.js` | 176 | genL1, genL10, l1Spores, l1Tick |
 | `world/stairs-rails.js` | 40 | FLIGHT_RISE, l1Lift, l1Lift0, drawRail, drawRail0, drawL1Flights |
@@ -251,7 +251,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/draw-world.js` | 114 | drawSolids, drawRims, drawDoorways, drawClosets, drawWallFront, furnStands, furnDark, furnRim |
 | `render/draw-creatures.js` | 65 | drawDrops, drawManaBottle, drawCents, drawSpiders, drawFoes, drawNests, crack |
 | `ui/hud-draw.js` | 34 | drawBossBars, drawHud |
-| `render/light-model.js` | 74 | visPoly, isWall, UNLIT, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
+| `render/light-model.js` | 80 | visPoly, isWall, UNLIT, FLAME_G, flameInk, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 82 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
 | `props/pickups.js` | 7 | — |
 | `props/tables.js` | 80 | WD, tblTheme, tblFlies, TSP_PAL, tblSpr, TSP, TSP_CP, TBL_S, TI, TBLIT, TBLCP, feastIt, tblSlot |
@@ -291,7 +291,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `world/world-keep.js` | 24 | WK, WK_SKIP, wkScan, wkDiff, wkKey, wkSave, wkLoad, wkForce, wkPrebuild, wkReset |
 | `world/ladders.js` | 98 | LAD, LADS, ladReset, ladFade, ladFoot, ladHatch, LAD_SAY, ladTarget, ladGo, ladPin, ladDone, ladJet, ladTick, ladLights, ladPal, ladArt, ladDraw, ladFlames, LADP, ladLit, ladHatchArt, ladHatchDraw, ladHole, ladQueue, ladNes |
 | `props/furniture/stair_steps.js` | 15 | STEP, stairArt, stairQueue |
-| `world/interior.js` | 147 | INM, IN_WALLS, INK, IN_CLOTH, inOf, inRects, IN_FLIGHT, inCompile, inRoomAt, inWallOk, inHearths, inStep, inStairs, inThings, inCols, inDecor, inDressed, IN_COLD, candHeat, altarHeat, inWater, inCobwebs, inHs, inWoodF, inFloor, inWallWear, INST, stairTick, stairGo, stairPin, stairArrive, inNewDoc, inDemo, inCheck |
+| `world/interior.js` | 148 | INM, IN_WALLS, INK, IN_CLOTH, inOf, inRects, IN_FLIGHT, inCompile, inRoomAt, inWallOk, inHearths, inStep, inStairs, inThings, inCols, inDecor, inDressed, IN_COLD, candHeat, altarHeat, inWater, inCobwebs, inHs, inWoodF, inFloor, inWallWear, INST, stairTick, stairGo, stairPin, stairArrive, inNewDoc, inDemo, inCheck |
 | `world/interior-furnish.js` | 47 | IN_USE, IN_FIRES, inFurnish |
 | `world/crumble.js` | 77 | CRUM, CRUMS, crumReset, crumAdd, crumBomb, crumBreak, crumH, crumTell, crumGrit, crumFace, crumHeapArt, crumHeapDraw, crumFootDraw, crumBitsDraw, crumQueue |
 | `props/furniture/fountain.js` | 26 | — |
@@ -409,7 +409,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/undead/skull-chain.js` | 495 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullOoze, skullFlat, skullArt, drawSkullHead, skullTongueBack, skullFront, skullFlameOver, skullFlameRow, skullGone, skullFlameHit, skullQueue, SK_FIGHT, SK_HP, SK_START_D, skullPlace, SK_SPOT, skullSpots, SK_BODY, SK_CONE, skullInCone, skullConeLa, skullFling, skullBrood, skCine, skCineTick, skullWakes, skullFree, skullBlocker, skullStep, skullMouthScr, skullMouth, SK_EYES, skullEyes, skullTongueSeg, skullWeakHit, skullTongueHurt, skullBlindTo, skullTellFx, SK_STELL, skullGhouls, hurtSkull, SK_BACK, skullOpenYaw, skullShove, skullDeath, skullLetGo, skullUpdate, skullStudio, SKT_ROT, skullTongueOut, skullTongueTip, skullTongueDraw, skBugs, skBugPlace, skBugUpdate, skBugQueue, skBugDraw, skullSurfaceSpot, SK_HUNT, skRoomP, skullHuntSpot, skullHunt, SK_FLEE, skullFlee, skullSmash, skRubQ, skullRubble, skullRubbleTick, skullSpawnLarva, skullLarvaTick, drawLarva |
 | `creatures/undead/skull-burp.js` | 48 | SK_BURP, skGas, SKG_COL, skGasA, skGasR, skGasIn, skullBurp, skullBurpTell, skGasTick, skGasQueue, top0, skGasPut, skGasDraw |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
-| `render/lights.js` | 58 | drawLights, dodgeOp, drawLights0, dkLift, lastPoly |
+| `render/lights.js` | 62 | drawLights, dodgeOp, TORCH_POOL, drawLights0, dkLift, lastPoly |
 | `modes/speed-test.js` | 28 | BENCH_N, benchStart, BPROF_FN, benchProf, benchProfTable, benchProfLine, benchTick, benchEnd, benchCopy |
 | `render/eye-glow.js` | 23 | EYE_RED, eyeGlowInit, eyeGlowRun |
 | `render/crt-shader.js` | 92 | HUD_SIG, hudSig, texPut, RETRO, retroInit, sh, mat3, b, tx, t2, vec3, crtRowsInit, crtRows, retroOv, retroFx, g, N |
@@ -443,7 +443,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `editor/ed-buildings.js` | 70 | edBlds, edBldNew, edBldAt, ED_DECK, edPartAt, edBldDel, edDecName, edBldList, edDecThumbs |
 | `editor/ed-area.js` | 57 | edIn, edCopy, edPasteAt, edStamps, edStampsLoad |
 | `editor/ed-play.js` | 75 | edPlayD, ED_TM, ED_EVK, ED_ACT, ED_FACE, edPickK, edPlL, edPlAt, edPlMove, edPlUp, edProtoDef, edPlSelQ |
-| `editor/ed-interior.js` | 218 | edInn, ED_IN_T, edTools, ED_IN_COL, edGap, edFloorGo, edFloorAdd, edFloorDel, edInRoomY, edInRows, edFloorTabs, edInMode, edRm, edInFl, edDig, edInD, ED_IN_L, edInQ, edTBox, edInAt, edInDel, edInPick, edInTidy, edNWall, edRoomDel, edRoomNew, edBoxOf, edInStart, edHallSegs, edDoorOk, edDoorAt, edStairAt, edTFit, edTOk, edFurnNew, edCOk, edInMove, edRoomMove, edInCopy, edFurnish, edUnfill, edOpt, edInHead, edOwnF, edTor, edRoomForm, edRoomPanel, edSetRoom, edInStep, edInOn, edFurnForm, edSelP, edInResize, ED_IN_SIZES, edInDraw, edThumbs, edThumbMake, edForces, edInFill |
+| `editor/ed-interior.js` | 220 | edInn, ED_IN_T, edTools, ED_IN_COL, edGap, edFloorGo, edFloorAdd, edFloorDel, edInRoomY, edInRows, edFloorTabs, edInMode, edRm, edInFl, edDig, edInD, ED_IN_L, edInQ, edTBox, edInAt, edInDel, edInPick, edInTidy, edNWall, edRoomDel, edRoomNew, edBoxOf, edEvenBox, edInStart, edHallSegs, edDoorOk, edDoorAt, edStairAt, edTFit, edTOk, edFurnNew, edCOk, edInMove, edRoomMove, edInCopy, edFurnish, edUnfill, edOpt, edInHead, edOwnF, edTor, edRoomForm, edRoomPanel, edSetRoom, edInStep, edInOn, edFurnForm, edSelP, edInResize, ED_IN_SIZES, edInDraw, edThumbs, edThumbMake, edForces, edInFill |
 | `editor/ed-swarm.js` | 28 | ED_SWZ, edSwarms, edSwGround, edSwAt, edSwSnap |
 | `editor/ed-check.js` | 13 | edCheckRun, edLook |
 | `ui/lights-switch.js` | 6 | looksOn, looksBtn |

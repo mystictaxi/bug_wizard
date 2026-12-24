@@ -47,7 +47,7 @@ function drawSWinPools(i0,i1,j0,j1){if(!swins||!swins.length)return;const u=Math
       for(let b=0;b<48;b++)for(let a=0;a<64;a++){const f=1-b/48,ga=a-b*.25;if(ga<3||ga>=PW-3)continue;const da=ga+b*.75,db=ga-b*.75,P=10,ma=((da%P)+P)%P,mb=((db%P)+P)%P;if(ma<1.2||mb<1.2)continue;
         const q=SWC[(Math.floor(da/P)+Math.floor(db/P)+99)%SWC.length];g.fillStyle=`rgba(${q[0]*2|0},${q[1]*2|0},${q[2]*2|0},${(.45*f*f).toFixed(3)})`;g.fillRect(a*u,(47-b)*u,u,u)}
       d.pool=c;d.pu=u}
-    const lf=daisLift?daisLift[Math.floor(d.x+2)+(d.y-1)*W]||0:0;ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(d.pool,Math.round(X(d.x)),Math.round(Y(d.y)-48*u-lf*TS));ctx.restore()}}
+    const lf=daisLift?daisLift[Math.floor(d.x+2)+(d.y-1)*W]||0:0;ctx.save();ctx.globalCompositeOperation=NESA?dodgeOp():'lighter'/* the joints between the slabs stay black */;for(let q=NESA?2:1;q--;)ctx.drawImage(d.pool,Math.round(X(d.x)),Math.round(Y(d.y)-48*u-lf*TS));ctx.restore()}}
 /* the balcony's stone railing: the grand stair's balustrade (one look for both) standing on a low curb along the balcony's edge; a newel at each corner and end */
 function drawBalRail(i,j){const k=i+j*W,e0=wallH[k]||.25,n=balRail[k-W],s2=balRail[k+W],w=balRail[k-1],e=balRail[k+1],c=j+.5,m=i+.5;
   if(w||e)drawRail([[w?i:m,c,e0],[m,c,e0],[e?i+1:m,c,e0]],false,[w,e]);if(n||s2)drawRail([[m,n?j:c,e0],[m,c,e0],[m,s2?j+1:c,e0]],false,[n,s2]);
