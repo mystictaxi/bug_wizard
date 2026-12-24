@@ -1,0 +1,11 @@
+// THE GREEN DRAGON: the classic kind, and huge: its back stands well over his head and its own head three times his height. Dark green, a gold belly in plates,
+// red spines from the skull to the tail's end, wings of orange skin. It comes as a shadow, lands to the north of him with its neck along the ground, roars, spits
+// fire and fights with all of a dragon's moves.
+//   Another dragon is a file like this one: its colours, how long its neck, wings and tail are, its numbers (creatures.json), and its own choice of moves
+//   (dragon-moves.js), in the order of its flight and of its entrance.
+piece('dragon',dragonKind('dragon',{stats:CR.dragon,
+  moves:['bite','breath','claw','sweep','tail'],flight:['run','run','stomp']/* [] for one that never leaves the ground */,opening:['hush','roar','spit']/* once it has landed */,
+  NECK:1,WINGS:1.12,TAIL:14/* joints */,
+  ramp:{b:['#0a0a14','#1c4124','#336b37','#336b37']/* its hide, dark green */,g:['#0a0a14','#0a0a14','#1c4124','#1c4124']/* and where it turns from the light */,y:['#0a0a14','#7c533e','#b89a52','#b89a52'],o:['#0a0a14','#3f263f','#7c533e','#7c533e']/* belly plates, and the seams between */,
+  w:['#0a0a14','#7c533e','#d06a50','#d06a50'],v:['#0a0a14','#3f263f','#7c533e','#7c533e']/* the wings' skin, and its folds */,z:LIMB_CLAW,s:['#0a0a14','#5a1841','#be3030','#be3030']/* spines */,r:['#0a0a14','#3a0a14','#761626','#761626']/* its mouth */}},{label:'Green dragon',
+  bestiary:{after:'sala',name:'Green dragon',blurb:'Three times your height with its head up, and longer than the room is wide.',notes:['Its neck follows you by itself, whatever its body is doing','It strikes with its head: while it is down, hit it in the face for double','It rears back, its jaws alight, before it breathes: the fire swings round the front of it in a half circle','It hardly ever turns: go round the side of it and its wings sweep out and throw you off, get behind it and the tail comes round','Get clear as the wings sweep and they lie spread a moment: hurt them. With both in ribbons it can never fly again','In under its chest it slashes with its front claws','Gone up out of sight, it is a shadow on the ground: when that lines up, get off its line; when it darkens, get out from under it']},}));

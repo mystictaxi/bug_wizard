@@ -15,11 +15,11 @@ const MONK={
   dfly:{hp:()=>DF.HP,dmg:1,ramp:()=>DF_RAMP,pic:(v,mir,q,L)=>[dflyArt(v,mir,DF_BEAT[q],0,L),20,36]},
   ebat:{hp:()=>EB.HP,dmg:1,ramp:()=>EB_RAMP,pic:(v,mir,q,L)=>[ebatArt(v,mir,q%3,0,0,L),40,46]},
   sala:{hp:()=>SL.HP,dmg:1,ramp:()=>SL_RAMP,pic:(v,mir,q,L)=>[salArt(v,mir,'',q,1,L),34,50]},
-  dragon:{hp:()=>DRG.HP,dmg:CR.dragon.DMG,ramp:()=>DRG_RAMP,u:.5,pic:(v,mir,q,L)=>{const[c,x,y]=drgWhole(v,mir,{fr:DRG_WALK[q]},L);return[c,x,y+20]}},
+  dragon:{hp:()=>CR.dragon.HP,dmg:CR.dragon.DMG,ramp:()=>DRAGONS.dragon.ramp,u:.5,pic:(v,mir,q,L)=>{const[c,x,y]=drgWhole(DRAGONS.dragon,v,mir,{fr:DRG_WALK[q]},L);return[c,x,y+20]}},
   roll:{hp:()=>RL.HP,dmg:1,ramp:()=>RL_RAMP,pic:(v,mir,q,L)=>[rolArt(v,mir,'open',0,L),RL_OX,RL_OY]}};
 const monOwn=id=>({hp:MONK[id].hp(),dmg:MONK[id].dmg,sp:1,col:{},wan:null/* its kind's own way */});
 /* which of them a creature in the map is */
-function monId(e){return e.mid||(e.kind==='dfly'?(e.bat?'ebat':'dfly'):e.kind==='sala'||e.kind==='roll'||e.kind==='dragon'?e.kind:!e.kind&&ghouls.includes(e)?'ghoul':null)}
+function monId(e){return e.mid||(e.kind==='dfly'?(e.bat?'ebat':'dfly'):e.kind==='sala'||e.kind==='roll'||DRAGONS[e.kind]?e.kind:!e.kind&&ghouls.includes(e)?'ghoul':null)}
 /* put an edit on one (v: a variant's, else what its kind is now): once only */
 function monDress(e,v){if(e.mon!==undefined||e.def)return;const id=v?v.base:monId(e),ed=v||id&&MON.edits[id];if(!ed||!MONK[id]){e.mon=null;return}
   const B=monOwn(id),k=ed.hp/B.hp;e.hp*=k;if(e.max)e.max*=k;e.mon={kd:B.dmg?ed.dmg/B.dmg:1,ks:ed.sp,sw:monSwap(ed.col),wan:ed.wan}}

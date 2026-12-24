@@ -17,7 +17,7 @@ function arenaPut(id,at){const[x,y]=at||arenaSpot();
   const K=ARN_HOW[id];if(!K)return;
   if(K[2]==='s'){spawnSmall(id,x,y,null);return}
   if(K[2]==='b'){spawnBoss({fx:x,fy:y,bossN:0,rampZ:0,state:'arena',cells:null,arena:1},id);return}
-  if(id==='dragon'){dragonSpawn(x,y);return}
+  if(DRAGONS[id]){dragonSpawn(x,y,id);return}
   if(id==='homun'){protoSpawn(HOMUN,x,y);return}
   if(id==='ghoul')ghouls.push({x,y,st:'walk',k:0,hp:GH_HP,max:GH_HP,flash:0,cd:rnd(0,.8),fx:0,fy:1,fr:0,gr:rnd(2,5),bt:rnd(1,4)});
   else if(id==='dfly'||id==='ebat'){const bat=id==='ebat';dflies.push({kind:'dfly',x,y,z:DF.Z,h:Math.random()*6.283,vx:0,vy:0,home:bat?{get x(){return P.x},get y(){return P.y},r:3}/* it has no fountain here: you are its perch, so it never goes home */:null,st:'stalk',k:0,T:rnd(.2,1),hp:bat?EB.HP:DF.HP,max:bat?EB.HP:DF.HP,flash:0,cd:rnd(.4,2),ph:Math.random()*6.283,tx:null,ty:null,...(bat?{bat:1}:{})})}

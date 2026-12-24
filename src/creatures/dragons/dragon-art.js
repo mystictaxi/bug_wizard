@@ -1,0 +1,138 @@
+// A DRAGON'S BODY, for any dragon: how it is put together and drawn. The big kind, on all fours: a lean deep-chested body, four thin bird's legs with hooked
+// claws, a very long snake's neck and whip of a tail, a horned and spiny head, great bat wings that can be torn. Its body is drawn once for each stance and
+// kept (live-grid.js); its neck and tail are alive, moving like a snake's body (SNK.fps times a second).
+//   D is which dragon (green-dragon.js): SC its size, NECK, WINGS how long those are, TAIL its joints, ramp its colours.
+//   What it does: dragon-moves.js. How it fights: dragon-fight.js.
+const DRG={c:new Map(),b:new Map(),GY:.6/* how far down the screen a pixel toward you is: long as it is, it lies back into the view */,W:480,H:380,OX:240,OY:240,HIGH:330/* art px up: out of sight */};
+const DRG_WALK=[0,1,0,3];
+// ---- its parts, in its own space (x forward, y to its right, z up, art px before DRG.SC)
+const drgLerp=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f);
+/* a smooth line through points [x, y, z, r], a piece every st px: f(piece, 0-1 along, the way it runs, how many px along) */
+function drgLine(L,st,f){let run=0;for(let i=0;i<L.length-1;i++){const p=L[Math.max(0,i-1)],a=L[i],b=L[i+1],q=L[Math.min(L.length-1,i+2)],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/st));
+  for(let j=0;j<n+(i===L.length-2?1:0);j++){const u=j/n,c=[0,0,0,a[3]+(b[3]-a[3])*u],d=[0,0,0];for(let k=0;k<3;k++){c[k]=.5*(2*a[k]+(b[k]-p[k])*u+(2*p[k]-5*a[k]+4*b[k]-q[k])*u*u+(3*a[k]-p[k]-3*b[k]+q[k])*u*u*u);d[k]=.5*((b[k]-p[k])+(4*p[k]-10*a[k]+8*b[k]-2*q[k])*u+(9*a[k]-3*p[k]-9*b[k]+3*q[k])*u*u)}
+    const l=Math.hypot(d[0],d[1],d[2])||1;d[0]/=l;d[1]/=l;d[2]/=l;f(c,(i+u)/(L.length-1),d,run);run+=st}}}
+/* a material and its tone as one number (creatures/live-grid.js) */
+const DCB=lgCode('b',2),DCG=lgCode('g',2),DCD=lgCode('g',1),DCY=lgCode('y',2),DCO=lgCode('o',2),DCR=lgCode('r',2),DCV=lgCode('v',2),DCW=lgCode('w',2);
+/* its hide: lit on top, a darker green round the side, then its shade; a scatter of dark scales */
+const drgHide=(nz,k)=>nz>.42?k?DCG:DCB:nz>-.12?DCG:DCD;
+const drgScale=(a,b)=>{const j=Math.floor(b),q=Math.sin(Math.floor(a+(j&1)*.5)*12.99+j*78.2)*437.58;return q-Math.floor(q)<.16};
+/* tapering pieces between two points: a horn, a spine, a leg */
+function drgPeg(P,a,b,r0,r1,o){const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/Math.max(1.2,Math.min(r0,r1)*.8)));for(let i=0;i<=n;i++){const f=i/n,r=r0+(r1-r0)*f;P.push({x:a[0]+(b[0]-a[0])*f,y:a[1]+(b[1]-a[1])*f,z:a[2]+(b[2]-a[2])*f,a:r,b:r,c:r,g:o.g,m:o.m,skin:o.skin})}}
+/* a round length with a pale plated belly on the side bl points to */
+function drgTube(P,c,d,run,g,belly,hd){const r=c[3],h=Math.hypot(d[0],d[1])||1,w=hd||[d[0]/h,d[1]/h]/* the way it heads over the ground */,q0=d[0]*w[0]+d[1]*w[1],bk=[-d[2]*w[0],-d[2]*w[1],q0]/* its back: square to the way it runs */;
+  P.push({x:c[0],y:c[1],z:c[2],a:r,b:r,c:r,g,skin:(x,y,z,nz)=>{const q=x*bk[0]+y*bk[1]+z*bk[2];if(belly&&q<-.3)return(run%7)<2?DCO:DCY;return drgHide(nz,nz>.42&&drgScale(run/4,Math.atan2(x*d[1]-y*d[0],q)*r/3.4))}});return bk}
+/* the red spines down its back: at c, standing along bk, leaning back from the way it runs */
+const drgSpine=(P,c,d,bk,h)=>{const r=c[3]*.85,a=[0,1,2].map(k=>c[k]+bk[k]*r),b=[0,1,2].map(k=>a[k]+bk[k]*h-d[k]*h*.55);drgPeg(P,a,b,Math.max(1.2,h*.2),.5,{m:'s',g:'s'})};
+/* one wing (s: -1 left, 1 right): from the shoulder S to the elbow e and the wrist w, high over its back, and from there long bowed fingers t down to
+   clawed tips, the skin hung between them in scallops. o: how far a finger bows out on its way. fold (arched over it, at rest), up (raised, the wind-up), open (thrown wide), down (the beat of it) */
+const DRG_WING={fold:{e:[-6,24,66],w:[10,32,108],t:[[-84,62,44],[-66,50,24],[-42,34,22]],b:[-28,14,34],o:[-12,16,34]},
+  up:{e:[2,34,88],w:[6,54,134],t:[[-22,108,150],[-46,108,106],[-50,78,70]],b:[-28,12,36],o:[4,8,20]},
+  open:{e:[4,50,82],w:[14,92,112],t:[[0,166,58],[-26,140,30],[-36,98,20]],b:[-30,14,32],o:[2,20,26]},
+  sweep:{e:[6,36,64],w:[14,70,72],t:[[2,97,8],[-10,80,2],[-20,56,4]],b:[-28,13,30],o:[3,10,12]}/* out wide and down to the ground on both sides: the sweep, and left hanging open */,
+  down:{e:[4,46,58],w:[12,86,60],t:[[2,142,4],[-20,122,-6],[-34,88,0]],b:[-30,14,30],o:[4,22,12]}};
+/* torn 0-3: whole, slightly torn, badly torn, in ribbons (a step every e.D.WTEAR hits) */
+function drgWing(D,P,s,pose,torn){const K=D.SC,V=DRG_WING[pose],S=[12,11*s,38],m=q=>[12+(q[0]-12)*D.WINGS,(11+(q[1]-11)*D.WINGS)*s,Math.max(3,38+(q[2]-38)*D.WINGS)]/* all of it from the shoulder out */,E=m(V.e),Wr=m(V.w),B=[V.b[0],V.b[1]*s,V.b[2]],bow=[V.o[0],V.o[1]*s,V.o[2]],g='w'+s,
+    fg=(A,k)=>f=>drgLerp(Wr,A,f).map((v,i)=>v+bow[i]*k*4*f*(1-f))/* a finger, bowed */,F=V.t.map((q,i)=>fg(m(q),[1,.8,.55][i])),st=(O,A)=>f=>drgLerp(O,A,f),
+    len=(c,n=6)=>{let l=0,p=c(0);for(let i=1;i<=n;i++){const q=c(i/n);l+=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]);p=q}return l},
+    web=(pts,a,c,cut,j0=0)=>{const n=Math.ceil(Math.max(len(a),len(c))*K*1.42),A=a(1),C=c(1),w=Math.ceil(Math.hypot(A[0]-C[0],A[1]-C[1],A[2]-C[2])*K*1.45)+1;
+      for(let i=0;i<=n;i++){const f=i/n,p=a(f),q=c(f);for(let j=0;j<=w;j++){const u=j/w;if(f>1-(cut&&torn?cut+[0,.1,.24,.42][torn]+[0,.08,.16,.24][torn]*Math.sin(u*21+j0):cut)*Math.sin(Math.PI*u))continue;if(torn&&u>.1&&u<.92&&Math.sin(u*9+f*4+j0)*Math.sin(f*10-u*4+j0)>[1,.8,.5,.12][torn])continue;pts.push((p[0]+(q[0]-p[0])*u)*K,(p[1]+(q[1]-p[1])*u)*K,(p[2]+(q[2]-p[2])*u)*K,u<.1||u>.93?DCV:DCW)}}};
+  /* the skin, worked out once for each way it is held: the left wing's is the right one's turned over */const W=DRG.w||(DRG.w=new Map()),wk=D.id+pose+(torn||0);let pts=W.get(wk);if(!pts){const L=[];if(s<0){drgWing(D,[],1,pose,torn);pts=W.get(wk)}else{web(L,F[0],F[1],.3,1);web(L,F[1],F[2],.3,2.4);web(L,F[2],st(Wr,B),.2,4);web(L,st(E,Wr),st(E,B),0);web(L,st(S,E),st(S,B),0);pts=new Float32Array(L);drgCap(W,9);W.set(wk,pts)}}P.push({pts,s,up:0,g});
+  const run=(c,r0,r1,o)=>{const n=Math.ceil(len(c)/3);for(let i=0;i<n;i++)drgPeg(P,c(i/n),c((i+1)/n),r0+(r1-r0)*i/n,r0+(r1-r0)*(i+1)/n,o)};
+  drgPeg(P,S,E,5,3.4,{m:'g',g});drgPeg(P,E,Wr,3.4,2.5,{m:'b',g});F.forEach((c,i)=>{run(c,i?1.4:2.2,.9,{m:i?'y':'b',g});/* a claw at its tip */const a=c(.94),b=c(1),d=[0,1,2].map(k=>b[k]+(b[k]-a[k])*1.1);drgPeg(P,b,d,1.5,.5,{m:'z',g:'k'+s})});
+  /* the hook at its wrist */drgPeg(P,Wr,[Wr[0]+9,Wr[1]+2*s,Wr[2]+8],2.4,.6,{m:'z',g:'k'+s})}
+/* the body, legs and wings. fr 0-3 the walk's step */
+const DRG_UP=-4/* px its body is carried higher than its parts are written: slung low between its elbows */;
+/* fr 4 5 a front foot raised, then slashing: the right, 6 7 the left. tl, tr: how torn that wing is */
+function drgBody(D,fr,wing,dead,tl,tr){const P=[],st=fr===1?1:fr===3?-1:0,dz=dead?-13:DRG_UP;
+  /* lean: a deep chest, a narrow waist */drgLine([[-36,0,25,10.5],[-22,0,27,14.5],[-6,0,27,13.5],[12,0,31,17],[27,0,35,13.5]],2.5,(c,f,d,run)=>{c[2]+=dz;P.push({x:c[0],y:c[1],z:c[2],a:c[3]*.7,b:c[3],c:c[3]*1.04,g:'b',skin:(x,y,z,nz)=>z<-.52||x>.3&&f>.8&&Math.abs(y)<.5?(run%7)<2.5?DCO:DCY:drgHide(nz,nz>.42&&drgScale(run/5,Math.atan2(y,z)*c[3]/4))});if(Math.floor(run/2.5)&1)drgSpine(P,c,d,[0,0,1],8)});
+  /* four thin legs, held as a lizard's: out from its side to an elbow well clear of the body and as high as its belly, then down to a bird's foot planted wide, three long toes
+     spread and one behind, each with a hooked claw. They step in diagonal pairs, the elbow swinging with the foot */
+  for(const[lx,hind]of[[18,0],[-20,1]])for(const s of[-1,1]){const k=st*(hind?-1:1)*s,g='l'+hind+s,fx=lx+(hind?-1:7)+k*8,up=k>0?4:0,y=s*(dead?40:36),z=20+dz,sk=(x,y,z,nz)=>nz>-.1?DCB:DCG,o={g,skin:sk},c=!hind&&fr>3&&(fr<6?1:-1)===s?(fr&1)+1:0;
+    let el=[lx+(hind?5:-3)+k*4,s*(dead?33:31),dead?9:23+up*.5],hk=[fx-(hind?3:2),y-s*1,8+up],ft=[fx,y,2.6+up];if(c===1){el=[lx+5,s*31,27];hk=[lx+15,s*33,36];ft=[lx+20,s*32,41]}else if(c){el=[lx+11,s*24,21];hk=[lx+20,s*15,14];ft=[lx+26,s*7,9]}const fl=c===1?6:c?-1:0/* its toes up, or hooked down */;
+    P.push({x:lx,y:s*13,z,a:hind?9:7.5,b:7,c:hind?8:7,...o});drgPeg(P,[lx,s*15,z+1],el,hind?5.6:4.8,3.2,o);drgPeg(P,el,hk,3.2,2.1,o);drgPeg(P,hk,ft,2.1,2.1,o);
+    const toe=(a,l,cl)=>{const q=s*a,cx=Math.cos(q),sy=Math.sin(q),z=c?ft[2]:2+up,e=[ft[0]+cx*l,ft[1]+sy*l,z+fl];drgPeg(P,ft,e,1.9,1.6,{g,m:'b'});drgPeg(P,[e[0],e[1],e[2]+.6],[e[0]+cx*cl,e[1]+sy*cl,c?e[2]-(c===1?-2:5):e[2]-1.2],1.5,.6,{m:'z',g:g+'c'})};toe(-.35,8,5);toe(.3,9.5,5.5);toe(.95,8,5);toe(Math.PI+.3,4.5,4)}
+  const n=P.length;for(const s of[-1,1])drgWing(D,P,s,wing,s<0?tl:tr);for(let i=n;i<P.length;i++){const q=P[i];if(q.pts)q.up=dz*D.SC;else q.z+=dz}
+  return drgScaled(P,D)}
+/* the whole beast drawn D.SC times that */
+function drgScaled(P,D){const K=D.SC;for(const q of P)if(!q.pts){q.x*=K;q.y*=K;q.z*=K;q.a*=K;q.b*=K;q.c*=K}return P}
+// ---- the neck and the tail: alive, moved on SNK.fps times a second like a snake's body (snake.js) and drawn afresh each time.
+/* how the neck is held side on, for each thing it does: [out from the chest, up], then its head: p how far it looks down, o how far its jaws are open; v how quickly it gets there, w how much it weaves */
+const DRG_NECK={idle:{l:[[0,0],[10,18],[17,37],[28,52],[43,55],[55,43]],p:.5,o:0,v:.2,w:1}/* up in an arch and down to him: with him at its feet its face must still be on the screen */,low:{l:[[0,0],[15,9],[31,6],[45,-7],[57,-20],[71,-25]],p:.12,o:0,v:.3,w:.9}/* along the ground */,
+  wind:{l:[[0,0],[13,12],[14,29],[2,42],[-6,55],[8,62]],p:.2,o:.75,v:.55,w:.2},far:{l:[[0,0],[20,13],[42,15],[61,7],[75,-5],[87,-17]],p:.3,o:.5,v:.8,w:0},near:{l:[[0,0],[17,17],[36,24],[50,18],[55,3],[49,-12]],p:.95,o:.5,v:.8,w:0},
+  breath:{l:[[0,0],[3,18],[9,33],[22,38],[34,26],[42,8]],p:.42,o:.95,v:.3,w:.35}/* low, so the fire runs out along the floor */,roar:{l:[[0,0],[16,14],[20,32],[13,48],[14,62],[26,72]],p:-.45,o:.9,v:.3,w:.5},
+  fly:{l:[[0,0],[20,4],[40,5],[60,4],[78,2],[94,0]],p:.1,o:.3,v:.25,w:.7},dead:{l:[[0,-10],[18,-21],[38,-28],[58,-29],[78,-29],[96,-29]],p:.06,o:.2,v:.4,w:0}};
+/* the same as turns and lengths, so going from one to another it bends and never shrinks */
+for(const k in DRG_NECK){const V=DRG_NECK[k];V.q=[];V.n=[];for(let i=1;i<V.l.length;i++){const x=V.l[i][0]-V.l[i-1][0],z=V.l[i][1]-V.l[i-1][1];V.q.push(Math.atan2(z,x));V.n.push(Math.hypot(x,z))}}
+const DRG_ROOT=[24,36],DRG_REACH=1.6/* radians its neck comes round to a side */,DTL={g:11.4,x:-36,z:24}/* the tail: how far apart its joints are, and where it leaves the body */;
+/* a neck and tail as they are now. A: how far round each joint of the neck is, off its body's heading; q, n: its bends and lengths; T: the way each length of the tail points, in the map */
+function drgLimbs(D,neck,h){const V=DRG_NECK[neck];return{A:V.q.map(()=>0),q:V.q.slice(),n:V.n.slice(),p:V.p,o:V.o,w:V.w,ph:Math.random()*6.283,tp:Math.random()*6.283,T:Array.from({length:D.TAIL},()=>h+Math.PI),tz:1,dz:0,v:0}}
+/* moved on a step. o: neck, aim (radians off h), now (its head is there at once), h, tail ('' it weaves, 'tw' drawn back to one side, 'wh' swung round to the other, u: how far through), sd, mv, air, dead */
+function drgLimbStep(D,N,o){const V=DRG_NECK[o.neck],m=N.A.length,e=(a,b,k)=>a+(b-a)*k;for(let i=0;i<m;i++){N.q[i]=e(N.q[i],V.q[i],V.v);N.n[i]=e(N.n[i],V.n[i],V.v)}N.p=e(N.p,V.p,V.v);N.o=e(N.o,V.o,V.v);N.w=e(N.w,V.w,.3);N.tz=e(N.tz,o.air?0:1,.2);N.dz=e(N.dz,o.dead?1:0,.4);
+  /* the head leads, and each joint back to the chest follows the one before it */const h=m-1;N.A[h]=o.now?o.aim:N.A[h]+clamp((o.aim-N.A[h])*.4,-.3,.3);for(let i=h-1;i>=0;i--)N.A[i]=e(N.A[i],N.A[i+1]*[.62,.75,.86,.95][i],o.now?.6:.5);
+  if(!o.dead){N.ph+=.21;N.tp+=o.mv||o.air?.34:.23}
+  /* the tail: a wave runs down it, wider toward the tip; it trails round after the body when that turns */const n=D.TAIL,w0=o.dead?0:o.air?.6:1;for(let i=0;i<n;i++){const f=i/(n-1);let a=Math.sin(N.tp-i*.62)*(.07+.42*f)*w0+(o.dead?.09*i*.5:0),k=.55-.3*f;
+    if(o.tail){const c=(.3+i*.17)*o.sd,u=o.tail==='tw'?1:1-2*clamp((o.u||0)*1.45-.45*f,0,1);a=c*u;k=o.tail==='tw'?.5:.95}N.T[i]+=angW(o.h+Math.PI+a-N.T[i])*k}N.v++}
+/* where they run, in the body's own space as it is drawn: its heading there is off by `off` from its true one (eight facings), hw is the heading drawn. s -1: mirrored */
+function drgLimbLines(D,N,off,hw,s,flat){const m=N.A.length,L=[],R=i=>11.5-5*Math.pow(i/m,.8),ro=DRG_ROOT;let x=ro[0],y=0,z=ro[1]+DRG_UP*(1-N.dz);L.push([x,y,z,R(0)]);for(let i=0;i<m;i++){const a=N.A[i]+off,c=Math.cos(N.q[i]+Math.sin(N.ph*.7-i)*.07*N.w)*N.n[i]*D.NECK;x+=c*Math.cos(a);y+=c*Math.sin(a);z+=Math.sin(N.q[i])*N.n[i]*D.NECK;L.push([x,y,z,R(i+1)])}
+  const hy=N.A[m-1]+off,at=L[m];/* the weave: a wave up the neck, none at the chest, the head all but still */const W=[];drgLine(L,9,(c,f)=>{const w=N.w*7.5*Math.sin(N.ph-f*5.2)*Math.sin(Math.min(1,f*1.12)*Math.PI*.94),a=N.A[Math.min(m-1,Math.floor(f*m))]+off;W.push([c[0]-Math.sin(a)*w,c[1]+Math.cos(a)*w,c[2],c[3]])});
+  const T=[];x=DTL.x;y=0;const gr=!flat,z0=DTL.z+DRG_UP*(1-N.dz)-13*N.dz;for(let i=0;i<=D.TAIL;i++){const f=i/D.TAIL,r=9.8*(1-f)+1.5;T.push([x,y,Math.max(r,(z0-5)*(N.tz*Math.exp(-i*.42)+(1-N.tz))+(1-N.tz)*Math.sin(N.tp-i*.5)*7*f+N.tz*f*f*5*(1-N.dz)*(1+Math.sin(N.tp*.8-i*.5))+4),r]);if(i<D.TAIL){const a=N.T[i]-hw;x+=Math.cos(a)*DTL.g;y+=Math.sin(a)*DTL.g}}
+  const e=W[W.length-1],o={L:W,at:[e[0],e[1],e[2]],yaw:hy+.12*N.w*Math.cos(N.ph-4.6),p:N.p,o:N.o,T};if(s<0){for(const l of[W,T])for(const c of l)c[1]*=-1;o.at[1]*=-1;o.yaw*=-1}return o}
+function drgTail(D,N){const P=[];drgLine(N.T,2.6,(c,f,d,run)=>{const b=[-d[0],-d[1],-d[2]],bk=drgTube(P,c,b,run,'t',0);if(Math.floor(run/2.6)%2&&f<.97)drgSpine(P,c,b,bk,7.5-f*4)});return drgScaled(P,D)}
+function drgNeck(D,N){const P=[],cy=Math.cos(N.yaw),sy=Math.sin(N.yaw);
+  drgLine(N.L,2.2,(c,f,d,run)=>{const h=Math.hypot(d[0],d[1]),a=N.yaw*Math.pow(f,.7)/* where it runs straight up, the way it leans is its head's */,bk=drgTube(P,c,d,run,f<.25?'b':'n',1,[Math.cos(a),Math.sin(a)]);if(Math.floor(run/2.2)%3===1&&f>.04&&f<.95)drgSpine(P,c,d,bk,8-f*2)});
+  const HS=1.12,at=(f,r,u,q=N.p)=>{const cp=Math.cos(q),sp=Math.sin(q);f*=HS;r*=HS;u*=HS;const h=f*cp+u*sp;return[N.at[0]+h*cy-r*sy,N.at[1]+h*sy+r*cy,N.at[2]+u*cp-f*sp]},
+    ball=(q,r,o)=>P.push({x:q[0],y:q[1],z:q[2],a:r*HS,b:r*HS,c:r*HS,...o}),peg=(a,b,r0,r1,o)=>drgPeg(P,a,b,r0*HS,r1*HS,o),sk={g:'h',skin:(x,y,z,nz)=>drgHide(nz,0)},jp=N.p+N.o*.62/* the lower jaw swings down */;
+  for(const s of[-1,1])ball(at(0,s*2.6,1),8.2,sk);peg(at(5,0,1.5),at(23,0,-1),6.8,4.4,sk);for(const s of[-1,1]){peg(at(7,s*2.4,0),at(22,s*2,-1.6),5,3,sk);ball(at(23.5,s*2.7,1.8),2.1,sk);ball(at(25.4,s*2.8,2.4),.7,{m:'K',g:'h'})}
+  peg(at(1,0,-4,jp),at(20,0,-4.6,jp),5.6,3.1,{g:'j',skin:(x,y,z,nz)=>z<-.1?DCY:N.o>.3&&nz>.2?DCR:drgHide(nz,0)});
+  if(N.o>.3){peg(at(5,0,-3,N.p+N.o*.3),at(18,0,-3.4,N.p+N.o*.3),4.4,2.6,{m:'r',g:'j'});peg(at(8,0,-3,N.p+N.o*.45),at(25,0,-1,N.p+N.o*.5),1.7,.9,{m:'s',g:'q'})}
+  /* fangs, the long pair in front */for(const s of[-1,1]){for(const[f,l]of[[21,4.6],[16.5,2.8],[12,2.8]])peg(at(f,s*3.9,-3),at(f+.5,s*4,-3-l),1.05,.5,{m:'z',g:'f'});if(N.o>.3)for(const f of[18.5,13])peg(at(f,s*2.9,-2.4,jp),at(f,s*3,.8,jp),1,.5,{m:'z',g:'f'})}
+  for(const s of[-1,1]){/* heavy brows, eyes sunk under them */peg(at(1,s*6.8,7),at(13,s*4.4,4.6),2.5,1.5,{g:'e',skin:(x,y,z,nz)=>drgHide(nz,0)});for(const f of[7.4,9,10.6])ball(at(f,s*(8-f*.13),3),1.35,{m:'E',g:'E'});
+    /* two long horns swept back, and three spines off each cheek, shorter as they go down */
+    const H=[at(-3,s*5,6),at(-9,s*7.5,16),at(-18,s*9.5,24),at(-29,s*10.5,29),at(-40,s*10,30)];for(let i=0;i<4;i++)peg(H[i],H[i+1],[3.3,2.8,2.2,1.5][i],[2.8,2.2,1.5,.6][i],{m:'z',g:'H'+s});
+    for(const[u,l,o]of[[2,12,6],[-2.5,11,6.5],[-6,8,5]])peg(at(-3,s*7.5,u),at(-3-l,s*(7.5+o),u+(u>0?4:u<-4?-4:-.5)),1.7,.5,{m:'s',g:'c'+s})}
+  peg(at(18,0,4.5),at(21,0,10.5),2,.6,{m:'z',g:'N'});/* a horn on its nose, spikes under its chin */for(const f of[6,12])peg(at(f,0,-8,jp),at(f-4,0,-13,jp),1.5,.5,{m:'s',g:'ch'});for(const f of[-4,2])peg(at(f,0,8),at(f-5,0,15),1.9,.6,{m:'s',g:'s'});
+  return drgScaled(P,D)}
+// ---- the drawing: its body in its stance is kept (a few of them); the neck and tail are laid into it by depth, so either can pass before or behind any
+// of it, and only the ground they cover is finished and lit again (creatures/live-grid.js)
+const DRG_G=lgNew(DRG.W,DRG.H,DRG.OX,DRG.OY,DRG.GY,5);
+function drgCap(m,n){while(m.size>n)m.delete(m.keys().next().value)}
+/* flat: pressed to the ground, for its shadow */
+function drgBare(D,v,b,flat){const pk=D.id+b.fr+b.wing+b.dead+(b.tl||0)+(b.tr||0),k=v+'|'+pk+(flat?'f':'');let q=DRG.b.get(k);if(q)return q;const C=DRG.pt||(DRG.pt=new Map());let P=C.get(pk);if(!P){P=drgBody(D,b.fr,b.wing,b.dead,b.tl,b.tr);drgCap(C,8);C.set(pk,P)}
+  lgClear(DRG_G);const X=lgLay(DRG_G,P,PM_ANG[v],flat);q=lgKeep(DRG_G,X);q.k=k;q.out=lgFinish(DRG_G,X);drgCap(DRG.b,36);DRG.b.set(k,q);return q}
+/* its colours in this light: one for each material and tone */
+function drgInk(D,L){const k=D.id+L.base+'|'+(L.warm===2)+(L.sw?'|'+L.sw.k:'')+SHB.on;let q=DRG.c.get(k);if(!q){q=lgInk(monRamp(D.ramp,L.sw),L.base,L.warm===2,{E:EYE_RED});q.k=k;drgCap(DRG.c,24);DRG.c.set(k,q)}return q}
+/* its body lit, as a canvas */
+function drgBodyArt(B,ink,mir){const C=B.cv||(B.cv=new Map()),k=ink.k+mir;let c=C.get(k);if(!c){drgCap(C,5);c=lgPaint(B.out,ink,mir);C.set(k,c)}return c}
+/* all of it, back to front: [canvas, across and down from its corner to the ground under its middle]. K keeps what was drawn last; key: what the neck and tail are now */
+function drgArt(D,K,v,mir,b,N,key,L){const ink=drgInk(D,L),B=drgBare(D,v,b),k=B.k+'|'+mir+key;if(K.k!==k){K.k=k;K.ink=null;lgPut(DRG_G,B);const A=lgLay(DRG_G,drgTail(D,N),PM_ANG[v]),C=lgLay(DRG_G,drgNeck(D,N),PM_ANG[v]);K.o=[A,C].map((X,i)=>lgFinish(DRG_G,X,K.o&&K.o[i]))}
+  if(K.ink!==ink.k){K.ink=ink.k;K.c=K.o.map((o,i)=>lgPaint(o,ink,mir,K.c&&K.c[i]))}
+  return[[drgBodyArt(B,ink,mir),B.out],[K.c[0],K.o[0]],[K.c[1],K.o[1]]].map(([c,o])=>[c,mir?o.w-1-(DRG.OX-o.x):DRG.OX-o.x,DRG.OY-o.y,o.w,o.h])}
+/* standing still, in a stance {fr, wing, dead, neck, aim, tail, sd}, all as one canvas: for the arena's panel */
+function drgWhole(D,v,mir,o,L){const N=drgLimbs(D,o.neck||'idle',0);N.ph=1;N.tp=.6;for(let i=0;i<14;i++){drgLimbStep(D,N,{neck:'idle',aim:0,h:0,...o,sd:o.sd||1});if(!o.move){N.ph=1;N.tp=.6}}const A=drgArt(D,{},v,mir,{fr:0,wing:'fold',dead:0,...o},drgLimbLines(D,N,0,0,mir?-1:1),'',L),x=Math.max(...A.map(a=>a[1])),y=Math.max(...A.map(a=>a[2])),c=document.createElement('canvas');c.width=x+Math.max(...A.map(a=>a[3]-a[1]));c.height=y+Math.max(...A.map(a=>a[4]-a[2]));const g=c.getContext('2d');for(const a of A)g.drawImage(a[0],0,0,a[3],a[4],x-a[1],y-a[2],a[3],a[4]);return[c,x,y]}
+/* how many hits each wing has taken: e.wg [left, right]. How torn it is, 0 to 3; at 3 it is no more use */
+const dragonTorn=(e,i)=>e.wg?Math.min(3,Math.floor(e.wg[i]/e.D.WTEAR)):0,dragonWhole=(e,i)=>dragonTorn(e,i)<3;
+/* what it is doing: its body's stance, and what its neck and tail make for. Each state says its own (dragon-moves.js) */
+function dragonPose(e){const b={fr:0,wing:'fold',dead:0,neck:'idle',tail:'',tl:dragonTorn(e,0),tr:dragonTorn(e,1)},S=DRS[e.st];return Object.assign(b,S.pose&&S.pose(e,e.D))}
+/* the same for a body drawn mirrored: its left is its right */
+const drgMir=(b,mir)=>mir?{...b,tl:b.tr,tr:b.tl,fr:b.fr>3?(b.fr-4+2)%4+4:b.fr}:b;
+/* its neck and tail moved on, a step at a time */
+function dragonLimb(e,dt){const N=e.N||(e.N=drgLimbs(e.D,'fly',e.h));e.nT=(e.nT||0)+dt;let n=0;while(e.nT>=1/SNK.fps&&n++<3){e.nT-=1/SNK.fps;const q=dragonPose(e);drgLimbStep(e.D,N,{neck:q.neck,aim:clamp(e.aim||0,-DRG_REACH,DRG_REACH),now:DRS[e.st].now,h:e.h,tail:q.tail,u:e.k/e.D.WHIP,sd:e.sd,mv:e.mv,air:e.z>8,dead:q.dead})}if(n>3)e.nT=0;return N}
+/* where they are, in its own space (kept until the next step) */
+function dragonLines(e){const N=e.N||dragonLimb(e,0);if(N.gv!==N.v||N.gh!==e.h){N.gv=N.v;N.gh=e.h;N.gl=drgLimbLines(e.D,N,0,e.h,1)}return N.gl}
+/* the facing it is drawn in, and its neck and tail for that: they point where they truly do, whichever of the eight its body is drawn at */
+function dragonView(e){const f=pmFacing(e.h),v=Math.abs(f),mir=f<0,w=(mir?Math.PI-PM_ANG[v]:PM_ANG[v])+pmYaw(),off=angW(e.h-w);return{v,mir,w,off,key:'|'+(e.N?e.N.v:0)+'|'+Math.round(w*50)+'|'+Math.round(off*50)}}
+/* so long a thing is lit by how near the light is to the nearest of it, not to its middle */
+function dragonLight(e){const x=e.x,y=e.y;let b=Math.hypot(P.x-x,P.y-y),q=null;for(const p of[dragonHead(e),dragonOut(e,30,0),dragonOut(e,-40,0)]){const l=Math.hypot(P.x-p[0],P.y-p[1]);if(l<b&&!isSolid(Math.floor(p[0]),Math.floor(p[1]))){b=l;q=p}}if(q){e.x=q[0];e.y=q[1]}try{return pmLight(e)}finally{e.x=x;e.y=y}}
+function dragonArt(e){const V=dragonView(e),N=e.N||dragonLimb(e,0);return drgArt(e.D,e.K||(e.K={}),V.v,V.mir,drgMir(dragonPose(e),V.mir),drgLimbLines(e.D,N,V.off,V.w,V.mir?-1:1),V.key,dragonLight(e))}
+function drawDragon(e){const u=Math.max(1,Math.round(TS/16));if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDragon(e),TS*12,1);if(!drawDragon.k){drawDragon.k=1;try{nesKeep(()=>drawDragon(e))}finally{drawDragon.k=0}return}
+  if(e.st==='die'&&e.k>e.D.DIE&&Math.floor(e.k*14)%2)return;const A=dragonArt(e),gx=X(0),gy=Y(0),px=gx+Math.round((X(e.x)-gx)/u)*u,fy=gy+Math.round((Y(e.y)+u*4-gy)/u)*u-Math.round(e.z||0)*u;
+  ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */for(const[c,ox,oy,w,h]of A)ctx.drawImage(c,0,0,w,h,px-ox*u,fy-oy*u,w*u,h*u);ctx.restore();
+  if(e.hp<e.max&&e.st!=='die')(draw.fbars||(draw.fbars=[])).push([px,fy-u*78*e.D.SC,Math.max(0,e.hp/e.max),TS*3])}
+/* up in the air it is only a shadow on the ground, dithered like the great dragonfly's: its own shape from straight above, wings beating, neck and tail weaving. It darkens and swells as it is about to come down */
+function dragonShade(e){const V=dragonView(e),b=drgMir({...dragonPose(e),fr:0,dead:0},V.mir),n=dragonSwell(e)>.76&&e.z>=DRG.HIGH||e.st==='slam'?1:0,D=e.D,B=drgBare(D,V.v,b,1),k=B.k+V.mir+V.key,K=e.S||(e.S={});if(K.k!==k){K.k=k;K.n=null;lgPut(DRG_G,B);const N=drgLimbLines(D,e.N||dragonLimb(e,0),V.off,V.w,V.mir?-1:1),A=lgLay(DRG_G,drgTail(D,N),PM_ANG[V.v],1),C=lgLay(DRG_G,drgNeck(D,N),PM_ANG[V.v],1);K.o=lgFinish(DRG_G,lgJoin(B.X,A,C),K.o)}
+  if(K.n!==n){K.n=n;K.c=lgShade(K.o,n,V.mir,K.c)}const o=K.o;return[K.c,V.mir?o.w-1-(DRG.OX-o.x):DRG.OX-o.x,DRG.OY-o.y,o.w,o.h]}
+const dragonSwell=e=>{const S=DRS[e.st];return S.swell?S.swell(e,e.D):.62+.38*Math.max(0,1-(e.z||0)/DRG.HIGH)};
+function drawDragonShade(e){const u=Math.max(1,Math.round(TS/16)),[c,x,y,w,h]=dragonShade(e),k=Math.max(1,Math.round(u*dragonSwell(e)*4)/4);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,0,0,w,h,Math.round(X(e.x)-x*k),Math.round(Y(e.y)-y*k),Math.round(w*k),Math.round(h*k));ctx.restore()}
+function dragonQueue(L,vis){for(const e of L){let on=0;for(const a of[0,-3,3,-6,6,-9,9])on=on||vis(e.x+a,e.y)||vis(e.x,e.y+a);const z=(e.z||0)/16;if(!on)continue;
+  if(z>0){const[,x,y,w,h]=dragonShade(e);draw.dq.push([depthRow(e.x,e.y)-.3,()=>drawDragonShade(e),e.x,e.y,[Math.max(x,w-x)/16+.4,y/16+.4,(h-y)/16+.4]]);if(e.z>=DRG.HIGH)continue/* out of sight up there */}else if(!SEEN(e.x,e.y,e))continue;
+  const A=dragonArt(e),m=f=>Math.max(...A.map(f))/16;draw.dq.push([depthRow(e.x,e.y)+(z>0?.5:0),()=>drawDragon(e),e.x,e.y,[m(a=>Math.max(a[1],a[3]-a[1]))+.4,m(a=>a[2])+.4+z,Math.max(.4,m(a=>a[4]-a[2])+.6-z)]])}}
