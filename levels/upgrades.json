@@ -10,7 +10,7 @@
   "start": [23, 19.5],
   "supply": [23, 19.5],
   "regions": [
-    {"id": "upgrades", "name": "Upgrade room", "kind": "room", "grade": "arena", "role": "quiet", "wing": "center", "rot": 1, "rects": [[6, 8, 34, 14]]},
+    {"id": "upgrades", "light": "lit", "name": "Upgrade room", "kind": "room", "grade": "arena", "role": "quiet", "wing": "center", "rot": 1, "rects": [[6, 8, 34, 14]]},
     {"id": "storew", "name": "Store", "kind": "room", "grade": "chamber", "role": "quiet", "wing": "center", "rot": 1, "rects": [[6, 1, 10, 6]]},
     {"id": "storee", "name": "Store", "kind": "room", "grade": "chamber", "role": "quiet", "wing": "center", "rot": 1, "rects": [[30, 1, 10, 6]]},
     {"id": "hidden", "name": "Hidden cell", "kind": "room", "grade": "chamber", "role": "quiet", "wing": "center", "rot": 1, "rects": [[21, 2, 6, 5]]},

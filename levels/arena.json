@@ -8,7 +8,7 @@
   "start": [23, 22.5],
   "supply": [23, 22.5],
   "regions": [
-    {"id": "arena", "name": "Arena", "kind": "room", "grade": "arena", "role": "quiet", "wing": "center", "rot": 1, "rects": [[6, 7, 34, 22]]}
+    {"id": "arena", "light": "lit", "name": "Arena", "kind": "room", "grade": "arena", "role": "quiet", "wing": "center", "rot": 1, "rects": [[6, 7, 34, 22]]}
   ],
   "ground": [],
   "doors": [],

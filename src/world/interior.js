@@ -39,7 +39,7 @@ const IN_FLIGHT=3/* tiles a flight runs into the wall */;
 function inCompile(J){const I=J.paint.inn,w=J.W,h=J.H,M=pmUnrle(J.paint.L&&J.paint.L.rm||'',w*h),at=(x,y)=>x>=0&&y>=0&&x<w&&y<h?M[x+y*w]:0,R=[];
   I.rooms.forEach((r,i)=>{const rects=inRects(M,i+1,w,h);if(!rects.length)return;const g=GRADE[r.h]?r.h:'chamber';
     for(const S of I.stairs||[])for(const e of[S.a,S.b])if(at(e[0],e[1]+1)===i+1)rects.push([e[0],e[1]-IN_FLIGHT+1,S.w||2,IN_FLIGHT]);/* a flight's alcove in the north wall is part of its room */
-    R.push({id:'r'+(i+1),name:r.name||'',kind:'room'/* a hall's walls stand like a room's: the tilted view cuts what it must */,grade:g,role:'quiet',wing:'center',rot:0,floor:r.floor||'flag',rects,ri:i})});
+    R.push({id:'r'+(i+1),name:r.name||'',kind:'room'/* a hall's walls stand like a room's: the tilted view cuts what it must */,grade:g,role:'quiet',wing:'center',rot:0,floor:r.floor||'flag',rects,ri:i,light:r.light||''})});
   if(!R.length)R.push({id:'r0',name:'',kind:'room',grade:'chamber',role:'quiet',wing:'center',rot:0,floor:'flag',rects:[[Math.floor(J.start[0])-1,Math.floor(J.start[1])-1,3,3]],ri:-1});
   const D=[],P=J.paint.play||(J.paint.play={nests:[],picks:[],ev:[],npcs:[]});P.ev=(P.ev||[]).filter(e=>!e.gen);
   for(const d of I.doors||[]){const n=d.w||2,s1=d.hz?at(d.x,d.y-1):at(d.x-1,d.y),s2=d.hz?at(d.x,d.y+1):at(d.x+1,d.y);if(!s1&&!s2)continue;

@@ -66,7 +66,7 @@ function cryptWaterDraw(i0,i1,j0,j1){if(!CRY)return;const nxc=Math.ceil(W/CRY_CH
     // your wake stirs the scum near you; the stirred bits drift back
     const ws=pfmT();if(state==='play'&&!STUDIO&&C.alF!==draw.fn){C.alF=draw.fn;const AC=C.act,fn=draw.fn;
       /* only what the torch reaches is stirred and settles: past it the water is black, and the flecks there wait (a churchful of ghouls wading in the dark was most of the flood's cost) */
-      const LR=NTR*(1+(TLD.on?TLD.of:0))+2,dC=Math.hypot(Math.max(C.x0-P.x,0,P.x-C.x0-CRY_CH),Math.max(C.y0-P.y,0,P.y-C.y0-CRY_CH)),lit=dC<LR+3;
+      const LR=(roomLitAt(P.x,P.y)>=0?40:NTR*(1+(TLD.on?TLD.of:0)))+2,dC=Math.hypot(Math.max(C.x0-P.x,0,P.x-C.x0-CRY_CH),Math.max(C.y0-P.y,0,P.y-C.y0-CRY_CH)),lit=dC<LR+3;
       const WD=lit?(CRY.wad||[]).filter(w=>{const px=(w.x-C.x0)*16,py=(w.y+.2-w.dz-C.y0)*16,WR=w.big?40:14;return w.wet&&Math.hypot(w.x-P.x,w.y-P.y)<LR+WR/16&&!(px<-WR-2||py<-WR-2||px>C.W0+WR+2||py>C.H0+WR+2)}):[];
       /* the stirred flecks by where they have drifted to, in 8-px buckets (a grid kept on the chunk, emptied each frame), only when someone wades here */
       const NB=C.W0>>3;let AS=null,AO=null;if(WD.length){/* a counting sort into flat arrays: AO[b]..AO[b+1] are bucket b's flecks in AS */const n=AC.length,BI=C.abi&&C.abi.length>=n?C.abi:(C.abi=new Int32Array(n*2+64));AO=C.abo||(C.abo=new Int32Array(NB*NB+1));AO.fill(0);

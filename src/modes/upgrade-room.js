@@ -12,4 +12,3 @@ function upgTick(dt){if(!UPGM||UPGM.room||state!=='play')return;if(UPGM.arena)re
   const[x,y,w,h]=upgRect();for(let tr=0;tr<30;tr++){const e=Math.floor(Math.random()*4),u=Math.random(),bx=e<2?x+1.5+u*(w-3):e===2?x+1.5:x+w-1.5,by=e<2?(e?y+h-1.5:y+5.5):y+5.5+u*(h-7);
     if(Math.hypot(bx-P.x,by-P.y)<6||isSolid(Math.floor(bx),Math.floor(by)))continue;spawnSmall(UPG_KINDS[Math.floor(Math.random()*UPG_KINDS.length)],bx,by,null);break}}
 /* lit all over so every orb and bug shows: a grid of steady pale lights 5 tiles apart */
-function upgLights(add){if(!UPGM||UPGM.room||UPGM.arena&&ARN.dark)return;const[x,y,w,h]=upgRect();for(let j=y+2;j<y+h;j+=5)for(let i=x+2;i<x+w;i+=5)add(i+.5,j+.5,7,.5,'200,210,230',null,NESA)/* lifts the dark only: the floor by him is lit by his torch, as anywhere */}
