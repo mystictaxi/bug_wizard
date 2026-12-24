@@ -8,7 +8,7 @@ let dragons=[];const DRAGONS={};
 /* a new dragon: its piece. D: {stats: its section of creatures.json, ramp, moves, flight, opening, NECK, WINGS, TAIL}; info: the piece's own label, bestiary ... */
 function dragonKind(id,D,info){D=DRAGONS[id]={id,HOLD:'prowl',NECK:1,WINGS:1.12,TAIL:14,...D.stats,...D};const mine=()=>dragons.filter(e=>e.kind===id);
   return{kind:'creature',bug:id,ord:9,qord:9,queue:v=>dragonQueue(mine(),v),studio:[id],drawnBy:'drawDragon via bogFoeQueue (creatures/dragons/dragon-art.js)',
-    foe:{list:mine,live:e=>e.st!=='die',at:e=>[e.x,e.y-.4],hurt:(e,d,b,q)=>hurtDragon(e,d,q),r:()=>D.R,body:e=>dragonBody(e),weak:e=>dragonFace(e),soft:e=>dragonWings(e),bars:e=>dragonBars(e),splash:[.4,.6,.7,1.1],update:dt=>dragonUpdate(mine(),dt)},
+    foe:{list:mine,live:e=>e.st!=='die',at:e=>[e.x,e.y-.4],hurt:(e,d,b,q)=>hurtDragon(e,d,q),r:()=>D.R,body:e=>dragonBody(e),shove:1,weak:e=>dragonFace(e),soft:e=>dragonWings(e),bars:e=>dragonBars(e),splash:[.4,.6,.7,1.1],update:dt=>dragonUpdate(mine(),dt)},
     dd:10,anims:[['idle','Idle, neck following'],['walk','Walk'],...[...D.moves,'torn','stun',...(D.flight.length?['fly',...D.flight.filter((m,i,L)=>m!=='stomp'&&L.indexOf(m)===i)]:[])].map(m=>[m,DRM[m].label]),['die','Dying']],
     make:(x,y)=>dragonSpawn(x,y,id),pin:(e,ca,sa)=>dragonPin(e,ca,sa),...info}}
 // ---- where its parts are in the map
@@ -22,7 +22,15 @@ function dragonFace(e){const h=dragonHead(e);return DRS[e.st].open&&h[2]<e.D.LOW
 /* its wings while they lie spread, each to be hurt by itself: [x, y, r, which] */
 function dragonWings(e){if(!DRS[e.st].spread)return null;const L=[];for(const s of[-1,1])if(dragonWhole(e,s<0?0:1))for(const[x,y]of[[6,34],[8,58],[6,84],[2,110],[4,134]])L.push([...dragonOut(e,x,y*s),1.3,s<0?0:1]);return L}
 /* the thick of it, solid and hit like the rest: chest to rump, its four feet, the root of the tail, and the neck where it lies low. The tail's end can be stepped over */
-function dragonBody(e){const L=[[17,0,1.25],[-17,0,1.25],[24,33,.45],[24,-33,.45],[-20,33,.45],[-20,-33,.45]].map(([x,y,r])=>[...dragonOut(e,x,y),r]),N=dragonLines(e);for(let i=1;i<6;i++)L.push([...dragonOut(e,N.T[i][0],N.T[i][1]),N.T[i][3]*e.D.SC/16]);for(let i=2;i<N.L.length;i+=2){const c=N.L[i];if(c[2]*e.D.SC<e.D.LOW)L.push([...dragonOut(e,c[0],c[1]),c[3]*e.D.SC/16])}const h=dragonHead(e);if(h[2]<e.D.LOW)L.push([h[0],h[1],.7]);return L}
+function dragonBody(e){const L=[[17,0,1.25],[-17,0,1.25],[24,33,.45],[24,-33,.45],[-20,33,.45],[-20,-33,.45]].map(([x,y,r])=>[...dragonOut(e,x,y),r]),N=dragonLines(e);for(let i=1;i<6;i++)L.push([...dragonOut(e,N.T[i][0],N.T[i][1]),N.T[i][3]*e.D.SC/16]);for(let i=2;i<N.L.length;i+=2){const c=N.L[i];if(c[2]*e.D.SC<e.D.LOW)L.push([...dragonOut(e,c[0],c[1]),c[3]*e.D.SC/16])}for(const[f,r]of[[-4,.7],[8,.75],[20,.55]]){const h=dragonHead(e,f);if(h[2]<e.D.LOW)L.push([h[0],h[1],r])}return L}
+/* which way and how far he is from the root of its neck, as it is drawn: [radians off its heading, art px] */
+function dragonOff(e){const c=Math.cos(e.h),s=Math.sin(e.h),k=16/e.D.SC,g=Math.min(1,DRG.GY/snakePress(e.x,e.y)),dx=(P.x-e.x)*k,dy=(P.y-e.y)*k/g,x=c*dx+s*dy-DRG_ROOT[0],y=c*dy-s*dx;return[Math.atan2(y,x),Math.hypot(x,y)]}
+/* its neck turned to him as far as it goes; right behind it he is as near one way as the other, so it stays on the side it is on */
+function dragonAim(e){const a=dragonOff(e)[0];return clamp(Math.abs(a)>2.3&&a*(e.aim||0)<0?-Math.sign(a)*DRG_REACH:a,-DRG_REACH,DRG_REACH)}
+/* and how far out it has to reach for its jaws to close on him, against how long the neck is in that stance */
+function dragonReach(e,neck,short=0){const V=DRG_NECK[neck];let l=14;V.q.forEach((q,i)=>l+=Math.cos(q)*V.n[i]*e.D.NECK);return clamp((dragonOff(e)[1]-short)/l,.5,1.55)}
+/* he has come within reach of its jaws: it goes for him there and then */
+const dragonNearHead=e=>{const h=dragonHead(e);return Math.hypot(P.x-h[0],P.y-h[1])<e.D.NIP};
 // ---- in the map
 const dragonTo=(e,s)=>{e.st=s;e.k=0;e.hit=0};
 /* it makes its entrance: a shadow that lands to the north of him, facing down the screen, wherever there is room for it nearest that */
@@ -45,7 +53,7 @@ function dragonStep(e,a,v,dt){const x=e.x+Math.cos(a)*v*dt,y=e.y+Math.sin(a)*v*d
 /* its legs go by how far it has really come, whatever moved it (e.mv: it is walking) */
 function dragonLegs(e,dt){const m=e.lx===undefined||e.z>0?0:Math.hypot(e.x-e.lx,e.y-e.ly),v=m<1?m:0;e.lx=e.x;e.ly=e.y;e.mT=v>dt*.25||e.tn>0?.18:(e.mT||0)-dt;e.mv=e.mT>0?1:0;const o=Math.floor(e.fr);e.fr=e.mv?e.fr+v*e.D.BEAT+(e.tn>0?dt*2.4:0):0;e.tn=0;if(Math.floor(e.fr)!==o&&Math.floor(e.fr)&1){sfx('thud');if(Math.hypot(P.x-e.x,P.y-e.y)<8)shake=Math.max(shake,.1)}}
 /* its drawings made one at a time while it is still a shadow, so nothing waits for one in the fight: all it does it does facing one way */
-const DRG_WARM=[['fold',0],['up',0],['open',0],['sweep',0],['fold',1],['fold',3],['down',0],['fold',4],['fold',5],['fold',6],['fold',7]];
+const DRG_WARM=[['fold',0],['up',0],['open',0],['sweep',0],['fold',1],['fold',3],['down',0],['open',8],['down',8],['up',8],['fold',4],['fold',5],['fold',6],['fold',7]];
 function dragonWarm(e){e.wm=(e.wm||0)+1;const w=e.wm%4?null:DRG_WARM[e.wm/4-1];if(w)drgBare(e.D,dragonView({...e,h:Math.PI/2}).v,{fr:w[1],wing:w[0],dead:0,tl:0,tr:0})}
 const dragonFlies=e=>e.D.flight.length&&(dragonWhole(e,0)||dragonWhole(e,1));
 function dragonUpdate(L,dt){for(const e of L){e.flash-=dt;if(e.studio||e.pin)continue;const D=e.D;e.k+=dt;dragonLegs(e,dt);dragonLimb(e,dt);if(!(e.wm>DRG_WARM.length*4))dragonWarm(e);
@@ -54,16 +62,17 @@ function dragonUpdate(L,dt){for(const e of L){e.flash-=dt;if(e.studio||e.pin)con
       to:s=>dragonTo(e,s),done:()=>{dragonTo(e,'rec');e.cd=rnd(...DRM[e.was]&&!DRM[e.was].big&&!DRM[e.was].guard?D.BEATS:D.REST)*(dragonFlies(e)?1:D.RAGE)}/* a move is over; one that can no longer fly comes on faster */,next:()=>dragonTo(e,e.open.shift()||'walk')/* on with its entrance, or into the fight */};
     e.flT-=dt;e.high=e.z>24?1:0;e.air=e.z>8?1:0;/* what is behind or beside it, it is quicker to answer */e.cd-=dt*(q.f>D.FRONT&&d<7?2:1);
     if(e.push>0&&(e.pT-=dt)<=0){e.push--;e.pT=.14;if(live&&!P.gheld)dragonShove(e.pA,D.BLOW)}
-    const S=DRS[e.st];if(S.watch)e.aim=!q.lost&&d<18?clamp(dif,-DRG_REACH,DRG_REACH):0;/* its neck watches him, whatever its body does */S.tick(e,q)}
+    const S=DRS[e.st];if(S.watch)e.aim=!q.lost&&d<18?dragonAim(e):0;/* and held back short of him, never laid across him, till it strikes */if(S.watch)e.room=d<18?dragonReach(e,dragonPose(e).neck,30):0;/* its neck watches him, whatever its body does */S.tick(e,q)}
   if(dragons.some(e=>e.gone))dragons=dragons.filter(e=>!e.gone)}
 /* it keeps the way it faces and is always on the move: from spot to spot in front of him, side to side, in and out, and across to bring him back before it when he goes
    round. It stands still only for its moves. He keeps out of its front for long: it takes off, to come down facing him again. With no wing left to do that it has to turn, slowly */
 function dragonDrift(e,{D,dt,f,toP}){e.bT=f>D.FRONT?(e.bT||0)+dt:0;if(e.bT>D.PATIENT){if(dragonFlies(e))e.flT=0;else{dragonTurn(e,toP,D.TURN,dt);e.tn=1}}
   const c=Math.cos(e.h),s=Math.sin(e.h),spot=()=>{const q=D.NEAR+e.go[1];return[P.x-c*q-s*e.go[0]-e.x,P.y-s*q+c*e.go[0]-e.y]},pick=()=>{/* the farthest of a few, so it really goes somewhere */e.gT=rnd(1.6,3);let b=-1,g;for(let i=0;i<4;i++){e.go=[rnd(-D.ROAM,D.ROAM),rnd(-1.4,2)];const[x,y]=spot(),l=Math.hypot(x,y);if(l>b){b=l;g=e.go}}e.go=g};
   if(!e.go||(e.gT-=dt)<=0)pick();let[x,y]=spot();if(Math.hypot(x,y)<.4){pick();[x,y]=spot()}let a=Math.atan2(y,x);if(Math.hypot(x,y)>6&&!sightClr(e.x,e.y,P.x,P.y)){const[i,j]=steerH(e.x,e.y,P.x,P.y);a=Math.atan2(j,i)}const X0=e.x,Y0=e.y;dragonStep(e,a,D.V,dt);if(Math.hypot(e.x-X0,e.y-Y0)<D.V*dt*.3)e.gT-=dt*6/* against a wall: somewhere else, soon */}
-/* which move: the ones that suit where he is, by how much; one that guards (its side, its back) goes before the rest; not the same one again if there is another */
+/* which move: the ones that suit where he is, by how much; one that guards (its side, its back) goes before the rest, then it is the turn of the others, its head coming round after him; not the same one again if there is another */
 function dragonPick(e,q){if(e.flT<=0&&dragonFlies(e)){q.to('lift');return}const due=(e.nb??=3)<=0;let L=[];for(const m of q.D.moves){const w=DRM[m].when(e,q);if(w>0)L.push([m,w])}
-  if(L.some(l=>DRM[l[0]].guard))L=L.filter(l=>DRM[l[0]].guard);else{/* a few of its ordinary attacks, then a great one */const B=L.filter(l=>!!DRM[l[0]].big===due);if(B.length)L=B;else if(!due)return}if(L.length>1)L=L.filter(l=>l[0]!==e.was);let r=Math.random()*L.reduce((n,l)=>n+l[1],0);const m=(L.find(l=>(r-=l[1])<0)||L[0]||[])[0];if(!m)return;e.was=m;e.sd=q.dif>0?1:-1;const M=DRM[m];if(M.big)e.nb=3+Math.floor(Math.random()*3);else if(!M.guard)e.nb--;if(M.begin)M.begin(e,q);q.to(M.start)}
+  if(L.some(l=>DRM[l[0]].guard)&&!(DRM[e.was]||{}).guard)L=L.filter(l=>DRM[l[0]].guard);else{L=L.filter(l=>!DRM[l[0]].guard).concat(L.length>1?[]:L);/* a few of its ordinary attacks, then a great one */const B=L.filter(l=>!!DRM[l[0]].big===due);if(B.length)L=B;else if(!due)return}if(!due&&dragonNearHead(e)&&L.some(l=>DRM[l[0]].near))L=L.filter(l=>DRM[l[0]].near||DRM[l[0]].guard);if(L.length>1)L=L.filter(l=>l[0]!==e.was);let r=Math.random()*L.reduce((n,l)=>n+l[1],0);const m=(L.find(l=>(r-=l[1])<0)||L[0]||[])[0];if(m)dragonBegin(e,q,m)}
+function dragonBegin(e,q,m){e.was=m;e.sd=q.dif>0?1:-1;const M=DRM[m];if(M.big)e.nb=3+Math.floor(Math.random()*3);else if(!M.guard)e.nb--;if(M.begin)M.begin(e,q);q.to(M.start)}
 // ---- what the moves use
 /* its fire, from its mouth as that is held now (fx/foe-flame.js) */
 function dragonFire(e,a,d,dt,R=e.D.FIRE_R){const h=dragonHead(e,24);foeFlame({x:h[0],y:h[1],z:h[2]/16,a,D:Math.max(1,Math.min(d,Math.hypot(P.x-h[0],P.y-h[1]))),R,V:e.D.FIRE_V,wm:e.D.FIRE_W,r0:2,dmg:e.D.BURN,e},dt)}

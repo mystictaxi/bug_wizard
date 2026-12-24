@@ -7,6 +7,7 @@
 //                        a creature with its own list (list(): the array) that the flame, the blade, the bombs, the aim, the boosts,
 //                        the mount and the depth pass all reach: live(e) can it be hurt now, at(e) where it is hit, hurt(e,d,bomb),
 //                        body(e) [[x,y,r],...] the rest of a long one: solid to him and the others (crowd.js) and hit like the rest of it
+//                        shove 1: so huge that its body pushes him out of its way as it moves (crowd.js)
 //                        soft(e) [[x,y,r,which],...] parts that can be hurt but not walked into (a spread wing): hurt gets `which` as its fourth
 //                        weak(e) [x,y,r,times the damage,which] its weak spot, tried first (`which` as for soft)
 //                        bars(e) a boss's bars at the foot of the view (ui/hud-draw.js): [{f: how full, c: its colour, n: its name}, ...] side by side, or null for none now

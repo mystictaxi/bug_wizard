@@ -1,5 +1,5 @@
 /* Crowd spacing: every walking creature (crawlers, beetles, spiders and the other foes, the template creatures) keeps its body apart from every other, whatever the kinds, so none stand on top of another. A heavier body gives way less. Flyers, the dug-in and the rolled-up are left out; so are the dead and the ghoul packs (they space themselves). The crawlers with a step of their own (helm, ram, flea) skip the spacing in updMites, so this pass is what keeps those apart. Run once a step after the creatures have moved. */
-const CROWD={CELL:1.4,GAP:1.05,BEETLE:[.5,5],BEETLE_BIG:[.75,8],GIVE:30,SOLID:.36};
+const CROWD={CELL:1.4,GAP:1.05,BEETLE:[.5,5],BEETLE_BIG:[.75,8],GIVE:30,SOLID:.36,PUSH:16/* tiles/s a huge one moves him out of its way */};
 function crowdBodies(big){const B=[];/* big: all but the crawlers underfoot */
   if(!big)for(const m of mites){if(m.dead||m.fly||m.air||m.dig||m.drop||m.pin||m.ball>0||m.climb>0||m.ring||m.form)continue;{const r=mBody(m);B.push({o:m,r,w:r*r*10,m:1})}}
   for(const b of beetles){if(b.dead)continue;const k=b.big?CROWD.BEETLE_BIG:CROWD.BEETLE;B.push({o:b,r:k[0],w:k[1],m:0})}
@@ -22,8 +22,8 @@ function crowdApart(dt){if(STUDIO)return;const B=crowdBodies();if(B.length<2)ret
   /* and none stands inside him (Gage, Dec 22: their bodies clipped into his): each keeps its body's edge at his (PBODY); he doesn't give way */
   if(P.hp>0)for(const b of B){const o=b.o,ex=o.x-P.x,ey=o.y-P.y,d0=b.r+PBODY,e2=ex*ex+ey*ey;if(e2>=d0*d0)continue;const e=Math.sqrt(e2)||1e-3,f=(d0-e)*k,nx=o.x+ex/e*f,ny=o.y+ey/e*f;if(open(nx,ny)){o.x=nx;o.y=ny}}}
 /* a creature holds its ground: walking into one stops him at its edge (he slides round it), he never shoves it along. Only his own step toward it is taken back, so one that
-   comes at him can't drag or trap him. The crawlers and anything else under CROWD.SOLID across still scatter from his feet, or a swarm would wall him in. ox, oy: where he stood before his step */
-function crowdHold(ox,oy){if(STUDIO||P.hp<=0)return;const hold=(x0,y0,r)=>{const ex=P.x-x0,ey=P.y-y0,d0=r+PBODY,e=Math.hypot(ex,ey);if(e>=d0)return;
-    const c=Math.min(d0-e,Math.hypot(ox-x0,oy-y0)-e);if(c<=0)return;const [ux,uy]=e>1e-3?[ex/e,ey/e]:[Math.sign(ox-x0)||1,0],x=P.x+ux*c,y=P.y+uy*c;if(!isSolid(Math.floor(x),Math.floor(y))){P.x=x;P.y=y}},off=o=>o.st==='hold'||o.st==='die'||o.rider/* one coiled round him holds him its own way */;
+   comes at him can't drag or trap him. A huge one (its foe.shove) does push him aside, or its head would swing right through him. The crawlers and anything else under CROWD.SOLID across still scatter from his feet, or a swarm would wall him in. ox, oy: where he stood before his step */
+function crowdHold(ox,oy,dt){if(STUDIO||P.hp<=0)return;const hold=(x0,y0,r,big)=>{const ex=P.x-x0,ey=P.y-y0,d0=r+PBODY,e=Math.hypot(ex,ey);if(e>=d0)return;
+    const c=Math.max(Math.min(d0-e,Math.hypot(ox-x0,oy-y0)-e),big?Math.min(d0-e,dt*CROWD.PUSH):0);if(c<=0)return;const [ux,uy]=e>1e-3?[ex/e,ey/e]:[Math.sign(ox-x0)||1,0],x=P.x+ux*c,y=P.y+uy*c;if(!isSolid(Math.floor(x),Math.floor(y))){P.x=x;P.y=y}},off=o=>o.st==='hold'||o.st==='die'||o.rider/* one coiled round him holds him its own way */;
   for(const b of crowdBodies(1)){const o=b.o;if(b.r<CROWD.SOLID&&!(o.def&&o.def.snake)||off(o))continue;hold(o.x,o.y,b.r)}
-  for(const[o,q]of crowdLong())if(!off(o))hold(q[0],q[1],q[2])}
+  for(const[o,q]of crowdLong())if(!off(o))hold(q[0],q[1],q[2],foeP(o).shove)}
