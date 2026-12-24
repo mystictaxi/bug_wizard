@@ -27,6 +27,8 @@ function edRestore(s){const d=ED.doc,p=d.paint;ED.Z=s.z;ED.lay=s.lay;const q=JSO
 function edUndo(r){const A=r?ED.redo:ED.undo,B=r?ED.undo:ED.redo;if(!A.length)return;B.push(edSnap());edRestore(A.pop())}
 function edChanged(pc){clearTimeout(ED.dirty);ED.dirty=setTimeout(edSave,300);if(pc&&!ED.real)return edDraw();/* a piece edit: the fill stands, the edit is drawn as it is (the real view's picture is drawn again) */if(ED.fill)ED.fill.old=1;clearTimeout(ED.fillT);ED.fillT=setTimeout(()=>{if(ED.on&&!ED.drag)edFill()},450);edDraw()}
 // ---- the fill: the game lays the map out (the same code as Play, same seed) and the editor draws what it laid
+// every kind of map hands the editor's picture a fill with all of these lists, empty where it has none of a thing
+const edBlankFill=(W,H,T)=>({W,H,T,trees:[],rocks:[],seats:[],skel:[],bush:[],cust:[],lights:[]});
 function edFill(){if(!ED.doc)return;if(ED.doc.paint.inn)return edInFill();/* an interior (ed-interior.js) */edSave();const d=JSON.parse(JSON.stringify(ED.doc)),ps=ED.sel;
   for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE','TWRFORCE','MAZESTART'])window[f]=0;
   window.EDMAP=levelIn(d);window.L1FORCE=1;window.EXPLOREFORCE=1;window.BOTWATCH=false;MODE='flame';mapSeed=d.paint.seed||1;

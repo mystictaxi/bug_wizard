@@ -2671,7 +2671,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'dad5384e',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'f3490485',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -19644,6 +19644,8 @@ function edRestore(s){const d=ED.doc,p=d.paint;ED.Z=s.z;ED.lay=s.lay;const q=JSO
 function edUndo(r){const A=r?ED.redo:ED.undo,B=r?ED.undo:ED.redo;if(!A.length)return;B.push(edSnap());edRestore(A.pop())}
 function edChanged(pc){clearTimeout(ED.dirty);ED.dirty=setTimeout(edSave,300);if(pc&&!ED.real)return edDraw();/* a piece edit: the fill stands, the edit is drawn as it is (the real view's picture is drawn again) */if(ED.fill)ED.fill.old=1;clearTimeout(ED.fillT);ED.fillT=setTimeout(()=>{if(ED.on&&!ED.drag)edFill()},450);edDraw()}
 // ---- the fill: the game lays the map out (the same code as Play, same seed) and the editor draws what it laid
+// every kind of map hands the editor's picture a fill with all of these lists, empty where it has none of a thing
+const edBlankFill=(W,H,T)=>({W,H,T,trees:[],rocks:[],seats:[],skel:[],bush:[],cust:[],lights:[]});
 function edFill(){if(!ED.doc)return;if(ED.doc.paint.inn)return edInFill();/* an interior (ed-interior.js) */edSave();const d=JSON.parse(JSON.stringify(ED.doc)),ps=ED.sel;
   for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE','TWRFORCE','MAZESTART'])window[f]=0;
   window.EDMAP=levelIn(d);window.L1FORCE=1;window.EXPLOREFORCE=1;window.BOTWATCH=false;MODE='flame';mapSeed=d.paint.seed||1;
@@ -20624,7 +20626,7 @@ function edThumbMake(){const K=Object.keys(INK),nc=8,cw=10,rh=[],out={};for(let 
 function edForces(){for(const f of['APFORCE','CYFORCE','FORESTFORCE','CRAGFORCE','ROADFORCE','UPGFORCE','CRYPTFORCE','SWARMFORCE','BOSSFORCE','TURTFORCE','TWRFORCE','MAZESTART'])window[f]=0;window.L1FORCE=1;window.EXPLOREFORCE=1;window.BOTWATCH=false;MODE='flame'}
 // the fill: the game builds the interior (the same code as Play) for Check and the real view
 function edInFill(){edSave();const d=JSON.parse(JSON.stringify(ED.doc));edForces();window.EDMAP=levelIn(d);mapSeed=d.paint.seed||1;const RV=ED.real,K=RV&&edInn().rooms.length&&edBakeOn();
-  if(K)setUnlit(1)/* the real view indoors is shown in full light, so every room can be read; Play has the real dark */;try{if(K)start();else reset();ED.fill={W,H,T:new Uint8Array(N),trees:[],rocks:[],skel:[],bush:[],cust:[],lights:[]};if(K)ED.fill.pic=edBake()}catch(e){console.error(e);edMsg('The fill failed: '+e.message);ED.fill=null}finally{window.EDMAP=null;if(K){setUnlit(0);edBakeOff()}}edDraw()}
+  if(K)setUnlit(1)/* the real view indoors is shown in full light, so every room can be read; Play has the real dark */;try{if(K)start();else reset();ED.fill=edBlankFill(W,H,new Uint8Array(N));if(K)ED.fill.pic=edBake()}catch(e){console.error(e);edMsg('The fill failed: '+e.message);ED.fill=null}finally{window.EDMAP=null;if(K){setUnlit(0);edBakeOff()}}edDraw()}
 // MAP EDITOR SWARM NEST (8): the castle's bug nest on any map. It always goes against the north: click anywhere in a room or a clearing and it moves up to the
 // nearest north wall, tree line or cliff foot with room for the fight before it. Click one to pick it and set how hard it fights; drag it, it finds
 // its wall again when let go; Ctrl+click deletes it. Saved in paint.play.swarm, laid out by src/outdoors/painted-nest.js.
