@@ -3,15 +3,16 @@
    is turned: down when the frames run over PB.bud ms or many frames are missed, back up slowly once there's room again. What the dial thins
    is only what is there for the mood (calm forest bugs that leave you be, the far grass), and it goes out by fading at the edge of the dark,
    furthest first, the dearest kinds first: what can hurt you is never thinned. Same on every map, editor maps too; nothing tuned per map. */
-const PB={on:1,lv:1,min:.12,bud:13/* ms of the game's own work a frame: 60 fps is 16.7, the rest is the browser's and the graphics card's */,
-  step:.5/* s between turns of the dial */,dn:.12/* the most it drops in one turn */,up:.04/* how much it comes back in a turn with room */,wait:2/* s of room before it comes back */,
+const PB={on:1,lv:1,min:.12,bud:13/* ms of the game's own work a frame that leaves room for slow jobs (tfWarm's spare time) */,
+  step:.5/* s between turns of the dial */,dn:.12/* the most it drops in one turn */,up:.04/* how much it comes back in a turn with room */,wait:2/* s of room before it comes back */,miss0:.12/* more than this share of frames late (over 21 ms): turn it down */,miss1:.03/* fewer than this: room to bring it back */,
   fade:.45/* s a thinned thing takes to fade out or back in */,near:6.5/* tiles: a calm bug in the torch's light is never thinned (Gage: they faded too soon) */,bugMin:.5/* the share of the calm bugs' cost always kept, even with the dial all the way down */,bugMs:1.5/* ms of calm bugs a frame that are never thinned at all: cheap ones stay */,
   J:[],F:[],t:0,ok:0,kc:{}/* ms each bug kind takes to draw (all its cards), learned while playing */,ka:{},kn:{}/* this frame's: ms and bugs drawn, per kind */};
 function pbFrame(ts,jt,dt){if(!PB.on)return;if(typeof state!=='undefined'&&state!=='play'){PB.J.length=0;PB.F.length=0;PB.t=ts;return}
   if(jt<120)PB.J.push(jt)/* a load's stall is not the steady cost */;if(dt>0&&dt<200)PB.F.push(dt);if(ts-PB.t<PB.step*1000)return;PB.t=ts;
   const J=PB.J.sort((a,b)=>a-b),n=J.length;if(n<8){PB.J.length=0;PB.F.length=0;return}const w=J[Math.floor(n*.75)]/* most frames, not the odd slow one */,miss=PB.F.filter(d=>d>21).length/Math.max(1,PB.F.length);PB.J.length=0;PB.F.length=0;PB.w=w;PB.miss=miss;
-  if(w>PB.bud||miss>.25&&w>PB.bud*.6){PB.lv=Math.max(PB.min,PB.lv-Math.min(PB.dn,.03+.04*(w/PB.bud-1)+(miss>.25?.04:0)));PB.ok=0}
-  else if(w<PB.bud*.72&&miss<.08){PB.ok+=PB.step;if(PB.ok>=PB.wait)PB.lv=Math.min(1,PB.lv+PB.up)}else PB.ok=0}
+  /* turned by the frames actually missed, not the work's ms (on his PC a frame ran 60 with 19 ms of it: some of it waits on the graphics card alongside) */
+  if(miss>PB.miss0){PB.lv=Math.max(PB.min,PB.lv-Math.min(PB.dn,.02+miss*.25));PB.ok=0}
+  else if(miss<PB.miss1){PB.ok+=PB.step;if(PB.ok>=PB.wait)PB.lv=Math.min(1,PB.lv+PB.up)}else PB.ok=0}
 /* a calm bug that's only there for the mood: a forest stray that leaves you be till hurt (dust-scouts.js), or one the editor set calm or harmless */
 const pbAmb=m=>m.scout&&m.calm&&!m.giant&&!m.nest;
 /* which calm bugs in reach are shown this frame: nearest first, each kind counting what its card costs, until the dial's share of their cost is spent.
