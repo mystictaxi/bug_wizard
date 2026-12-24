@@ -92,6 +92,9 @@ body.pub #bar{display:none}
 </div>
 <script>
 const SLOWUP=(()=>{try{return/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1}catch(e){return false}})()/* Apple's browser: a canvas on the graphics card is read back to send it to a texture (the HUD took 3-4 ms a frame on his phone) */;
+/* there, every 2D canvas is kept in memory (as the HUD's is): the small ones drawn each frame (his torch's flame, a swaying plant, a card's scratch) are drawn onto the
+   card sheet and the screen, which are in memory too, and one kept on the card would be read back for every such draw. A canvas that says otherwise keeps its own way. */
+if(SLOWUP){const gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,o){if(k==='2d'&&!(o&&'willReadFrequently'in o))o=Object.assign({},o,{willReadFrequently:true});return gc.call(this,k,o)}}
 {
 const NTR0=11/* nes torch reach, tiles */;let NTR=NTR0/* on a phone, cut to its smaller view (viewRect) */;/* nes.html: the authentic-NES fork. Its own art switches (outside first); the main game is index.html */
 // #studio: an empty stage to look at any character or creature from any angle, under any light, on any background (see studioInit at the end)
@@ -2482,7 +2485,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'04cb5e26',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'14e8a79d',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -14176,7 +14179,11 @@ function wizRestSword(hx,hy,a,u,hilt){const c=Math.cos(a),sn=Math.sin(a),BL=15+3
   for(let k=-7;k<=(hilt?1:BL);k+=.5){const[x,y]=pt(k);if(k<1){PX.push([x,y,k<-6.5?'#bcbcbc':'#787878']);continue}if(k>=BL-1.5){PX.push([x,y,'#787878']);continue}PX.push([x,y,'#bcbcbc'],[x+ox,y+oy,k<BL-4?'#787878':'#bcbcbc'])}
   for(const q of[-3,-2,-1,0,1,2,3]){PX.push([hx+Math.round(c*.5+nx*q)*u,hy+Math.round(sn*.5+ny*q)*u,Math.abs(q)<2?'#bcbcbc':'#787878'])/* the guard: bright metal, so the torch catches it */}
   const GV=[];{const[gx,gy]=pt(-2.5)/* right under the guard: the guard sits on his hand */;for(const[a,b2,c3]of WZ_GLOVE)GV.push([gx+a*u,gy+b2*u,c3])}/* his hand round the grip: a brown ball, with its own black ring drawn over the guard's edge */
-  nesKeep(()=>{for(const[x,y]of PX){ctx.fillStyle='#000000';ctx.fillRect(x-u,y-u,u*3,u*3)}for(const[x,y,c2]of PX){ctx.fillStyle=wizBladeTone(c2);ctx.fillRect(x,y,u,u)}for(const[x,y]of GV){ctx.fillStyle='#000000';ctx.fillRect(x-u,y-u,u*3,u*3)}for(const[x,y,c2]of GV){ctx.fillStyle=wizBladeTone(c2);ctx.fillRect(x,y,u,u)}})}
+  /* one path a colour (a few hundred single-pixel fills a frame were a real cost on a phone); each colour's tone worked out once; where two pixels land on one spot the later wins, as before */
+  const TN={},tn=c=>TN[c]||(TN[c]=wizBladeTone(c)),ring=L=>{ctx.beginPath();for(const[x,y]of L)ctx.rect(x-u,y-u,u*3,u*3);ctx.fillStyle='#000000';ctx.fill()},
+    cols=L=>{const at=new Map();for(const[x,y,c2]of L)at.set(x+','+y,[x,y,tn(c2)]);const by=new Map();for(const q of at.values()){let a=by.get(q[2]);if(!a)by.set(q[2],a=[]);a.push(q)}
+      for(const[c2,a]of by){ctx.beginPath();for(const[x,y]of a)ctx.rect(x,y,u,u);ctx.fillStyle=c2;ctx.fill()}};
+  nesKeep(()=>{ring(PX);cols(PX);ring(GV);cols(GV)})}
 /* a hand: a 4 px brown ball, darker underneath (its black outline comes with the sword's) */
 const WZ_GLOVE=[[-1,-2,'#654332'],[0,-2,'#654332'],[-2,-1,'#654332'],[-1,-1,'#654332'],[0,-1,'#654332'],[1,-1,'#654332'],[-2,0,'#654332'],[-1,0,'#654332'],[0,0,'#654332'],[1,0,'#654332'],[-1,1,'#654332'],[0,1,'#654332']];/* his glove: the sheet's one brown, ringed in black on its own */
 const WZ_WH=3/* art px the hood's point moves in a full gust */,WZ_WM=2/* and the hem's foot */,WZ_HEMB=8/* art px up from his soles that the back view outlines in dark blue */;
@@ -14184,7 +14191,7 @@ function wizPlayerCol(moving){const fire=P.pose==='fire'||jets.length>0||FJ.on>0
   const f8=Math.floor((P.walkPh||0)*8)%8;
   if(fire&&(!sw||BOTH())){if(P._wzF==null)P._wzF=t;return moving?'cwalk'+f8/* walking while he casts: the legs keep going */:t-P._wzF<.12?'cast0':'cast1'}P._wzF=null;return moving?(sw?'swalk':'walk')+f8:sw?'sword':'idle'}
 /* the exterminator's sword, as he swings it: drawPlayer is run onto a scrap canvas for its blade (P._swd) and the lean of the swing */
-function wizSword(){const sv=ctx,sc=wizSword.c||(wizSword.c=document.createElement('canvas').getContext('2d'));ctx=sc;try{drawPlayerK()}finally{ctx=sv}return P._swd}
+function wizSword(){const sv=ctx,sc=wizSword.c||(wizSword.c=(()=>{const c=document.createElement('canvas');c.width=c.height=1/* nothing drawn here is seen: only where his sword is comes back */;return c.getContext('2d')})());ctx=sc;try{drawPlayerK()}finally{ctx=sv}return P._swd}
 function wizPlayer(){if(window.NOPW||draw.eyeIn||P.eaten||(PUBM&&PUB&&PUB.hideP))return;
   const pipe=pipeOn()/* sitting with his pipe (player/pipe.js): facing us, sword and shield put by */,sw=!pipe&&SWD()&&!WZ_NOSWORD()?wizSword():null,moving=Math.hypot(P.vx,P.vy)>.6&&!P.glue&&!(P.webbed>0)&&!P.snare;plFacing(moving,jets.length>0||P.swordT>0||guardUp());
   if(pipe)P.d8=2;const d8=P.d8??2,col=pipe?pipeCol():wizPlayerCol(moving),u=Math.max(1,Math.round(TS/16)),lift=l1Lift(P.x,P.y)*TS,red=P.hurtT>t&&Math.floor(t*20)%2,hop=P.hop>0?Math.round(Math.sin(P.hop/(P.hopT||.3)*Math.PI)*5):0/* the exterminator's hop (stepping stones, ledges): up to 5 art px */;

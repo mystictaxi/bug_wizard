@@ -1,4 +1,7 @@
 const SLOWUP=(()=>{try{return/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1}catch(e){return false}})()/* Apple's browser: a canvas on the graphics card is read back to send it to a texture (the HUD took 3-4 ms a frame on his phone) */;
+/* there, every 2D canvas is kept in memory (as the HUD's is): the small ones drawn each frame (his torch's flame, a swaying plant, a card's scratch) are drawn onto the
+   card sheet and the screen, which are in memory too, and one kept on the card would be read back for every such draw. A canvas that says otherwise keeps its own way. */
+if(SLOWUP){const gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,o){if(k==='2d'&&!(o&&'willReadFrequently'in o))o=Object.assign({},o,{willReadFrequently:true});return gc.call(this,k,o)}}
 {
 const NTR0=11/* nes torch reach, tiles */;let NTR=NTR0/* on a phone, cut to its smaller view (viewRect) */;/* nes.html: the authentic-NES fork. Its own art switches (outside first); the main game is index.html */
 // #studio: an empty stage to look at any character or creature from any angle, under any light, on any background (see studioInit at the end)
