@@ -3,13 +3,13 @@
 let FLS=[];
 /* e: the enemy (throttles one splash per few frames each); x,y: where on the floor the jet met it; h: how high up its body, in tiles */
 function flSplash(e,x,y,h,sz=1){if(!e||t-(e._fs??-9)<.05)return;e._fs=t;if(FLS.length>40)FLS.shift();
-  FLS.push({x:x+rnd(-.15,.15),y,h:h+rnd(-.15,.15),sz:sz*rnd(.85,1.15),t0:t,life:rnd(.2,.26),sd:Math.random()*1000,
+  FLS.push({c:coldOn(),x:x+rnd(-.15,.15),y,h:h+rnd(-.15,.15),sz:sz*rnd(.85,1.15),t0:t,life:rnd(.2,.26),sd:Math.random()*1000,
     bk:P.y<(e.y??y)-.3?depthRow(e.x??x,e.y??y)-.01:null/* you behind it: the splash is on its far side, drawn before it so its body covers it */})}
 /* the far-side splashes go in the depth queue, just ahead of the body they splash on */
 function flSplashQueue(){const tc=tiltCards();for(const s of FLS)if(t-s.t0<s.life){if(s.bk!=null)draw.dq.push([s.bk,()=>flSplashOne(s),s.x,s.y]);
   /* tilted, the near-side ones too: a card at the splash, pulled a tile toward the camera so it shows on the body's near side (top-down draws them after everything, drawFlSplash) */else if(tc)draw.dq.push([depthRow(s.x,s.y)+1,()=>flSplashOne(s),s.x,s.y,[1.5*s.sz,s.h+1.5*s.sz,.8,1]])}}
 function drawFlSplash(){if(!FLS.length)return;FLS=FLS.filter(s=>t-s.t0<s.life);if(TILT.bbOn)return/* tilted, all of them are cards (flSplashQueue) */;for(const s of FLS)if(s.bk==null)flSplashOne(s)}
-function flSplashOne(s){const u=Math.max(1,Math.round(TS/16)),S=v=>Math.round(v/u)*u,C=[FIRE4H[3],FIRE4H[2],FIRE4H[1],FIRE4H[0]];
+function flSplashOne(s){const u=Math.max(1,Math.round(TS/16)),S=v=>Math.round(v/u)*u,H=s.c?COLD4H:FIRE4H,C=[H[3],H[2],H[1],H[0]];
   ctx.save();ctx.imageSmoothingEnabled=false;
   {const f=(t-s.t0)/s.life,cx=X(s.x),cy=Y(s.y)-s.h*TS,R=s.sz*u,box=(x,y,r,c)=>{ctx.fillStyle=c;const w=Math.max(u,S(2*r));ctx.fillRect(S(x-r),S(y-r),w,w)};
     /* the core: swells then gutters, whiter at the heart */const cr=(f<.35?2+f/.35*3.5:5.5-(f-.35)/.65*4.5)*R;box(cx,cy,cr+u,C[3]);box(cx,cy,cr,C[2]);if(f<.7)box(cx,cy-u,cr*.65,C[1]);if(f<.4)box(cx,cy-u,cr*.35,C[0]);

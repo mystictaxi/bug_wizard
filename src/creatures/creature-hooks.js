@@ -9,8 +9,9 @@
 //                        body(e) [[x,y,r],...] the rest of a long one: solid to him and the others (crowd.js) and hit like the rest of it
 //                        shove 1: so huge that its body pushes him out of its way as it moves (crowd.js)
 //                        soft(e) [[x,y,r,which],...] parts that can be hurt but not walked into (a spread wing): hurt gets `which` as its fourth
+//                        hurt's fifth is 'fire' or 'cold' for his flame; immune:'fire' for one that takes no harm from it
 //                        weak(e) [x,y,r,times the damage,which] its weak spot, tried first (`which` as for soft)
-//                        bars(e) a boss's bars at the foot of the view (ui/hud-draw.js): [{f: how full, c: its colour, n: its name}, ...] side by side, or null for none now
+//                        bars(e) a boss's bars at the foot of the view (ui/hud-draw.js): [{f: how full, c: its colour, n: its name, g: a thin icy one under it, how frozen}, ...] side by side, or null for none now
 //                        r(e) its hit radius, splash [dx,dy,size,life] the flame's splash on it, update(dt) every frame
 //   bug (its m.kind), spawn(m), step(m,dt), tint:[r,k], own, flat
 //                        a small bug in mites[]: its stats when spawned (spawnSmall), its own move each frame (instead of the
@@ -33,15 +34,18 @@ function foeP(e){return kindP(e.kind).foe}
 function bogFoes(){const o=[];for(const p of crOrd())if(p.foe)for(const e of p.foe.list())o.push(e);return o}
 function bogFoeLive(e){return!e.pin&&!e.studio&&foeP(e).live(e)}/* one held for a picture is left alone */
 function bogFoeAt(e){return foeP(e).at(e)}
-function hurtBogFoe(e,d,bomb,part){const was=bogFoeLive(e);if(e.harmless===2)e.harmless=0/* calm till hurt */;foeP(e).hurt(e,d,bomb,part);foeKillCheck(e,was)}
+/* el: 'fire' or 'cold' when it is his flame (or a fire ring's), nothing for the blade. A creature can be immune to one (foe.immune) */
+function hurtBogFoe(e,d,bomb,part,el){if(el&&foeP(e).immune===el){foeShrug(e);return}const was=bogFoeLive(e);if(e.harmless===2)e.harmless=0/* calm till hurt */;foeP(e).hurt(e,d,bomb,part,el);foeKillCheck(e,was)}
+/* it does nothing to it, and says so */
+function foeShrug(e){if(t-(e.shT??-9)<1.6)return;e.shT=t;const a=Math.atan2(P.y-e.y,P.x-e.x),l=Math.min(3,Math.hypot(P.x-e.x,P.y-e.y)*.6);txt(e.x+Math.cos(a)*l,e.y+Math.sin(a)*l-1,'NO EFFECT','#8a86a0',16)}
 /* calm (till it's hurt) or harmless: he never goes for one by himself (auto-aim, auto-swing, the bot); his own aim still hits it */function leftBe(e){return!!(e.calm||e.harmless||e.high)}/* e.high: up out of reach, only its shadow left */
 function bogFoeR(e){return foeP(e).r(e)}
 /* a blow of any kind on one: test(x, y, r) says whether it reaches a spot (or how hard: a number). One with a weak spot (foe.weak(e) -> [x, y, r,
    how many times the damage]) is tried there first. What test gave back, or 0 for a miss */
-function bogFoeStrike(e,D,test){if(e.high)return 0;const w=foeP(e).weak&&foeP(e).weak(e),k=w&&test(w[0],w[1],w[2]);if(k){if(!(t-(e.wkT||-9)<.2)){e.wkT=t;burst(w[0],w[1],7,'#b01830',3.2);sfx('squish')}hurtBogFoe(e,D*w[3]*k,0,w[4]);return k}
-  const S=foeP(e).soft&&foeP(e).soft(e);if(S)for(const[sx,sy,sr,part]of S){const k=test(sx,sy,sr);if(k){if(!(t-(e.sfT||-9)<.15)){e.sfT=t;burst(sx,sy,7,'#d06a50',3.2);sfx('squish')}hurtBogFoe(e,D*k,0,part);return k}}
+function bogFoeStrike(e,D,test,el){if(e.high)return 0;const w=foeP(e).weak&&foeP(e).weak(e),k=w&&test(w[0],w[1],w[2]);if(k){if(!(t-(e.wkT||-9)<.2)&&foeP(e).immune!==(el||1)){e.wkT=t;burst(w[0],w[1],7,el==='cold'?'#6cb4ff':'#b01830',3.2);sfx('squish')}hurtBogFoe(e,D*w[3]*k,0,w[4],el);return k}
+  const S=foeP(e).soft&&foeP(e).soft(e);if(S)for(const[sx,sy,sr,part]of S){const k=test(sx,sy,sr);if(k){if(!(t-(e.sfT||-9)<.15)&&foeP(e).immune!==(el||1)){e.sfT=t;burst(sx,sy,7,el==='cold'?'#6cb4ff':'#d06a50',3.2);sfx('squish')}hurtBogFoe(e,D*k,0,part,el);return k}}
   const[x,y]=bogFoeAt(e);let q=test(x,y,bogFoeR(e));const B=!q&&foeP(e).body;if(B)for(const[bx,by,br]of B(e))if(q=test(bx,by,Math.max(br,.3)))break;/* anywhere along a long one */
-  if(q)hurtBogFoe(e,D*q);return q||0}
+  if(q)hurtBogFoe(e,D*q,0,undefined,el);return q||0}
 function foesPlace(map){for(const p of crOrd())if(p.place&&p.place[map])p.place[map]()}
 function bogFoePlace(){foesPlace('bog')}
 function bogFoeUpdate(dt){for(const p of crOrd())if(p.foe&&p.foe.update)p.foe.update(dt)}
@@ -50,6 +54,6 @@ function bogFoeQueue(vis){crOrd();const Q=draw.dq,n=Q.length;for(const p of CRQ)
 const CR_LAY={lay:1};
 /* the flame's jet: a big one shows the fire splashing where it lands */
 function bogFoeJet(j){
-  for(const e of bogFoes()){if(!bogFoeLive(e))continue;bogFoeStrike(e,.25,(x,y,r)=>{if(Math.hypot(x-j.x,y-j.y)>=r+.2)return 0;e._fh=t;const s=foeP(e).splash;if(s){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*s[0],y+Math.sin(a)*s[1],s[2],s[3])}return 1})}}
+  for(const e of bogFoes()){if(!bogFoeLive(e))continue;bogFoeStrike(e,.25,(x,y,r)=>{if(Math.hypot(x-j.x,y-j.y)>=r+.2)return 0;if(!foeP(e).immune)e._fh=t;/* one that shrugs off fire shows its own hits */const s=foeP(e).splash;if(s){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*s[0],y+Math.sin(a)*s[1],s[2],s[3])}return 1},j.cold?'cold':'fire')}}
 /* a bomb: 12, as it is for the ghouls; a dragonfly in the blast is gone */
 function bogFoeBomb(tx,ty){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLive(e)&&!e.high){const[x,y]=[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,12,1)}}

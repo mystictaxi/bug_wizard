@@ -13,10 +13,14 @@ Object.assign(DRS,{
   /* he is not there, or left alone: it wanders in its own ground */rest:{watch:1,tick(e,{D,dt,d,lost}){const v=wanStep(e,wanOf(e),dt);if(v)dragonStep(e,e.wa,D.V*.7*v,dt);if(!lost&&d<D.WAKE&&sightClr(e.x,e.y,P.x,P.y)){e.open=[];dragonTo(e,'roar')}}},
   walk:{watch:1,tick(e,q){if(q.lost){q.to('rest');return}dragonDrift(e,q);if((e.cd<=0||e.k>q.D.SNARL&&dragonNearHead(e))&&sightClr(e.x,e.y,P.x,P.y))dragonPick(e,q)}},
   rec:{watch:1,open:1,tick(e,q){if(e.k>=q.D.REC)q.to('walk')}},
-  /* its head beaten senseless: it lies there, wings slumped, its head rolling on the ground. The only time it takes real harm */
-  stun:{open:1,now:1,pose:()=>({neck:'low',wing:'sweep'}),show(e){e.aim=Math.sin(e.k*2.2)*.3},tick(e,q){this.show(e);if(e.k>=q.D.STUN){dragonTo(e,'wake')}}},
-  /* and up again, with a roar that throws him clear of it */
-  wake:{pose:e=>({neck:e.k<.5?'low':'roar',wing:e.k<.5?'fold':'up'}),tick(e,q){e.aim=clamp(q.dif,-1,1)*.5;if(!e.hit&&e.k>.5){e.hit=1;sfx('roar');shake=Math.max(shake,.6);if(q.live&&q.d<q.D.GUST&&!P.gheld)dragonShove(q.toP,q.D.BLOW)}if(e.k>1.4){e.cd=.3;q.to('walk')}}},
+  /* a wing frozen to the ground: it is held there, the wing to be broken, till it shakes the ice off */
+  ice:{iced:1,now:1,spread:1,pose:()=>({neck:'low',wing:'sweep'}),show(e){if(e.ice!==0)e.ice=1;e.aim=Math.sin(e.k*2.2)*.5},tick(e,q){e.aim=Math.sin(e.k*2.2)*.5;if(e.k>=q.D.ICE)q.to('wake')}},
+  /* its head frozen where it is, the face to be beaten till it is stunned */
+  numb:{iced:1,still:1,pose:()=>({neck:'low',wing:'sweep'}),show(e){e.ice='face';e.aim=.2},tick(e,q){if(e.k>=q.D.ICE)q.to('wake')}},
+  /* beaten senseless in the ice: it lies there, wings slumped. The only time it takes real harm */
+  stun:{iced:1,open:1,still:1,pose:()=>({neck:'low',wing:'sweep'}),show(e){e.ice='face';e.aim=.2},tick(e,q){if(e.k>=q.D.STUN)q.to('wake')}},
+  /* and up again: the ice flies off it, with a roar that throws him clear of it */
+  wake:{iced:1,pose:e=>({neck:e.k<.5?'low':'roar',wing:e.k<.5?'sweep':'up'}),show(e){if(e.k>.5)e.ice=null},tick(e,q){if(e.k>.5)e.aim=clamp(q.dif,-1,1)*.5;if(!e.hit&&e.k>.5){e.hit=1;dragonShatter(e);sfx('roar');shake=Math.max(shake,.6);if(q.live&&q.d<q.D.GUST&&!P.gheld)dragonShove(q.toP,q.D.BLOW)}if(e.k>1.4){e.cd=.3;q.to('walk')}}},
   die:{pose:()=>({neck:'dead',dead:1}),tick(e,q){if(e.k>q.D.DIE+.7)e.gone=1}},
   /* a shadow gliding in to where it will land */come:{air:1,pose:drgFlap,tick(e,q){drgBeat(e);if(drgGo(e,e.tg[0],e.tg[1],q.D.COME/q.D.CT,q.dt)<.05&&e.k>=q.D.CT)q.to('lock')}},
   /* down, its neck along the ground, watching him; then up it comes */hush:{pose:()=>({neck:'low'}),tick(e,q){e.aim=clamp(q.dif,-1,1);if(e.k>=q.D.HUSH)q.next()}},
@@ -60,7 +64,8 @@ drgMove('tail',{label:'Tail whip',guard:1,start:'twind',when:(e,q)=>q.f>1.75&&q.
   twind:{pose:()=>({tail:'tw'}),tick(e,q){if(e.k>=q.D.TWIND){q.to('whip');sfx('whoosh')}}},
   whip:{pose:()=>({tail:'wh'}),tick(e,{D,live,d,dif,toP,done}){if(!e.hit&&e.k>.05&&live&&d<D.TAIL_R&&Math.cos(dif)<.25){e.hit=1;if(!hurtPlayer(D.WHIPD,e)){dragonShove(toP,14);sfx('thud')}shake=Math.max(shake,.45)}if(e.k>=D.WHIP+.1)done()}}}});
 drgMove('torn',{label:'Its wings: whole, torn, more torn, ruined',when:()=>0,show:()=>[['spread',9.6]],states:{}});
-drgMove('stun',{label:'Stunned, then up again',when:()=>0,show:D=>[['stun',3],['wake',1.4]],states:{}});
+drgMove('ice',{label:'A wing frozen, then shaken free',when:()=>0,show:D=>[['spread',.8],['ice',D.ICE],['wake',1.4]],states:{}});
+drgMove('numb',{label:'Its head frozen, then stunned',when:()=>0,show:D=>[['walk',.6],['numb',D.ICE],['stun',2],['wake',1.4]],states:{}});
 // ---- up in the air: only its shadow is left, and nothing of his reaches it. It flies the legs of its `flight`, one after another; the last is the stomp, always
 const drgGo=(e,x,y,v,dt)=>{const a=Math.atan2(y-e.y,x-e.x),l=Math.hypot(x-e.x,y-e.y),m=Math.min(l,v*dt);e.x=clamp(e.x+Math.cos(a)*m,2,W-2);e.y=clamp(e.y+Math.sin(a)*m,2,H-2);return l},drgBank=(e,a,v,dt)=>{e.h+=clamp(angW(a-e.h),-v*dt,v*dt)},
   drgBeat=e=>{const b=Math.floor(e.k*2);if(b!==e.fb){e.fb=b;sfx('whoosh')}},drgLeg=(e,q)=>{const m=q.live&&q.D.flight[e.leg++]||'stomp';q.to(DRM[m].start)};

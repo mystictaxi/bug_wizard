@@ -138,7 +138,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 |---|---|---|
 | `core/setup.js` | 63 | SLOWUP, NTR0, STQ, STUDIO, cv, ov, MM_SHOW, FL_COL, BOSSES, splats, bossPool, DIRS, THEMES, VW, state, booms, keys, resize, rnd, angDiff, isSolid, fidx, dirTo, PTS, LABEL, award, showBanner, feed, updEvt, EVT_COL, EVTD, evtDraw, TXT_BIG, sayWhy, txt, burst, target, shuffle |
 | `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
-| `creatures/creature-hooks.js` | 55 | CR, CRK, kindP, STP, studioP, CRO, crOrd, foeP, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, bogFoeR, bogFoeStrike, foesPlace, bogFoePlace, bogFoeUpdate, bogFoeQueue, CR_LAY, bogFoeJet, bogFoeBomb |
+| `creatures/creature-hooks.js` | 59 | CR, CRK, kindP, STP, studioP, CRO, crOrd, foeP, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, foeShrug, bogFoeR, bogFoeStrike, foesPlace, bogFoePlace, bogFoeUpdate, bogFoeQueue, CR_LAY, bogFoeJet, bogFoeBomb |
 | `creatures/territory.js` | 9 | TERR_PAD, terrSet, terrWander |
 | `creatures/wander.js` | 43 | WAN, WANK, wanSame, wanRead, wanKind, wanBorn, wanOf, wanClear, wanRound, wanLine, wanStep |
 | `data/piece-files.js` | 2 | PIECE_FILES |
@@ -158,7 +158,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/sconces-decor-art.js` | 34 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
 | `levels/l1-build.js` | 176 | genL1, genL10, l1Spores, l1Tick |
 | `world/stairs-rails.js` | 40 | FLIGHT_RISE, l1Lift, l1Lift0, drawRail, drawRail0, drawL1Flights |
-| `fx/flame-stream.js` | 116 | FJ, FIRE4, fjHash, fjN, nozCarry, fjReset, fjStep, FJ_ME, fjRender, WZF_W, wizFlameHeat, wizFlame, torchFire, fjDraw, FJ_CARD |
+| `fx/flame-stream.js` | 117 | FJ, FIRE4, fjHash, fjN, nozCarry, fjReset, fjStep, FJ_ME, fjRender, WZF_W, wizFlameHeat, wizFlame, torchFire, fjDraw, FJ_CARD |
 | `fx/kill-pop.js` | 9 | KPOP, killPop, foeKillCheck |
 | `fx/flame-hit.js` | 14 | FH_HOLD, flameLit, fhTint |
 | `fx/flame-splash.js` | 18 | FLS, flSplash, flSplashQueue, drawFlSplash, flSplashOne |
@@ -175,7 +175,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `debug/dbg-helpers.js` | 1 | — |
 | `debug/inspect.js` | 137 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, INSP_PICK, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
 | `debug/wall-debug.js` | 33 | WALLDBG, wallDbgDraw |
-| `combat/streak-mods-pickups.js` | 112 | smash, KS, MODS, stkAt, MOD, layBoost, modGive, boostTick, stkFight, stkReset, stkKill, SP, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, LITP, litPick, drawTopUp, drawOrb, boostHud |
+| `combat/streak-mods-pickups.js` | 113 | smash, KS, MODS, stkAt, MOD, layBoost, modGive, boostTick, stkFight, stkReset, stkKill, SP, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, LITP, litPick, drawTopUp, drawOrb, boostHud |
 | `combat/mana.js` | 26 | MANA, survOn, manaOn, manaBurn, manaTick, manaKillDrop, manaFloor, manaFloor0, manaCans |
 | `creatures/small-bugs-kill.js` | 13 | MDIE, mDieVis, killMite, curl |
 | `combat/damage.js` | 31 | spawnBoss, bossCount, hurtBeetle, hurtCent, hurtFoe, chipT, hurtPlayer, HITK, hitNear, hitKnock |
@@ -221,7 +221,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/floor-cache.js` | 62 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, FLC_CH, floorChunk, floorCached |
 | `ui/nes-hud.js` | 18 | NESF, nesText, nesStatus, HUD_COLW |
 | `ui/inv-panel.js` | 85 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invGearLeft, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invAt, invPress, invDrag, invDrop, invHit, invMenuN, toggleFS, hudCorner |
-| `player/gear.js` | 82 | GEAR, roomDark, GEAR_SLOT, GEAR_IT, gearRing, gearReset, gearHas, gearGive, gearKit, gearStart, gearOn, gearMod, gearList, gearShut, gearSwap, gearFree, gearAct, gearUp, GEAR_ST, gearIcon, gearBox, gearPage, gearWorb |
+| `player/gear.js` | 85 | GEAR, roomDark, GEAR_SLOT, GEAR_IT, gearRing, gearReset, gearHas, gearGive, gearKit, gearStart, gearOn, gearMod, coldOn, gearList, gearShut, gearSwap, gearFree, gearAct, gearUp, GEAR_ST, gearIcon, gearBox, gearPage, gearWorb |
 | `render/draw.js` | 284 | drawPickOrb, MMC, mmWin, mmCol, draw, drawPart, tfSkipPart |
 | `render/draw-player.js` | 257 | WIZ_SHORT, HERO, heroSet, plWade, plFacing, drawPlayerLit, wd |
 | `fx/bomb-blast.js` | 8 | drawBoom |
@@ -376,10 +376,10 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/monster-sheet.js` | 43 | MSH, mshCol, mshCols, mshNames, mshKey, mshGrid, mshCanvas, mshShrink, mshFits, mshHex, mshNear, mshRead, mshTake, mshPix, MSH_G, mshGrids, mshBody |
 | `creatures/pack.js` | 27 | PACK, PKS, packLeave, packTick, packMove |
 | `creatures/proto.js` | 179 | protos, PR_ROWS, PRB, PR_WAY, protoWay, protoAir, protoNew, PRL, protoAll, PRB_FAIL, protoNames, protoKeep, protoSave, protoDel, PR_MAX, protoPix, protoFit, protoFile, protoCut, PR_PAL, protoNear, PR_MATS, protoCells, protoBack, protoTurn, protoLine, PR_BIG, protoBigger, PR_HIGH, PR_G, protoSprite, protoDone, protoPosed, protoArt, protoAt, drawProto, protoQueue, protoSpawn, hurtProto, protoStep, protoReach, protoHit, protoPacks, protoAwake, protoPotter, protoUpdate |
-| `creatures/monster-edits.js` | 76 | MON, monOf, MONK, monKnobs, monKRead, monOwn, monId, monDress, monRedress, monAll, monPre, monPost, monDmg, MON_BLACK, monSwap, monRamp, monSw, monCols, MON_HP, monCol, monRead, monReadVar, HOMUN0, monHomun, monTake, monDbP, monDb, monPlain, monGone, monMerge, monSave, monLoad |
-| `creatures/dragons/dragon-art.js` | 156 | DRG, DRG_WALK, drgLerp, drgLine, DCB, drgHide, drgScale, drgPeg, drgTube, drgSpine, DRG_WING, drgWing, DRG_UP, drgBody, drgScaled, DRG_NECK, DRG_ROOT, drgLimbs, drgBent, drgLimbStep, drgLimbLines, drgTail, drgNeck, DRG_G, drgCap, drgBare, DRG_HIT, drgInk, drgBodyArt, drgArt, drgWhole, dragonTorn, dragonPose, drgMir, dragonLimb, dragonLines, dragonView, dragonLight, dragonArt, drawDragon, dragonShade, dragonSwell, drawDragonShade, DRG_WIN, dragonNear, drawDragonNear, dragonBehind, dragonQueue |
-| `creatures/dragons/dragon-moves.js` | 85 | DRM, drgMove, DRG_DUST, drgJaw, drgShot, drgSpan, drgGo, drgUp |
-| `creatures/dragons/dragon-fight.js` | 91 | dragons, dragonKind, dragonOut, dragonHead, dragonFace, DRG_SPREAD, dragonWings, dragonBody, dragonOff, dragonAim, dragonReach, dragonNearHead, dragonTo, dragonSpawn, dragonStage, dragonBars, hurtDragon, dragonFits, dragonTurn, dragonStep, dragonLegs, DRG_WARM, dragonWarm, dragonFlies, dragonUpdate, dragonDrift, dragonPick, dragonBegin, dragonFire, dragonDust, dragonEmber, dragonShove, dragonSpot, dragonPin |
+| `creatures/monster-edits.js` | 77 | MON, monOf, MONK, monKnobs, monKRead, monOwn, monId, monDress, monRedress, monAll, monPre, monPost, monDmg, MON_BLACK, monSwap, monRamp, monSw, monCols, MON_HP, monCol, monRead, monReadVar, HOMUN0, monHomun, monTake, monDbP, monDb, monPlain, monGone, monMerge, monSave, monLoad |
+| `creatures/dragons/dragon-art.js` | 161 | DRG, DRG_WALK, drgLerp, drgLine, DCB, drgHide, drgScale, drgPeg, drgTube, drgSpine, DRG_WING, drgWing, DRG_UP, drgBody, drgScaled, DRG_NECK, DRG_ROOT, drgLimbs, drgBent, drgLimbStep, drgLimbLines, drgTail, drgNeck, DRG_G, drgCap, drgBare, DRG_HIT, DRG_ICE, drgIced, drgInk, drgBodyArt, drgArt, drgWhole, dragonTorn, dragonPose, drgMir, dragonLimb, dragonLines, dragonView, dragonLight, dragonArt, dragonShake, drawDragon, dragonShade, dragonSwell, drawDragonShade, DRG_WIN, dragonNear, drawDragonNear, dragonBehind, dragonQueue |
+| `creatures/dragons/dragon-moves.js` | 90 | DRM, drgMove, DRG_DUST, drgJaw, drgShot, drgSpan, drgGo, drgUp |
+| `creatures/dragons/dragon-fight.js` | 105 | dragons, dragonKind, dragonOut, dragonHead, dragonFace, DRG_SPREAD, dragonWings, dragonBody, dragonOff, dragonAim, dragonReach, dragonNearHead, dragonTo, dragonSpawn, dragonStage, dragonBars, dragonShatter, dragonThaw, hurtDragon, dragonFreeze, dragonCrack, dragonFits, dragonTurn, dragonStep, dragonLegs, DRG_WARM, dragonWarm, dragonFlies, dragonUpdate, dragonDrift, dragonPick, dragonBegin, dragonFire, dragonDust, dragonEmber, dragonShove, dragonSpot, dragonPin |
 | `creatures/dragons/green-dragon.js` | 11 | — |
 | `creatures/proto-cloud.js` | 25 | PCL, pclDb, pclPut, pclSend, pclDel, pclGet, pclSync |
 | `creatures/undead/skull-chain.js` | 493 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullOoze, skullFlat, skullArt, drawSkullHead, skullTongueBack, skullFront, skullFlameOver, skullFlameRow, skullGone, skullFlameHit, skullQueue, SK_FIGHT, SK_HP, SK_START_D, skullPlace, SK_SPOT, skullSpots, SK_BODY, SK_CONE, skullInCone, skullConeLa, skullFling, skCine, skCineTick, skullWakes, skullFree, skullBlocker, skullStep, skullMouthScr, skullMouth, SK_EYES, skullEyes, skullTongueSeg, skullWeakHit, skullTongueHurt, skullBlindTo, skullTellFx, SK_STELL, skullGhouls, hurtSkull, SK_BACK, skullOpenYaw, skullShove, skullDeath, skullLetGo, skullUpdate, skullStudio, SKT_ROT, skullTongueOut, skullTongueTip, skullTongueDraw, skBugs, skBugPlace, skBugUpdate, skBugQueue, skBugDraw, skullSurfaceSpot, SK_HUNT, skRoomP, skullHuntSpot, skullHunt, SK_FLEE, skullFlee, skullSmash, skRubQ, skullRubble, skullRubbleTick, skullSpawnLarva, skullLarvaTick, drawLarva |

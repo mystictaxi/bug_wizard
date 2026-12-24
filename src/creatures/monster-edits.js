@@ -12,9 +12,10 @@ const MON={edits:{},vars:[],at:0},MON_SP=[.5,1.8];
    pic(v 0-4, mirrored, step 0-3, L) -> [canvas, its middle's column, its ground row] */
 /* what can be set on a dragon: [its stat, what it is called, least, most, step, how it is written], under headings */
 const monOf=v=>v?v+' of '+P.max:'none',MON_DRAGON=[
-  ['Breaking the wings',[['WING','Hits to break a wing',3,150,3,v=>v+' hits'],['SPREAD','Wings stay down',.5,8,.1,v=>v+' s']]],
-  ['Stunning the head',[['DAZE','Hits to the face',1,100,1,v=>v+' hits'],['STUN','Stays stunned',1,20,.5,v=>v+' s']]],
-  ['Your damage to it',[['TAP','Flame, each hit',.5,20,.5,v=>v+''],['FACE','Hits to the face',1,6,.5,v=>v+'\u00d7'],['HIDE','When not stunned',0,1,.01,v=>Math.round(v*100)+'%']]],
+  ['Breaking the wings',[['SPREAD','Wings stay down',.5,8,.1,v=>v+' s'],['WING','Hits to break a frozen wing',3,150,3,v=>v+' hits']]],
+  ['Freezing it',[['CHILL','Frost to freeze a wing or its head',1,60,1,v=>v+' hits'],['ICE','Stays frozen',1,20,.5,v=>v+' s'],['MELT','Frost melts off',0,5,.1,v=>v+' a second']]],
+  ['Stunning the head',[['DAZE','Hits to its frozen face',1,100,1,v=>v+' hits'],['STUN','Stays stunned',1,20,.5,v=>v+' s']]],
+  ['Your damage to it',[['TAP','Frost flame, each hit',.5,20,.5,v=>v+''],['FACE','Hits to the face',1,6,.5,v=>v+'\u00d7'],['HIDE','When not stunned',0,1,.01,v=>Math.round(v*100)+'%']]],
   ['Its damage to you',[['BITE','Bite'],['LUNGE','Lunge'],['SLASH','Claws'],['WHIPD','Tail whip'],['WDMG','Wings'],['SHOT','Small fire blast'],['BURN','Arc of fire'],['SKY','Fire from the sky'],['CRUSH','Landing on you']].map(k=>[...k,0,12,.5,monOf])]];
 const MONK={
   slick:{hp:()=>CR.mites.mite.hp,dmg:1},big:{hp:()=>CR.mites.big.hp,dmg:1},milli:{hp:()=>CR.mites.milli.hp,dmg:1},gmilli:{hp:()=>GMIL.HP,dmg:2},helm:{hp:()=>CR.mites.helm.hp,dmg:1},pill:{hp:()=>4,dmg:1},
