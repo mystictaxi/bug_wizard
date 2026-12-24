@@ -11,15 +11,15 @@ function tfTick(dt){const T=TILT;if(!T.free){TFL.yaw=0;TFL.look=null;return}TFL.
 /* he turns with the camera: faces the way it looks (8 facings) */function tfFace(){if(Math.hypot(P.ix||0,P.iy||0)>.1)return;P.d8=((6+Math.round(tfYaw()/(Math.PI/4)))%8+8)%8}
 /* the stick and keys go the way the camera faces: up is forward */function tiltInput(ix,iy){const T=TILT;if(!T.free||!(T.k>0))return[ix,iy];const a=tfYaw(),c=Math.cos(a),s=Math.sin(a);return[ix*c-iy*s,ix*s+iy*c]}
 /* a millipede or forest centipede: drawn whole once (its light, flame tint and kept colours worked out once, not once a segment), then each segment cut out by its own sprite onto a card of its own */
-function tfMilli(m,A){const T=TILT,mk=()=>{const c=document.createElement('canvas');c.g=c.getContext('2d');return c};if(!T.mq)T.mq=mk();if(!m._tc)m._tc=[mk(),mk()]/* its own pair, only as big as its body: a screen-sized pair shared by all of them was copied whole each frame, and the next one's drawing overwrote the last one's before its cards were cut */
+function tfMilli(m,A){const T=TILT,mk=()=>{const c=document.createElement('canvas');c.width=c.height=1;c.g=c.getContext('2d');return c};if(!T.mq)T.mq=new Map()/* one scratch per segment size, exactly that size: a bigger one was copied whole (and sent whole to the card sheet) for every segment, the millipede costing twenty times any other bug */;if(!m._tc)m._tc=[mk(),mk()]/* its own pair, only as big as its body: a screen-sized pair shared by all of them was copied whole each frame, and the next one's drawing overwrote the last one's before its cards were cut */
   const[C,K]=m._tc;
   const M=ctx.getTransform(),sv=ctx,svK=typeof CMK!=='undefined'?CMK:null;let x0=m.x,x1=m.x,y0=m.y,y1=m.y;for(const q of m.tr){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1]}
   const pd=2*(m.sc||1),rx=Math.floor(M.a*X(x0-pd)+M.e),ry=Math.floor(M.d*Y(y0-pd)+M.f),rw=Math.ceil(M.a*(x1-x0+2*pd)*TS)+2,rh=Math.ceil(M.d*(y1-y0+2*pd)*TS)+2;if(rx>cv.width||ry>cv.height||rx+rw<0||ry+rh<0)return/* off the frame, as before */;
   for(const c of[C,K]){if(c.width<rw||c.height<rh){c.width=Math.max(c.width,rw);c.height=Math.max(c.height,rh)}c.g.setTransform(1,0,0,1,0,0);c.g.clearRect(0,0,rw,rh);c.g.setTransform(M.a,M.b,M.c,M.d,M.e-rx,M.f-ry);c.g.imageSmoothingEnabled=false}K.any=0;
   ctx=C.g;if(svK)CMK=K;try{drawMilli(m)}finally{ctx=sv;CMK=svK}
-  const sg=m._sg||[],kp=K.any,q2=T.mq;
+  const sg=m._sg||[],kp=K.any,Q=T.mq;
   for(let q=0;q<(m._sn||0);q++){const e=sg[q];if(!e||e[4]==null)continue;const[xx,yy,spr,,bx,by,w]=e,fy=yy+(by+w*sprFoot(spr)-Y(yy))/TS/* the card stands on the segment's lowest drawn pixel (its legs), not its middle, so no part of it sinks under the ground */;
-    A(xx,fy,()=>{const sx=M.a*bx+M.e-rx,sy=M.d*by+M.f-ry,sw=Math.max(1,Math.round(M.a*w));if(q2.width<sw||q2.height<sw){q2.width=q2.height=Math.max(sw,q2.width)}
+    A(xx,fy,()=>{const sx=M.a*bx+M.e-rx,sy=M.d*by+M.f-ry,sw=Math.max(1,Math.round(M.a*w));let q2=Q.get(sw);if(!q2){q2=mk();q2.width=q2.height=sw;Q.set(sw,q2)}
       const cut=src=>{const g=q2.g;g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.imageSmoothingEnabled=false;g.drawImage(src,Math.round(sx),Math.round(sy),sw,sw,0,0,sw,sw);g.globalCompositeOperation='destination-in';g.drawImage(spr,0,0,sw,sw);g.globalCompositeOperation='source-over';return q2};
       ctx.drawImage(cut(C),0,0,sw,sw,bx,by,w,w);if(kp&&typeof CMK!=='undefined'&&CMK){const g=CMK.g;g.save();g.setTransform(ctx.getTransform());g.imageSmoothingEnabled=false;g.drawImage(cut(K),0,0,sw,sw,bx,by,w,w);g.restore();CMK.any=1}},m.giant?3:1.5,m.giant?3:2,1,{ex:xx,ey:yy}/* its height is the ground under the segment itself, not under its legs' tips (by a ledge's lip those can be on the ground below) */)}}
 /* how far down a sprite its lowest opaque pixel lies (0 top .. 1 bottom), worked out once per sprite */
@@ -92,7 +92,8 @@ function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=t
   for(const T of(FO?[]:G.edgeT||[]).concat(ES,G.trees)){if((E.has(T)||T.es)&&(T.x+.5-P.x)*fx+(T.y+1-P.y)*fy<-1)continue;const bx=T.cust?pcBox(T.cust):tfTreeBox(T);A(T.x+.5,T.y+1,()=>{gDrawTree(T);for(const S of gTreeArt(T).sl||[])gDrawTree(T,S)},bx[0],bx[1],bx[2])}}
   TFL.kk='bugs';if(draw.beetlesFn)for(const b of beetles)if(!b.dead)A(b.x,b.y,()=>draw.beetlesFn(1,b),2,3,1);
   if(draw.miteFn)for(const m of mDieVis())if(!(m.kind==='milli'&&!m.skin&&m.tr))A(m.x,m.y,()=>draw.miteFn(m),2,3,1)/* the death blink */;
-  if(draw.miteFn)for(const m of mites){if(m.dead||!SEEN(m.x,m.y,m))continue;if(m.kind==='milli'&&!m.skin&&m.tr){tfMilli(m,A);continue}A(m.x,m.y,()=>draw.miteFn(m),2,3,1)}
+  if(draw.miteFn){const L=TFL.mL||(TFL.mL=[]);L.length=0;for(const m of mites)if(!m.dead&&SEEN(m.x,m.y,m)&&Math.hypot(m.x-P.x,m.y-P.y)<TFL.rc)L.push(m);pbBugs(L)/* the frame budget: calm bugs past its line fade out (perf-budget.js) */;
+    for(const m of L){if(m.pbA<=0)continue;const o={fa:m.pbA,km:m.kind};PB.kn[m.kind]=(PB.kn[m.kind]||0)+1;if(m.kind==='milli'&&!m.skin&&m.tr){tfMilli(m,(x,y,f,hw,ht,hb,q)=>A(x,y,f,hw,ht,hb,q?Object.assign({},q,o):o)/* each segment its card */);continue}A(m.x,m.y,()=>draw.miteFn(m),2,3,1,o)}}
   TFL.kk='striders';tfStriders(A);tfAir(A);TFL.kk='bugs';actCard(A)/* the Action icon over his head */;
   if(typeof rollers!=='undefined')for(const e of rollers)if(SEEN(e.x,e.y,e))A(e.x,e.y+.4,()=>drawRoller(e),2,2.9,.6)/* stood on the ball's bottom (.4 below its spot), or its lower half sank into the ground */;
   /* the grass and weeds stand too, each tuft on its own, rooted where it grows, so he sorts against every blade (gDrawGrass(j,i+1,i-1) draws tile i alone; its draws are caught, not drawn) */
