@@ -342,7 +342,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/bugs/grasshopper.js` | 102 | GHOP, ghopOk, ghopClear, ghopAim, ghopStep, GHSPR, GH_ROWS, ghopSprite, GH_KEEP, ghopTone, ghopDraw |
 | `creatures/bosses/rhino_beetle.js` | 28 | RSPR, rhinoSprite |
 | `creatures/shared.js` | 13 | — |
-| `creatures/npcs/worb.js` | 88 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront |
+| `creatures/npcs/worb.js` | 87 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront |
 | `creatures/npcs/survivor.js` | 28 | SURV, survArt, survDraw |
 | `creatures/grab.js` | 29 | GRAB_MAX, grabSound, grabHolds, grabTry, grabLetGo, grabLetGoAll, grabOn, grabFree, grabBite, grabLift, grabTick |
 | `creatures/undead/ghoul.js` | 163 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, GH_GAP, ghoulPlace, ghoulRing, GH_LURE, ghoulLights, ghoulLureFind, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulUpdate, ghoulStudio |

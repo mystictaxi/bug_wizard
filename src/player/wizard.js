@@ -19,17 +19,17 @@ const WZ_BCOLS=WZ_COLS.slice(0,9),WZ_BARE=sprSheet(/*@PNG art/wiz-bare.png@*/,WZ
 function wizGrid(d8,col){if(/^pipe/.test(col))return pipeGrid(col);if(WZ_NOTORCH()){if(!WZ_BARE.ready)return null;const m=/walk(\d)/.exec(col),q=m?1+ +m[1]:0;return WZ_BARE.G[d8*WZ_BCOLS.length+q]}if(!WZ_SHEET.ready)return null;const q=WZ_COLS.indexOf(col);return WZ_SHEET.G[d8*WZ_COLS.length+(q<0?0:q)]}
 /* the torch's ball in a frame: the middle of its orange pixels and its top row (cell px), or null */
 function wizBall(G){if(G.ball!==undefined)return G.ball;let n=0,x=0,y=0,t=1e9;for(let i=0;i<G.M.length;i++)if(G.M[i]==='O'){n++;x+=i%G.W;y+=i/G.W|0;t=Math.min(t,i/G.W|0)}return G.ball=n?[x/n+.5,y/n+.5,t]:null}
-/* lit by the torch at the ball (a point light: steps by distance, dithered between them) and the room (L, as worbLight gives it) */
-function wizLit(G,L,back){const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),NT=WZ_NOTORCH(),RIM=NT?'#121a50'/* no torch: the rim is the cloak's dark blue, enough to see him by */:'#d06a50',at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W],b=wizBall(G),feet=WZ_FOOT-2/* the boots: never rimmed; the hem's tatters above them are */;
+/* lit by the torch at the ball (a point light: steps by distance, dithered between them) and the room (L, as worbLight gives it). K: another character lit the same way, by the room alone: {ramp, keep, ox his middle, foot the row under his soles} */
+function wizLit(G,L,back,K){const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),RMP=K?K.ramp:WZ_RAMP,KEEP=K?K.keep:WZ_KEEP,OX=K?K.ox:WZ_OX,FOOT=K?K.foot:WZ_FOOT,NT=!K&&WZ_NOTORCH(),RIM=NT?'#121a50'/* no torch: the rim is the cloak's dark blue, enough to see him by */:'#d06a50',at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W],b=K?null:wizBall(G),feet=FOOT-2/* the boots: never rimmed; the hem's tatters above them are */;
   for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const m=G.M[x+y*G.W];if(!m)continue;let col;const dx=b?b[0]-x-.5:0,dy=b?b[1]-y-.5:0,d=b?Math.hypot(dx,dy):99;
-    if(WZ_KEEP[m])col=WZ_KEEP[m];
+    if(KEEP[m])col=KEEP[m];
     else if(m==='K'){col='#000000';/* black stays black; only a rim sits on the outline, toward a light with open air beyond, and never along his feet */
       const rx=d?(Math.abs(dx)>d*.38?Math.sign(dx):0):0,ry=d?(Math.abs(dy)>d*.38?Math.sign(dy):0):0;
       if(y<feet){if(back&&(b||NT)&&(!at(x-1,y)||!at(x+1,y)||!at(x,y-1)))col=RIM/* from behind: his torch rims the whole silhouette */;
         else if(b&&d<16&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=RIM;else if(L.base>-9&&(L.rx||L.ry)&&ry>=0&&!at(x+L.rx,y+L.ry)&&at(x-L.rx,y-L.ry))col=NT?RIM:L.warm?'#d06a50':'#806bb8'}
       if(back&&col==='#000000'&&y>=WZ_FOOT-WZ_HEMB&&(!at(x-1,y)||!at(x+1,y)||!at(x,y+1)||!at(x,y-1)))col='#121a50'/* from behind, under the torch's rim: the cloak's foot and his boots outlined in the forest centipede's dark blue */}
-    else{const R=WZ_RAMP[m];if(!R)continue;const v=d*(G.shine||1)+(PM_BAY[(x&3)+(y&3)*4]/16-.5)*4,tb=!b?-9:v<7?1:v<19?0:v<30?-1:-2;
-      let rb=L.base;if(rb>-9&&L.rx&&(x-WZ_OX)*L.rx<-4)rb-=1;const s=G.S[x+y*G.W]+Math.max(tb,rb);col=back&&!wizNear(x,y,back)?wizPackRim(m,x,y,at,b,dx,d)/* from behind he is a black silhouette */:s<0?R[0]:R[Math.min(3,s)]}
+    else{const R=RMP[m];if(!R)continue;const v=d*(G.shine||1)+(PM_BAY[(x&3)+(y&3)*4]/16-.5)*4,tb=!b?-9:v<7?1:v<19?0:v<30?-1:-2;
+      let rb=L.base;if(rb>-9&&L.rx&&(x-OX)*L.rx+(K?(PM_BAY[(x&3)+(y&3)*4]/16-.5)*4:0)<-4)rb-=1;const s=G.S[x+y*G.W]+Math.max(tb,rb);col=K&&rb<=-9?'#000000'/* no light reaches him */:back&&!wizNear(x,y,back)?wizPackRim(m,x,y,at,b,dx,d)/* from behind he is a black silhouette */:s<0?R[0]:R[Math.min(3,s)]}
     g.fillStyle=col;g.fillRect(x,y,1,1)}
   return c}
 /* back: 0 facing us, 1 straight from behind (all silhouette), -1/2 the back diagonals NW/NE: the side he's turned toward keeps its colour, fading into the silhouette across his back (dithered) */
