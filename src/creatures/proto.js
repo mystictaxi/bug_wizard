@@ -43,8 +43,8 @@ let PRB_FAIL=0;
 /* no two by one name: the second of them is numbered */
 function protoNames(L){const has=new Set(L.map(q=>q.name)),got=new Set();for(const q of L){if(got.has(q.name)){let i=2;while(has.has(q.name+' '+i))i++;q.name+=' '+i;has.add(q.name)}got.add(q.name)}return L}
 function protoKeep(){if(PRB_FAIL||!PRL)return Promise.resolve(0);return edsPut('meta','protos',PRL).then(()=>1).catch(()=>0)}/* 0: the browser wouldn't keep it */
-function protoSave(d){return protoAll().then(L=>{const i=L.findIndex(q=>q.id===d.id);if(i<0)L.push(d);else L[i]=d;return protoKeep()})}
-function protoDel(id){return protoAll().then(()=>{PRL=PRL.filter(q=>q.id!==id);return protoKeep()})}
+function protoSave(d){return protoAll().then(L=>{const i=L.findIndex(q=>q.id===d.id);if(i<0)L.push(d);else L[i]=d;if(typeof pclPut==='function')pclPut(d);return protoKeep()})}
+function protoDel(id){return protoAll().then(()=>{PRL=PRL.filter(q=>q.id!==id);if(typeof pclDel==='function')pclDel(id);return protoKeep()})}
 // ---- the picture: loaded no bigger than PR_MAX across, as pixels
 const PR_MAX=256,PR_IM=new Map();/* data URL -> {w,h,D} or null while it loads */
 function protoPix(u){if(PR_IM.has(u))return PR_IM.get(u);PR_IM.set(u,null);const im=new Image();
