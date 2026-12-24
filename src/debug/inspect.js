@@ -16,6 +16,7 @@ const INSP_SRC=[...['decor','L1C','hearths','doors','mites','foes','beetles','ce
   {src:'gard.founts',id:'old_fountain',box:F=>[X(F.cx-FTN.R),Y(F.cy-FTN.R-1),X(F.cx+FTN.R),Y(F.cy+FTN.R),F.cy+FTN.R,F.cx,F.cy]},
   {src:'CNDL',id:'magic_candle',box:d=>[X(d.x-.4),Y(d.y-1.6),X(d.x+.4),Y(d.y+.3),d.y,d.x,d.y]},
   {src:'gard.edgeT',id:'treeline',box:(T,u)=>T.lx!=null?[X(T.lx)-1.2*TS,Y(T.ly)-5*TS,X(T.lx)+1.2*TS,Y(T.ly)+.6*TS,T.ly+.6,T.lx,T.ly]:inspTree(T,u)},
+  {src:'gard._fe.tops',id:'treetops',box:o=>[X(o.x-o.r),Y(o.y-o.r),X(o.x+o.r),Y(o.y+o.r),o.y+o.r,o.x,o.y]},
   ...[['sitStumps','rest_stump'],['sitRocks','rest_rock']].map(([l,id])=>({src:'gard.'+l,id,box:(R,u)=>{const A=(R.stump?gCragArt:gRockArt)(R),b=inspArtBox(A,R.x+R.w/2,R.y+R.d/2,A.W0/2,A.ay,u);return[...b,R.y+R.d,R.x,R.y]}})),
   {src:'gard.bush',id:'thorn_bush',box:C=>[X(C.x-C.r*1.2),Y(C.y-C.r*1.6),X(C.x+C.r*1.2),Y(C.y+C.r*.6),C.y+C.r*.6,C.x,C.y]},
   {src:'gard.bw',id:'boardwalk',hit:(i,j)=>!!(gard.bwT&&gard.bwT[i+j*W]),box:s=>{const x0=Math.min(s[0],s[2])-.7,x1=Math.max(s[0],s[2])+.7,y0=Math.min(s[1],s[3])-.7,y1=Math.max(s[1],s[3])+.7;return[X(x0),Y(y0),X(x1),Y(y1),y0+.1,(s[0]+s[2])/2,(s[1]+s[3])/2]}},
