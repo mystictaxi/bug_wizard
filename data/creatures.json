@@ -187,5 +187,18 @@
   "_BIG": "the thief",
   "Z": 12,
   "_Z": "flying at his shoulder, art px"
+ },
+ "wander": {
+  "ways": {
+   "walker": ["some", "slow", "short"],
+   "snake": ["some", "slow", "long"],
+   "bug": ["some", "quick", "short"],
+   "flyer": ["some", "quick", "dart"],
+   "crawler": ["always", "quick", "long"],
+   "lurker": ["still", "slow", "short"]
+  },
+  "_ways": "what each does when left alone: how much it moves (still, rest, some, always), its pace (slow, norm, quick), its path (short, long, patrol, dart); src/creatures/wander.js",
+  "kinds": {"milli": "crawler", "gmilli": "crawler", "slug": "crawler", "dfly": "flyer", "sala": "lurker"},
+  "_kinds": "which way a creature of the game starts with; any other is a bug"
  }
 }

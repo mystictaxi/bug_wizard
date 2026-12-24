@@ -2,6 +2,7 @@ core/setup.js
 pieces.js
 creatures/creature-hooks.js
 creatures/territory.js
+creatures/wander.js
 data/piece-files.js
 audio/sfx.js
 world/textures.js

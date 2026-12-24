@@ -95,7 +95,12 @@ function snakeHeadArt(e,sp,f,sx,A,pose,z){const S=snakeOf(e.def),rear=snakeRear(
   if(!q||q.key!==key||q.sp!==sp){const j=snakeTop(S,rear,P.length),G=snakeWhole(sp,e.def,S,protoGrid(sp,v,pose),v,mir,sp.foot,z,P.map(([x,y,h],i)=>{const dx=(x-P[0][0])*16,dy=(y-P[0][1])*16;return[dx*ca+dy*sa,(dy*ca-dx*sa)*K-Math.max(0,h)-snakeLift(S,i,rear,nk)-snakeRad(S,i/(P.length-1))*.8]}),j,snakeHooded(S,rear),tg);q=e.nk={key,sp,G,c:new Map()}}
   const k=A.base+'|'+A.rx+'|'+A.ry+'|'+A.warm+(A.sw?A.sw.k:'')+SHB.on;let c=q.c.get(k);if(!c){c=pmLit(q.G,monRamp(q.G.ramp,A.sw),A.base,A.rx,A.ry,A.warm,{c:0,off:1e4});q.c.set(k,c)}return[c,q.G.x,q.G.y]}
 /* the point of it nearest him, its head included: where a blow lands */
-function snakeNear(e,x,y){let b=[x,y],bd=Math.hypot(P.x-x,P.y-y);for(const q of e.sp||[]){const d=Math.hypot(P.x-q[0],P.y-q[1]);if(d<bd-.15){bd=d;b=[q[0],q[1]]}}return b}
+/* the thick of it, where it lies on the ground: [x, y, half its width] in tiles. It is solid (crowd.js) and takes blows (creature-hooks.js) like a
+   centipede's segments; the thin end is left out, so you can step over its tail */
+const SN_SOLID=.7/* of its full thickness: thinner than this is tail */;
+function snakeBody(e){if(!e.def.snake||!e.sp)return[];if(e.sbV===e.snV&&e.sb)return e.sb;const S=snakeOf(e.def),N=snakeStand(S,e.sp,snakeRear(e)),n=N.length,L=[];
+  for(let i=2/* the head has its own */;i<n;i++){const r=snakeRad(S,i/(n-1));if(r<S.w/2*SN_SOLID)continue;L.push([N[i][0],N[i][1],r/16])}e.sbV=e.snV;return e.sb=L}
+function snakeNear(e,x,y){let b=[x,y],bd=Math.hypot(P.x-x,P.y-y);for(const q of snakeBody(e)){const d=Math.hypot(P.x-q[0],P.y-q[1]);if(d<bd-.15){bd=d;b=[q[0],q[1]]}}return b}
 /* the whole of it for the panel's picture, head and body as one, for a facing v (mirrored: mir), the ground under its head at (x, y) */
 function snakePreview(g,d,sp,v,mir,pose,x,y,u,step,rear,L,z){const S=snakeOf(d),n=Math.max(3,Math.ceil(S.len/S.gap)+1),nk=snakeNeck(sp,S),a=PM_ANG[v],P=[];for(let i=0;i<n;i++){const s=i*S.gap,w=Math.sin(s/S.k*.075-step)*S.wave*Math.min(1,s/S.k/26),bx=-s*Math.cos(a)-w*Math.sin(a),by=-s*Math.sin(a)+w*Math.cos(a);P.push([mir?-bx:bx,by*LIMB_DEPTH-z])}
   const Q=snakeStand(S,P,rear).map(([x,y],i)=>[x,y-snakeLift(S,i,rear,nk)-snakeRad(S,i/(n-1))*.8]);

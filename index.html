@@ -184,6 +184,7 @@ function pieceArt(){FURN_ART=[];COVER_ART=[];WALL_ART={};DOOR_ART={};
 //   foe:{list,live,at,hurt,r,splash,update}
 //                        a creature with its own list (list(): the array) that the flame, the blade, the bombs, the aim, the boosts,
 //                        the mount and the depth pass all reach: live(e) can it be hurt now, at(e) where it is hit, hurt(e,d,bomb),
+//                        body(e) [[x,y,r],...] the rest of a long one: solid to him and the others (crowd.js) and hit like the rest of it
 //                        r(e) its hit radius, splash [dx,dy,size,life] the flame's splash on it, update(dt) every frame
 //   bug (its m.kind), spawn(m), step(m,dt), tint:[r,k], own, flat
 //                        a small bug in mites[]: its stats when spawned (spawnSmall), its own move each frame (instead of the
@@ -194,7 +195,7 @@ function pieceArt(){FURN_ART=[];COVER_ART=[];WALL_ART={};DOOR_ART={};
 //   bestiary:{after,name,blurb,notes}  its Bestiary page (after: the kind it follows)
 // The bot still needs its threats() entry (bot/bot.js). Existing creatures move onto these hooks as they are touched.
 // creature stats (data/creatures.json): each creature's knobs start from its section there, CR.<section>
-const CR={"mites":{"TERR":6,"mite":{"sp":[1.5,2.8],"hp":1,"r":0.2},"big":{"sp":[1.1,1.5],"hp":2.5,"r":0.3},"ram":{"sp":[1.5,1.9],"hp":5,"r":0.3},"sticky":{"sp":[1,1.5],"hp":2,"r":0.26},"helm":{"sp":[1.3,1.6],"hp":7,"r":0.32},"acid":{"sp":[2,2.5],"hp":1.5},"moth":{"sp":[2.3,2.9],"hp":1,"r":0.2},"flea":{"sp":[1.2,1.6],"hp":0.35,"r":0.1},"slug":{"sp":[0.8,1.1],"hp":4,"r":0.3},"milli":{"sp":[1.6,2.1],"hp":4,"r":0.12},"body":{"slick":0.6,"acid":0.6,"big":0.6,"helm":0.55,"ram":0.55,"sticky":0.37,"slug":0.37,"pill":0.32,"ghop":0.35,"flea":0.25,"milli":0.25,"moth":0.2}},"salamander":{"TERR":7,"SC":0.7,"HP":90,"V":2.7,"FLEE":2.9,"TURN":2.6,"WAKE":6,"BITE":1.4,"WHIP":2},"dragonfly":{"HP":1.5,"Z":13,"AGGRO":6.5,"LEASH":12,"DIVE":12,"REACH":0.62,"AIM":0.38,"MAX_AT":2},"great_dragonfly":{"SMASH":1.3,"HP":260,"AIR":0.25,"BOMB":6,"R":0.95,"RUN":9,"RHIGH":300,"RFOL":7,"RSEEK":1,"RLOCK":0.75,"DROP":0.28,"STABZ":150,"SR":1.2,"STUCK":0.4,"CLIMB":0.5,"LAPR":11,"LAPV":1.4,"LAPT":3.5,"FLY":6.5,"SEE":30,"STAB":0.28,"SWIND":0.8,"GWIND":0.5,"GUST":0.7,"GPUSH":4.6,"BWIND":0.45,"BITE":0.3,"TWIND":0.6,"WHIP":0.35,"SINK":1.6,"CALL":[0.6666666666666666,0.3333333333333333],"CALLN":8,"RAILT":[0.9,1.6],"DART":26,"DARC":26,"SWARM":6},"grasshopper":{"SHARE":0.12,"KID":1,"SMALL_SC":0.6,"HP":2,"R":0.2,"WALK":0.55,"CROUCH":0.13,"LEAP":[3,4.5],"AIR":0.42,"HIGH":0.85,"SMALL":[1,1.8],"SAIR":0.28,"SHIGH":0.4,"REST":[1.5,4.5],"SCARE":2},"forest_centipede":{"TERR":10,"N":5,"LIFT":0.22,"TURN":1.8,"BODY":0.6,"HEAD":0.6,"JAW":[0.55,0.4],"HEAR":16,"SC":3,"ART":1.5,"HP":60,"BOMB":40,"FLAME":0.25,"SP":1.35,"HUNT":1.9,"SEE":8,"LOSE":20,"REACH":2,"WIND":0.45,"STRIKE":0.22,"LUNGE":9.5,"BITE":2,"CD":1.6,"BACK":0.7,"START":24,"GAP":30},"eye_bat":{"HP":3,"PERCH":38,"WAKE":1.6,"HOME":14,"SC":1,"BIG":1.3,"Z":12}};
+const CR={"mites":{"TERR":6,"mite":{"sp":[1.5,2.8],"hp":1,"r":0.2},"big":{"sp":[1.1,1.5],"hp":2.5,"r":0.3},"ram":{"sp":[1.5,1.9],"hp":5,"r":0.3},"sticky":{"sp":[1,1.5],"hp":2,"r":0.26},"helm":{"sp":[1.3,1.6],"hp":7,"r":0.32},"acid":{"sp":[2,2.5],"hp":1.5},"moth":{"sp":[2.3,2.9],"hp":1,"r":0.2},"flea":{"sp":[1.2,1.6],"hp":0.35,"r":0.1},"slug":{"sp":[0.8,1.1],"hp":4,"r":0.3},"milli":{"sp":[1.6,2.1],"hp":4,"r":0.12},"body":{"slick":0.6,"acid":0.6,"big":0.6,"helm":0.55,"ram":0.55,"sticky":0.37,"slug":0.37,"pill":0.32,"ghop":0.35,"flea":0.25,"milli":0.25,"moth":0.2}},"salamander":{"TERR":7,"SC":0.7,"HP":90,"V":2.7,"FLEE":2.9,"TURN":2.6,"WAKE":6,"BITE":1.4,"WHIP":2},"dragonfly":{"HP":1.5,"Z":13,"AGGRO":6.5,"LEASH":12,"DIVE":12,"REACH":0.62,"AIM":0.38,"MAX_AT":2},"great_dragonfly":{"SMASH":1.3,"HP":260,"AIR":0.25,"BOMB":6,"R":0.95,"RUN":9,"RHIGH":300,"RFOL":7,"RSEEK":1,"RLOCK":0.75,"DROP":0.28,"STABZ":150,"SR":1.2,"STUCK":0.4,"CLIMB":0.5,"LAPR":11,"LAPV":1.4,"LAPT":3.5,"FLY":6.5,"SEE":30,"STAB":0.28,"SWIND":0.8,"GWIND":0.5,"GUST":0.7,"GPUSH":4.6,"BWIND":0.45,"BITE":0.3,"TWIND":0.6,"WHIP":0.35,"SINK":1.6,"CALL":[0.6666666666666666,0.3333333333333333],"CALLN":8,"RAILT":[0.9,1.6],"DART":26,"DARC":26,"SWARM":6},"grasshopper":{"SHARE":0.12,"KID":1,"SMALL_SC":0.6,"HP":2,"R":0.2,"WALK":0.55,"CROUCH":0.13,"LEAP":[3,4.5],"AIR":0.42,"HIGH":0.85,"SMALL":[1,1.8],"SAIR":0.28,"SHIGH":0.4,"REST":[1.5,4.5],"SCARE":2},"forest_centipede":{"TERR":10,"N":5,"LIFT":0.22,"TURN":1.8,"BODY":0.6,"HEAD":0.6,"JAW":[0.55,0.4],"HEAR":16,"SC":3,"ART":1.5,"HP":60,"BOMB":40,"FLAME":0.25,"SP":1.35,"HUNT":1.9,"SEE":8,"LOSE":20,"REACH":2,"WIND":0.45,"STRIKE":0.22,"LUNGE":9.5,"BITE":2,"CD":1.6,"BACK":0.7,"START":24,"GAP":30},"eye_bat":{"HP":3,"PERCH":38,"WAKE":1.6,"HOME":14,"SC":1,"BIG":1.3,"Z":12},"wander":{"ways":{"walker":["some","slow","short"],"snake":["some","slow","long"],"bug":["some","quick","short"],"flyer":["some","quick","dart"],"crawler":["always","quick","long"],"lurker":["still","slow","short"]},"kinds":{"milli":"crawler","gmilli":"crawler","slug":"crawler","dfly":"flyer","sala":"lurker"}}};
 let CRK=null;/* kind (m.kind / e.kind) -> piece */
 function kindP(k){if(!CRK){CRK={};for(const p of Object.values(PIECES))if(p.bug&&!CRK[p.bug])CRK[p.bug]=p}return CRK[k]}
 let STP=null;/* studio subject -> the first piece that lists it */
@@ -212,7 +213,8 @@ function bogFoeR(e){return foeP(e).r(e)}
 /* a blow of any kind on one: test(x, y, r) says whether it reaches a spot (or how hard: a number). One with a weak spot (foe.weak(e) -> [x, y, r,
    how many times the damage]) is tried there first. What test gave back, or 0 for a miss */
 function bogFoeStrike(e,D,test){const w=foeP(e).weak&&foeP(e).weak(e),k=w&&test(w[0],w[1],w[2]);if(k){if(!(t-(e.wkT||-9)<.2)){e.wkT=t;burst(w[0],w[1],7,'#b01830',3.2);sfx('squish')}hurtBogFoe(e,D*w[3]*k);return k}
-  const[x,y]=bogFoeAt(e),q=test(x,y,bogFoeR(e));if(q)hurtBogFoe(e,D*q);return q||0}
+  const[x,y]=bogFoeAt(e);let q=test(x,y,bogFoeR(e));const B=!q&&foeP(e).body;if(B)for(const[bx,by,br]of B(e))if(q=test(bx,by,Math.max(br,.3)))break;/* anywhere along a long one */
+  if(q)hurtBogFoe(e,D*q);return q||0}
 function foesPlace(map){for(const p of crOrd())if(p.place&&p.place[map])p.place[map]()}
 function bogFoePlace(){foesPlace('bog')}
 function bogFoeUpdate(dt){for(const p of crOrd())if(p.foe&&p.foe.update)p.foe.update(dt)}
@@ -233,6 +235,49 @@ function terrSet(e,r){if(r>0)e.terr={x:e.x,y:e.y,r}}
 /* its distance from home, as a share of its radius */function terrFar(e){const h=e.terr;return h?Math.hypot(e.x-h.x,e.y-h.y)/h.r:0}
 /* a wandering heading, bent home once it's past .7 of the way to its edge (fully at the edge) */
 function terrWander(e,a,dt){const h=e.terr;if(!h)return a;const f=terrFar(e);if(f<.7)return a;let df=Math.atan2(h.y-e.y,h.x-e.x)-a;while(df>Math.PI)df-=6.283;while(df<-Math.PI)df+=6.283;return a+df*Math.min(1,(f-.7)/.3*dt*3)}
+// WANDERING: what a creature does when it is left alone, on every map. Three settings, {m, p, w}: how much it moves, how fast, and the way it goes.
+// Every kind starts with its own (data/creatures.json, wander: the ways, and which kind has which); one changed in the monster maker or on a
+// finished creature's Edit page (src/modes/arena.js) carries its own as def.wan, or as its edit's wan. How far it goes is its territory (territory.js).
+//   wanOf(e) its settings now     wanStep(e,S,dt,key) one step of it: turns its heading (e[key]) and gives back how fast it goes, a share of its own speed (0: it stands)
+const WAN={
+  m:{still:'stays put',rest:'rests a lot',some:'moves and rests',always:'never stops'},
+  p:{slow:'slow',norm:'normal',quick:'quick'},
+  w:{short:'short turns',long:'long winding curves',patrol:'back and forth',dart:'hovers, then darts'},
+  pace:{slow:.4,norm:.65,quick:1},stand:{rest:[3,7],some:[.8,2.6]}/* s */,hang:{rest:[2,5],some:[.25,1.3],always:[.15,.4]}/* s, between darts */,
+  go:{short:[.8,2],long:[5,10],dart:[.25,.5]}/* s at a time */,dart:3/* times its pace */,bend:.5,wave:.9/* a long curve: how hard it bends and how soon it bends back, by the tile */,turn:2.5/* radians a second, the most on a long curve */,
+  feel:.7/* tiles past its body it looks ahead */,line:[1.5,6]/* a patrol: tiles to each side of its spot */};
+const WANK=CR.wander,wanList=L=>({m:L[0],p:L[1],w:L[2]}),WAN_PRE={};for(const k in WANK.ways)WAN_PRE[k]=wanList(WANK.ways[k]);
+const wanSame=(a,b)=>a.m===b.m&&a.p===b.p&&a.w===b.w;
+function wanRead(o){return o&&Object.hasOwn(WAN.m,o.m)&&Object.hasOwn(WAN.p,o.p)&&Object.hasOwn(WAN.w,o.w)?{m:o.m,p:o.p,w:o.w}:null}
+/* the way a kind of the game's own starts with, and one made in the monster maker: by what it is */
+const wanKind=id=>WAN_PRE[WANK.kinds[id]]||WAN_PRE.bug;
+const wanBorn=d=>WAN_PRE[d.snake&&!limbHas(d,'legs')?'snake':protoWay(d)==='fly'?'flyer':'walker'];
+const wanOf=e=>e.def?e.def.wan||wanBorn(e.def):e.mon&&e.mon.wan||wanKind(monId(e));
+/* nothing it would walk into a little way ahead */
+function wanClear(e,a){const r=(e.r||.4)+WAN.feel,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;return!isSolid(Math.floor(x),Math.floor(y))&&!wetTile(x,y)}
+/* the way it can go nearest to the one it wants: round whichever side is open, and on round that side a moment */
+function wanRound(e,a,dt){if((e.wnR=(e.wnR||0)-dt)>0)return a+(e.wnO||0);e.wnR=.1;e.wnO=0;if(wanClear(e,a))return a;const s=e.wnS||(e.wnS=Math.random()<.5?1:-1);
+  for(const o of[.6,1.2,1.8,2.4])for(const k of[s,-s])if(wanClear(e,a+o*k)){e.wnS=k;e.wnO=o*k;e.wnR=.4;return a+e.wnO}return a}
+/* a patrol's beat: a clear line through its spot, as long as its ground lets it be */
+function wanLine(e){const h=e.terr,L=h?clamp(h.r*.7,...WAN.line):4;for(const l of[L,L*.6,L*.35])for(let i=0;i<10;i++){const a=Math.random()*3.1416,c=Math.cos(a)*l,s=Math.sin(a)*l;if(sightClr(e.wnx,e.wny,e.wnx+c,e.wny+s)&&sightClr(e.wnx,e.wny,e.wnx-c,e.wny-s)){e.wnA=a;e.wnL=l;return}}e.wnA=Math.random()*3.1416;e.wnL=1}
+function wanStep(e,S,dt,key='wa'){
+  if(e.wnx==null){const h=e.terr,out=terrFar(e)>1;e.wnx=out?h.x:e.x;e.wny=out?h.y:e.y;e.wnT=0;e.wnG=0;e.wnX=e.x;e.wnY=e.y;e.wnK=1}
+  if(e[key]==null)e[key]=Math.random()*6.283;
+  const ds=Math.min(.5,Math.hypot(e.x-e.wnX,e.y-e.wnY));e.wnX=e.x;e.wnY=e.y;let a=e[key],to=null;
+  if(S.m==='still'){const d=Math.hypot(e.x-e.wnx,e.y-e.wny);if(d<(e.wnG?.3:1.2)){e.wnG=0;return 0}e.wnG=1;to=[e.wnx,e.wny]}
+  else if(terrFar(e)>1){to=[e.terr.x,e.terr.y];e.wnG=1}
+  else{const R=S.w==='dart'?WAN.hang[S.m]:WAN.stand[S.m];
+    if((e.wnT-=dt)<=0){if(e.wnG&&R){e.wnG=0;e.wnT=rnd(...R)}
+      else{e.wnG=1;e.wnT=S.w==='patrol'?1e9/* till it gets there */:rnd(...WAN.go[S.w])*(S.w==='short'&&S.p==='quick'?.6:1);
+        if(S.w==='long')e.wnD=rnd(-.9,.9);else if(S.w==='patrol')e.wnE=-(e.wnE||1);else a=R?Math.random()*6.283:a+rnd(-1.6,1.6)}}
+    if(!e.wnG)return 0;
+    if(S.w==='patrol'){if(e.wnL==null)wanLine(e);const k=(e.wnE||1)*e.wnL;to=[e.wnx+Math.cos(e.wnA)*k,e.wny+Math.sin(e.wnA)*k];if(Math.hypot(to[0]-e.x,to[1]-e.y)<.5)e.wnT=0}
+    else if(S.w==='long'){/* it winds one way, then the other */e.wnP=(e.wnP??Math.random()*6.283)+ds*WAN.wave;const q=clamp(e.wnD||0,-ds,ds);e.wnD=(e.wnD||0)-q;a+=Math.sin(e.wnP)*WAN.bend*ds+q}}
+  a=to?Math.atan2(to[1]-e.y,to[0]-e.x):terrWander(e,a,dt);
+  if((e.wnK-=dt)<=0){/* it has got nowhere for a while: another way */const stuck=Math.hypot(e.x-(e.wnU??1e9),e.y-(e.wnV??0))<.2;e.wnK=1;e.wnU=e.x;e.wnV=e.y;if(stuck){if(S.w==='patrol'&&to&&S.m!=='still'){e.wnE=-(e.wnE||1);e.wnL=null}else{e.wnO=rnd(1.2,2.4)*(e.wnS=-(e.wnS||1));e.wnR=.8}}}
+  a=wanRound(e,a,dt);if(!to&&S.w!=='long')e.wnO=0;/* a way of its own choosing is simply changed; on a long curve it bends off till it is clear */
+  if(S.w==='long'){const df=angW(a-e[key]),m=WAN.turn*dt;a=e[key]+clamp(df,-m,m)}
+  e[key]=a;return WAN.pace[S.p]*(S.w==='dart'&&!to?WAN.dart:1)}
 // generated by build.py: the file each piece is registered in (for the inspect card)
 const PIECE_FILES={"bell_rope":"levels/crypt-bell.js","flotsam":"levels/crypt-flotsam.js","rubble":"zones/nests.js","rug":"props/rugs.js","magic_candle":"player/candle.js","mana_bottle":"props/pickups.js","boost_orb":"props/pickups.js","bomb_pickup":"props/pickups.js","shield_pickup":"props/pickups.js","cure_kit":"props/pickups.js","writing_desk":"props/furniture/writing_desk.js","table":"props/furniture/table.js","chair":"props/furniture/chair.js","barrel":"props/furniture/barrel.js","crate":"props/furniture/crate.js","chest":"props/furniture/chest.js","bier":"props/furniture/bier.js","monk_statue":"props/furniture/monk_statue.js","sheeted_heap":"props/furniture/sheeted_heap.js","bread_oven":"props/furniture/bread_oven.js","cauldron":"props/furniture/cauldron.js","chopping_block":"props/furniture/chopping_block.js","flour_sacks":"props/furniture/flour_sacks.js","candle_stand":"props/furniture/candle_stand.js","pew":"props/furniture/pew.js","bed":"props/furniture/bed.js","bookcase":"props/furniture/bookcase.js","book_stack":"props/furniture/bookcase.js","nightstand":"props/furniture/nightstand.js","bone_heap":"props/furniture/bone_heap.js","weapon_rack":"props/furniture/weapon_rack.js","door_wood":"props/furniture/door_wood.js","ladder":"world/ladders.js","stair_steps":"props/furniture/stair_steps.js","crumble":"world/crumble.js","fountain":"props/furniture/fountain.js","high_altar":"props/furniture/high_altar.js","window":"props/wall/window.js","niche":"props/wall/niche.js","gargoyle":"props/wall/gargoyle.js","sconce":"props/wall/sconce.js","banner":"props/wall/banner.js","shield":"props/wall/shield.js","crypt_wall":"props/wall/crypt_wall.js","board_wall":"props/wall/board_wall.js","door_arch":"props/doors/door_arch.js","door_barricade":"props/doors/door_barricade.js","door_barred":"props/doors/door_barred.js","door_gate":"props/doors/door_gate.js","door_sealed":"props/doors/door_sealed.js","door_spores":"props/doors/door_spores.js","castle_wall":"props/edges/castle_wall.js","hearth":"props/hearths.js","hearth_kitchen":"props/hearths.js","column_fluted":"props/columns.js","column_pier":"props/columns.js","column_pilaster":"props/columns.js","building":"outdoors/painted-buildings.js","boulder":"outdoors/garden-art.js","bush":"outdoors/garden-art.js","statue":"outdoors/garden-art.js","ivy":"outdoors/garden-draw.js","weeds":"outdoors/garden-draw.js","skeleton":"outdoors/garden-draw.js","treetops":"outdoors/forest-edge.js","pool":"outdoors/pools.js","stream":"outdoors/streams.js","crypt_water":"render/crypt-water.js","water_strider":"creatures/bugs/water_strider.js","ledge":"world/ledges.js","fallen_log":"outdoors/props/fallen_log.js","forest_tree":"outdoors/props/forest_tree.js","treeline":"outdoors/props/forest_tree.js","rest_stump":"outdoors/seats.js","rest_rock":"outdoors/seats.js","worb_hut":"outdoors/crags.js","drawbridge":"outdoors/drawbridge.js","thorn_bush":"outdoors/bog.js","ruined_hut":"outdoors/bog.js","boardwalk":"outdoors/bog.js","ring_stone":"outdoors/bog.js","bog_mud":"outdoors/bog.js","loose_plank":"outdoors/bog.js","helm_bug":"creatures/bugs/helm_bug.js","ram_bug":"creatures/bugs/ram_bug.js","hopper":"creatures/bugs/hopper.js","pill_bug":"creatures/bugs/pill_bug.js","slime_slug":"creatures/bugs/slime_slug.js","locust":"creatures/bugs/locust.js","ant":"creatures/bugs/ant.js","ember_moth":"creatures/bugs/ember_moth.js","millipede":"creatures/bugs/millipede.js","forest_centipede":"creatures/bugs/forest-centipede.js","grasshopper":"creatures/bugs/grasshopper.js","rhino_beetle":"creatures/bosses/rhino_beetle.js","mite":"creatures/shared.js","big_mite":"creatures/shared.js","sticky_grub":"creatures/shared.js","fume_tick":"creatures/shared.js","wasp":"creatures/shared.js","spider":"creatures/shared.js","bombardier":"creatures/shared.js","skull_crab":"creatures/shared.js","centipede":"creatures/shared.js","player":"creatures/shared.js","survivor":"creatures/shared.js","worb":"creatures/npcs/worb.js","ghoul":"creatures/undead/ghoul.js","wizard":"player/wizard.js","wizard_shield":"player/shield.js","wizard_pipe":"player/pipe.js","dragonfly":"creatures/bugs/dragonfly.js","eye_bat":"creatures/eye_bat.js","dragonfly_boss":"creatures/bugs/dragonfly-boss.js","bog_tower":"outdoors/bog-tower.js","old_fountain":"outdoors/old-fountain.js","salamander":"creatures/salamander.js","eyeball_roller":"creatures/eye-roller.js","homunculus":"creatures/limbs.js","prototype":"creatures/proto.js","skull_chain":"creatures/undead/skull-chain.js","larva":"creatures/undead/skull-chain.js","snail_cart":"pub/cart-ride.js"};
 // ---------- sound (synthesized placeholders) ----------
@@ -2429,7 +2474,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'552b8d92',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'197a4dbe',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -5803,7 +5848,7 @@ function updMites(dt,sr,litH,NFIGHT,SEPC,SEPG){for(let i=0;i<mites.length;i++){c
       if(m.cL==null)m.cL=(m.kind==='helm'||m.kind==='ram')?rnd(CHASE_LIFE[2],CHASE_LIFE[3]):rnd(CHASE_LIFE[0],CHASE_LIFE[1]);
       if(m.cT>m.cL){holeAt(m.x,m.y,.35);burrow(m);continue}}
     if(NFIGHT&&!m.form)lanePast(m);if(m.form&&formStep(m,dt))continue;
-    if(m.kind==='ram'&&ramStep(m,dt))continue;if(m.kind==='helm'&&helmStep(m,dt))continue;if(m.kind==='flea'&&fleaStep(m,dt))continue;if(m.giant&&gmilliStep(m,dt)){const fi=fidx(m.x,m.y);if(fi>=0&&fire[fi]>0){m.hp-=6*dt;if(m.hp<=0)killMite(m)}continue}
+    if(m.kind==='ram'&&!m.scout&&ramStep(m,dt))continue;if(m.kind==='helm'&&!m.scout/* wandering, it goes as the others do */&&helmStep(m,dt))continue;if(m.kind==='flea'&&fleaStep(m,dt))continue;if(m.giant&&gmilliStep(m,dt)){const fi=fidx(m.x,m.y);if(fi>=0&&fire[fi]>0){m.hp-=6*dt;if(m.hp<=0)killMite(m)}continue}
     if(m.loc){m.life-=dt;{const ex=P.x-m.x,ey=P.y-m.y,e=Math.hypot(ex,ey);if(e<7&&e>.3){const dot=(m.vx*ex+m.vy*ey)/(m.sp*e);if(dot>.2){m.vx+=(ex/e*m.sp-m.vx)*dt*1.8;m.vy+=(ey/e*m.sp-m.vy)*dt*1.8}}}const wob=Math.sin(t*7+m.ph)*.9;m.x+=(m.vx-m.vy/m.sp*wob)*dt;m.y+=(m.vy+m.vx/m.sp*wob)*dt;m.step+=dt*30;const fi=fidx(m.x,m.y);if(fi>=0&&fire[fi]>0){killMite(m);continue}if(m.life<=0){m.dead=true;continue}if(Math.hypot(P.x-m.x,P.y-m.y)<mBody(m)+PTOUCH&&P.inv<=0&&introT<=0){hurtPlayer(1,m);P.vx+=m.vx*1.1;P.vy+=m.vy*1.1;shake=Math.max(shake,.2)}continue}
     if(m.ring){const R=m.ring,k=Math.min(1,R.t/R.dur);{const rr=k<1?(R.R0||7.5)*(1-k)+.7:.95+.65*Math.sin(t*1.9+m.ph),a=m.ra+R.t*(.75+k*.5)*(R.dir||1)+Math.sin(t*3+m.ph)*.15,tx2=R.cx+Math.cos(a)*rr,ty2=R.cy+Math.sin(a)*rr,ex=tx2-m.x,ey=ty2-m.y,e=Math.hypot(ex,ey);const sp=Math.min(e*3.2,4.2);if(e>.05){m.vx=ex/e*sp;m.vy=ey/e*sp}else{m.vx=m.vy=0}m.x+=m.vx*dt;m.y+=m.vy*dt;m.spd=sp;m.step+=dt*sp*12;m.h=e>.05?Math.atan2(ey,ex):Math.atan2(R.cy-m.y,R.cx-m.x);if(Math.hypot(P.x-m.x,P.y-m.y)<mBody(m)+PTOUCH){chip(m,dt*3.5);if(m.biteT==null||t-m.biteT>1.2){m.biteT=t;hurtPlayer(1,m)}}continue}}
     const lure=bait&&Math.hypot(bait.x-m.x,bait.y-m.y)<7,gx=lure?bait.x:P.x,gy=lure?bait.y:P.y;
@@ -5813,7 +5858,7 @@ function updMites(dt,sr,litH,NFIGHT,SEPC,SEPG){for(let i=0;i<mites.length;i++){c
       if(ld<.6&&lx!==P.x){killMite(m);continue}const fi=fidx(m.x,m.y);if(fi>=0&&fire[fi]>0){killMite(m);continue}m.x=clamp(m.x,.3,W-.3);m.y=clamp(m.y,.3,H-.3);if(m.kind!=='moth'&&Math.hypot(P.x-m.x,P.y-m.y)<mBody(m)+PTOUCH)hurtPlayer(1,m);continue}/* moths are harmless */
     if(m.scout&&!APM/* approach moths just drift, they never come for you */&&!m.calm&&(Math.hypot(P.x-m.x,P.y-m.y)<5.5||(lure&&Math.hypot(bait.x-m.x,bait.y-m.y)<5)))m.scout=false;
     const zn=m.nest&&m.nest.state==='active'?m.nest:null,LEASH=ZONE_R+2,dn=zn?Math.hypot(m.x-zn.fx,m.y-zn.fy):0,pIn=zn?(zn.bossOnly||zn.cleanup||(zn.cells?zn.cells.includes(cellOf[Math.floor(P.x)+Math.floor(P.y)*W]):Math.hypot(P.x-zn.fx,P.y-zn.fy)<LEASH+1.5)):true;if(zn&&zn.cleanup){m.scout=false;m.ring=null}
-    let[dx,dy]=zn&&!pIn?(()=>{if(dn>LEASH-1.5)return dirTo(m.x,m.y,zn.fx,zn.fy);m.wa=(m.wa??Math.random()*6.283)+rnd(-1,1)*dt*2.5;const ox=zn.fx+Math.cos(m.wa)*LEASH*.6,oy=zn.fy+Math.sin(m.wa)*LEASH*.6;return dirTo(m.x,m.y,ox,oy)})():m.scout?(()=>{m.wT=(m.wT??rnd(.6,1.2))-dt;m.wcd=(m.wcd||0)-dt;if(m.wT<=0){const moved=Math.hypot(m.x-(m.wx??m.x+9),m.y-(m.wy??m.y));m.wx=m.x;m.wy=m.y;m.wT=rnd(.8,1.4);if(moved<.2)m.wa+=rnd(1.2,2.4)}/* blocked for a while: try another way (checked now and then, not every step, or it spins on the spot) */m.wa+=rnd(-1,1)*dt*.8;if(m.terr)m.wa=terrWander(m,m.wa,dt)/* home ground */;if(m.wcd<=0&&wetTile(m.x+Math.cos(m.wa)*(m.r+.45),m.y+Math.sin(m.wa)*(m.r+.45))){m.wa+=Math.PI+rnd(-.7,.7);m.wcd=1}/* turns back at a pond's edge, once, then walks off */return[Math.cos(m.wa)*.55,Math.sin(m.wa)*.55]})():steer(m.x,m.y,lure?fieldB:fieldP,gx,gy);
+    m.wv=1;let[dx,dy]=zn&&!pIn?(()=>{if(dn>LEASH-1.5)return dirTo(m.x,m.y,zn.fx,zn.fy);m.wa=(m.wa??Math.random()*6.283)+rnd(-1,1)*dt*2.5;const ox=zn.fx+Math.cos(m.wa)*LEASH*.6,oy=zn.fy+Math.sin(m.wa)*LEASH*.6;return dirTo(m.x,m.y,ox,oy)})():m.scout?(()=>{m.wv=wanStep(m,wanOf(m),dt);/* left alone: its own way of wandering (wander.js) */return[Math.cos(m.wa)*.55,Math.sin(m.wa)*.55]})():steer(m.x,m.y,lure?fieldB:fieldP,gx,gy);
     if(BF&&m.kind==='milli'&&m.nest===BF.n&&!m.fly){const dP=Math.hypot(P.x-m.x,P.y-m.y)||.01;
       if(BF.boss&&BF.boss.stunT>0){dx=(m.x-P.x)/dP;dy=(m.y-P.y)/dP;m.chg=0}
       else if(m.lay&&!m.lay.end){const L=m.lay,dl=Math.hypot(L.x-m.x,L.y-m.y);if(dl>1.1){[dx,dy]=steer(m.x,m.y,L.field,L.x,L.y)}else{const a=t*2.5+m.ph;dx=Math.cos(a)*.25;dy=Math.sin(a)*.25}}
@@ -5823,13 +5868,13 @@ function updMites(dt,sr,litH,NFIGHT,SEPC,SEPG){for(let i=0;i<mites.length;i++){c
       else for(const hh of hearths){if(!hh.lit)continue;const fx=m.x-hh.x,fy=m.y-hh.y,fl=Math.hypot(fx,fy);if(fl<4.2&&fl>.01){const w=1-fl/4.2;dx=dx*(1-w)+fx/fl*w*1.6;dy=dy*(1-w)+fy/fl*w*1.6;const n2=Math.hypot(dx,dy)||1;dx/=n2;dy/=n2}}}
     // firelight: crawling bugs scatter away from a lit hearth and won't come back into its glow
     if(!m.fly&&litH.length)for(const hh of litH){if(hh.sc&&zn)continue;/* a nest fight's bugs don't shy from a door's cresset */const ex=m.x-hh.x,ey=m.y-hh.y,e=Math.hypot(ex,ey)||.01;if(e<hh.r){const w=Math.min(1,(1-e/hh.r)*1.6+.25);dx=dx*(1-w)+ex/e*w*1.6-ey/e*w*.35;dy=dy*(1-w)+ey/e*w*1.6+ex/e*w*.35;m.scared=1;if(!APM&&!m.calm)m.scout=false}}
-    const gait=!m.fly&&m.kind!=='slug'&&m.kind!=='flea'&&m.kind!=='milli'&&!(zn&&zn.cleanup);let vx,vy;if(gait&&m.run>0){m.paused=false;m.zig=0;m.gm=1;vx=dx;vy=dy}else if(gait){m.gt=(m.gt??rnd(0,.4))-dt;if(m.gt<=0){m.paused=!m.paused&&Math.random()<.8;m.gt=m.paused?rnd(.07,.28):rnd(.2,.6);m.zig=rnd(-.75,.75);if(m.paused&&Math.random()<.5)m.h+=rnd(-.5,.5)}const ca=Math.cos(m.zig||0),sa=Math.sin(m.zig||0);vx=dx*ca-dy*sa;vy=dx*sa+dy*ca;m.gm=m.paused?.06:1.3}else{const j=m.run>0?0:Math.sin(t*(m.fly?5:3.1)+m.ph)*(m.fly?1.1:.7);vx=dx+(-dy)*j;vy=dy+dx*j;m.gm=1}if(m.orbit){vx+=-dy*m.orbit*.9;vy+=dx*m.orbit*.9}if(m.kind==='milli'&&!m.calm&&!m.giant){const dP=Math.hypot(P.x-m.x,P.y-m.y);if(dP<4.5){const sw=(1.7*(1-dP/4.5)+.35)*m.sw,inw=dP<1.4?.35:1;vx=dx*inw-dy*sw;vy=dy*inw+dx*sw}}
+    const gait=!m.fly&&m.kind!=='slug'&&m.kind!=='flea'&&m.kind!=='milli'&&!(zn&&zn.cleanup);let vx,vy;if(gait&&m.run>0){m.paused=false;m.zig=0;m.gm=1;vx=dx;vy=dy}else if(gait){m.gt=(m.gt??rnd(0,.4))-dt;if(m.gt<=0){m.paused=!m.paused&&Math.random()<.8;m.gt=m.paused?rnd(.07,.28):rnd(.2,.6);m.zig=rnd(-.75,.75);if(m.paused&&Math.random()<.5)m.h+=rnd(-.5,.5)}const ca=Math.cos(m.zig||0),sa=Math.sin(m.zig||0);vx=dx*ca-dy*sa;vy=dx*sa+dy*ca;m.gm=m.paused?.06:1.3}else{const j=m.run>0?0:Math.sin(t*(m.fly?5:3.1)+m.ph)*(m.fly?1.1:.7);vx=dx+(-dy)*j;vy=dy+dx*j;m.gm=1}if(m.orbit&&!m.scout){vx+=-dy*m.orbit*.9;vy+=dx*m.orbit*.9}if(m.kind==='milli'&&!m.calm&&!m.giant){const dP=Math.hypot(P.x-m.x,P.y-m.y);if(dP<4.5){const sw=(1.7*(1-dP/4.5)+.35)*m.sw,inw=dP<1.4?.35:1;vx=dx*inw-dy*sw;vy=dy*inw+dx*sw}}
     {const gx0=Math.floor(m.x/SEPC),gy0=Math.floor(m.y/SEPC);for(let gy=gy0-1;gy<=gy0+1;gy++)for(let gx=gx0-1;gx<=gx0+1;gx++){const A=SEPG.get(gx*65536+gy);if(A)for(const o of A){if(o._ix<=i||o.dead||o.fly!==m.fly||o.air||o.dig)continue;const ex=m.x-o.x,ey=m.y-o.y,e2=ex*ex+ey*ey,d0=Math.min(.6,Math.max(.45,(m.r+o.r)*1.1))/* bodies keep this far apart, wider for the bigger bugs */;if(e2<d0*d0){let e=Math.sqrt(e2),ux=ex/(e||1),uy=ey/(e||1);if(e<1e-3){const a=Math.random()*6.283;ux=Math.cos(a);uy=Math.sin(a);e=0}const f=(d0-e)*.5*Math.min(1,dt*28);m.x+=ux*f;m.y+=uy*f;o.x-=ux*f;o.y-=uy*f}}}}
-    {const vl=Math.hypot(vx,vy)||1,fi=fidx(m.x,m.y),sl=fi<0||m.fly?0:Math.min(1,slick[fi]),stc=fi<0||m.fly?0:Math.min(1,sticky[fi]),spd=m.sp*(m.gm||1)*nestK(m.nest,NEST_SPD)*(zn&&zn.cleanup?1.6:1)*(m.scared?1.7:1)*(m.fleeT>0?(m.run>0?SCURRY_V/m.sp:1.9):1)/* a calm bug running from you: a sprint, quicker than you walk */*(m.chg>0?1.7:1)*(BF&&m.kind==='milli'&&m.nest===BF.n&&BF.boss&&BF.boss.stunT>0?1.5:1)*(lvl&&fi>=0&&lvl[fi]===1&&!stair[fi]?.4:1)*(m.clb===1?.5*(.35+.65*Math.max(0,Math.sin(t*10+m.ph))):m.clb===2?.45:1)/* on a ledge's face: slow, up in scrabbling bursts, down carefully */*(1-stc*(m.kind==='sticky'||m.kind==='slug'?0:.82)),grip=m.kind==='flea'&&m.hz>.2?2:(gait?18-sl*16.5:10-sl*8.8);
+    {const vl=Math.hypot(vx,vy)||1,fi=fidx(m.x,m.y),sl=fi<0||m.fly?0:Math.min(1,slick[fi]),stc=fi<0||m.fly?0:Math.min(1,sticky[fi]),spd=m.sp*(m.scared||m.fleeT>0?1:m.wv)*(m.gm||1)*nestK(m.nest,NEST_SPD)*(zn&&zn.cleanup?1.6:1)*(m.scared?1.7:1)*(m.fleeT>0?(m.run>0?SCURRY_V/m.sp:1.9):1)/* a calm bug running from you: a sprint, quicker than you walk */*(m.chg>0?1.7:1)*(BF&&m.kind==='milli'&&m.nest===BF.n&&BF.boss&&BF.boss.stunT>0?1.5:1)*(lvl&&fi>=0&&lvl[fi]===1&&!stair[fi]?.4:1)*(m.clb===1?.5*(.35+.65*Math.max(0,Math.sin(t*10+m.ph))):m.clb===2?.45:1)/* on a ledge's face: slow, up in scrabbling bursts, down carefully */*(1-stc*(m.kind==='sticky'||m.kind==='slug'?0:.82)),grip=m.kind==='flea'&&m.hz>.2?2:(gait?18-sl*16.5:10-sl*8.8);
      if(m.kind==='milli'&&!(m.run>0)){const wv=Math.sin(t*3+m.ph)*.7;const ca=Math.cos(wv),sa=Math.sin(wv),vx2=vx*ca-vy*sa,vy2=vx*sa+vy*ca;vx=vx2;vy=vy2}
      if(m.giant){const o=gmilliTurn(m,vx,vy,dt);vx=o[0];vy=o[1]}/* a forest centipede turns in wide curves, never folding on itself */
      m.vx+=(vx/vl*spd-m.vx)*Math.min(1,grip*dt);m.vy+=(vy/vl*spd-m.vy)*Math.min(1,grip*dt);m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.tr){const lp=m.tr[m.tr.length-1];if(!lp||Math.hypot(lp[0]-m.x,lp[1]-m.y)>.04){m.tr.push([m.x,m.y]);if(m.tr.length>70)m.tr.shift()}}
-     if(!(gait&&m.paused)){let dh=Math.atan2(vy,vx)-m.h;while(dh>Math.PI)dh-=6.283;while(dh<-Math.PI)dh+=6.283;m.h+=dh*Math.min(1,dt*(gait?20:10))}m.spd=Math.hypot(m.vx,m.vy);m.step+=dt*m.spd*10;
+     if(!(gait&&m.paused)&&(m.wv||m.scared||m.fleeT>0)){let dh=Math.atan2(vy,vx)-m.h;while(dh>Math.PI)dh-=6.283;while(dh<-Math.PI)dh+=6.283;m.h+=dh*Math.min(1,dt*(gait?20:10))}m.spd=Math.hypot(m.vx,m.vy);m.step+=dt*m.spd*10;
      if(m.kind==='flea'){m.hopT-=dt;m.hz=Math.max(0,m.hz-dt*4);if(m.hopT<=0){m.hopT=rnd(.25,.6);m.hz=1;m.vx+=vx/vl*rnd(4,6.5)+rnd(-2,2);m.vy+=vy/vl*rnd(4,6.5)+rnd(-2,2)}}
      if(m.kind==='slug'){m.trailT-=dt;if(m.trailT<=0){m.trailT=.35;paint(sticky,m.x,m.y,.28,0)}}
      if(fi>=0&&!m.fly){if(acid[fi]>.1&&m.kind!=='acid')m.hp-=acid[fi]*1.2*dt;if(fire[fi]>0)m.hp-=6*dt;if(m.hp<=0){killMite(m);continue}}
@@ -5889,6 +5934,8 @@ function crowdBodies(big){const B=[];/* big: all but the crawlers underfoot */
   for(const f of foes){if(f.dead)continue;B.push({o:f,r:f.r||.3,w:(f.r||.3)*(f.r||.3)*10,m:0})}
   for(const p of crOrd()){const F=p.foe;if(!F||F.air)continue;for(const e of F.list()){if(e.fly||e.air||e.dead||!F.live(e)||(e.z||0)>.5||(e.def&&e.def.fly))continue;B.push({o:e,r:F.r(e)*.8,w:F.r(e)*F.r(e)*10,m:0})}}
   return B}
+/* the solid lengths of the long ones with a body hook (a snake's): [its owner, [x, y, r]] */
+function crowdLong(){const L=[];for(const p of crOrd()){const F=p.foe;if(!F||!F.body)continue;for(const e of F.list()){if(e.fly||e.air||e.dead||!F.live(e)||(e.z||0)>.5)continue;for(const q of F.body(e))L.push([e,q])}}return L}
 function crowdApart(dt){if(STUDIO)return;const B=crowdBodies();if(B.length<2)return;const C=CROWD.CELL,G=new Map(),k=Math.min(1,dt*CROWD.GIVE);
   for(let i=0;i<B.length;i++){const o=B[i].o;const key=Math.floor(o.x/C)*65536+Math.floor(o.y/C);let A=G.get(key);if(!A)G.set(key,A=[]);A.push(i)}
   const open=(x,y)=>!isSolid(Math.floor(x),Math.floor(y))&&!(gard&&gard.wet&&wetTile(x,y));
@@ -5898,13 +5945,16 @@ function crowdApart(dt){if(STUDIO)return;const B=crowdBodies();if(B.length<2)ret
       if(open(ax,ay)){ao.x=ax;ao.y=ay}if(open(bx,by)){bo.x=bx;bo.y=by}}}}
   /* nor on a long body: every segment of a millipede or a forest centipede is solid to the rest (Gage, Dec 23: they walked all over each other); its own head follows its own trail */
   const S=[];for(const m of mites){if(m.dead||m.kind!=='milli'||!m.tr||m.fly||m.dig)continue;const r=m.giant?GMIL.BODY:mBody(m);for(const q of gmilliSegs(m))S.push(q[0],q[1],r,m)}
+  for(const[o,q]of crowdLong())S.push(q[0],q[1],q[2],o);/* and along a snake's */
   if(S.length)for(const b of B){const o=b.o;for(let s=0;s<S.length;s+=4){if(S[s+3]===o)continue;const ex=o.x-S[s],ey=o.y-S[s+1],d0=b.r+S[s+2];if(ex>d0||ex<-d0||ey>d0||ey<-d0)continue;const e2=ex*ex+ey*ey;if(e2>=d0*d0)continue;const e=Math.sqrt(e2)||1e-3,f=(d0-e)*k,nx=o.x+ex/e*f,ny=o.y+ey/e*f;if(open(nx,ny)){o.x=nx;o.y=ny}}}
   /* and none stands inside him (Gage, Dec 22: their bodies clipped into his): each keeps its body's edge at his (PBODY); he doesn't give way */
   if(P.hp>0)for(const b of B){const o=b.o,ex=o.x-P.x,ey=o.y-P.y,d0=b.r+PBODY,e2=ex*ex+ey*ey;if(e2>=d0*d0)continue;const e=Math.sqrt(e2)||1e-3,f=(d0-e)*k,nx=o.x+ex/e*f,ny=o.y+ey/e*f;if(open(nx,ny)){o.x=nx;o.y=ny}}}
 /* a creature holds its ground: walking into one stops him at its edge (he slides round it), he never shoves it along. Only his own step toward it is taken back, so one that
    comes at him can't drag or trap him. The crawlers and anything else under CROWD.SOLID across still scatter from his feet, or a swarm would wall him in. ox, oy: where he stood before his step */
-function crowdHold(ox,oy){if(STUDIO||P.hp<=0)return;for(const b of crowdBodies(1)){const o=b.o;if(b.r<CROWD.SOLID&&!(o.def&&o.def.snake)||o.st==='hold'||o.st==='die'||o.rider)continue;const ex=P.x-o.x,ey=P.y-o.y,d0=b.r+PBODY,e=Math.hypot(ex,ey);if(e>=d0)continue;
-    const c=Math.min(d0-e,Math.hypot(ox-o.x,oy-o.y)-e);if(c<=0)continue;const [ux,uy]=e>1e-3?[ex/e,ey/e]:[Math.sign(ox-o.x)||1,0],x=P.x+ux*c,y=P.y+uy*c;if(!isSolid(Math.floor(x),Math.floor(y))){P.x=x;P.y=y}}}
+function crowdHold(ox,oy){if(STUDIO||P.hp<=0)return;const hold=(x0,y0,r)=>{const ex=P.x-x0,ey=P.y-y0,d0=r+PBODY,e=Math.hypot(ex,ey);if(e>=d0)return;
+    const c=Math.min(d0-e,Math.hypot(ox-x0,oy-y0)-e);if(c<=0)return;const [ux,uy]=e>1e-3?[ex/e,ey/e]:[Math.sign(ox-x0)||1,0],x=P.x+ux*c,y=P.y+uy*c;if(!isSolid(Math.floor(x),Math.floor(y))){P.x=x;P.y=y}},off=o=>o.st==='hold'||o.st==='die'||o.rider/* one coiled round him holds him its own way */;
+  for(const b of crowdBodies(1)){const o=b.o;if(b.r<CROWD.SOLID&&!(o.def&&o.def.snake)||off(o))continue;hold(o.x,o.y,b.r)}
+  for(const[o,q]of crowdLong())if(!off(o))hold(q[0],q[1],q[2])}
 /* the flame stream in flight: called from update() */
 /* the flame stream's jets: flight, hits, fades */
 const JET_CARRY={};function updJets(dt){const[cx,cy]=nozCarry(JET_CARRY);for(const j of jets){j.x+=cx;j.y+=cy;const st=Math.hypot(j.vx,j.vy)*dt;j.px=j.x;j.py=j.y;j.x+=j.vx*dt;j.y+=j.vy*dt;if(LADS.length)ladJet(j);j.d+=st;j.life-=dt;/* a cold wall torch catches from any flame that passes close in front of it, not only a dead-on hit */if(!j.sc)for(const c of scons())if(!c.lit&&Math.abs(j.x-c.x-.5)<1.3&&j.y>c.y+.85&&j.y<c.y+2.4){j.sc=1;c.heat+=1;if(c.heat>=SC_HEAT)lightSconce(c);break}
@@ -10385,7 +10435,9 @@ const PMP={talkR:2.4,talkT:3.4,pan:[.7,1.6]/* s: the view's swing out, its hold 
 // creatures Gage made from a picture (src/creatures/proto.js), each nest carrying its whole def (they live in his browser): [kind, label]
 function pmNestKinds(){const L=ARN_KINDS[0][1].map(k=>[k[0],k[1]]);for(const d of(typeof PRL!=='undefined'&&PRL)||[])L.push(['@'+d.id,d.name||'my creature']);for(const v of MON.vars)L.push(['~'+v.id,v.name]);return L}
 /* everything that fights, to tell the new ones from the old */const pmFoesNow=()=>[...mites,...ghouls,...bogFoes()];
-function pmMake(q,k,x,y){const was=new Set(pmFoesNow());if(k[0]==='@'&&q.def)protoSpawn(q.def,x,y);else if(k[0]==='~'){const v=monReadVar(q.mon)||MON.vars.find(v=>v.id===k.slice(1));if(v)arenaPut(v.base,[x,y]);return pmFoesNow().filter(e=>!was.has(e)&&(monDress(e,v),1))}else arenaPut(k,[x,y]);return pmFoesNow().filter(e=>!was.has(e)&&(monDress(e),1))}
+/* one of his own placed on a map is a copy: how it wanders is taken from the saved one, where this browser has it */
+function pmWan(q,k){const o=q.def||q.mon,L=(k[0]==='@'?PRL:MON.vars)||[],s=o&&L.find(d=>d.id===k.slice(1));if(!s)return;if(s.wan)o.wan={...s.wan};else delete o.wan}
+function pmMake(q,k,x,y){pmWan(q,k);const was=new Set(pmFoesNow());if(k[0]==='@'&&q.def)protoSpawn(q.def,x,y);else if(k[0]==='~'){const v=monReadVar(q.mon)||MON.vars.find(v=>v.id===k.slice(1));if(v)arenaPut(v.base,[x,y]);return pmFoesNow().filter(e=>!was.has(e)&&(monDress(e,v),1))}else arenaPut(k,[x,y]);return pmFoesNow().filter(e=>!was.has(e)&&(monDress(e),1))}
 /* the map's own data: a painted wood's, or an interior's */const pmDoc=()=>gard&&gard.pm||INM&&L1.paint||null,pmPlay=()=>{const D=pmDoc();return D&&D.play||null};
 const pmWild=()=>{const P=pmPlay();return!P||(P.wild??(P.nests&&P.nests.length?0:1))};
 // free ground near a spot, for a creature or a thing (not in a wall, a rock or a pond)
@@ -14261,17 +14313,20 @@ function hurtDfly(e,d){if(e.st==='fall')return;e.hp-=d;e.flash=.1;if(e.st!=='div
   if(e.hp<=0){e.st='fall';e.k=0;sfx('squeal');if(!e.bat){bestNote('dfly');award('dfly')}burst(e.x,e.y-e.z/16,8,'#1c2438',3)}}
 /* a swarm over every pool: two over a small one, up to five over a big one (none right where you come in) */
 function dflyPlace(){dflies=[];const G=gard;if(!G||!G.crag||!G.pools)return;
-  for(const q of G.pools){if(Math.hypot(q.x-L1.start[0],q.y-L1.start[1])<9)continue;const n=q.r>5&&Math.random()<.5?2:1;for(let i=0;i<n;i++){const a=Math.random()*6.283,r=q.r*rnd(.3,.9);dflies.push({kind:'dfly',x:q.x+Math.cos(a)*r,y:q.y+Math.sin(a)*r,z:DF.Z,h:Math.random()*6.283,vx:0,vy:0,home:q,st:'hover',k:rnd(0,1),T:rnd(.2,1.2),hp:DF.HP,max:DF.HP,flash:0,cd:rnd(0,2),ph:Math.random()*6.283,tx:null,ty:null})}}}
+  for(const q of G.pools){if(Math.hypot(q.x-L1.start[0],q.y-L1.start[1])<9)continue;const n=q.r>5&&Math.random()<.5?2:1;for(let i=0;i<n;i++){const a=Math.random()*6.283,r=q.r*rnd(.3,.9);dflies.push({kind:'dfly',x:q.x+Math.cos(a)*r,y:q.y+Math.sin(a)*r,z:DF.Z,h:Math.random()*6.283,vx:0,vy:0,home:q,terr:{x:q.x,y:q.y,r:q.r},st:'hover',k:rnd(0,1),T:rnd(.2,1.2),hp:DF.HP,max:DF.HP,flash:0,cd:rnd(0,2),ph:Math.random()*6.283,tx:null,ty:null})}}}
+const DF_CRUISE=4/* tiles a second, one set to fly about instead of darting */;
 function dflyUpdate(dt){if(!dflies.length)return;const G=gard,[rx,ry,rw,rh]=G&&G.rect||[0,0,W,H],atk=dflies.filter(e=>e.st==='aim'||e.st==='dive').length;
   for(const e of dflies){e.flash-=dt;e.k+=dt;e.cd-=dt;if(e.studio){dflyStudio(e,dt);continue}if(e.st==='hover'&&Math.abs(e.x-P.x)+Math.abs(e.y-P.y)>30&&!e.pin)continue;/* far off they hang where they are */if(e.pin)continue;/* held still for a picture */
     if(e.bat&&e.st!=='fall'){if(ebatTick(e,dt))continue;e.z+=(DF.Z-e.z)*Math.min(1,dt*6)}/* the fountain's eye bat: its own perch and roost, then flies as these do */
     if(e.st==='fall'){e.z=Math.max(0,e.z-dt*40);e.h+=dt*14;if(e.z<=0&&!e.gone){e.gone=1;splatter(e.x,e.y,.6,null);sfx('splat')}continue}
     const fi=fidx(e.x,e.y);if(fi>=0&&fire[fi]>0&&e.z<6)hurtDfly(e,3*dt);
-    const d=Math.hypot(P.x-e.x,P.y-e.y),Q=e.home,dh=Q?Math.hypot(e.x-Q.x,e.y-Q.y):0,sees=state==='play'&&P.hp>0&&d<DF.AGGRO&&sightClr(e.x,e.y,P.x,P.y);
+    const d=Math.hypot(P.x-e.x,P.y-e.y),Q=e.home||e.terr,dh=Q?Math.hypot(e.x-Q.x,e.y-Q.y):0,sees=state==='play'&&P.hp>0&&!leftBe(e)&&d<DF.AGGRO&&sightClr(e.x,e.y,P.x,P.y);
     let sp=0;
-    if(e.st==='hover'){/* round its pool in jerks: a dart, a hang, another dart */if((e.T-=dt)<=0){const a=Math.random()*6.283,r=Q?Q.r*rnd(.2,1.1):2;const r2=Math.min(r,2.6),bx=Q&&dh>Q.r?Q.x:e.x,by=Q&&dh>Q.r?Q.y:e.y;e.tx=bx+Math.cos(a)*(Q&&dh>Q.r?r:r2);e.ty=by+Math.sin(a)*(Q&&dh>Q.r?r:r2);e.T=rnd(.25,1.3)}sp=13;
+    const S=e.st==='hover'&&!e.bat?wanOf(e):null;/* its own way of wandering (wander.js) */
+    if(S&&(S.w!=='dart'||S.m==='still')){const v=wanStep(e,S,dt);sp=v*DF_CRUISE;e.tx=v?e.x+Math.cos(e.wa):null;e.ty=v?e.y+Math.sin(e.wa):null;if(sees){e.st='stalk';e.T=0}}
+    else if(e.st==='hover'){/* round its pool in jerks: a dart, a hang, another dart */if((e.T-=dt)<=0){const a=Math.random()*6.283,r=Q?Q.r*rnd(.2,1.1):2;const r2=Math.min(r,2.6),bx=Q&&dh>Q.r?Q.x:e.x,by=Q&&dh>Q.r?Q.y:e.y;e.tx=bx+Math.cos(a)*(Q&&dh>Q.r?r:r2);e.ty=by+Math.sin(a)*(Q&&dh>Q.r?r:r2);e.T=rnd(...WAN.hang[S?S.m:'some'])}sp=13*(S?WAN.pace[S.p]:1);
       if(sees){e.st='stalk';e.T=0}}
-    else if(e.st==='stalk'){/* it hangs off you a few tiles out, shifting from spot to spot, until it's its turn to dive */if(!sees&&(d>DF.AGGRO+3||dh>DF.LEASH)){e.st='hover';e.T=0}
+    else if(e.st==='stalk'){/* it hangs off you a few tiles out, shifting from spot to spot, until it's its turn to dive */if(!sees&&(d>DF.AGGRO+3||dh>DF.LEASH||leftBe(e))){e.st='hover';e.T=0}
       if((e.T-=dt)<=0){const a=Math.atan2(e.y-P.y,e.x-P.x)+rnd(-1.1,1.1),r=rnd(2.2,3.4);e.tx=P.x+Math.cos(a)*r;e.ty=P.y+Math.sin(a)*r;e.T=rnd(.3,.8)}sp=14;
       if(e.cd<=0&&d<4.2&&atk<DF.MAX_AT&&sightClr(e.x,e.y,P.x,P.y)){e.st='aim';e.k=0;e.tx=e.x;e.ty=e.y}}
     else if(e.st==='aim'){/* hangs dead still, facing you, jaws open: then it goes */e.vx*=.6;e.vy*=.6;e.h=Math.atan2(P.y-e.y,P.x-e.x);if(e.k>=DF.AIM){e.st='dive';e.k=0;e.ux=Math.cos(e.h);e.uy=Math.sin(e.h);sfx('whoosh')}}
@@ -14999,7 +15054,8 @@ function salaUpdate(dt){if(!salas.length)return;
   for(const e of salas){e.flash-=dt;e.k+=dt;if(e.studio){salaStudio(e,dt);continue}if(e.pin)continue;/* held still for a picture */
     const d=Math.hypot(P.x-e.x,P.y-e.y),toP=Math.atan2(P.y-e.y,P.x-e.x),dif=Math.atan2(Math.sin(toP-e.h),Math.cos(toP-e.h)),turn=(to,r)=>{const df=Math.atan2(Math.sin(to-e.h),Math.cos(to-e.h));e.h+=Math.max(-r*dt,Math.min(r*dt,df))};
     if(e.st==='die'){if(e.k>1.4)e.gone=1;continue}
-    if(e.st==='lurk'){/* lying dead still on the mud until it spots you: then it comes at you in a hurry */if(state==='play'&&P.hp>0&&d<SL.WAKE&&!terrLost(e)&&sightClr(e.x,e.y,P.x,P.y)){e.st='crawl';e.k=0;e.cd=.4;sfx('skit')}continue}
+    if(e.st==='lurk'){/* lying dead still on the mud until it spots you: then it comes at you in a hurry */if(state==='play'&&P.hp>0&&d<SL.WAKE&&!terrLost(e)&&!leftBe(e)&&sightClr(e.x,e.y,P.x,P.y)){e.st='crawl';e.k=0;e.cd=.4;sfx('skit');continue}
+      const S=wanOf(e),v=S.m==='still'?0:wanStep(e,S,dt);/* one set to wander (wander.js) crawls about till then */if(v){turn(e.wa,SL.TURN);const s=SL.V*v*dt,nx=e.x+Math.cos(e.h)*s,ny=e.y+Math.sin(e.h)*s;if(salFree(nx,e.y))e.x=nx;if(salFree(e.x,ny))e.y=ny;e.fr=(e.fr||0)+dt*9*v}continue}
     if(e.st==='sunk'||e.st==='hide'){if(e.st==='hide')e.hp=Math.min(e.max*.6,e.hp+dt*3);if((e.bt-=dt)<=0){e.bt=rnd(2,5);if(d<12)burst(e.x,e.y,2,'#2c3050',1.5)}/* a bubble: the only sign */
       if(state==='play'&&P.hp>0&&d<SL.WAKE&&(e.st==='sunk'||e.k>12&&e.hp>=e.max*.6)&&sightClr(e.x,e.y,P.x,P.y)){e.st='rise';e.k=0;e.h=toP;burst(e.x,e.y,10,'#2c3050',3);sfx('gulp')}continue}
     if(e.st==='rise'){turn(toP,SL.TURN);if(e.k>=1.2){e.st='crawl';e.k=0;e.cd=.6}continue}
@@ -15009,12 +15065,12 @@ function salaUpdate(dt){if(!salas.length)return;
     if(e.st==='flee'){/* scurrying: fast, low, for the water; once it's in deep enough it goes under */const Q=e.pool;if(!Q){e.st='crawl';continue}
       turn(Math.atan2(Q.y-e.y,Q.x-e.x),6);const s=SL.FLEE*dt,nx=e.x+Math.cos(e.h)*s,ny=e.y+Math.sin(e.h)*s;if(salFree(nx,e.y))e.x=nx;if(salFree(e.x,ny))e.y=ny;e.fr=(e.fr||0)+dt*14;
       if(salWet(e)&&gPondD(Q,e.x,e.y)<.75||Math.hypot(Q.x-e.x,Q.y-e.y)<.6){e.st='dive';e.k=0;burst(e.x,e.y,12,'#2c3050',3);sfx('gulp')}continue}
-    if(e.st==='home'){/* you left its ground: it crawls back to where it lies, then lies still again */const h=e.terr;if(!h||Math.hypot(h.x-e.x,h.y-e.y)<1){e.st='lurk';e.k=0;continue}if(!terrLost(e)&&d<SL.WAKE&&sightClr(e.x,e.y,P.x,P.y)){e.st='crawl';e.k=0;e.cd=.4;continue}
-      const[sx,sy]=steerH(e.x,e.y,h.x,h.y);turn(Math.atan2(sy,sx),SL.TURN);const s=SL.V*dt,nx=e.x+Math.cos(e.h)*s,ny=e.y+Math.sin(e.h)*s;if(salFree(nx,e.y))e.x=nx;if(salFree(e.x,ny))e.y=ny;e.fr=(e.fr||0)+dt*9;continue}
+    if(e.st==='home'){/* you left its ground: it crawls back to where it lies, then lies still again */const h=e.terr;if(!h||Math.hypot(h.x-e.x,h.y-e.y)<1){e.st='lurk';e.k=0;continue}if(!terrLost(e)&&!leftBe(e)&&d<SL.WAKE&&sightClr(e.x,e.y,P.x,P.y)){e.st='crawl';e.k=0;e.cd=.4;continue}
+      turn(wanRound(e,Math.atan2(h.y-e.y,h.x-e.x),dt),SL.TURN);const s=SL.V*dt,nx=e.x+Math.cos(e.h)*s,ny=e.y+Math.sin(e.h)*s;if(salFree(nx,e.y))e.x=nx;if(salFree(e.x,ny))e.y=ny;e.fr=(e.fr||0)+dt*9;continue}
     if(e.st==='crawl'){/* slow, swaying, turning to you */if(state!=='play'||P.hp<=0){continue}
       const[sx,sy]=steerH(e.x,e.y,P.x,P.y);turn(Math.atan2(sy,sx),SL.TURN);if(d>1.4&&Math.abs(dif)<1.4){const s=SL.V*dt,nx=e.x+Math.cos(e.h)*s,ny=e.y+Math.sin(e.h)*s;if(salFree(nx,e.y))e.x=nx;if(salFree(e.x,ny))e.y=ny;e.fr=(e.fr||0)+dt*9}
       if(e.cd<=0&&sightClr(e.x,e.y,P.x,P.y)){if(d<SL.BITE&&Math.abs(dif)<.75){e.st='bwind';e.k=0;sfx('hgroan')}else if(d<SL.WHIP&&Math.abs(dif)>1.5){e.st='twind';e.k=0;e.sd=dif>0?1:-1;sfx('skit')}}
-      if(terrLost(e)){e.st='home';e.k=0}else if(d>16){/* lost you: it settles down where it is, still again */e.st='lurk';e.k=0}}
+      if(terrLost(e)||leftBe(e)&&e.terr){e.st='home';e.k=0}else if(d>16){/* lost you: it settles down where it is, still again */e.st='lurk';e.k=0}}
     else if(e.st==='bwind'){turn(toP,1.6);if(e.k>=.42){e.st='bite';e.k=0;e.bx=e.x;e.by=e.y;e.hit=0;sfx('hchomp')}}
     else if(e.st==='bite'){/* a lunge of about a tile, the jaws snapping shut on whatever's there */const f=Math.min(1,e.k/.18),nx=e.bx+Math.cos(e.h)*.8*f,ny=e.by+Math.sin(e.h)*.8*f;if(salFree(nx,ny)){e.x=nx;e.y=ny}
       const mx=e.x+Math.cos(e.h)*.85,my=e.y+Math.sin(e.h)*.85;if(!e.hit&&Math.hypot(P.x-mx,P.y-my)<.8&&state==='play'){e.hit=1;hurtPlayer(1,e);shake=Math.max(shake,.3);P.vx=Math.cos(e.h)*4;P.vy=Math.sin(e.h)*4;burst(P.x,P.y,6,'#5a1841',3)}
@@ -15566,7 +15622,12 @@ function snakeHeadArt(e,sp,f,sx,A,pose,z){const S=snakeOf(e.def),rear=snakeRear(
   if(!q||q.key!==key||q.sp!==sp){const j=snakeTop(S,rear,P.length),G=snakeWhole(sp,e.def,S,protoGrid(sp,v,pose),v,mir,sp.foot,z,P.map(([x,y,h],i)=>{const dx=(x-P[0][0])*16,dy=(y-P[0][1])*16;return[dx*ca+dy*sa,(dy*ca-dx*sa)*K-Math.max(0,h)-snakeLift(S,i,rear,nk)-snakeRad(S,i/(P.length-1))*.8]}),j,snakeHooded(S,rear),tg);q=e.nk={key,sp,G,c:new Map()}}
   const k=A.base+'|'+A.rx+'|'+A.ry+'|'+A.warm+(A.sw?A.sw.k:'')+SHB.on;let c=q.c.get(k);if(!c){c=pmLit(q.G,monRamp(q.G.ramp,A.sw),A.base,A.rx,A.ry,A.warm,{c:0,off:1e4});q.c.set(k,c)}return[c,q.G.x,q.G.y]}
 /* the point of it nearest him, its head included: where a blow lands */
-function snakeNear(e,x,y){let b=[x,y],bd=Math.hypot(P.x-x,P.y-y);for(const q of e.sp||[]){const d=Math.hypot(P.x-q[0],P.y-q[1]);if(d<bd-.15){bd=d;b=[q[0],q[1]]}}return b}
+/* the thick of it, where it lies on the ground: [x, y, half its width] in tiles. It is solid (crowd.js) and takes blows (creature-hooks.js) like a
+   centipede's segments; the thin end is left out, so you can step over its tail */
+const SN_SOLID=.7/* of its full thickness: thinner than this is tail */;
+function snakeBody(e){if(!e.def.snake||!e.sp)return[];if(e.sbV===e.snV&&e.sb)return e.sb;const S=snakeOf(e.def),N=snakeStand(S,e.sp,snakeRear(e)),n=N.length,L=[];
+  for(let i=2/* the head has its own */;i<n;i++){const r=snakeRad(S,i/(n-1));if(r<S.w/2*SN_SOLID)continue;L.push([N[i][0],N[i][1],r/16])}e.sbV=e.snV;return e.sb=L}
+function snakeNear(e,x,y){let b=[x,y],bd=Math.hypot(P.x-x,P.y-y);for(const q of snakeBody(e)){const d=Math.hypot(P.x-q[0],P.y-q[1]);if(d<bd-.15){bd=d;b=[q[0],q[1]]}}return b}
 /* the whole of it for the panel's picture, head and body as one, for a facing v (mirrored: mir), the ground under its head at (x, y) */
 function snakePreview(g,d,sp,v,mir,pose,x,y,u,step,rear,L,z){const S=snakeOf(d),n=Math.max(3,Math.ceil(S.len/S.gap)+1),nk=snakeNeck(sp,S),a=PM_ANG[v],P=[];for(let i=0;i<n;i++){const s=i*S.gap,w=Math.sin(s/S.k*.075-step)*S.wave*Math.min(1,s/S.k/26),bx=-s*Math.cos(a)-w*Math.sin(a),by=-s*Math.sin(a)+w*Math.cos(a);P.push([mir?-bx:bx,by*LIMB_DEPTH-z])}
   const Q=snakeStand(S,P,rear).map(([x,y],i)=>[x,y-snakeLift(S,i,rear,nk)-snakeRad(S,i/(n-1))*.8]);
@@ -15746,12 +15807,13 @@ function packMove(e,dt,step){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||.0
 //                        spit: what a spitter throws (creatures/spit.js), snake: a long body behind it (creatures/snake.js),
 //                        way 'walk'|'fly'|'both' how it gets about, whether it has wings or not, atk: its attacks (creatures/attacks.js),
 //                        pack 'round' (a group surrounds him and takes turns: creatures/pack.js) | 'rush' (each comes straight at him),
+//                        wan: what it does when left alone, if not what its kind does (creatures/wander.js),
 //                        col: its colours worn as others (creatures/monster-edits.js)}
 //   protoAll() the saved ones · protoSave(def), protoDel(id) · protoSpawn(def,x,y) puts one in the map · protoSprite(def) its five facings
 // They are kept in this browser's map editor database ('meta', key 'protos'); a def is plain JSON, pictures and all, so a map can carry one.
 piece('prototype',{kind:'creature',bug:'proto',ord:9,qord:9,label:'Prototype creature (made from a picture)',nostudio:'made from a picture in the monster arena, where it stands beside the player',drawnBy:'drawProto via protoQueue (creatures/proto.js)',
   queue:vis=>protoQueue(vis),
-  foe:{list:()=>protos,live:e=>e.st!=='die',at:e=>{const p=[e.x,e.y-Math.min(.8,protoTall(e.def)/64)-(e.z||0)/16];return e.def.snake?snakeNear(e,...p):p},weak:e=>e.def.snake?snakeFace(e):null,hurt:(e,d,bomb)=>hurtProto(e,d,bomb),r:e=>e.r,splash:[.4,-.2,.8,.5],update:dt=>protoUpdate(dt)}});
+  foe:{list:()=>protos,live:e=>e.st!=='die',at:e=>{const p=[e.x,e.y-Math.min(.8,protoTall(e.def)/64)-(e.z||0)/16];return e.def.snake?snakeNear(e,...p):p},weak:e=>e.def.snake?snakeFace(e):null,body:e=>snakeBody(e),hurt:(e,d,bomb)=>hurtProto(e,d,bomb),r:e=>e.r,splash:[.4,-.2,.8,.5],update:dt=>protoUpdate(dt)}});
 let protos=[],prShots=[];
 const PR_ROWS=['S','SE','E','NE','N'],PR_VIEW={S:'front',SE:'front, turned',E:'side',NE:'back, turned',N:'back'};
 /* the ways it can move, after the creatures that have them. z: how high it flies, art px */
@@ -15875,8 +15937,8 @@ function protoHit(e,reach=.35){const sp=protoSprite(e.def),own=e.at?e.at==='grab
 function protoPacks(e){const ok=(e.def.pack||'round')==='round'&&!(e.terr&&!e.on)&&!e.pin&&!e.studio&&e.st!=='die'&&e.st!=='lurk'&&!/^(fly|shoot|still)$/.test(e.def.beh)&&!(e.air&&protoWay(e.def)==='both')&&Math.hypot(P.x-e.x,P.y-e.y)<PACK.SEE;if(!ok){e.pk=null;e.tok=0}return ok}
 /* one with ground of its own (put down by a spawner): e.on while it hunts, from when it sees him on its ground until he is well off it. A harmless one never does */
 function protoAwake(e,d,see){const T=e.terr;if(!T)return true;if(e.harmless||terrLost(e))e.on=0;else if(!e.on&&see&&(Math.hypot(P.x-T.x,P.y-T.y)<T.r&&d<PACK.SEE||e.flash>0))e.on=1;return!!e.on}
-/* until then it potters about its ground: a short toddle, a stand, another way */
-function protoPotter(e,dt,walk,V){if((e.pt=(e.pt||0)-dt)<=0){e.pw=!e.pw;e.pt=e.pw?rnd(.8,2):rnd(.8,2.6);if(e.pw)e.pa=Math.random()*6.283}if(!e.pw)return;e.pa=terrFar(e)>1?Math.atan2(e.terr.y-e.y,e.terr.x-e.x):terrWander(e,e.pa||0,dt);if(walk(Math.cos(e.pa),Math.sin(e.pa),V*.4))e.pa+=2.2}
+/* until then it wanders its ground in its own way (wander.js) */
+function protoPotter(e,dt,walk,V){const v=wanStep(e,wanOf(e),dt,'pa');if(v)walk(Math.cos(e.pa),Math.sin(e.pa),Math.min(12,V*v))}
 function protoUpdate(dt){
   spitTick(dt);if(!protos.length)return;
   packTick(protos.filter(protoPacks),dt);
@@ -15915,7 +15977,7 @@ function protoUpdate(dt){
 // buttons, src/modes/arena.js) and kept in this browser; on the hosted page also in the page's database (collection "monsters"), so they
 // follow the owner from one computer to another and can be read back into data/creatures.json when they are to be the game's own.
 //   MON.edits[id]  what a creature of the game (ARN_KINDS id) is now, on every map     MON.vars  variants: the same with an id, a name and a base
-//   an edit: {hp, dmg, sp (1 its own speed), col:{drawn colour: worn colour}}; the homunculus's is a whole prototype def without its picture
+//   an edit: {hp, dmg, sp (1 its own speed), col:{drawn colour: worn colour}, wan (creatures/wander.js)}; the homunculus's is a whole prototype def without its picture
 // A creature is dressed once, as it comes into the map (monDress): e.mon. Its speed is taken from how far it moved that frame (monPre, monPost), so
 // everything it does is quicker or slower, whatever its own code; its damage in hurtPlayer (monDmg); its colours as it is lit (monRamp, by L.sw).
 const MON={edits:{},vars:[],at:0},MON_SP=[.5,1.8];
@@ -15929,12 +15991,12 @@ const MONK={
   ebat:{hp:()=>EB.HP,dmg:1,ramp:()=>EB_RAMP,pic:(v,mir,q,L)=>[ebatArt(v,mir,q%3,0,0,L),40,46]},
   sala:{hp:()=>SL.HP,dmg:1,ramp:()=>SL_RAMP,pic:(v,mir,q,L)=>[salArt(v,mir,'',q,1,L),34,50]},
   roll:{hp:()=>RL.HP,dmg:1,ramp:()=>RL_RAMP,pic:(v,mir,q,L)=>[rolArt(v,mir,'open',0,L),RL_OX,RL_OY]}};
-const monOwn=id=>({hp:MONK[id].hp(),dmg:MONK[id].dmg,sp:1,col:{}});
+const monOwn=id=>({hp:MONK[id].hp(),dmg:MONK[id].dmg,sp:1,col:{},wan:null/* its kind's own way */});
 /* which of them a creature in the map is */
 function monId(e){return e.mid||(e.kind==='dfly'?(e.bat?'ebat':'dfly'):e.kind==='sala'||e.kind==='roll'?e.kind:!e.kind&&ghouls.includes(e)?'ghoul':null)}
 /* put an edit on one (v: a variant's, else what its kind is now): once only */
 function monDress(e,v){if(e.mon!==undefined||e.def)return;const id=v?v.base:monId(e),ed=v||id&&MON.edits[id];if(!ed||!MONK[id]){e.mon=null;return}
-  const B=monOwn(id),k=ed.hp/B.hp;e.hp*=k;if(e.max)e.max*=k;e.mon={kd:B.dmg?ed.dmg/B.dmg:1,ks:ed.sp,sw:monSwap(ed.col)}}
+  const B=monOwn(id),k=ed.hp/B.hp;e.hp*=k;if(e.max)e.max*=k;e.mon={kd:B.dmg?ed.dmg/B.dmg:1,ks:ed.sp,sw:monSwap(ed.col),wan:ed.wan}}
 function monAll(f){for(const m of mites)f(m);for(const g of ghouls)f(g);for(const e of bogFoes())f(e)}
 function monPre(){monAll(e=>{if(e.mon===undefined)monDress(e);if(e.mon&&e.mon.ks!==1){e._mx=e.x;e._my=e.y}})}
 function monPost(){monAll(e=>{if(!e.mon||e.mon.ks===1||e._mx==null||e.st==='hold')return;const k=e.mon.ks,x=e._mx+(e.x-e._mx)*k,y=e._my+(e.y-e._my)*k;e._mx=null;if(k<1||!isSolid(Math.floor(x),Math.floor(y))){e.x=x;e.y=y}})}
@@ -15948,10 +16010,10 @@ const monCols=L=>[...new Set(L.flatMap(R=>Object.values(R).map(r=>r[2])))];
 // ---- read back in: only what an edit has, each in its range
 const MON_HP=[.5,400],MON_DMG=[0,8];
 function monCol(o){const c={};if(o&&typeof o==='object')for(const a in o)if(/^#[0-9a-f]{6}$/.test(a)&&MON_PAL.includes(o[a]))c[a]=o[a];return c}
-function monRead(o,id){const B=monOwn(id),n=(v,[a,b],f)=>v!=null&&isFinite(+v)?clamp(+v,a,b):f;return{hp:n(o.hp,MON_HP,B.hp),dmg:n(o.dmg,MON_DMG,B.dmg),sp:n(o.sp,MON_SP,1),col:monCol(o.col)}}
+function monRead(o,id){const B=monOwn(id),n=(v,[a,b],f)=>v!=null&&isFinite(+v)?clamp(+v,a,b):f;return{hp:n(o.hp,MON_HP,B.hp),dmg:n(o.dmg,MON_DMG,B.dmg),sp:n(o.sp,MON_SP,1),col:monCol(o.col),wan:wanRead(o.wan)}}
 function monReadVar(o){return o&&Object.hasOwn(MONK,o.base)&&/^[a-z0-9]+$/.test(o.id)?{...monRead(o,o.base),id:o.id,base:o.base,name:String(o.name||'Variant').slice(0,40)}:null}
 /* the homunculus as it was made, and what of it an edit may change */
-const HOMUN0=JSON.parse(JSON.stringify(HOMUN)),HOMUN_ED=['hp','dmg','sp','tall','beh','pack','limbs','balls','spit','big','sheet','col','snake','way','atk'];
+const HOMUN0=JSON.parse(JSON.stringify(HOMUN)),HOMUN_ED=['hp','dmg','sp','tall','beh','pack','limbs','balls','spit','big','sheet','col','snake','way','atk','wan'];
 function monHomun(o){const q=o&&arenaRead({...HOMUN0,...o,img:HOMUN0.img}),d=q||HOMUN0;for(const k of HOMUN_ED)HOMUN[k]=d[k]}
 function monTake(o){if(!o||typeof o!=='object')return;MON.at=+o.at||0;MON.edits={};for(const id in o.edits||{})if(id==='homun')MON.edits.homun=o.edits.homun;else if(Object.hasOwn(MONK,id))MON.edits[id]=monRead(o.edits[id],id);
   MON.vars=(Array.isArray(o.vars)?o.vars:[]).map(monReadVar).filter(Boolean);monHomun(MON.edits.homun)}
@@ -19046,6 +19108,7 @@ function arenaMake(){const d=ARN.sel,s0=arenaSlot0(),G=d.game;return`<div class=
   ${arenaAtk(d)}
   ${atkHas(d,'spit')||d.beh==='shoot'&&!(d.atk&&d.atk.length)?arenaSpit(d):''}
   <label class="row">In a group <select data-f="pack"><option value="round"${d.pack!=='rush'?' selected':''}>they surround you</option><option value="rush"${d.pack==='rush'?' selected':''}>they all rush you</option></select></label>
+  ${d.beh==='still'?'':arenaWan(d.wan||null,wanBorn(d))}
   ${G?arenaSaves(0):`<div class="row"><button data-a="try" class="go"${Object.keys(d.img).length||d.balls||d.sheet?'':' disabled'}>Fight it</button><button data-a="dup">Copy</button><button data-a="file">Save to a file</button><button data-a="del">Delete</button></div>${arenaSure(d)}`}`}
 /* how much room it takes up the panel's picture: a long one is made smaller too */const arenaHigh=(d,sp,SN)=>Math.max(protoTall(d)+2+(sp?sp.up+(limbHas(d,'wings')?sp.out*.6:0):0)+(SN?SN.rear*1.3:0)+(protoWay(d)==='walk'?0:PR_AIR.z),SN?SN.len*.55:0);
 /* the picture as it will look: standing beside Worb at the same scale, turning through the eight facings */
@@ -19149,8 +19212,8 @@ function arenaClick(e){const b=e.target.closest('[data-a]'),v=b&&b.dataset.v,d=A
   else if(A==='file')edSaveFile((d.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')||'monster')+'.monster.json',JSON.stringify(d));
   else if(A==='load')arenaPick('.json,application/json').then(f=>f&&f.text()).then(s=>{if(!s)return;let q=null;try{q=arenaRead(JSON.parse(s))}catch(err){}if(!q){arenaMsg("That isn't a saved monster");return}PRL=PRL||[];q.name=arenaNew(q.name);PRL.push(q);arenaSel(q);arenaKeep()})}
 /* a monster's file read back in: only what a monster has, each in its range */
-function arenaRead(o){if(!o||typeof o!=='object')return null;o={...o,img:o.img||{}};const q=protoNew();q.name=String(o.name||q.name).slice(0,40);q.view=o.view==='side'?'side':'front';if(PRB[o.beh])q.beh=o.beh;for(const[k,,a,b]of ARN_SL)if(isFinite(+o[k]))q[k]=clamp(+o[k],a,b);for(const k of PR_ROWS){const u=o.img[k];if(typeof u==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u)){q.img[k]=u;if(o.flip&&o.flip[k])q.flip[k]=1}}q.limbs=limbRead(o.limbs);{const B=ballsRead(o.balls);if(B)q.balls=B}if(o.spit)q.spit=spitRead(o.spit);{const s=snakeRead(o.snake);if(s)q.snake=s}q.way=protoWay(o);q.atk=atkRead(o.atk);{const s=mshTake(o.sheet);if(s)q.sheet=s}q.pack=o.pack==='rush'?'rush':'round';q.col=monCol(o.col);return Object.keys(q.img).length||q.balls||q.sheet?q:null}
-function arenaInput(e){const T=e.target,d=ARN.sel;if(T.dataset.c==='shade'){shadeBlack(T.checked);return}if(T.dataset.c){ARN[T.dataset.c]=T.checked;return}if(ARN.mon){arenaMonInput(T);return}if(!d)return;
+function arenaRead(o){if(!o||typeof o!=='object')return null;o={...o,img:o.img||{}};const q=protoNew();q.name=String(o.name||q.name).slice(0,40);q.view=o.view==='side'?'side':'front';if(PRB[o.beh])q.beh=o.beh;for(const[k,,a,b]of ARN_SL)if(isFinite(+o[k]))q[k]=clamp(+o[k],a,b);for(const k of PR_ROWS){const u=o.img[k];if(typeof u==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u)){q.img[k]=u;if(o.flip&&o.flip[k])q.flip[k]=1}}q.limbs=limbRead(o.limbs);{const B=ballsRead(o.balls);if(B)q.balls=B}if(o.spit)q.spit=spitRead(o.spit);{const s=snakeRead(o.snake);if(s)q.snake=s}q.way=protoWay(o);q.atk=atkRead(o.atk);{const w=wanRead(o.wan);if(w)q.wan=w}{const s=mshTake(o.sheet);if(s)q.sheet=s}q.pack=o.pack==='rush'?'rush':'round';q.col=monCol(o.col);return Object.keys(q.img).length||q.balls||q.sheet?q:null}
+function arenaInput(e){const T=e.target,d=ARN.sel;if(T.dataset.c==='shade'){shadeBlack(T.checked);return}if(T.dataset.c){ARN[T.dataset.c]=T.checked;return}if(T.dataset.w){arenaWanInput(T);return}if(ARN.mon){arenaMonInput(T);return}if(!d)return;
   if(T.dataset.b){arenaBallInput(T,d);return}if(T.dataset.p){arenaSpitInput(T,d);return}
   if(T.dataset.k){d.atk=atkRead([...(d.atk||[]).filter(k=>k!==T.value),...(T.checked?[T.value]:[])]);arenaKeep();arenaDraw();return}
   if(T.dataset.n){const S=d.snake;if(!S)return;const k=T.dataset.n;if(k==='rise'||k==='hood'){if(T.checked){S[k]=1;if(S.rear<20)S.rear=24}else delete S[k];arenaKeep();arenaDraw();return}if(k==='band')S.band=T.checked?1:0;else{S[k]=+T.value;const o=document.querySelector('#arn [data-o="n'+k+'"]');if(o)o.textContent=T.value+' px'}arenaKeep();return}
@@ -19174,12 +19237,24 @@ function arenaEdit(id){ARN.col=null;const n='d'+Date.now().toString(36);
   if(id[0]==='@'){arenaSel(PRL.find(q=>q.id===id.slice(1)));return}
   if(id==='homun'){arenaSel({...JSON.parse(JSON.stringify(HOMUN)),id:n,game:1});return}
   const v=id[0]==='~'&&MON.vars.find(q=>q.id===id.slice(1)),b=v?v.base:id;ARN.sel=null;ARN.mon={...JSON.parse(JSON.stringify(v||MON.edits[b]||monOwn(b))),id:n,base:b,name:v?v.name:ARN_HOW[b][1],of:v?v.id:null};ARN.tab='make';arenaDraw()}
+/* what it does when left alone (creatures/wander.js): a way to start from, and the three settings of it. w: its own, null while it has its kind's (b) */
+const ARN_WAN={walker:'a walker',snake:'a snake',bug:'a bug',flyer:'a dragonfly',crawler:'a millipede',lurker:'one lying in wait'},
+  ARN_NOWAN={moth:'It flutters about at random.',ghop:'It nibbles, walks a little and hops off.',ghoul:'It never is: it always comes for you.',roll:'The pair roll round each other.',ebat:'It sleeps on its perch.'};
+function arenaWan(w,b){const S=w||b,pre=Object.keys(ARN_WAN).find(k=>wanSame(WAN_PRE[k],S)),sel=(k,n,L,v)=>`<label class="row">${n} <select data-w="${k}">${L.map(([a,t])=>`<option value="${a}"${a===v?' selected':''}>${t}</option>`).join('')}</select></label>`;
+  return`<b class="h">When left alone</b><p class="note">What it does until it comes for you. How far it goes is the territory on its spawner.</p>
+  ${sel('pre','Wanders like',[...Object.entries(ARN_WAN),...(pre?[]:[['','its own mix']])],pre||'')}
+  ${sel('m','Moves',Object.entries(WAN.m),S.m)}${S.m==='still'?'':sel('p','Pace',Object.entries(WAN.p),S.p)+sel('w','Path',Object.entries(WAN.w),S.w)}
+  <div class="row"><button data-a="mwatch">Watch it wander</button></div>`}
+function arenaWanInput(T){const m=ARN.mon,q=m||ARN.sel;if(!q)return;const b=m?wanKind(m.base):wanBorn(q),k=T.dataset.w,S=k==='pre'?{...(WAN_PRE[T.value]||b)}:{...(q.wan||b),[k]:T.value};if(wanSame(S,b))q.wan=null;else q.wan=S;if(!m)arenaKeep();arenaDraw()}
+/* in the hall with nothing to fight: they leave him be and go about their ground */
+function arenaWatch(id){arenaClear();ARN.wave=[];P.hp=ARN.hp=P.max;for(let i=0;i<ARN.n;i++){const was=new Set(pmFoesNow()),[x,y]=arenaSpot();arenaPut(id,[x,y]);for(const e of pmFoesNow())if(!was.has(e))pmTemper(e,'harmless',6,x,y)}arenaOpen(false)}
 /* its sliders: life runs to six times its own */
 const ARN_ML=d=>{const B=monOwn(d.base),s=B.hp<10?.5:1;return[['hp','Life',s,Math.max(20,Math.ceil(Math.max(B.hp*6,d.hp))),s,v=>v+(v===B.hp?' (its own)':'')],...(B.dmg?[['dmg','Damage',0,8,.5,v=>v?v+' of '+P.max:'none']]:[]),['sp','Speed',...MON_SP,.1,v=>v===1?'its own':v+'\u00d7']]};
 function arenaMon(){const d=ARN.mon,K=MONK[d.base];return`<div class="row"><button data-a="back">\u2039 All</button><input type="text" data-f="name" aria-label="Name" value="${edEsc(d.name)}" maxlength="40" class="grow" style="min-width:0"></div>
   ${K.ramp?'<canvas id="arnC" width="300" height="130"></canvas>':''}
   ${K.ramp?arenaCols(d.col,monCols([K.ramp()])):'<p class="note">The small bugs are drawn black, so they have no colors to swap.</p>'}
   ${ARN_ML(d).map(([k,n,a,b,s,f])=>`<label class="sl"><span>${n}</span><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}" value="${d[k]}"><i data-o="${k}">${f(d[k])}</i></label>`).join('')}
+  ${ARN_NOWAN[d.base]?`<b class="h">When left alone</b><p class="note">${ARN_NOWAN[d.base]}</p>`:arenaWan(d.wan,wanKind(d.base))}
   ${arenaSaves(d.of)}`}
 const arenaSaves=v=>`<div class="row"><button data-a="mtry" class="go">Fight it</button><button data-a="msave" class="go">${v?'Save':'Save to the game'}</button><button data-a="mvar">Save as a variant</button><button data-a="${v?'mdel':'mown'}">${v?'Delete':'Back to original'}</button></div><p class="note">${v?'A variant is its own monster: fight it here, or put it in a nest in the map editor.':'Save to the game changes this monster on every map. A variant is a new monster beside it, and leaves this one alone. A new name is used for a variant.'}</p>`;
 /* its colours, each worn as it is or as another of the game's own: pick one, then what it becomes */
@@ -19196,6 +19271,7 @@ function arenaMonClick(A,v,b){const m=ARN.mon,q=m||ARN.sel;
   if(A==='mon'){arenaEdit(v);return true}if(!q)return false;
   if(A==='mcol'){ARN.col=ARN.col===v?null:v;arenaDraw();return true}
   if(A==='mcol2'||A==='mcol0'){const c=q.col||(q.col={});if(A==='mcol0'||v===ARN.col)delete c[ARN.col];else c[ARN.col]=v;if(!m)arenaKeep();arenaDraw();return true}
+  if(A==='mwatch'){arenaWatch((m?'~':'@')+q.id);return true}
   if(A==='mtry'){arenaClear();ARN.wave=[];P.hp=ARN.hp=P.max;arenaAdd((m?'~':'@')+q.id,ARN.n);arenaOpen(false);return true}
   if(A==='mown'){if(m){ARN.mon={...m,...monOwn(m.base)};delete MON.edits[m.base]}else{for(const k of HOMUN_ED)q[k]=JSON.parse(JSON.stringify(HOMUN0[k]??null));delete MON.edits.homun;monHomun(null);arenaKeep()}arenaSaved(monSave(),'Back to the original, on every map');return true}
   if(A==='msave'){if(!m){const e={};for(const k of HOMUN_ED)e[k]=q[k];MON.edits.homun=JSON.parse(JSON.stringify(e));monHomun(MON.edits.homun)}
@@ -19206,7 +19282,7 @@ function arenaMonClick(A,v,b){const m=ARN.mon,q=m||ARN.sel;
   if(A==='mdel'&&m){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Really delete?';setTimeout(()=>{delete b.dataset.arm;b.textContent='Delete'},3000);return true}
     MON.vars=MON.vars.filter(x=>x.id!==m.of);ARN.wave=ARN.wave.filter(w=>w[0]!=='~'+m.of&&w[0]!=='~'+m.id);ARN.mon=null;ARN.tab='fight';arenaSaved(monSave(),'Deleted');return true}
   return false}
-monLoad();
+monLoad();protoAll();/* his own, for the maps they are placed on */
 // ---- a script error mid-frame used to stop the frame loop dead (the game froze on whatever was last drawn). The loop now carries on,
 // and the error shows in a small box in the corner, so it can be read off a screenshot and fixed.
 function errShow(e){try{console.error(e);const m=String(e&&e.message||e),s=String(e&&e.stack||'').split('\n').slice(1,4).map(l=>l.trim().replace(/^at /,'').replace(/\(.*?:(\d+):(\d+)\)/,'(line $1)')).join(' < ');
