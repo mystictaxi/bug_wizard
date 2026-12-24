@@ -8,7 +8,7 @@ const PC_PLANT={amp:3}/* a plant's lean at the top in the strongest gust (art px
 function pcFind(G,id){const L=G.pm&&G.pm.assets&&G.pm.assets.pieces||[];return L.find(q=>q.id===id)||null}
 const PC_C=new WeakMap()/* a piece's made pictures, kept off the piece itself (it is saved as JSON) */;
 function pcCanvas(Q){const I=pmImg(Q.img);if(!I)return null;let C=PC_C.get(Q);if(C&&C.u===Q.img&&C.l===Q.light)return C.c;const c=document.createElement('canvas');c.width=I.naturalWidth;c.height=I.naturalHeight;c.getContext('2d').drawImage(I,0,0);
-  C={u:Q.img,l:Q.light,sw:{},c:Q.light==='game'&&NESA?nesFlat(c,1)||c:c};PC_C.set(Q,C);return C.c}
+  C={u:Q.img,l:Q.light,sw:{},c:Q.light==='game'?nesFlat(c,1)||c:c};PC_C.set(Q,C);return C.c}
 // the tiles it blocks: its box, whole tiles more than half covered, around its foot standing at (fx,fy)
 function pcCells(Q,fx,fy){const[ax,ay]=Q.foot,[bx,by,bw,bh]=Q.box||[0,0,0,0],out=[];if(!bw||!bh||Q.kind==='plant')return out;const x0=fx+(bx-ax)/16,y0=fy+(by-ay)/16,x1=x0+bw/16,y1=y0+bh/16;
   for(let y=Math.floor(y0);y<Math.ceil(y1);y++)for(let x=Math.floor(x0);x<Math.ceil(x1);x++){const ox=Math.min(x+1,x1)-Math.max(x,x0),oy=Math.min(y+1,y1)-Math.max(y,y0);if(ox*oy>=.35||bw<16&&ox*oy>=.15)out.push([x,y])}return out}

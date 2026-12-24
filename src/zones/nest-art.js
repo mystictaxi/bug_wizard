@@ -1,6 +1,6 @@
 let nestFR=0;/* counts the frames nests are drawn in */
 // the nest: a heaped mound of chewed paper, wax and chitin about three tiles wide and taller than you, with spires, dark mouths with eyes in them and silk
-// draped down its flanks. Drawn through supDrawPiece (wall light, cold cast, rim light) at its own row; flame chars it as its life goes, and it collapses to a husk.
+// draped down its flanks. Drawn through litPiece (wall light, cold cast, rim light) at its own row; flame chars it as its life goes, and it collapses to a husk.
 const NEST_P={tx:0,ty:0,noSh:1,coldK:.3,bx:[-72,-76,72,8],d:null,skip:()=>NEST_P.n?[NEST_P.n.fx,NEST_P.n.fy]:null,form:(g,ax,ay,u,ox,oy)=>nestForm(g,ax,ay,u,ox,oy),hot:()=>{const n=NEST_P.n;if(!n||n.state==='dead')return 0;const k=1-(t-(n.searT??-9))/SEAR_HOT;return k>0?k*(.45+.15*Math.sin(t*37)):0},hotAt:()=>{const n=NEST_P.n;return[n.sx??n.fx,n.sy??n.fy]}},NEST_F={tx:0,ty:0,noSh:1,noRim:1,coldK:.3,bx:[-70,-46,70,16],d:null};
 // lumpy sacs heaped on one another (x, ground depth: minus is back, half-width, half-depth, height), drawn back to front
 const NEST_LOBES=[[-2,-21,11,7,22],[-15,-17,13,9,27],[11,-18,15,10,35],[-25,-9,11,8,17],[24,-10,11,8,21],[1,-11,16,11,31],[-11,-3,10,6,14],[13,-3,9,6,12],
@@ -78,4 +78,4 @@ function nestFloor(R,n){const dead=n.state==='dead',hsh=(x,y)=>((x*73856093^y*19
     else if(it===4){R(x,y,1,1,'#6e6656')}
     else{R(x,y,3,1,'#3e3128');R(x+1,y-1,1,1,'#3e3128')}}}
 // you behind a nest: it is drawn again over you, a little see-through so you can still find yourself
-let nestOverP=0;const nestMk={c:null};/* NES: a nest is drawn see-through over the player this frame (his pixels skip the nest's brown) */function drawNestFront(){nestFR++;nestOverP=0;if(P.grabbed||P.fly)return;for(const n of nests){if(!NESTB(n))continue;const fy=n.ty+1;if(!(fy>P.y&&fy-P.y<4.6&&Math.abs(n.fx-P.x)<3.2))continue;nestOverP=1;ctx.save();ctx.globalAlpha=.5;nestCache(n,NEST_P);NEST_P.n=n;supDrawPiece(NEST_P,n.fx,fy);ctx.restore()}}
+let nestOverP=0;const nestMk={c:null};/* NES: a nest is drawn see-through over the player this frame (his pixels skip the nest's brown) */function drawNestFront(){nestFR++;nestOverP=0;if(P.grabbed||P.fly)return;for(const n of nests){if(!NESTB(n))continue;const fy=n.ty+1;if(!(fy>P.y&&fy-P.y<4.6&&Math.abs(n.fx-P.x)<3.2))continue;nestOverP=1;ctx.save();ctx.globalAlpha=.5;nestCache(n,NEST_P);NEST_P.n=n;litPiece(NEST_P,n.fx,fy);ctx.restore()}}

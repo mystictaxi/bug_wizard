@@ -12,7 +12,7 @@ function survArt(v,base,rx,ry,warm){const k=v+'|'+base+'|'+rx+'|'+ry+'|'+warm;le
     else{const[rp,st]=SURV.key[ch];let s=st+base;if(rx&&(x-SURV.cx)*rx<-3)s-=1;/* the side away from the light */c=s<0?'#000000':SURV.ramp[rp][Math.min(3,s)]}
     g.fillStyle=c;g.fillRect(x,y,1,1)}
   SURV.c.set(k,cv);return cv}
-function survDraw(f){if(NESA&&!survDraw.k){survDraw.k=1;try{nesKeep(()=>survDraw(f))}finally{survDraw.k=0}return}
+function survDraw(f){if(!survDraw.k){survDraw.k=1;try{nesKeep(()=>survDraw(f))}finally{survDraw.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),hid=f.state==='hiding'||f.hid,px=gx0+Math.round((X(f.x)-gx0)/u)*u+(hid?Math.round(Math.sin(t*40+(f.ph||0))*.6)*u:0),fy=gy0+Math.round((Y(f.y)+u*6-gy0)/u)*u,
     fa=f.face||0,side=!hid&&Math.abs(Math.cos(fa))>Math.abs(Math.sin(fa))*1.1,v=hid?'C':side?'S':Math.sin(fa)<0?'B':'F',mir=side&&Math.cos(fa)<0,G=SURV.g[v],H=G.length,W2=G[0].length;
   let L=pmLight(f);if(v==='B'&&L.base>-9)L={base:Math.min(L.base,-1),rx:L.rx,ry:-1,warm:L.warm}/* from behind: a step darker, rimmed along the top */;

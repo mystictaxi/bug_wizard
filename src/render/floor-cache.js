@@ -5,10 +5,10 @@ function floorStatic(i0,i1,j0,j1){const vis=(x,y,m=1)=>x>i0-m&&x<i1+m&&y>j0-m&&y
   drawFloorTex(i0,i1,j0,j1);pmFloorDraw(i0,i1,j0,j1);drawBalcFloor(i0,i1,j0,j1,0);drawSWinPools(i0,i1,j0,j1);if(PO().floor){ctx.fillStyle='rgba(40,36,58,.45)';ctx.fillRect(X(i0),Y(j0),(i1-i0+1)*TS,(j1-j0+1)*TS)}
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=i+j*W,v=solid[k];if(v===1||v===12)continue;const x=X(i),y=Y(j);
     if(v===9){ctx.fillStyle='#010103';ctx.fillRect(x,y,TS,TS);continue}
-    if(L1M&&grandMask&&!v&&!lvl[k])l1Contact(x,y,k);
+    if(grandMask&&!v&&!lvl[k])l1Contact(x,y,k);
     if(isSolid(i,j-1)&&solid[i+(j-1)*W]===1){ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(x,y,TS,TS*.22)}
     const lv=(solid[k]&&!stair[k])||(daisLift&&daisLift[k])?0:lvl[k];if(lv){const e=Math.max(1,TS*.07);
-      if(stair[k]&&sdir&&sdir[k]&&L1M){ctx.fillStyle='#0b0e22';ctx.fillRect(x,y,TS,TS)}
+      if(stair[k]&&sdir&&sdir[k]){ctx.fillStyle='#0b0e22';ctx.fillRect(x,y,TS,TS)}
       else if(stair[k]&&sdir&&sdir[k]){const sw=TS/2,east=sdir[k]===1;for(let q=0;q<2;q++){const sx=x+q*sw;ctx.fillStyle=(q+j)%2?'#1e2142':'#222547';ctx.fillRect(sx,y,sw,TS);ctx.fillStyle='#0c0d1e';ctx.fillRect(east?sx+sw*.7:sx,y,sw*.3,TS);ctx.fillStyle='#30355c';ctx.fillRect(east?sx:sx+sw-Math.max(1,e*.5),y,Math.max(1,e*.5),TS)}ctx.fillStyle='rgba(0,0,8,.25)';ctx.fillRect(x,y+TS-Math.max(1,e*.5),TS,Math.max(1,e*.5))}
       else if(stair[k]){const sh=TS/2,up=lvl[k]===2;FLC.lx=1;const lit=Math.max(0,1-Math.hypot(LX-i-.5,LY-j-.5)/7),lw=Math.max(1,e*.6);for(let q=0;q<2;q++){const sy=y+q*sh,face=clamp((LY-(j+q*.5+.35))/1.2,-1,1);
         ctx.fillStyle=(q+i)%2?'#1e2142':'#222547';ctx.fillRect(x,sy,TS,sh*.7);ctx.fillStyle='rgba(0,0,8,.3)';ctx.fillRect(x+((i+q)%2?TS*.5:0),sy,Math.max(1,e*.4),sh*.7);
@@ -16,7 +16,7 @@ function floorStatic(i0,i1,j0,j1){const vis=(x,y,m=1)=>x>i0-m&&x<i1+m&&y>j0-m&&y
         ctx.fillStyle='#2a3062';ctx.fillRect(x,sy+sh*.7,TS,sh*.3);ctx.fillStyle=`rgba(2,3,10,${(.88-.88*Math.max(0,face)*lit).toFixed(3)})`;ctx.fillRect(x,sy+sh*.7,TS,sh*.3);
         // the tread's front lip catches the light; the foot of the riser sits in shadow
         ctx.fillStyle=`rgba(140,155,220,${(.06+.34*lit).toFixed(3)})`;ctx.fillRect(x,sy+sh*.7-lw,TS,lw);ctx.fillStyle='rgba(0,0,6,.55)';ctx.fillRect(x,sy+sh-lw,TS,lw)}if(!up){ctx.fillStyle='rgba(0,0,10,.3)';ctx.fillRect(x,y+TS*.5,TS,TS*.5)}if(APM||abFront())apWear(x,y,i,j,k,1)}
-      else if(lv===2){if(!NESA){ctx.fillStyle='rgba(130,150,255,.15)';ctx.fillRect(x,y,TS,TS)}/* nes: no flat tint over raised floor, it filled the joints */ctx.fillStyle='#4f7cff';if(lvl[k-W]<2&&!stair[k-W])ctx.fillRect(x,y,TS,e);if(lvl[k-1]<2&&!stair[k-1])ctx.fillRect(x,y,e,TS);if(lvl[k+1]<2&&!stair[k+1])ctx.fillRect(x+TS-e,y,e,TS);if((APM||abFront())&&grandMask&&grandMask[k])apWear(x,y,i,j,k,0)}
+      else if(lv===2){/* nes: no flat tint over raised floor, it filled the joints */ctx.fillStyle='#4f7cff';if(lvl[k-W]<2&&!stair[k-W])ctx.fillRect(x,y,TS,e);if(lvl[k-1]<2&&!stair[k-1])ctx.fillRect(x,y,e,TS);if(lvl[k+1]<2&&!stair[k+1])ctx.fillRect(x+TS-e,y,e,TS);if((APM||abFront())&&grandMask&&grandMask[k])apWear(x,y,i,j,k,0)}
       else{ctx.fillStyle='#0e1128';ctx.fillRect(x,y,TS,TS);ctx.strokeStyle='#2a3270';ctx.lineWidth=1;ctx.beginPath();for(let q=1;q<3;q++){ctx.moveTo(x,y+q*TS/3+.5);ctx.lineTo(x+TS,y+q*TS/3+.5)}const o=(i%2)*TS*.5;ctx.moveTo(x+o+.5,y+TS/3);ctx.lineTo(x+o+.5,y+TS*2/3);ctx.stroke();if(lvl[k-W]===2){ctx.fillStyle='#7ab8ff';ctx.fillRect(x,y,TS,e*1.6)}else{ctx.fillStyle='rgba(0,0,10,.35)';ctx.fillRect(x,y,TS,TS)}const g=ctx.createLinearGradient(0,y+TS*.5,0,y+TS);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,8,.6)');ctx.fillStyle=g;ctx.fillRect(x,y+TS*.5,TS,TS*.5)}}}
   if(daisLift)drawChancel(i0,i1,j0,j1);drawFloorMarks(i0,i1,j0,j1,vis);if(INM)inFloor(i0,i1,j0,j1)}
 /* the approach's front steps, worn and broken (design bible: the approach). Each tile's wear is fixed by its index: cracks, chipped nosings, a slab gone

@@ -13,7 +13,7 @@ function seatsLay(G){if(!G.forest||G.crag||G.road||!G.rect)return;const[rx,ry,rw
     bad=k=>solid[k]||G.path[k]||G.wet&&G.wet[k]||lvl[k]||stair[k]||furn[k]||CRY&&CRY.d[k]||LDG&&LDG.F[k],
     trail=(x,y)=>{for(let b=-p1;b<=p1;b++)for(let a=-p1;a<=p1;a++){const X2=x+a,Y2=y+b;if(X2>=0&&Y2>=0&&X2<W&&Y2<H&&G.path[X2+Y2*W]&&Math.hypot(a,b)<=p1)return true}return false},
     ok=(x,y)=>{for(let b=-1;b<=3;b++)for(let a=-1;a<=3;a++)if(bad(x+a+(y+b)*W))return false;const cx=x+1,cy=y+1;
-      return!L.some(s=>Math.hypot(s.x-x,s.y-y)<SEATS.gap)&&!G.rocks.some(R=>!R.hl&&cx>R.x-3&&cx<R.x+R.w+3&&cy>R.y-3&&cy<R.y+R.d+3)&&!G.trees.some(t=>{const v=t._vb||[t.x-1.5,t.y-6,t.x+2.5,t.y+1.5];return x-1<v[2]&&v[0]<x+3&&y-1<v[3]&&v[1]<y+3})
+      return!L.some(s=>Math.hypot(s.x-x,s.y-y)<SEATS.gap)&&!G.rocks.some(R=>cx>R.x-3&&cx<R.x+R.w+3&&cy>R.y-3&&cy<R.y+R.d+3)&&!G.trees.some(t=>{const v=t._vb||[t.x-1.5,t.y-6,t.x+2.5,t.y+1.5];return x-1<v[2]&&v[0]<x+3&&y-1<v[3]&&v[1]<y+3})
         &&!(G.bones||[]).some(q=>Math.hypot(q.x-cx,q.y-cy)<2.5)&&trail(cx,cy)};
   for(let tr=0;L.length<n&&tr<n*400;tr++){const first=!L.length&&tr<n*200,x=first?Math.floor(L1.start[0]+(rn()-.5)*2*SEATS.start):rx+3+Math.floor(rn()*(rw-7)),y=first?Math.floor(L1.start[1]+(rn()-.5)*2*SEATS.start):ry+5+Math.floor(rn()*(rh-10));
     if(x<rx+3||y<ry+5||x>rx+rw-5||y>ry+rh-6||Math.hypot(x+1-L1.start[0],y+1-L1.start[1])<5||!ok(x,y))continue;L.push(seatPut(G,seatOf(x,y,[0,2,1,3][L.length%4])))}}

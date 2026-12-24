@@ -62,7 +62,7 @@ function gmilliSprite(ai,fr,type,gp){const key=((ai*4+fr)*3+type)*4+gp;let c=GMS
       const mx=.25*p0[0]+.5*p1[0]+.25*p2[0],my=.25*p0[1]+.5*p1[1]+.25*p2[1];line([[mx,my],[mx+.9,my-sd*1.5]],K)/* the tooth */}
     blob(3.8,4.2,.4,O);blob(3,3.4,.4,B);line([[-1.4,-2.6],[-1.4,2.6]],R);
     /* two eyes, never touching (one blob read badly) */const e1=P2(2,-2.3),e2=P2(2,2.3);let x1=Math.floor(e1[0]),y1=Math.floor(e1[1]),x2=Math.floor(e2[0]),y2=Math.floor(e2[1]);x1-=1;y1-=1;x2-=1;y2-=1;if(Math.abs(x1-x2)<3&&Math.abs(y1-y2)<3){if(Math.abs(ca)>Math.abs(sa)){y1-=1;y2+=1}else{x1-=1;x2+=1}}/* two-pixel eyes, a gap between */
-    g.fillStyle=NESA?'#39ff14':'#8a9cc8';g.fillRect(x1,y1,2,2);g.fillRect(x2,y2,2,2)}
+    g.fillStyle='#39ff14';g.fillRect(x1,y1,2,2);g.fillRect(x2,y2,2,2)}
   const id=g.getImageData(0,0,S,S),d=id.data;for(let q=3;q<d.length;q+=4)d[q]=d[q]>110?255:0;
   /* legs, feelers and pincers get the outline too: one pixel of the ring's colour round every bare black pixel */const isK=q=>d[q+3]&&d[q]===4&&d[q+1]===5&&d[q+2]===10,add=[];
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){const q=(y*S+x)*4;if(d[q+3])continue;if((x>0&&isK(q-4))||(x<S-1&&isK(q+4))||(y>0&&isK(q-S*4))||(y<S-1&&isK(q+S*4)))add.push(q)}

@@ -43,8 +43,8 @@ window.__step=n=>{for(let i=0;i<n;i++){T+=1000/60;const r=rq.splice(0);for(const
     jobs.push([`studio-${k}-90.png`,`#studio&subj=${k}&ang=90&nocrt`,40,[0,270].map(a=>[`studio-${k}-${a}.png`,`STUDIO.ang=${a}`])]);
   }
   if(!only||only.test('level'))for(const [i,h] of [['0','#l1&nocrt'],['1','#nocrt']])jobs.push([`level-${i}.png`,h,120]);
-  // the outdoor levels, started by hand (their hashes open on the title): the courtyard and the approach
-  if(!only||only.test('level'))for(const [n,f] of [['court','CYFORCE'],['approach','APFORCE'],['forest','FORESTFORCE']])jobs.push([`level-${n}.png`,'#nocrt',30,[[`level-${n}.png`,`window.${f}=1;MODE='flame';start();window.__step(240)`]]]);// 'level' as the regex: only these
+  // the outdoor levels, started by hand (their hashes open on the title): the approach and the forest
+  if(!only||only.test('level'))for(const [n,f] of [['approach','APFORCE'],['forest','FORESTFORCE']])jobs.push([`level-${n}.png`,'#nocrt',30,[[`level-${n}.png`,`window.${f}=1;start();window.__step(240)`]]]);// 'level' as the regex: only these
   const W=+(process.env.J||4);await Promise.all([...Array(W)].map(async()=>{while(jobs.length){const j=jobs.shift();try{await shot(...j)}catch(e){fails.push(j[0]);console.log('FAIL',j[0],e.message.split('\n')[0])}}}));
   await b.close();console.log('shot',n,'views into',out+(fails.length?', '+fails.length+' failed':''));
 })();

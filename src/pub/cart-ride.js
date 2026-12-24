@@ -34,8 +34,8 @@ FACES.you=R=>{R(0,0,32,32,'n');R(8,3,16,3,'t');R(6,6,20,18,'t');R(5,10,2,14,'t')
   R(3,24,26,8,'t');R(3,24,26,1,'T');R(15,24,2,8,'n');R(5,26,1,6,'n');R(26,26,1,6,'n')};// the cloak
 piece('snail_cart',{kind:'prop',label:'Snail cart (the ride in)',studio:[],nostudio:'only the opening scene drives it (#ride); no map places it',drawnBy:'rideDraw1 (src/pub/cart-ride.js)'});
 var RIDE=null,RIDEFADE=0,RIDEC=null;
-function rideStart(){window.ROADFORCE=1;window.FORESTFORCE=0;window.APFORCE=0;window.CYFORCE=0;window.CRYPTFORCE=0;window.CRAGFORCE=0;window.UPGFORCE=0;window.SWARMFORCE=0;window.BOSSFORCE=0;
-  window.EXPLOREFORCE=1;window.L1FORCE=1;window.BOTWATCH=false;MODE='flame';start(true);rideInit()}
+function rideStart(){window.ROADFORCE=1;window.FORESTFORCE=0;window.APFORCE=0;window.CRYPTFORCE=0;window.CRAGFORCE=0;window.UPGFORCE=0;window.SWARMFORCE=0;window.BOSSFORCE=0;
+  window.EXPLOREFORCE=1;window.BOTWATCH=false;start(true);rideInit()}
 function rideInit(){const G=gard,x=RIDE_K.x0;RIDE={ph:'crawl',ct:0,T:0,x,y:G.roadY(x),dir:1,v:RIDE_K.v,wh:0,leg:0,bob:0,lines:null,line:0,tp:0,lT:0,look:0,lookT:0,talked:0,clop:0,hop:null,fade:0,lamp:1,cam:0};
   P.face=3;P.d8=0;P.vx=P.vy=0;P.z=0;P.fly=null;rideSeat();camX=rideCamX();camY=rideCamY();RIDEFADE=1;rideCanvas()}
 // where things are: the cart's middle (x, y) is the road under its axle; you sit just behind the near board, at the back
@@ -50,7 +50,7 @@ function rideCrawlEnd(){const R=RIDE;if(!R||R.ph!=='crawl')return;R.ph='logo';R.
 function rideLogoEnd(){const R=RIDE;if(!R||R.ph!=='logo'||R.lt<RIDE_K.logoWait)return;R.ph='ride';R.T=0;R.zt=0;RIDEFADE=1}
 function rideOn(){const R=RIDE;if(R.ph==='crawl')rideCrawlEnd();else if(R.ph==='logo')rideLogoEnd();else return 0;return 1}/* a key or tap in the crawl or on the title */
 function rideSkip(){const R=RIDE;if(!R||R.ph==='out')return;if(rideOn())return;R.ph='out';R.T=0;R.lines=null}
-function rideEnd(){RIDE=null;window.ROADFORCE=0;window.FORESTFORCE=1;window.EXPLOREFORCE=1;window.L1FORCE=1;MODE='flame';start(true);RIDEFADE=1}
+function rideEnd(){RIDE=null;window.ROADFORCE=0;window.FORESTFORCE=1;window.EXPLOREFORCE=1;start(true);RIDEFADE=1}
 function rideClop(vol,pan){if(!AC||muted)return;try{const f=95+Math.random()*20;tone(f,.12,'sine',.045*vol,f*.55);tone(f*3.1,.05,'triangle',.006*vol,f*2)}catch(e){}}/* the snail's foot: a slow wet pull, no hoofbeats */
 // how far in the opening zoom is: 0 wide (a step further out than play), 1 the normal view; eased, slow
 function rideZoom(){const R=RIDE,K=RIDE_K,q=clamp(((R.zt||0)-K.z0)/K.zT,0,1);return q*q*(3-2*q)}
@@ -139,7 +139,7 @@ function rideFrontArt(dir,wh,bob){return rideArt('rdF',dir,F=>{const b=bob;
 const RIDE_LAMP={x:66,h:30};
 function rideLampDraw(R){if(R.lamp<=0)return;const u=Math.max(1,Math.round(TS/16)),fx=R.dir<0?RIDE_W-1-RIDE_LAMP.x:RIDE_LAMP.x,wx=R.x+(fx-(R.dir<0?RIDE_W-1-44:44))/16,dx=Math.round(X(wx)),dy=Math.round(Y(R.y)+u*6)-(RIDE_LAMP.h+R.bob+1)*u,f=Math.random()<.2?1:0;
   ctx.save();ctx.globalAlpha=R.lamp;ctx.fillStyle=RIDEP.lg;ctx.fillRect(dx-u,dy-u,u*3,u*3);ctx.fillStyle=RIDEP.lc;ctx.fillRect(dx,dy-f*u,u,u*(2+f));ctx.restore()}
-function rideLights(add){const R=RIDE;if(!R||R.lamp<=0)return;const fl=.88+.12*Math.sin(t*8.3)+.05*Math.sin(t*21);add(R.x+R.dir*1.4,R.y-.3,(4.2+R.lamp*.8)*fl*Math.max(.35,R.lamp),.7*R.lamp,'255,165,80',null,NESA)}
+function rideLights(add){const R=RIDE;if(!R||R.lamp<=0)return;const fl=.88+.12*Math.sin(t*8.3)+.05*Math.sin(t*21);add(R.x+R.dir*1.4,R.y-.3,(4.2+R.lamp*.8)*fl*Math.max(.35,R.lamp),.7*R.lamp,'255,165,80',null,1)}
 function rideBlit(src,wx,wy,ax,rim){const u=Math.max(1,Math.round(TS/16)),dx=Math.round(X(wx))-ax*u,dy=Math.round(Y(wy)+u*6)-64*u;gProp(src,RIDE_W,64,dx,dy,wx,wy,64/16,.12,rim)}
 function rideDraw1(R,front){const dir=R.dir,ax=dir<0?RIDE_W-1-44:44,b=R.bob;
   if(!front){rideBlit(rideBack(dir,b),R.x,R.y,ax,null);rideBlit(rideSnail(dir,R.leg,b),R.x,R.y,ax,null);rideBlit(rideDriver(dir,b,R.look&&R.ph!=='leave'),R.x,R.y,ax,null)}

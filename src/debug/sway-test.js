@@ -20,7 +20,7 @@ function swayTestDraw(){const S=SWAYTEST;if(!S||state!=='play')return;const ts=(
     if(S.mode==='sway'){const up=nesBake(cur[4].a,L,false),T=cur._tip??(cur._tip=Math.round(swtTip(cur[8].a)-swtTip(cur[4].a))),fl=Math.sin(ts*(2.1+(sd%7)*.13)+sd)*(.1+Math.abs(wb)*.12);
       sp=nesBake(swayRow(cur,Math.max(-4,Math.min(4,wb*1.05*2.4*k))).a,L,false)}
     else sp=nesBake(cur[gB5(b)].a,L,false);
-    ctx.drawImage(sp,Math.round(X(gx)-ax*u),Math.round(Y(gy)-ay*u),w*u,h*u);if(NESA)nesFlowerKeep(sp,Math.round(X(gx)-ax*u),Math.round(Y(gy)-ay*u),w*u,h*u)}
+    ctx.drawImage(sp,Math.round(X(gx)-ax*u),Math.round(Y(gy)-ay*u),w*u,h*u);nesFlowerKeep(sp,Math.round(X(gx)-ax*u),Math.round(Y(gy)-ay*u),w*u,h*u)}
   ctx.restore()}
 /* the bench holds still: camera pinned on it (cam:[x,y]), no bugs wandering in */
 function swayTestPin(){const S=SWAYTEST;if(S.cam){camX=S.cam[0];camY=S.cam[1]}mites.length=0;beetles.length=0}

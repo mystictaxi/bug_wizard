@@ -63,14 +63,14 @@ function floorTex(kind){const S=64,c=document.createElement('canvas');c.width=c.
     const eR=at(x+1,y)!==o,eB=at(x,y+1)!==o,eL=at(x-1,y)!==o,eT=at(x,y-1)!==o;
     if(kind!=='dirt'){if(eR||eB){r=mort[0];gg=mort[1];b=mort[2];MK[x+y*S]=1}else if(eT||eL){r+=9;gg+=10;b+=18}else if(at(x+2,y)!==o||at(x,y+2)!==o){r-=4;gg-=4;b-=8}}
     if(wood&&!eR&&!eB&&((x*7+o*13)%11===0||(y+o)%3===0&&(x+o*5)%9<2)){r-=6;gg-=5;b-=6}
-    const n=rn();if(NESA){}else if(n<.05){r-=5;gg-=5;b-=9}else if(n>.97){r+=6;gg+=6;b+=10}
+    const n=rn();
     const p=post&&post(x,y,o);if(p){r+=p[0];gg+=p[1];b+=p[2]}
     // every floor is cast in the castle's blue stone tones: keep the pattern's brightness, drop its hue
-    const L=Math.max(0,(r+gg+b)/3),q=(x+y*S)*4,tq=kind==='turf';if(NESA&&tq){/* nes: the path outside is cast in the castle's blue stone like the floors inside (was the shrine's purple) */const c=nesTex(kind,x,y,o,eR||eB,eT||eL,S);D[q]=c[0];D[q+1]=c[1];D[q+2]=c[2];D[q+3]=255;continue}D[q]=L*(tq?.5:.66);D[q+1]=L*(tq?.82:.75);D[q+2]=Math.min(255,L*(tq?1.25:1.59));D[q+3]=255;if(NESA&&MK[x+y*S]){D[q]=2;D[q+1]=2;D[q+2]=8}/* nes: black joints */}
-  if(!wood&&kind!=='dirt'&&!NESA)chipTex(D,S,MK,h^0x5bd1);g.putImageData(id,0,0);return c}
+    const L=Math.max(0,(r+gg+b)/3),q=(x+y*S)*4,tq=kind==='turf';if(tq){/* nes: the path outside is cast in the castle's blue stone like the floors inside (was the shrine's purple) */const c=nesTex(kind,x,y,o,eR||eB,eT||eL,S);D[q]=c[0];D[q+1]=c[1];D[q+2]=c[2];D[q+3]=255;continue}D[q]=L*(tq?.5:.66);D[q+1]=L*(tq?.82:.75);D[q+2]=Math.min(255,L*(tq?1.25:1.59));D[q+3]=255;if(MK[x+y*S]){D[q]=2;D[q+1]=2;D[q+2]=8}/* nes: black joints */}
+  g.putImageData(id,0,0);return c}
 function drawFloorMarks(i0,i1,j0,j1,vis){const u=Math.max(1,Math.round(TS/16)),R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
   // the stairs end at their banister: outside it, the tile is plain hall floor (with the banister's shadow on it)
-  if(L1M&&L1.grand&&FLOORT)for(const[bx,by,bw,bh]of L1.grand.banister)for(let j=by;j<by+bh;j++){const k=bx+j*W;if(!stair[k]||j<j0-1||j>j1+1)continue;const outerLeft=!!stair[k+1],x=X(bx),y=Y(j),hx=outerLeft?x:x+TS/2;
+  if(L1.grand&&FLOORT)for(const[bx,by,bw,bh]of L1.grand.banister)for(let j=by;j<by+bh;j++){const k=bx+j*W;if(!stair[k]||j<j0-1||j>j1+1)continue;const outerLeft=!!stair[k+1],x=X(bx),y=Y(j),hx=outerLeft?x:x+TS/2;
     ctx.drawImage(FLOORT[ftheme[cellOf[k-(outerLeft?1:-1)]]|0],(bx&3)*16+(outerLeft?0:8),(j&3)*16,8,16,hx,y,TS/2,TS);const g=ctx.createLinearGradient(outerLeft?x+TS/2:x+TS/2,0,outerLeft?x:x+TS,0);g.addColorStop(0,'rgba(0,0,8,.5)');g.addColorStop(1,'rgba(0,0,8,0)');ctx.fillStyle=g;ctx.fillRect(hx,y,TS/2,TS)}
   // thresholds under every doorway, and a worn mat either side of side doors so the way through reads from the floor
   for(const d of doors){if(d.st==='arch'||d.st==='front')continue;const n=d.w||4;if(!vis(d.horiz?d.x+n/2:d.x+.5,d.horiz?d.y+.5:d.y+n/2,n+2))continue;

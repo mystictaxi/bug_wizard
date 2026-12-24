@@ -10,10 +10,10 @@ const LAD={CLIMB:1.05/* s up the ladder (the fade is in its last FADE) */,OUT:.7
   DROP:.5/* s falling through the hatch of a burnt ladder */,HEAT:24/* flame hits to catch from below (about a second of flame on it) */,HEAT_UP:40/* down the hatch from above (the stream crosses it fighting what comes up: it takes longer) */,BURN:5/* s it burns */,FOLLOW:7/* tiles: small things this close and after him follow */,
   W:14/* art px across the rails */,RUNG:5/* art px between rungs */};
 let LADS=[];
-function ladReset(){LADS=[];P.lad=null;ladFade(0);if(!L1M||!L1.ladders||STUDIO&&!studioIsScene())return;
+function ladReset(){LADS=[];P.lad=null;ladFade(0);if(!L1.ladders||STUDIO&&!studioIsScene())return;
   for(const o of L1.ladders){const[x,y]=o.at,[hx,hy]=o.to||[-9,-9],L={x,y,cx:x+.5+(o.dx||0)/* dx: set half a tile over, to stand centred on an even wall */,hx,hy,out:o.out||null,heat:0,burn:0,burnt:0,ph:Math.random()*6};LADS.push(L);if(!L.out)for(const k of[hx+hy*W,hx+1+hy*W]){solid[k]=9;if(pit)pit[k]=1}}
   if(LADS.length)fieldDirty=true}
-function ladFade(v){const f=document.getElementById('cartFade');if(f)f.style.opacity=v>0?v.toFixed(3):'0'}
+function ladFade(v){const f=document.getElementById('blackout');if(f)f.style.opacity=v>0?v.toFixed(3):'0'}
 function ladFoot(){for(const L of LADS)if(Math.abs(P.x-(L.cx))<.75&&P.y>L.y&&P.y<L.y+1.35)return L;return null}
 function ladHatch(){for(const L of LADS){if(L.out)continue;const cx=L.hx+1,cy=L.hy+.5;if(Math.abs(P.x-cx)<1.8&&Math.abs(P.y-cy)<1.4)return L}return null}
 const LAD_SAY={burning:"It's burning.",burnt:'Burnt through.'};
@@ -45,7 +45,7 @@ function ladDone(x,y){P.lad=null;P.x=x;P.y=y;P.vx=P.vy=0;ladFade(0);fieldDirty=t
 function ladJet(j){for(const L of LADS){if(L.burnt||L.burn>0)continue;
     const lo=j.x>L.x+.1&&j.x<L.x+.9&&j.y>L.y-1.05&&j.y<L.y+.6,hi=j.x>L.hx&&j.x<L.hx+2&&j.y>L.hy&&j.y<L.hy+1;if(!lo&&!hi)continue;
     if(!j.lad){j.lad=1;L.heat+=lo?1:LAD.HEAT/LAD.HEAT_UP;if(Math.random()<.4)parts.push({x:j.x,y:j.y,vx:rnd(-.5,.5),vy:-.8,life:.3,c:'#ffd090',s:.05})}if(L.heat>=LAD.HEAT){L.burn=LAD.BURN;sfx('crack');sfx('whoosh')}}}
-function ladTick(dt){stairTick();if(L1M&&L1.inFl&&L1.inFl.length){for(const m of mites)stairArrive(m);for(const g of ghouls)stairArrive(g)}if(!LADS.length)return;
+function ladTick(dt){stairTick();if(L1.inFl&&L1.inFl.length){for(const m of mites)stairArrive(m);for(const g of ghouls)stairArrive(g)}if(!LADS.length)return;
   for(const L of LADS){if(L.burn>0){L.burn-=dt;if(Math.random()<dt*8){const z=Math.random()*LAD.RISE*1.4;parts.push({x:L.cx+rnd(-.35,.35),y:L.y+.2-z,vx:rnd(-.3,.3),vy:-1.2,life:.6,c:Math.random()<.5?'#ffb040':'#ff7020',s:.06})}
       if(Math.random()<dt*2)sfx('crack');if(L.burn<=0){L.burn=0;L.burnt=1;burst(L.cx,L.y+.3,10,'#2a201a',2)}}else L.heat=Math.max(0,L.heat-dt*.6)}
   /* those following him come out at the other end, if the ladder's still there and he's still on that floor */
@@ -94,5 +94,5 @@ function ladHatchDraw(L){const u=Math.max(1,Math.round(TS/16)),fx=Math.round(X(L
 function ladHole(L){const u=Math.max(1,Math.round(TS/16)),fx=Math.round(X(L.hx)/u)*u,fy=Math.round(Y(L.hy)/u)*u;ctx.fillStyle='#010103';ctx.fillRect(fx+2*u,fy+6*u,28*u,8*u)}
 function ladQueue(vis){for(const L of LADS){if(vis(L.cx,L.y-1,6))draw.dq.push([depthRow(L.cx,L.y+.1),()=>{ladNes(()=>ladDraw(L));ladFlames(L)},L.cx,L.y]);
     if(vis(L.hx+1,L.hy+.5,4))draw.dq.push([L.hy-.5,()=>{ladNes(()=>ladHatchDraw(L));ladHole(L)},L.hx+1,L.hy])}}
-function ladNes(f){f();if(NESA&&FMK){/* the palette pass gives it the furniture's warm ramp, as the doors */const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{f()}finally{ctx.restore();ctx=sv}FMK.any=1}}
+function ladNes(f){f();if(FMK){/* the palette pass gives it the furniture's warm ramp, as the doors */const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{f()}finally{ctx.restore();ctx=sv}FMK.any=1}}
 piece('ladder',{kind:'prop',label:'Ladder (Action climbs to the floor above; wood burns)',studio:['ladder'],drawnBy:'ladDraw, ladHatchDraw (src/world/ladders.js)'});

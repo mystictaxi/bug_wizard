@@ -154,7 +154,11 @@ function rampScript(n,MT){/* the swarm test fights the nest you picked (SWARMZ: 
 const nestIn=(n,x,y,m=3)=>n.cells?n.cells.includes(cellOf[Math.floor(x)+Math.floor(y)*W]):n.rect?x>=n.rect[0]-m&&x<n.rect[0]+n.rect[2]+m&&y>=n.rect[1]-m&&y<n.rect[1]+n.rect[3]+m:Math.hypot(x-n.fx,y-n.fy)<ZONE_R+5;
 /* which fight a nest gives, 0 to 2: an editor nest's own, else one step up for every nest burned */
 const nestZ=n=>Math.min(RAMP.length-1,n&&n.sw?n.z||0:nests.filter(q=>q.state==='dead'&&!q.bossOnly&&!q.isQueen).length);
-const zoneW=n=>n.arc?1:CARTM&&n.wk&&n.script?n.script.length-3:ZONE_WAVES;// the beat after which a zone can close once its bugs are dead
-function cartOff(){CART=null;GATE=null;cartMenuOn=false;const m=document.getElementById('cartMenu');if(m)m.hidden=true;const b=document.getElementById('cartBtn');if(b)b.hidden=true;cartTick.nb=false}
-const FHEAT=()=>CARTM&&UP.dmg?1.5:1;
-function keyDrop(x,y){drops.push({x,y,kind:'key',v:1,life:1e9,mat:1,ph:0})}
+const zoneW=n=>n.arc?1:KEEPM&&n.wk&&n.script?n.script.length-3:ZONE_WAVES;// the beat after which a zone can close once its bugs are dead
+/* a new game: nothing carried, nobody dying */
+function playReset(){P.key=false;P.deaths=0;deathT=0;P.dieA=null;const f=document.getElementById('blackout');if(f)f.style.opacity='0'}
+/* the castle's key: he walks over it */
+function keyPick(d){if(state==='play'&&!(deathT>0)&&Math.hypot(d.x-P.x,d.y-P.y)<.7){P.key=true;d.life=0;sfx('clang')}}
+function drawKey(d){const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(d.x)),y=Math.round(Y(d.y)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x+a*u,y+b*u,w*u,h*u)};
+  R(-3,0,7,1,'rgba(0,0,0,.4)');R(-3,-3,3,3,'#4a4236');R(-2,-2,1,1,'#14100c');R(0,-2,4,1,'#4a4236');R(3,-2,1,2,'#4a4236');R(1,-1,1,1,'#4a4236')}
+function keyDrop(x,y){drops.push({x,y,kind:'key',v:1,life:1e9,ph:0})}

@@ -44,7 +44,7 @@ function cryptHordeStep(g,dt,d){if(g.st!=='pray'&&g.st!=='toll'&&g.st!=='stir')r
   if(mv){g.fr=(g.fr||0)+dt*2;g.mvT=t}return true}
 /* the bell rope: a hemp rope down out of the dark of the tower, a woollen grip (the sally) at a man's reach, its tail coiled in the water.
    Rung, it jerks up and swings back and forth, dying away. Two tones of each stuff, a black outline */
-function cryptBellQueue(vis){if(!CRM)return;const b=cryptBellAt();if(!b||!vis(b.x,b.y,6))return;draw.dq.push([depthRow(b.x,b.y+.1),()=>{cryptBellDraw(b);if(NESA&&FMK){/* the palette pass gives it the furniture's warm ramp, as the doors */const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{cryptBellDraw(b)}finally{ctx.restore();ctx=sv}FMK.any=1}},b.x,b.y])}
+function cryptBellQueue(vis){if(!CRM)return;const b=cryptBellAt();if(!b||!vis(b.x,b.y,6))return;draw.dq.push([depthRow(b.x,b.y+.1),()=>{cryptBellDraw(b);if(FMK){/* the palette pass gives it the furniture's warm ramp, as the doors */const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{cryptBellDraw(b)}finally{ctx.restore();ctx=sv}FMK.any=1}},b.x,b.y])}
 function cryptBellDraw(b){const u=Math.max(1,Math.round(TS/16)),fx=Math.round(X(b.x)/u)*u,fy=Math.round((Y(b.y)+TS*.6)/u)*u,ag=t-b.sw,K='#08070a',
     HP=['#5c4838','#4a3a30','#2a201a'],SA=['#6a3a30','#4a2a24'];/* the hemp in the castle's walnut ramp (as the doors), the grip a dull red */
   const sw=ag<5?Math.sin(ag*5.5)*Math.exp(-ag*.8)*5:0,lift=ag<.35?Math.round((1-ag/.35)*6):0;

@@ -75,18 +75,18 @@ function tfTreeBox(T){const A=gTreeArt(T);if(A._tb)return A._tb;let x0=1e9,y0=1e
 /* the art every stone, bush, statue and pond works out the first time it is drawn, done once when the map first shows (each stone's shape alone
    takes tens of ms: built as it came into view, the game stalled for a moment every time a new one appeared) */
 function tfWarm(G){if(G.warmQ===undefined){/* the jobs, nearest him first: a stone's shape (a slice at a time), its flat NES look, a pond's scum */const L=[];
-    for(const R of G.rocks){if(R.hl)continue;const cr=R.crag||R.stump||R.hut||R.ruin;L.push({x:R.x+R.w/2,y:R.y+R.d,f:cr?()=>{gCragArt(R);return 1}:()=>{if(!R.art){const g=R._ag||(R._ag=gRockGen(R));if(!g.next().done)return 0;R._ag=null}if(NESA)nesFlat(R.art.c,1);return 1}})}
+    for(const R of G.rocks){const cr=R.crag||R.stump||R.hut||R.ruin;L.push({x:R.x+R.w/2,y:R.y+R.d,f:cr?()=>{gCragArt(R);return 1}:()=>{if(!R.art){const g=R._ag||(R._ag=gRockGen(R));if(!g.next().done)return 0;R._ag=null}nesFlat(R.art.c,1);return 1}})}
     for(const Bu of G.bushes)L.push({x:Bu.x,y:Bu.y,f:()=>{gBushArt(Bu);return 1}});for(const S of G.statues)if(!S.ftn)L.push({x:S.x,y:S.y,f:()=>{gStatueArt(S);return 1}});
-    if(!G.pl)gPoolsInit();for(const Pl of G.pl)L.push({x:Pl.x0+Pl.W0/32,y:Pl.y0+Pl.H0/32,f:()=>{if(!Pl.alg){const g=Pl._ag||(Pl._ag=gPoolAlgGen(Pl));if(!g.next().done)return 0;Pl._ag=null}if(!Pl.rim)gPoolRim(Pl);if(Pl.F&&NESA)waterMaskOf(Pl,Pl.F,Pl.W0,Pl.H0,.5);if(Pl.st&&Pl.st.stones.length&&!Pl.stn)Pl.stn=strmStones(Pl);return 1}});
+    if(!G.pl)gPoolsInit();for(const Pl of G.pl)L.push({x:Pl.x0+Pl.W0/32,y:Pl.y0+Pl.H0/32,f:()=>{if(!Pl.alg){const g=Pl._ag||(Pl._ag=gPoolAlgGen(Pl));if(!g.next().done)return 0;Pl._ag=null}if(!Pl.rim)gPoolRim(Pl);if(Pl.F)waterMaskOf(Pl,Pl.F,Pl.W0,Pl.H0,.5);if(Pl.st&&Pl.st.stones.length&&!Pl.stn)Pl.stn=strmStones(Pl);return 1}});
     L.sort((a,b)=>Math.hypot(b.x-P.x,b.y-P.y)-Math.hypot(a.x-P.x,a.y-P.y));G.warmQ=L}
   /* a few ms of it a frame (TFL.warm), so the map never stalls to make them: what comes into view first is made first */
   /* what is near him (coming into view soon) gets its few ms every frame; what is far off only the frame budget's spare time (perf-budget.js), so a map
      with hundreds of stones doesn't pay for them all, every frame, for a minute. Re-sorted now and then as he walks, nearest first */
   const Q=G.warmQ,t0=performance.now();if(!Q.length)return;if(!(G.warmN>0)){G.warmN=60;for(const q of Q)q.d=Math.hypot(q.x-P.x,q.y-P.y);Q.sort((a,b)=>b.d-a.d)}G.warmN--;
   const spare=Math.max(0,Math.min(TFL.warm,PB.bud-(PB.w??PB.bud)-1));while(Q.length){const q=Q[Q.length-1],lim=Math.hypot(q.x-P.x,q.y-P.y)<(TFL.rc||12)+8?TFL.warm:spare;if(performance.now()-t0>=lim)break;if(q.f())Q.pop()}}
-function tfDrops(A){if(draw.dropFn)for(const d of drops)if(!d.hid&&!d.mat&&SEEN(d.x,d.y,d))A(d.x,d.y+.3,()=>draw.dropFn(d),.8,1.6,.5)}/* pickups (bombs, kits, boosts) stand upright on the floor spot */
+function tfDrops(A){if(draw.dropFn)for(const d of drops)if(!d.hid&&SEEN(d.x,d.y,d))A(d.x,d.y+.3,()=>draw.dropFn(d),.8,1.6,.5)}/* pickups (bombs, kits, boosts) stand upright on the floor spot */
 function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=tfAdd;tfDrops(A);tfWarm(G);TFL.kk='rocks, bushes, statues';
-  for(const R of G.rocks)if(!R.hl)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),...(R.cust?pcBox(R.cust):[R.w/2+2,R.d+6,1]),{see:(R.hut||R.ruin)&&R.w>TFL.wide/* never a rock (Gage): only a hut or ruin among them */});
+  for(const R of G.rocks)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),...(R.cust?pcBox(R.cust):[R.w/2+2,R.d+6,1]),{see:(R.hut||R.ruin)&&R.w>TFL.wide/* never a rock (Gage): only a hut or ruin among them */});
   for(const p of G.cust||[]){const b=pcBox(p.q);A(p.x+.5,p.y+.5,()=>pcDraw(p),b[0],b[1],b[2],{see:pcWide(p.q)})}for(const f of G.fen||[])A(f.x+.5,f.y+.6,()=>pmFenceDraw(f),1.6,2.4,1.3);for(const it of G.pm&&G.pm.items||[])if(it.k==='light')A(it.x+.5,it.y+.6,()=>pcLightDraw(it),.8,1.9,.5);
   for(const Bu of G.bushes)A(Bu.x+Bu.w/2,Bu.y+.95,()=>gDrawBush(Bu),Bu.w/2+1.5,4,1);for(const Lg of G.logs||[])A(Lg.x+Lg.w/2,Lg.y+1,()=>gDrawLog(Lg),Lg.w/2+2,3,1);
   if(!tglOk())/* the GL view builds the rim as a real ring (tglFount) */for(const F of G.founts||[]){const Ar=ftnArt(F);A(F.cx,F.cy,()=>{for(const j of Ar.byRow.keys())ftnDrawRow(F,j,-1e9,1e9)},FTN.R+3,FTN.R+6,FTN.R+2)}
@@ -158,11 +158,11 @@ function tfEdgeS(G){if(!G.forest||!G.edgeT||!G.rect)return[];if(G.edgeTS&&G.edge
 
 /* what drifts in the air (falling leaves, spore motes, the crags' blown spores, moths): each on its own little card standing at the spot under it, drawn up at its height, so it hangs in the 3D view instead of lying flat on the ground image. TFL.one picks the one thing a draw call draws; TFL.air keeps the airborne ones out of the ground image */
 function tfSkip(o){return TFL.one?TFL.one!==o:!!(TFL.air&&o.z>0)}
-function tfAir(A){const G=gard;if(!G)return;const u=Math.max(1,Math.round(TS/16)),one=(o,f)=>()=>{TFL.one=o;try{f()}finally{TFL.one=null}},lv=j=>NESA?gDrawLeavesN(j,u):gDrawLeaves(j);
+function tfAir(A){const G=gard;if(!G)return;const u=Math.max(1,Math.round(TS/16)),one=(o,f)=>()=>{TFL.one=o;try{f()}finally{TFL.one=null}},lv=j=>gDrawLeavesN(j,u);
   const card=(o,x,y,z)=>{if(!(z>0)||!gInMap(x,y))return;A(x,y,one(o,()=>lv(Math.floor(y))),.4,z+.5,.3)};
-  TFL.kk='air';if(NESA)for(const d of dust)if(d.x!==-99){d._lk=1;const k=Math.floor(d.x)+Math.floor(d.y)*W;if(k>=0&&k<N&&spore[k]>=.05)card(d,d.x,d.y,Math.max(.01,d.z))}
+  TFL.kk='air';for(const d of dust)if(d.x!==-99){d._lk=1;const k=Math.floor(d.x)+Math.floor(d.y)*W;if(k>=0&&k<N&&spore[k]>=.05)card(d,d.x,d.y,Math.max(.01,d.z))}
   for(const L of G.leaves){L._lk=3;card(L,L.x,L.y,L.z)}for(const p of parts)if(p.gy!==undefined&&p.life>0&&gInMap(p.x,p.gy))A(p.x,p.gy,one(p,()=>{drawPart(p,SPORE.tilt);ctx.globalAlpha=1}),.4,Math.max(0,p.gy-p.y)+.5,.3)/* the plants' spore puffs: up in the air round him, bigger so they read */;for(const a of G.air||[]){a._lk=2;card(a,a.x,a.y,Math.max(.01,a.z))}
-  if(NESA)for(const m of mites)if(!m.dead&&m.kind==='moth'&&SEEN(m.x,m.y,m))A(m.x,m.y,one(m,()=>nesMoths(()=>true,0)),.5,1,.3,{top:1})/* moths fly over everything */}
+  for(const m of mites)if(!m.dead&&m.kind==='moth'&&SEEN(m.x,m.y,m))A(m.x,m.y,one(m,()=>nesMoths(()=>true,0)),.5,1,.3,{top:1})/* moths fly over everything */}
 
 /* one tuft on its card: a black edge round its foot, so it parts from the tufts behind it (the NES trick), and the torch's warm rim down the
    side of it that faces the flame, fading over TFL.rimR tiles */

@@ -10,7 +10,6 @@ const ICO={
   flame:{p:{k:'#14100c',r:'#b8401c',o:'#ff9a3a',y:'#ffd27a'},g:['.....k.....','....kok....','...kook.k..','...korokok.','..korroook.','.korryyrok.','.koryyyyrk.','.koryyyyrk.','.kryyyyyrk.','..kryyyrk..','...kkkkk...']},
   sword:{p:{k:'#14100c',s:'#9aa6b8',d:'#5c6478',g:'#b89a52',h:'#6a4a30'},g:['.........kk','........ksk','.......ksdk','......ksdk.','.....ksdk..','.k..ksdk...','.kgksdk....','..kgdk.....','..khgk.....','.khk.kg....','kkk...k....']},
   boots:{p:{k:'#14100c',b:'#6a4a30',B:'#4a3222',l:'#8a6a48'},g:['...........','...........','kkkk.kkkk..','kllk.kllk..','kbBk.kbBk..','kbBk.kbBk..','kbBk.kbBk..','kbBkkkbBkk.','kbbbBkbbbBk','kBBBBkBBBBk','kkkkkkkkkkk']},
-  mask:{p:{k:'#14100c',m:'#5e6a62',M:'#3e4842',e:'#4f8a86',s:'#8a9a90'},g:['...kkkkk...','..kmmsmmk..','.kmmmmmmmk.','.keekmkeek.','.keekmkeek.','.kmmmmmmmk.','..kmMkMmk..','...kMMMk...','...kmkmk...','....kkk....','...........']},
   key:{p:{k:'#14100c',g:'#b89a52',G:'#7a6030'},g:['...........','..kkk......','.kgGgk.....','.kG.Gkkkkkk','.kgGgggggGk','..kkkkkGkGk','......kkkkk','...........','...........','...........','...........']},
   kit:{p:{k:'#14100c',t:'#4f8a86',T:'#2f5a58',g:'#6a6278',l:'#7ab0a8'},g:['...kkkkk...','...kgggk...','...kgggk...','....ktk....','...kttttk..','..kllttttk.','.klltTTTTk.','.ktTTTTTTk.','.kTTTTTTTk.','..kTTTTTk..','...kkkkk...']},
   cndl:{p:{k:'#14100c',g:'#b89a52',G:'#7a6030',w:'#a8a8bc',W:'#6a6a80',f:'#3c8cff',y:'#a8d4ff'},g:['...f.......','..fyf......','..fyf......','..kkkk.....','..kwWk.....','..kwWk..kk.','..kwWk.kggk','kkkwWkkk.gk','kgggggggkgk','kGGGGGGGGk.','.kkkkkkkk..']},
@@ -19,13 +18,13 @@ const ICO={
 function invIcon(c,id,x,y,px,a,tint){const I=ICO[id];if(!I)return;c.save();c.globalAlpha=a??1;I.g.forEach((r,j)=>{for(let i=0;i<r.length;i++){const col=I.p[r[i]];if(col){c.fillStyle=tint&&r[i]!=='k'?tint:col;c.fillRect(x+i*px,y+j*px,px,px)}}});c.restore()}
 function invReg(id,name,x,y,w,h,act){INV.items.push({id,name,x,y,w,h,act})}
 /* the gear he wears and the key items he carries, in the order found; each [id, name, icon] */
-function invGear(){const g=[];if(typeof BOOTS!=='undefined'&&BOOTS)g.push(['boots','wading boots','boots']);if(typeof UP!=='undefined'&&UP&&UP.mask)g.push(['mask','the better mask','mask']);return g}
+function invGear(){const g=[];if(typeof BOOTS!=='undefined'&&BOOTS)g.push(['boots','wading boots','boots']);return g}
 function invKeys(){const k=[];if(P.key)k.push(['key','a heavy key','key']);return k}
 /* the left panel's weapons: both shown, the one in hand lit, the other dim; confirm on the dim one takes it up */
 /* a weapon slot: no backing; the one in hand in a gold square frame, the other all dark blue pixels */
 const WEAP_DIM='#2e3a78',WEAP_GOLD='#c9a85a';
 function invWeap(c,id,x,y,s,px,held){if(held){c.fillStyle='#000';c.fillRect(x-1,y-1,s+2,s+2);c.fillStyle=WEAP_GOLD;c.fillRect(x,y,s,3);c.fillRect(x,y+s-3,s,3);c.fillRect(x,y,3,s);c.fillRect(x+s-3,y,3,s)}invIcon(c,id,x+3,y+3,px,1,held?null:WEAP_DIM)}
-function invWeapons(c,x,y){const px=5,s=11*px+6;if(CANDLE())return y;if(BOTH()){/* the three gear slots, as worn (changed on the pause page: src/player/gear.js) */for(let i=0;i<3;i++)gearBox(c,x+i*50,y,48,4,GEAR.worn[i]);return y+60}const sw=SWD();
+function invWeapons(c,x,y){const px=5,s=11*px+6;if(BOTH()){/* the three gear slots, as worn (changed on the pause page: src/player/gear.js) */for(let i=0;i<3;i++)gearBox(c,x+i*50,y,48,4,GEAR.worn[i]);return y+60}const sw=SWD();
   [['flame',BOTH()?'torch':'flamethrower',FLM()],['sword','sword',sw]].forEach(([id,nm,held],i)=>{const bx=x+i*(s+8);invWeap(c,id,bx,y,s,px,held);
     invReg(id,nm,bx,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was})});return y+s+12}
 /* the right panel under the map: gear, a gap, key items; four to a row */

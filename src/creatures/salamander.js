@@ -48,7 +48,7 @@ function salGrid(v,pose,fr,sd){if(SL_SHEET.ready&&!SL.code)return SL_SHEET.G[v*S
 function salArt(v,mir,pose,fr,sd,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+sd+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(L.sw?'|'+L.sw.k:'')+(SL.code?'|c':'');let c=SL.c.get(k);if(c)return c;if(SL.c.size>500)SL.c.clear();
   c=pmLit(salGrid(v,pose,fr,mir?-sd:sd),monRamp(SL_RAMP,L.sw),L.base,mir?-L.rx:L.rx,L.ry,L.warm,34,{E:'#39ff14'}/* bright green eyes, kept as they are */,null,mir);SL.c.set(k,c);return c}
 function salWet(e){const G=gard,k=Math.floor(e.x)+Math.floor(e.y)*W;return!!(G&&G.wet&&G.wet[k]&&!(G.bwT&&G.bwT[k]))}
-function drawSala(e){if(e.st==='hide')return;if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawSala(e),TS*1.2,1.4);if(NESA&&!drawSala.k){drawSala.k=1;try{nesKeep(()=>drawSala(e))}finally{drawSala.k=0}return}
+function drawSala(e){if(e.st==='hide')return;if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawSala(e),TS*1.2,1.4);if(!drawSala.k){drawSala.k=1;try{nesKeep(()=>drawSala(e))}finally{drawSala.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
   const pose=e.st==='bwind'||e.st==='bite'||e.st==='twind'||e.st==='whip'?e.st:'',fr=pose?0:SL_WALK[Math.floor(e.fr||0)&3],sd=e.sd||1,L=pmLight(e),c=salArt(v,mir,pose,fr,sd,L);
   /* in the water it lies low, the surface at its flanks; rising or sinking it comes up through it; under, only the eyes and nostrils show */

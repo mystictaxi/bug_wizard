@@ -9,7 +9,7 @@ const p=await b.newPage(mode==='phone'?{...devices['Pixel 7']}:{viewport:{width:
 let html=fs.readFileSync(process.env.F||'/home/user/bug_wizard/index.html','utf8');const tail='resize();requestAnimationFrame(frame);';const i=html.lastIndexOf(tail);html=html.slice(0,i)+'window.EV=s=>eval(s);'+html.slice(i);
 await p.route('http://game.local/',r=>r.fulfill({contentType:'text/html',body:html}));await p.goto('http://game.local/');await p.waitForTimeout(300);
 const E=s=>p.evaluate(a=>EV(a),s);
-await E(`window.L1FORCE=1;MODE='flame';muted=true;mapSeed=11;start();ov.classList.add('hide');state='play';introT=0;banner=null;
+await E(`muted=true;mapSeed=11;start();ov.classList.add('hide');state='play';introT=0;banner=null;
 for(let i=0;i<20;i++){update(1/60);nestCine=null}window.NN=nests.find(q=>!q.bossOnly);NN.found=1;
 P.x=NN.fx+.5;P.y=NN.fy+4.5;window.KS=${JSON.stringify(kinds)};window.TGT=0;
 window.ok=(x,y)=>!isSolid(Math.floor(x),Math.floor(y));

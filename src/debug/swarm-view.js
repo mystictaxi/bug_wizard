@@ -17,13 +17,12 @@ function drawSchem(){const Z=TS*SCHZ,X=v=>VW/2+(v-P.x)*Z,Y=v=>VH/2+30+(v-P.y)*Z;
     if(j>0&&wallT(solid[k-W])){ctx.moveTo(x,y);ctx.lineTo(x+Z,y)}if(j<H-1&&wallT(solid[k+W])){ctx.moveTo(x,y+Z);ctx.lineTo(x+Z,y+Z)}if(i>0&&wallT(solid[k-1])){ctx.moveTo(x,y);ctx.lineTo(x,y+Z)}if(i<W-1&&wallT(solid[k+1])){ctx.moveTo(x+Z,y);ctx.lineTo(x+Z,y+Z)}}ctx.stroke();
   for(const n of nests){const x=X(n.fx),y=Y(n.fy),hw=NESTB(n)?1.45:.4;ctx.lineWidth=2;ctx.strokeStyle=n.state==='dead'?'#555':'#ff2a2a';if(n.state==='active'){ctx.fillStyle='rgba(255,40,40,.35)';ctx.fillRect(x-Z*hw,y-Z*.4,Z*hw*2,Z*.8)}ctx.strokeRect(x-Z*hw,y-Z*.4,Z*hw*2,Z*.8);
     if(NESTB(n)&&n.state==='active'){const f=n.hp/n.max;ctx.fillStyle='#000';ctx.fillRect(x-Z*1.5,y-Z*1.1,Z*3,5);ctx.fillStyle='#ff4a7a';ctx.fillRect(x-Z*1.5,y-Z*1.1,Z*3*f,5)}}
-  if(CART){ctx.fillStyle='#b89a6a';ctx.fillRect(X(CART.x)-Z*.5,Y(CART.y)-Z*.35,Z,Z*.7)}
   for(const c of cents)for(const sg of c.segs){if(sg.hidden)continue;ctx.fillStyle='#a0603a';ctx.beginPath();ctx.arc(X(sg.x),Y(sg.y),Z*.35*(c.sz||1),0,6.283);ctx.fill()}
   for(const f of foes){if(f.dead)continue;ctx.strokeStyle='#c080ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(f.x),Y(f.y),Z*.35,0,6.283);ctx.stroke()}
   for(const b of beetles){if(b.dead)continue;const x=X(b.x),y=Y(b.y),r=Z*.45*(b.big||1);if(b.state==='aim'){ctx.fillStyle='rgba(255,60,60,.25)';for(const[a,c]of lane(b,b.dx,b.dy))ctx.fillRect(X(a),Y(c),Z,Z)}
     ctx.strokeStyle=b.state==='charge'?'#ff5050':'#ffffff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,r,0,6.283);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(b.face)*r*1.4,y+Math.sin(b.face)*r*1.4);ctx.stroke();
     ctx.fillStyle='#ff5a4a';ctx.fillRect(x-r,y-r-6,2*r*Math.max(0,b.hp/b.max),3)}
-  for(const m of mites){if(m.dead)continue;const x=X(m.x),y=Y(m.y),r=Math.max(2.5,m.r*Z*.75),F=m.form,c=F?SCH_COL[F.type]||'#ddd':m.fly?'#9fd0ff':m.thief?'#ffffff':m.ring?'#ff5050':m.loc?'#ffe080':m.scout?'#666':'#9a9a9a',hold=F&&t-m.born<F.hold;
+  for(const m of mites){if(m.dead)continue;const x=X(m.x),y=Y(m.y),r=Math.max(2.5,m.r*Z*.75),F=m.form,c=F?SCH_COL[F.type]||'#ddd':m.fly?'#9fd0ff':m.ring?'#ff5050':m.loc?'#ffe080':m.scout?'#666':'#9a9a9a',hold=F&&t-m.born<F.hold;
     ctx.beginPath();ctx.arc(x,y,r,0,6.283);if(hold){ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.stroke()}else{ctx.fillStyle=c;ctx.fill()}}
   for(const w of wallBugs){ctx.fillStyle='#6a6a8a';ctx.fillRect(X(w.x)-2,Y(w.j+1)-2,4,4)}
   {const x=X(P.x),y=Y(P.y);ctx.fillStyle=P.inv>0&&Math.floor(t*12)%2?'#0a6':'#00ffc8';ctx.fillRect(x-Z*.28,y-Z*.28,Z*.56,Z*.56);

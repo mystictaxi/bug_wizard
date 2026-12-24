@@ -126,7 +126,7 @@ function pubTick(dt){const U=PUB;if(!U||window.PUBFREEZE&&!pubTick.man)return;mi
 }}
   if(U.st==='port')pTick(dt);
   if(U.st==='lose'){if(U.T>1.1&&!U.slump){U.slump=true;U.kit=false;L.gone=true;const[sx,sy]=PUBSPOT.slump;P.x=sx;P.y=sy;camX=P.x;camY=P.y;U.fadeTo=0;U.hpOut=Math.max(1,P.hp=1)}if(U.slump&&U.T>2.6&&!U.lines){U.st='after';pubSay(TALK.after.lose,pubEnd)}}
-  if(U.st==='end'){if(U.T>.4&&U.pose==='idle'&&!U.masked){U.pose='mask1';U.poseT=0;pubSfx('tick')}if(U.pose==='mask1'&&U.T>1.3){U.pose='masked';U.masked=true;pubSfx('cartscuff')}
+  if(U.st==='end'){if(U.T>.4&&U.pose==='idle'&&!U.masked){U.pose='mask1';U.poseT=0;pubSfx('tick')}if(U.pose==='mask1'&&U.T>1.3){U.pose='masked';U.masked=true;pubSfx('scuff')}
     if(U.masked&&U.T>2.3&&U.hideP){U.hideP=false;U.kit=false;U.pose='idle';if(U.slump){P.x=PUBSPOT.slump[0];P.y=PUBSPOT.slump[1]-.3;U.wp=[[25.2,15],PUBSPOT.door]}else{P.y=PUBSPOT.chair[1]-.15;U.wp=[[21.5,12.8],[21.6,15.2],[24.5,15],PUBSPOT.door]}}
     if(!U.hideP&&P.x>27.2)U.fadeTo=1;if(!U.hideP&&U.fadeTo===1&&U.fade>.97){pubLeave();return}}
   // camera: frame the table (and the local), in the band between the top bar and the box

@@ -112,7 +112,7 @@ function boxSouthAt(B,x){const C=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,c])=>boxW
 function bodyFront(b,r){if(!ghouls.length)return;const B=bodyBox(b),R=(b.w+b.h)/2+1;for(const g of ghouls){if(g.st==='sunk'||g.st==='wait'||g.st==='gone'||Math.abs(g.x-b.cx)>R||Math.abs(g.y-b.cy)>R||depthRow(g.x,g.y)>r)continue;const e=boxSouthAt(B,g.x);if(e==null||g.y<e-.05)continue;ctx.save();drawGhoul(g);ctx.restore()}}
 function drawBody(b){if(b.key!==TS+'|'+dpr)bodyRender(b);drawBody0(b);
   /* the NES look maps furniture through its own mask (as drawFurn does): the turned sprite goes in it too, or it would take the walls' colours */
-  if(NESA&&FMK&&!b.burn){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{drawBody0(b)}finally{ctx.restore();ctx=sv}FMK.any=1}}
+  if(FMK&&!b.burn){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{drawBody0(b)}finally{ctx.restore();ctx=sv}FMK.any=1}}
 /* its sprite and its rim light, about its middle at (0,0) */
 function bodyBlit(b){const x=-(b.w/2+1)*TS,y=-(b.h/2+2)*TS,w=(b.w+2)*TS,h=(b.h+3)*TS,mk=FMK&&ctx===FMK.g;ctx.drawImage(b.spr,x,y,w,h);if(b.mi&&mk)ctx.drawImage(b.mi,x,y,w,h);if(b.rim&&!mk){const S=shadeAt(b.cx,b.cy),ga=ctx.globalAlpha;ctx.globalAlpha=ga*(.07+.8*Math.max(0,S-.25));ctx.drawImage(b.rim,x,y,w,h);ctx.globalAlpha=ga}}
 function drawBody0(b){const sv=ctx.imageSmoothingEnabled,ck=Math.floor(b.cx)+Math.floor(b.cy)*W,wet=!STUDIO&&(CRM||INM)&&CRY&&CRY.d&&CRY.d[ck];ctx.save();

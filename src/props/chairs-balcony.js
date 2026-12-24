@@ -14,7 +14,7 @@ function bumpChair(k,dx,dy,hard,o){const j=k+dx+dy*W,up=!(fdir[k]&4),dirOf=dx>0?
 /* furniture a row or two south of the player stands in front of him (a chair's back, a table edge): draw him into a scratch canvas, cut out those pieces' shapes, then lay him down, so the lit furniture already on screen shows over his legs */
 /* THE BALCONY (level 1) is outside: open to the night over the courtyard. Its floor is weathered (moss along the parapet, dead leaves, a rain puddle), leaves blow across it,
    the moon lights it, and past the parapet the courtyard lies far below: garden paths, treetops catching the moon, mist drifting over them (it slides slower than the castle, so it reads deep) */
-function balcR(){if(!L1M||!L1R)return null;const r=L1R.find(r=>r&&r.id==='balcony');return r?r.rects[0]:null}
+function balcR(){if(!L1R)return null;const r=L1R.find(r=>r&&r.id==='balcony');return r?r.rects[0]:null}
 function drawBalcFloor(i0,i1,j0,j1,live){const B=balcR();if(!B)return;const[bx,by,bw,bh]=B;if(bx>i1+1||bx+bw<i0-1||by>j1+1||by+bh<j0-1)return;const u=Math.max(1,Math.round(TS/16)),hs=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)},
     P1=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
   if(!live)for(let j=by;j<by+bh;j++)for(let i=bx;i<bx+bw;i++){const k=i+j*W;if(solid[k])continue;const x=X(i),y=Y(j),eN=solid[k-W]===1,eS=solid[k+W]===1,eE=solid[k+1]===1,eW2=solid[k-1]===1;

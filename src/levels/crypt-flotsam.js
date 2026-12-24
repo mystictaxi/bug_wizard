@@ -51,7 +51,7 @@ function flotPhys(F,dt,pushers,wet,R,D){
     o.a+=o.va*dt}}
 // drawn flat, in 8 facings (the board's long axis snapped to the nearest eighth turn), on the furniture's walnut ramp; the black outline sits in
 // the water, the wet underside a step darker
-function cryptFlotQueue(vis){if(!CRM||!L1.flot)return;for(const o of L1.flot){if(!vis(o.x,o.y,2))continue;draw.dq.push([depthRow(o.x,o.y-.45)+(o.z||0)*.002,()=>{cryptFlotDraw(o);if(NESA&&FMK&&!o.dead){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{cryptFlotDraw(o)}finally{ctx.restore();ctx=sv}FMK.any=1}},o.x,o.y])}}
+function cryptFlotQueue(vis){if(!CRM||!L1.flot)return;for(const o of L1.flot){if(!vis(o.x,o.y,2))continue;draw.dq.push([depthRow(o.x,o.y-.45)+(o.z||0)*.002,()=>{cryptFlotDraw(o);if(FMK&&!o.dead){const sv=ctx,T=ctx.getTransform();ctx=FMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;try{cryptFlotDraw(o)}finally{ctx.restore();ctx=sv}FMK.any=1}},o.x,o.y])}}
 function cryptFlotDead(o){/* lit like the walls: full greys in a flame's light, the walls' dark blue out of it (it never glows, never vanishes) */
   const LB=shadeAt(o.x,o.y),dim=LB<.3?1:0;/* out of the light: the dark blue the walls keep in the dark, never black-out, never lit *//* a skull or a long bone afloat: the bones' own greys (not the wood ramp), its own black outline, the waterline across its foot */
   const u=Math.max(1,Math.round(TS/16)),bob=o.dry?0:Math.sin(t*1.3+o.ph)>.55?1:0,fx=Math.round(X(o.x)/u)*u,fy=Math.round((Y(o.y)-(o.dry?0:CRY_WL)*TS)/u)*u+(o.pile&&!o.pile.spilt?0:bob*u)-Math.round(o.z||0)*u,K='#08070a',BN=dim?(gard?'#2e3144':'#4a4e64'):'#767b93',BL=dim?(gard?'#383b50':'#5a5f78'):'#a2a7bf'/* out of doors the dark is dark: nothing lies there glowing */,BD=dim?'#08070a':'#2c2f42',BW=dim?'#4a4e64':'#4a4e64';
@@ -70,7 +70,7 @@ function cryptFlotDead(o){/* lit like the walls: full greys in a flame's light, 
     mask(M.map(r=>r.join('')),1,-(Z>>1),-Z-2)}}
 function cryptFlotDraw(o){if(o.dead)return cryptFlotDead(o);const u=Math.max(1,Math.round(TS/16)),bob=Math.sin(t*1.3+o.ph)>.55?1:0,fx=Math.round(X(o.x)/u)*u,fy=Math.round((Y(o.y)-CRY_WL*TS)/u)*u+bob*u,K='#08070a',
     HP=['#5c4838','#4a3a30','#2a201a'],SA=['#4a2a24','#3a2020'],PG='#6e6248';
-  const R=(px,py,w,h,c)=>{if(c===K&&NESA&&FMK)return;/* in the NES look the palette pass outlines it in black already (the furniture mask): drawing one too doubled it */ctx.fillStyle=MU(c);ctx.fillRect(fx+px*u,fy+py*u,w*u,h*u)};
+  const R=(px,py,w,h,c)=>{if(c===K&&FMK)return;/* in the NES look the palette pass outlines it in black already (the furniture mask): drawing one too doubled it */ctx.fillStyle=MU(c);ctx.fillRect(fx+px*u,fy+py*u,w*u,h*u)};
   if(o.kind==='bowl'){R(-2,-2,5,1,K);R(-3,-1,7,2,K);R(-2,1,5,1,K);R(-2,-1,5,1,HP[0]);R(-1,-1,3,1,HP[2]);R(-2,0,5,1,HP[1]);return}
   if(o.kind==='book'){const f=((Math.round(o.a/(Math.PI/2))%2)+2)%2,w=f?4:6,h=f?6:4;R(-w/2-1,-h/2-1,w+2,h+2,K);R(-w/2,-h/2,w,h,SA[0]);if(f)R(-w/2,-h/2,1,h,SA[1]);else R(-w/2,-h/2,w,1,SA[1]);R(f?w/2-1:-w/2,f?-h/2:h/2-1,f?1:w,f?h:1,PG)/* the page edges, swollen */;return}
   const L=o.len,d=((Math.round(o.a/(Math.PI/4))%4)+4)%4;/* 0 across, 1 and 3 the diagonals, 2 up and down the screen */

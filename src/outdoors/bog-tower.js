@@ -64,7 +64,7 @@ function gTowerArt(T){if(T.art)return T.art;const rn=gRng(T.sd||7),sd=(T.sd||7)&
   g.putImageData(id,0,0);return T.art={c:cv,M,W0,H0,ty:yT,fy:yT+dp-1,lift:fh,X0,IY,IZ,fr:Array.from({length:fw},(_,x)=>front(x))}}
 /* the statue on the top floor: the grounds' hooded figure, big, chipped (a bomb brings it down) */
 function towerStatue(T){if(!T.st)T.st={w:2,h:2,kind:'mourner',sd:(T.sd||7)*13};return T.st}
-function drawTower(T){const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),dx=X(T.x)-2*u,dy=Y(T.y)-(A.ty+A.lift)*u/* its foot on its own footprint's south edge, the top lifted by its height */;ctx.save();ctx.imageSmoothingEnabled=false;const src=NESA?nesFlat(A.c):A.c;if(UNLIT)ctx.drawImage(src,dx,dy,A.W0*u,A.H0*u);else towerLit(T,A,src,dx,dy);
+function drawTower(T){const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),dx=X(T.x)-2*u,dy=Y(T.y)-(A.ty+A.lift)*u/* its foot on its own footprint's south edge, the top lifted by its height */;ctx.save();ctx.imageSmoothingEnabled=false;const src=nesFlat(A.c);if(UNLIT)ctx.drawImage(src,dx,dy,A.W0*u,A.H0*u);else towerLit(T,A,src,dx,dy);
   if(T.statue!==0&&!T.play)drawTowerStatue(T);ctx.restore()}
 /* lit like every prop (propTone), a tile's square of it at a time: the top floor and its railing at the floor's height where each square
    lies on it, the walls below by how high up the face each square is over its foot, so the torch lights the stone near it, as on the walls */
@@ -85,7 +85,7 @@ function towerLit(T,A,src,dx,dy){const u=Math.max(1,Math.round(TS/16)),C=4/* art
   g.putImageData(id,0,0);g.globalCompositeOperation='destination-over';g.drawImage(src,0,0)/* the black outline round it */;g.globalCompositeOperation='source-over';
   ctx.imageSmoothingEnabled=false;ctx.drawImage(b,Math.round(dx),Math.round(dy),W0*u,H0*u)}
 /* the statue up top: drawn on its own row once the tower is in play (so you walk round in front of it and behind it); cracked once it's been hit */
-function drawTowerStatue(T){const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),S=towerStatue(T),B=gStatueArt(S),sx=X(T.x+T.w/2)-B.W0/2*u,sy=Y(T.y+TWR.STY)-(B.H0+A.lift)*u;ctx.save();ctx.imageSmoothingEnabled=false;{const src=NESA?nesFlat(B.c):B.c,lf=A.lift/16;if(UNLIT)ctx.drawImage(src,sx,sy,B.W0*u,B.H0*u);else{const up=towerOnTop(T);gBlit(src,B.W0,B.H0,sx,sy,T.x+T.w/2,T.y+TWR.STY-(up?lf:0),up?1:lf,(up?1:lf)+B.H0/16-1,false,false,undefined,true)}}
+function drawTowerStatue(T){const A=gTowerArt(T),u=Math.max(1,Math.round(TS/16)),S=towerStatue(T),B=gStatueArt(S),sx=X(T.x+T.w/2)-B.W0/2*u,sy=Y(T.y+TWR.STY)-(B.H0+A.lift)*u;ctx.save();ctx.imageSmoothingEnabled=false;{const src=nesFlat(B.c),lf=A.lift/16;if(UNLIT)ctx.drawImage(src,sx,sy,B.W0*u,B.H0*u);else{const up=towerOnTop(T);gBlit(src,B.W0,B.H0,sx,sy,T.x+T.w/2,T.y+TWR.STY-(up?lf:0),up?1:lf,(up?1:lf)+B.H0/16-1,false,false,undefined,true)}}
   if(T.sh)crumTell(Math.round(X(T.x+T.w/2)/u)*u,sy+Math.round(B.H0*.45)*u,u,6+T.sh*3,(T.sd||7)*31,0,Math.round(B.H0*.5));ctx.restore()}
 /* the tower's height where the statue's top is, for a creature perched on it (art px above the floor) */
 function towerStatueTop(T){const B=gStatueArt(towerStatue(T));return B.H0-6+gTowerArt(T).lift}
@@ -106,7 +106,6 @@ function towerLvZ(T,lv){return lv===0?0:lv===1?TWR.F2/16:gTowerArt(T).lift/16}
 function towerLift(T){if(P.lad&&P.lad.tw)return P.lad.z;return towerLvZ(T,T.lv??2)}
 function towerTop(T){return gTowerArt(T).lift/16}
 function towerOnTop(T){return P.onShell===T&&(T.lv??2)===2&&!(P.lad&&P.lad.tw)}
-function towerInside(T){return P.onShell===T}
 /* where the statue stands up top */
 function towerHatch(T){return[T.x+TWR.HX,T.y+TWR.HY]}
 function towerStat(T){return[T.x+T.w/2,T.y+TWR.STY-.5]}

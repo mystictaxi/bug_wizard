@@ -4,7 +4,7 @@ const WD='#140f18',WM='#2a2230',WT='#3b3045',BK=['#3a2440','#23344a','#3c3224','
 // all, no food: a plate, a mug, a jug, a goblet, a candle, a pot and a pan, each told by its outline alone.
 const TBL_TOPS=[[1,'Bare'],[2,'Dining'],[3,'Kitchen']];
 /* the choice for the tile its art was made for (fseedOf), v what tabTop holds */
-function tblTop(s,v){if(v&3)return v&3;const x=s%W,y=(s/W)|0,r=L1M?L1R.find(q=>q.rects.some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h)):null,id=r?r.id:'';return/^(kitchen|scullery|larder|pantry|ab_kitchen)$/.test(id)?3:id==='laundry'?1:2}
+function tblTop(s,v){if(v&3)return v&3;const x=s%W,y=(s/W)|0,r=L1R.find(q=>q.rects.some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h)),id=r?r.id:'';return/^(kitchen|scullery|larder|pantry|ab_kitchen)$/.test(id)?3:id==='laundry'?1:2}
 /* things on tables, chibi: small pixel sprites on the art grid, black outline, two muted tones a material (o: middle, p: the foot) */
 const TSP_PAL={k:'#0e0c10',i:'#241c22',L:'#6e6c76',D:'#4c4a54',w:'#7a5c40',W:'#54402e',x:'#8a8270',X:'#625c4c',y:'#ffb428',o:'#ec6418',r:'#b02810',c:'#7c5c48',C:'#584034',n:'#4c4c54',N:'#343438',m:'#6e6e78',h:'#3e2c1e',e:'#8a7a4c',E:'#60542e'};
 function tblSpr(R,o,p,rows){const h=rows.length,w=Math.max(...rows.map(r=>r.length)),x0=Math.round(o-w/2),y0=p-h;for(let j=0;j<h;j++){const s=rows[j];for(let i=0;i<s.length;i++){const c=s[i];if(c!=='.'&&c!==' ')R(x0+i,y0+j,1,1,TSP_PAL[c])}}}

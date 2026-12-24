@@ -43,7 +43,7 @@ function mtArt(v,mir,pose,fr,L){const k=v+'|'+mir+'|'+pose+'|'+fr+'|'+L.base+'|'
 function mountAt(e){if(e.rider){const h=(P.d8??2)*Math.PI/4;e.h=h;e.x=P.x+Math.cos(h)*.15;e.y=P.y+Math.sin(h)*.15}return[e.x,e.y]}
 /* where it's drawn: ridden on a tilted card, its middle is ahead of him the way the camera sees it (the card turns with free look: pmYaw) */
 function mountSpot(e){if(!e.rider)return[e.x,e.y];const h=e.h-pmYaw();return[P.x+Math.cos(h)*.15,P.y+Math.sin(h)*.15]}
-function drawMount(e){mountAt(e);if(NESA&&!drawMount.k){drawMount.k=1;try{nesKeep(()=>drawMount(e))}finally{drawMount.k=0}return}
+function drawMount(e){mountAt(e);if(!drawMount.k){drawMount.k=1;try{nesKeep(()=>drawMount(e))}finally{drawMount.k=0}return}
   const[ex,ey]=mountSpot(e),u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(ex)-gx0)/u)*u,fy=gy0+Math.round((Y(ey)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
   const pose=e.st==='open'||e.st==='grab'?e.st:'',fr=pose?0:MT_WALK[Math.floor(e.fr||0)&3],c=mtArt(v,mir,pose,fr,pmLight(e));
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,px-40*u,fy-44*u,c.width*u,c.height*u);ctx.restore()}
@@ -63,7 +63,7 @@ function mountReins(e){const u=Math.max(1,Math.round(TS/16)),lift=l1Lift(P.x,P.y
 /* in the saddle: his legs are hidden in its back, and he rides at its height */
 function mountRider(){return mounts.find(e=>e.rider)||null}
 /* the beetle's colours are kept from the palette pass (nesKeep): where he sits over it, his own pixels go back to the pass like the rest of him */
-function mountOver(){const e=mountRider();if(e&&!mountBack()){ctx.save();nesKeep(()=>mountReins(e));ctx.restore()}if(!NESA||!CMK||!e||!draw.pRect||!draw.pa)return;const g=CMK.g,[x,y,w,h]=draw.pRect;g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';g.drawImage(draw.pa,x,y,w,h);g.restore()}
+function mountOver(){const e=mountRider();if(e&&!mountBack()){ctx.save();nesKeep(()=>mountReins(e));ctx.restore()}if(!CMK||!e||!draw.pRect||!draw.pa)return;const g=CMK.g,[x,y,w,h]=draw.pRect;g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='destination-out';g.drawImage(draw.pa,x,y,w,h);g.restore()}
 
 /* ---- riding it ---- */
 /* where it won't go: water (the forest's ponds, the crypt's flood) and the bog's soft mud; you get off and wade */

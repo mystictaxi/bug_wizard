@@ -310,22 +310,6 @@ function gPlantSpr(){if(GPS)return GPS;const tint=(c,col)=>{const d=document.cre
     GPS.push({row,w,h,ax,ay,big:kind==='burdock'||kind==='butterbur'||kind==='dock'})}
   return GPS}
 const GPI=k=>{const r=[];GPK.forEach((n,i)=>{if(n===k)r.push(i)});return r};
-// ---- moss beds: where the grass thins out, cushions of moss heap up in clumps round still puddles. Baked once per bed at art resolution
-// (16 px a tile); drawn on the floor under the moon's shadows, so the canopy shade and the light model darken them like the ground
-function gBedArt(B){if(B.art)return B.art;const S=16,x0=Math.floor(B.x-B.r-1),y0=Math.floor(B.y-B.r-1),tw=Math.ceil(B.r*2+2),W0=tw*S,H0=tw*S,c=document.createElement('canvas');c.width=W0;c.height=H0;const g=c.getContext('2d'),id=g.createImageData(W0,H0),D=id.data,sd=B.sd;
-  const bedD=(wx,wy)=>Math.hypot(wx-B.x,wy-B.y)/B.r+(gVN(wx*.6,wy*.6,sd)-.5)*.55+(gVN(wx*2.2,wy*2.2,sd+1)-.5)*.18;
-  const pud=(wx,wy)=>{let m=9;for(const p of B.pud){const d=Math.hypot(wx-p.x,wy-p.y)/p.r+(gVN(wx*1.4,wy*1.4,sd+2)-.5)*.3;if(d<m)m=d}return m};
-  // cushions: jittered points on a 5 px grid; each pixel belongs to its nearest point and is shaded as a little dome (lit top-left)
-  const cell=6,pt=(i,j)=>[i*cell+ghs(i,j,sd)*cell,j*cell+ghs(j,i,sd+7)*cell,3.2+ghs(i,j,sd+3)*2.6],BM=[[14,30,38],[22,44,54],[32,62,72],[46,82,90],[64,104,108]];
-  for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const wx=x0+(x+.5)/S,wy=y0+(y+.5)/S,bd=bedD(wx,wy);if(bd>1)continue;const pd=pud(wx,wy),q=(x+y*W0)*4;let C;
-    if(pd<1){C=pd>.88?[40,52,78]:pd>.76?[14,20,38]:[20,28,52];const rx=(wx-B.pud[0].x)/B.pud[0].r,ry=(wy-B.pud[0].y)/B.pud[0].r;if(pd<.76){if(ry<-.15)C=[30,40,70];const gl=Math.hypot((rx+.25)*.8,(ry+.3)*2);if(gl<.14)C=[120,136,180];else if(gl<.3)C=[64,78,118]}}// still water: the sky in it, a smear of moonlight, a pale lip
-    else{const ci=Math.floor(x/cell),cj=Math.floor(y/cell);let best=1e9,bp=null;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const p=pt(ci+a,cj+b),d=Math.hypot(x-p[0],y-p[1])/p[2];if(d<best){best=d;bp=p}}
-      if(best>1.05||(bd>.82&&ghs(x,y,sd+9)<.5)){if(bd>.9)continue;C=[10,20,26]}else{const dx=(x-bp[0])/bp[2],dy=(y-bp[1])/bp[2],l=-(dx*.6+dy*.8);C=BM[best>.84?0:l>.55?4:l>.15?3:l>-.3?2:1];if(pd<1.2&&l<.2)C=[16,32,42]}}
-    D[q]=C[0];D[q+1]=C[1];D[q+2]=C[2];D[q+3]=255}
-  g.putImageData(id,0,0);return B.art={c,x0,y0,tw}}
-function gDrawBeds(i0,i1,j0,j1){const G=gard;if(!G.beds||NESA)return;/* nes: no moss beds, their puddles ignore the light */const u=Math.max(1,Math.round(TS/16));ctx.save();ctx.imageSmoothingEnabled=false;
-  for(const B of G.beds){if(B.x+B.r<i0-1||B.x-B.r>i1+1||B.y+B.r<j0-1||B.y-B.r>j1+1)continue;const A=gBedArt(B);ctx.drawImage(A.c,Math.round(X(A.x0)),Math.round(Y(A.y0)),A.tw*16*u,A.tw*16*u);
-    // the wind riffles the puddles: faint bright lines sliding across them, quicker in a gust
-    for(const p of B.pud){const w=windAt(p.x,p.y);ctx.save();ctx.beginPath();ctx.arc(X(p.x),Y(p.y),p.r*TS*.78,0,6.283);ctx.clip();ctx.fillStyle=`rgba(120,140,210,${(.05+.06*Math.min(1.5,Math.abs(w))).toFixed(3)})`;
-      for(let q=0;q<4;q++){const y=Y(p.y-p.r+(q+.5)/4*p.r*2),x=X(p.x-p.r)+(((t*(10+w*26)+q*37+p.x*9)%(p.r*2*TS+40))-20);ctx.fillRect(Math.round(x),Math.round(y),Math.round(TS*.5),u)}ctx.restore()}}
-  ctx.restore()}
+function gDrawBeds(i0,i1,j0,j1){const G=gard;return;/* nes: no moss beds, their puddles ignore the light */
+  
+  }

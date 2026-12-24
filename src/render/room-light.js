@@ -4,7 +4,7 @@
 const ROOML={v:.94/* how much of the dark it lifts */,g:.26/* how much it brightens stone (flameInk) */,of:null,L:[]};
 const IN_LIGHT=[['','Dark past his torch'],['lit','Well lit, wall to wall']];
 /* the lit rooms of the map: [room, x0, y0, x1, y1] for each of their boxes, walls round them counted in */
-function roomLits(){if(!L1M||!L1R||ARENA()&&ARN.dark)return[];if(ROOML.of!==L1R){ROOML.of=L1R;ROOML.L=[];for(const r of L1R)if(r&&r.i>=0&&L1.regions[r.i]&&L1.regions[r.i].light==='lit')for(const[x,y,w,h]of r.rects)ROOML.L.push([r.i,x-1,y-1,x+w+1,y+h+1])}return ROOML.L}
+function roomLits(){if(!L1R||ARENA()&&ARN.dark)return[];if(ROOML.of!==L1R){ROOML.of=L1R;ROOML.L=[];for(const r of L1R)if(r&&r.i>=0&&L1.regions[r.i]&&L1.regions[r.i].light==='lit')for(const[x,y,w,h]of r.rects)ROOML.L.push([r.i,x-1,y-1,x+w+1,y+h+1])}return ROOML.L}
 /* the lit room at a spot, or -1 */
 function roomLitAt(x,y){const L=roomLits();for(let q=0;q<L.length;q++){const b=L[q];if(x>=b[1]&&x<=b[3]&&y>=b[2]&&y<=b[4])return b[0]}return-1}
 const roomLitV=(x,y)=>roomLitAt(x,y)>=0?ROOML.v:0;

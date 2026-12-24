@@ -44,7 +44,7 @@ function dfbParts(fr,perch,bite){const P=[],S=DFB.S,H=DFB.HS,hx=13*S,td=perch===
 function dfbGrid(v,fr,perch,bite){const k=v+'|'+fr+'|'+perch+'|'+bite;let G=DFB.g.get(k);if(!G){G=pmGrid(dfbParts(fr,perch,bite),PM_ANG[v],440,400,220,240,{step:3.4,thin:'L'});DFB.g.set(k,G)}return G}
 function dfbArt(v,mir,fr,perch,bite,L){const k=[v,mir,fr,perch,bite,L.base,L.rx,L.ry,L.warm].join('|');let c=DFB.c.get(k);if(c)return c;if(DFB.c.size>200)DFB.c.clear();
   c=pmLit(dfbGrid(v,fr,perch,bite),DFB_RAMP,L.base,mir?-L.rx:L.rx,L.ry,L.warm,{c:220,band:60},{E:EYE_RED},{w:2},mir);DFB.c.set(k,c);return c}
-function drawDfb(e){if(NESA&&!drawDfb.k){drawDfb.k=1;try{nesKeep(()=>drawDfb(e))}finally{drawDfb.k=0}return}
+function drawDfb(e){if(!drawDfb.k){drawDfb.k=1;try{nesKeep(()=>drawDfb(e))}finally{drawDfb.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*4-gy0)/u)*u,f=pmFacing(e.h),v=Math.abs(f),mir=f<0;
   const dying=e.st==='die'||e.st==='dead';if(e.st==='dead'&&e.k>DFA.SINK)return;const perch=dfbPerched(e)&&e.st!=='rail'&&e.home2!=='rail'||e.st==='perch'?3/* on the statue */:dfbPerched(e)||dying/* dead: wings folded, falling */?1:e.st==='drop'||e.st==='tstab'||e.st==='climb'?2:0,fr=perch===1||perch===3?0:e.fr0!=null?e.fr0:Math.floor(t*14+(e.ph||0))%2,bite=e.st==='bite'||e.st==='stab'?1:0;let z=e.z||0,lx=0;
   if(e.st==='stab'&&e.tg){/* the lunge down at the mark */const q=Math.sin(Math.min(1,e.k/DFA.STAB)*Math.PI);lx=(X(e.tg[0])-X(e.x))*.4*q;z-=26*q}

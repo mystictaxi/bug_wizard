@@ -52,7 +52,7 @@ function gearAct(c){const G=GEAR,id=gearAt(c);G.say='';
   if(gearSwap(from,c)){G.lift=null;sfx('pickup');return}
   if(gearShut(c))G.say='beat a boss to open it';else if(gearFits(gearAt(from),c)){G.lift=c;sfx('tick')}/* it fits, but what's there can't go back where it came from: lift that instead */else G.say=it.k==='s'?'stones go in the torch':'that goes '+(it.also!=null?'in either hand':it.at===2?'in the ring slot':'in his '+GEAR_SLOT[it.at][0])}
 /* is the page up: paused, with the wizard in play */
-function gearUp(){return!!INV.on&&VIEW.on&&BOTH()&&!CANDLE()}
+function gearUp(){return!!INV.on&&VIEW.on&&BOTH()}
 /* a stone's picture: a round stone in its shape's colour, with that shape's own mark on it in black */
 const GEAR_ST=['..kkkkkkk..','.kcccccccc.','kcccccccccc','kcccccccccc','kcccccccccc','kcccccccccc','kcccccccccc','kcccccccccc','kcccccccccc','.kcccccccc.','..kkkkkkk..'];
 function gearIcon(c,id,x,y,px,dim){const it=GEAR_IT[id],m=it.mod;if(it.k!=='s'){invIcon(c,id,x,y,px,1,dim?WEAP_DIM:null);return}

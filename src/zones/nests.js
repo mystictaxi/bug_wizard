@@ -15,21 +15,11 @@ function nestClear(q,ri){const inC=(x,y)=>nestKeeps(q,x,y),x0=Math.floor(q.x-q.h
     for(const o of pc.tiles){const k2=o.k+ox+oy*W;furn[k2]=o.f;solid[k2]=o.s||2;fdir[k2]=o.f===FT.CHAIR?(4|(o.d&3)):o.d;nt.push(k2)}
     if(pc.cv){pc.cv.tiles=nt;pc.cv.x+=ox;pc.cv.y+=oy;for(const k of nt)coverOf[k]=pc.cv.id}}
   fieldDirty=true}
-// the web round a nest: a thick blocking ring you have to burn a path through (fire doesn't run through it on its own), thinner web to the clearing's edge,
-// strung from silk knots on the floor. Waking the nest sets every web in the room alight at once.
-let webN=null,webPost=null;
-function nestWebs(n){if(!webT||!webWall)return;if(!webN||webN.length!==N){webN=new Uint8Array(N);webPost=new Uint8Array(N)}const ri=n.cells[0],R=3.2;
-  /* a band of web wrapped round the whole heap, the same depth on every side: measured from the edge of its footprint, not its middle */
-  const x0=n.tx-3,x1=n.tx+4,y0=n.ty-2,y1=n.ty+1,dF=(px,py)=>Math.hypot(Math.max(x0-px,0,px-x1),Math.max(y0-py,0,py-y1)*1.15);
-  for(let y=y0-5;y<=y1+4;y++)for(let x=x0-5;x<=x1+4;x++){const k=x+y*W,d=dF(x+.5,y+.5);if(d>R||d<.3||cellOf[k]!==ri||isSolid(x,y))continue;
-    webN[k]=1;webB[k]=0;webH[k]=0;webT[k]=1;webWall[k]=1}
-  for(let y=y0-5;y<=y1+4;y++)for(let x=x0-5;x<=x1+4;x++){const k=x+y*W;if(!webN[k])continue;const d=dF(x+.5,y+.5);if((Math.abs(d-1.3)<.35||Math.abs(d-2.7)<.35)&&((x*7+y*13)%5===0))webPost[k]=1}
-  WEB.had=null;WEB.str=null}
-/* nest-room doorways (design bible: Nest rooms): every doorway into a nest room is choked with fallen stone. Asleep, it leaves one way through, too tight for the cart:
+/* nest-room doorways (design bible: Nest rooms): every doorway into a nest room is choked with fallen stone. Asleep, it leaves one way through:
    a gap in the rubble you squeeze through, or (in a north or south wall) a fallen lintel resting across it that you duck under. Wake the nest and that way caves in too:
    nobody gets in or out. Kill it and with a boom the rubble falls away and the doorway stands open. Rubble is stone furniture (FT.RUBBLE): lit, rimmed and drawn
-   at its own row like the rest; the gap is floor marked in CHOKE (slow to squeeze through; the cart never fits). */
-function nestChokes(){chokes=[];CHOKE=new Uint8Array(N);if(!CHOKES_ON||!L1M||SWR||!CARTM)return;
+   at its own row like the rest; the gap is floor marked in CHOKE (slow to squeeze through). */
+function nestChokes(){chokes=[];CHOKE=new Uint8Array(N);if(!CHOKES_ON||SWR||!KEEPM)return;
   for(const n of nests){if(!NESTB(n))continue;const ri=n.cells[0];
     for(const d of doors){if(d.st||!d.w)continue;const ks=[];for(let q=0;q<d.w;q++)ks.push(d.horiz?d.x+q+d.y*W:d.x+(d.y+q)*W);const k0=ks[0],a=d.horiz?cellOf[k0-W]:cellOf[k0-1],b=d.horiz?cellOf[k0+W]:cellOf[k0+1];if(a!==ri&&b!==ri)continue;
       const g=Math.floor((d.w-(d.w%2?1:Math.random()<.5?2:0))/2),kind=d.horiz&&d.w>=3&&Math.random()<.5?'duck':'gap',c={n,d,ks,gap:ks[g],gi:g,kind,st:'choke',seed:(Math.random()*1e4)|0};
@@ -72,9 +62,9 @@ function drawLintel(c){const u=Math.max(1,Math.round(TS/16)),k=c.gap,i=k%W,j=(k/
   ctx.fillStyle='#0b0e26';for(const q of[7,15,21])ctx.fillRect(x+q*u,y0-((q*3)%D+1)*u,u,u);ctx.fillRect(x+11*u,y0+u,u,3*u);ctx.fillStyle='#3a4290';ctx.fillRect(x+3*u,y0-D*u,2*u,u);
   /* lit like any stone prop (propTone: dark, then warm from the flames near it) */for(const c of propTone(i+.5,j+.5,.9,false))if(c){ctx.fillStyle=c;ctx.fillRect(x,y0-D*u,L*u,(D+5)*u)}}
 function chokeOver(){for(const c of chokes){if(c.kind!=='duck'||c.st!=='choke')continue;const k=c.gap,gx=k%W+.5,gy=((k/W)|0)+.5;if(Math.abs(P.x-gx)<1.4&&P.y>gy-1.6&&P.y<gy+.6)drawLintel(c)}}
-function nestWebsBurn(n){if(!webT||!n.cells)return;const ri=n.cells[0];for(let k=0;k<N;k++)if(webT[k]>.05&&cellOf[k]===ri&&webB[k]<=0){webB[k]=rnd(.25,.9);webH[k]=0;if(webN)webN[k]=0}sfx('whoosh')}
-let NESTR=[],NEST_KEEP=[],CHOKE=null,chokes=[];/* the ground a nest stands on, as tiles off its own (x, y): its whole heap, so you can't walk into it */const NEST_FOOT=[];for(let b=-2;b<=0;b++)for(let a=(b<-1?-2:-3);a<=(b<-1?2:3);a++)NEST_FOOT.push([a,b]);const CHASE_NEAR=1.6,CHASE_LIFE=[5,8,7,10];/* chase life: secs [min,max] loose bugs, [min,max] helm/ram */
-const NESTB=n=>!!(n&&(CARTM||n.sw/* an editor map's swarm nest (src/outdoors/painted-nest.js) */)&&n.kind==='floor'&&!n.bossOnly&&!n.isQueen),NEST_LIFE=210,NEST_REGEN=.003,NEST_EASE=3.5,NEST_GUARD_R=9;
+function nestWebsBurn(n){if(!webT||!n.cells)return;const ri=n.cells[0];for(let k=0;k<N;k++)if(webT[k]>.05&&cellOf[k]===ri&&webB[k]<=0){webB[k]=rnd(.25,.9);webH[k]=0;}sfx('whoosh')}
+const CHOKES_ON=0;/* the nest doors' rubble is off for now */let NESTR=[],NEST_KEEP=[],CHOKE=null,chokes=[];/* the ground a nest stands on, as tiles off its own (x, y): its whole heap, so you can't walk into it */const NEST_FOOT=[];for(let b=-2;b<=0;b++)for(let a=(b<-1?-2:-3);a<=(b<-1?2:3);a++)NEST_FOOT.push([a,b]);const CHASE_NEAR=1.6,CHASE_LIFE=[5,8,7,10];/* chase life: secs [min,max] loose bugs, [min,max] helm/ram */
+const NESTB=n=>!!(n&&(KEEPM||n.sw/* an editor map's swarm nest (src/outdoors/painted-nest.js) */)&&n.kind==='floor'&&!n.bossOnly&&!n.isQueen),NEST_LIFE=210,NEST_REGEN=.003,NEST_EASE=3.5,NEST_GUARD_R=9;
 const nestHpPh=n=>{const f=n.hp/n.max;return f>.75?0:f>.5?1:f>.25?2:3};
 function nestBurn(n){const A=n.arc;if(A){A.done=1;A.emit=[]}n.queue=0;for(const m of mites)if(!m.dead&&m.nest===n){m.dead=true;burst(m.x,m.y,5,'#ff8a3a',3)}for(const f of foes)if(!f.dead&&f.nest===n){f.dead=true;burst(f.x,f.y,10,'#ff8a3a',4)}
   /* its rhino beetles burn with it (no drop of their own), and a burned nest always leaves a rainbow bug (a full heal) where it stood (Dec 5) */for(const b of beetles)if(!b.dead&&b.nest===n){b.dead=true;splatter(b.x,b.y,2.4,null);burst(b.x,b.y,40,'#ff8a3a',7);burst(b.x,b.y,20,'#2a1c14',4)}if(NESTB(n))rainbows.push({x:n.fx+rnd(-.6,.6),y:n.fy+1.6,life:30,fa:Math.random()*6.283,ph:rnd(0,6)});
@@ -83,17 +73,17 @@ function nestGuard(n,d,dt){/* closer = faster, and more of them: a nest defends 
   if(d<NEST_GUARD_R&&own<cap&&n.gT<=0&&mites.length<MAXM){n.gT=Math.max(.45,(d-1.5)*.32);const a=Math.atan2(P.y-n.fy,P.x-n.fx)+rnd(-1.2,1.2),x=n.fx+Math.cos(a)*1.3,y=n.fy+Math.sin(a)*.6;if(!isSolid(Math.floor(x),Math.floor(y))){spawnSmall(pickMix(n.th),x,y,n);const m=mites[mites.length-1];if(m&&m.nest===n){m.guard=1;m.vx=Math.cos(a)*3;m.vy=Math.sin(a)*3}burst(x,y,4,'#5a4532',2);if(Math.random()<.4)sfx('skit')}}}
 function wake(n){if(n.state!=='dormant')return;sfx('zone');const nb=NESTB(n);if(nb)chokeSeal(n);if(nb)nestWebsBurn(n);n.state='active';n.wakeAt=t+(nb?0:CRACK_CAM.pan);if(nb){shake=Math.max(shake,.9);rings.push({x:n.fx,y:n.fy,r:.3,life:.8,c:'255,90,74'});n.hitT=t;n.regrouped=0;sfx('rumble')}else{introT=CRACK_CAM.total;crackCam={n,t:0}}P.vx=P.vy=0;n.burst=Math.round(80*(nb?FLOOD_K:1)*(nb?RAMP[nestZ(n)].k:(1+cleared*.25)));n.seen=true;n.waveT=1.2+CRACK_CAM.pan;{const others=nests.filter(o=>o!==n&&o.state==='active').length;if(others)showBanner('INFESTATION ZONE FOUND!',`${others+1} zones active · twice the bugs`,'#ff5a4a');else if(NESTB(n));else showBanner('INFESTATION ZONE FOUND!','kill everything that comes out of the crack','#ff5a4a')}/* the first bugs come out once the camera is on the crack: see crackCam */}
 function hurtNest(n,d){if(n.state==='dead'||n.covered)return;if(NESTB(n)&&(!n.found||nestCine))return;/* no harm to a nest before its NEST FOUND cutscene has played */if(NESTB(n)){if(n.state==='dormant'){wake(n);return}if(introT>0)return;n.hp-=d;n.hitT=t;n.flash=.08;nestSear(n);if(n.hp<=0){n.hp=0;nestBurn(n)}return}wake(n);return;n.hp-=d;n.flash=.12;if(n.hp<=0)killNest(n)}
-/* nest hit feedback (Dec 5): while your flame is on a nest it sears: flame licks and dark smoke off the tops of its sacs, a sizzle, and the sacs flush hot (NEST_P.hot, drawn in supDrawPiece); the life bar flashes and jolts (nestBar) */
+/* nest hit feedback (Dec 5): while your flame is on a nest it sears: flame licks and dark smoke off the tops of its sacs, a sizzle, and the sacs flush hot (NEST_P.hot, drawn in litPiece); the life bar flashes and jolts (nestBar) */
 const SEAR_DT=.05,SEAR_HOT=.3,SEAR_R=1.5;
 function nestSear(n){if(t-(n.searT||-9)<SEAR_DT)return;n.searT=t;n.sx=n.hx??n.fx;n.sy=n.hy??n.fy;
   for(let q=0;q<3;q++){const x=n.sx+rnd(-.5,.5),y=n.sy+rnd(-.45,.15),f=q<2;
     parts.push({x,y,vx:rnd(-.4,.4),vy:-rnd(f?2.5:1.2,f?4.5:2),life:rnd(f?.25:.5,f?.45:.9),c:f?(Math.random()<.4?'#ffd890':Math.random()<.5?'#ffb040':'#ff6a2a'):(Math.random()<.5?'#2a201c':'#1a1412'),s:rnd(f?.08:.14,f?.14:.24)})}
   if(t-(n.sizT||-9)>.22){n.sizT=t;sfx('sizzle')}}
 function killNest(n){n.state='dead';sfx('nestdie');chokeClear(n);cleared++;award('nest');terrClear(n);/* a burned heap stays where it stood (it is still drawn), so it stays solid (Dec 5) */if(!NESTB(n))for(const[a,b]of NEST_FOOT)if(solid[n.tx+a+(n.ty+b)*W]===5){solid[n.tx+a+(n.ty+b)*W]=0;fieldDirty=true}
-  burst(n.fx,n.fy,60,n.th.col,8);if(!CARTM){burst(n.fx,n.fy,30,'#ffcf5a',6);rings.push({x:n.fx,y:n.fy,r:0,life:1,c:'255,207,90',slow:1});
+  burst(n.fx,n.fy,60,n.th.col,8);if(!KEEPM){burst(n.fx,n.fy,30,'#ffcf5a',6);rings.push({x:n.fx,y:n.fy,r:0,life:1,c:'255,207,90',slow:1});
   showBanner(n.isQueen?'THE BIG ONE IS DEAD':n.sw?'NEST BURNED':'ZONE CLEARED',n.sw&&nests.length<2?'':`${cleared} of ${nests.length} ${n.sw?'nests':'zones'}`,'#ffcf5a');shake=.7;hitstop=.16}
-  if(CARTM&&!n.bossOnly&&!n.isQueen){const zs=nests.filter(q=>!q.bossOnly&&!q.isQueen),dn=zs.filter(q=>q.state==='dead').length;showBanner('INFESTATION CLEARED',dn>=zs.length?'every nest is ash · the big one waits':`${dn} of ${zs.length} nests burned · the ground goes quiet`,'#ffcf5a');burst(n.fx,n.fy,30,'#ffcf5a',6);rings.push({x:n.fx,y:n.fy,r:0,life:1,c:'255,207,90',slow:1});shake=Math.max(shake,.6);hitstop=.14}
-  if(CARTM)zoneHaul(n);else crates.push({x:n.fx,y:n.fy,kind:'supply',age:0});n.clearT=t;if(SWARMM()&&!n.bossOnly)setTimeout(()=>{if(state==='play'&&SWARMM())swarmDrop()},5000);if(cleared>=nests.length&&(!L1M||BOSSM))winT=2;bfGate()}/* Level 1 stays playable after the boss for now */
+  if(KEEPM&&!n.bossOnly&&!n.isQueen){const zs=nests.filter(q=>!q.bossOnly&&!q.isQueen),dn=zs.filter(q=>q.state==='dead').length;showBanner('INFESTATION CLEARED',dn>=zs.length?'every nest is ash · the big one waits':`${dn} of ${zs.length} nests burned · the ground goes quiet`,'#ffcf5a');burst(n.fx,n.fy,30,'#ffcf5a',6);rings.push({x:n.fx,y:n.fy,r:0,life:1,c:'255,207,90',slow:1});shake=Math.max(shake,.6);hitstop=.14}
+  if(!KEEPM)crates.push({x:n.fx,y:n.fy,kind:'supply',age:0});n.clearT=t;if(SWARMM()&&!n.bossOnly)setTimeout(()=>{if(state==='play'&&SWARMM())swarmDrop()},5000);if(cleared>=nests.length&&BOSSM)winT=2;bfGate()}/* Level 1 stays playable after the boss for now */
 const HIVE_T=150;let EVNEST=null,L1SPI=[];
 function swarmLocusts(quiet,a0,wk=1){if(CUT('locust'))return;const a=a0??Math.random()*6.283,ux=Math.cos(a),uy=Math.sin(a),px=-uy,py=ux,lead=P.vx*1.2,leadY=P.vy*1.2,cx=P.x+lead-ux*14,cy=P.y+leadY-uy*14,n=Math.round((40+Math.min(24,cleared*5))*wk);
   for(let i=0;i<n;i++){const o=rnd(-3.2,3.2),back=rnd(0,4),sp=rnd(6,7.4);mites.push({kind:'locust',loc:true,x:cx+px*o-ux*back,y:cy+py*o-uy*back,vx:ux*sp,vy:uy*sp,h:a,r:.17,hp:.6,sp,ph:Math.random()*6.283,step:0,spd:sp,life:9,nest:EVNEST})}

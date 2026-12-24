@@ -1,5 +1,5 @@
 let wallMain=null;
-let wallLay=null;function wTarget(i,j){if(!wallMain)return;ctx=(j>P.y-.2&&Math.abs(i+.5-P.x)<5.5&&!(CRM&&isWall(i,j+1)&&isWall(i,j-1)))?wallLay:wallMain;/* the crypt: a passage's side walls (wall below them too) never go over him, only a wall with its face to the south; a room's south wall (floor north of it) always does (owner, Dec 10) */if(ctx===wallLay&&draw.dqLay)draw.dqLay.push([i,j])}
+let wallLay=null;function wTarget(i,j){if(!wallMain)return;ctx=(j>P.y-.2&&Math.abs(i+.5-P.x)<5.5&&!(isWall(i,j+1)&&isWall(i,j-1)))?wallLay:wallMain;/* on every map: a passage's side walls (wall below them too) never go over him, only a wall with its face to the south; a room's south wall (floor north of it) always does (owner, Dec 10) */if(ctx===wallLay&&draw.dqLay)draw.dqLay.push([i,j])}
 function beginWallLayer(){// walls go to their own layer so a soft see-through hole can be cut around the player
   if(!draw.wl){draw.wl=document.createElement('canvas');draw.wlx=draw.wl.getContext('2d')}const L=draw.wl;if(L.width!==cv.width||L.height!==cv.height){L.width=cv.width;L.height=cv.height}
   const lx2=draw.wlx;lx2.setTransform(1,0,0,1,0,0);lx2.clearRect(0,0,L.width,L.height);lx2.setTransform(ctx.getTransform());lx2.imageSmoothingEnabled=false;if(gard){for(const k of['pm','pt']){if(!draw[k]){draw[k]=document.createElement('canvas');draw[k+'x']=draw[k].getContext('2d')}const c=draw[k],g=draw[k+'x'];if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,c.width,c.height);g.setTransform(ctx.getTransform());g.imageSmoothingEnabled=false}}draw.pmOn=0;wallMain=ctx;wallLay=lx2}
@@ -12,7 +12,7 @@ function endWallLayer(){if(!wallMain)return;const lx2=wallLay;ctx=wallMain;wallM
     if(i!==pi&&!(isWall(i-1,j)||isWall(i+1,j)||solid[i-1+j*W]===8||solid[i+1+j*W]===8))continue;const h=wallH[i+j*W]||1.5,yb=j+1;if(P.y>=yb-h-1.2&&P.y<=yb-.15&&Math.abs(P.x-(i+.5))<1.4){occ=1;break}}
   if(!occ)for(const d of doors){if(!d.horiz||d.st==='front')continue;const h=wallH[(d.x-1)+d.y*W]||3,yb=d.y+1;if(Math.abs(P.x-(d.x+(d.w||4)/2))<(d.w||4)/2+.6&&P.y>=yb-h-1.2&&P.y<=yb-.15){occ=1;break}}
   if(!occ)for(const cl of closets){const r=cl.y0+3,h=wallH[cl.a+r*W]||3,yb=r+1;if(Math.abs(P.x-(cl.a+2))<1.6&&P.y>=yb-h-1.2&&P.y<=yb-.15){occ=1;break}}
-  const occW=occ;draw.occW=occW;if(!occ&&gard)occ=gardenOcc();if(NESA)occ=0;/* nes: no see-through hole (owner, Dec 7) */
+  const occW=occ;draw.occW=occW;if(!occ&&gard)occ=gardenOcc();occ=0;/* nes: no see-through hole (owner, Dec 7) */
   draw.occA=(draw.occA||0)+((occ?1:0)-(draw.occA||0))*.2;draw.hole=null;
   if(draw.occA>.02){lx2.save();const u=Math.max(1,Math.round(TS/16)),cx=X(P.x),cy=Y(P.y)-TS*.7,R0=TS*3.8*(.6+.4*draw.occA);draw.hole={x:cx,y:cy,r:R0*.8};
     if(!draw.dpats){draw.dpats=[.25,.5,.75].map(d=>{const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.fillStyle='#000';for(let q=0;q<16;q++)if(BAY[q]<d*16)g.fillRect(q%4,q>>2,1,1);return c})}

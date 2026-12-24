@@ -1,7 +1,7 @@
 // DEPTH RULE (3/4 view): every wall tile and every thing on the ground has a depth = the row its foot stands on. A thing is drawn in the wall pass
 // just before the walls of its own row: walls of earlier rows (behind it) end up under it, walls of its row and later (in front of it) cover it.
 // A point inside a wall tile is on that wall's south face, so it counts as standing in front of it. Queue things with depthQueue([[x,y,drawFn],...]).
-/* a rainbow bug flies: indoors it is queued by row like the other fliers, and over a nest heap it hovers in front of it (Dec 5) */function drawRainbow(r){if(NESA&&!drawRainbow.k){drawRainbow.k=1;try{nesKeep(()=>drawRainbow(r))}finally{drawRainbow.k=0}return}/* nes: the rainbow bug keeps its own colours */const x=X(r.x),y=Y(r.y),s=TS*.24,hue=(t*160+r.ph*60)%360,fl=Math.abs(Math.sin(t*30+r.ph)),fade=Math.min(1,r.life/2);ctx.save();ctx.globalAlpha=fade;ctx.translate(x,y);ctx.rotate(r.h);
+/* a rainbow bug flies: indoors it is queued by row like the other fliers, and over a nest heap it hovers in front of it (Dec 5) */function drawRainbow(r){if(!drawRainbow.k){drawRainbow.k=1;try{nesKeep(()=>drawRainbow(r))}finally{drawRainbow.k=0}return}/* nes: the rainbow bug keeps its own colours */const x=X(r.x),y=Y(r.y),s=TS*.24,hue=(t*160+r.ph*60)%360,fl=Math.abs(Math.sin(t*30+r.ph)),fade=Math.min(1,r.life/2);ctx.save();ctx.globalAlpha=fade;ctx.translate(x,y);ctx.rotate(r.h);
     ctx.shadowColor=`hsl(${hue},100%,70%)`;ctx.shadowBlur=16;for(const sg of[-1,1]){ctx.fillStyle=`hsla(${(hue+sg*60+360)%360},95%,70%,.75)`;ctx.beginPath();ctx.ellipse(-s*.2,sg*s*(.5+.4*fl),s*1,s*(.3+.4*fl),sg*.5,0,6.283);ctx.fill()}
     const g=ctx.createLinearGradient(-s,0,s,0);g.addColorStop(0,`hsl(${hue},95%,65%)`);g.addColorStop(.5,`hsl(${(hue+120)%360},95%,65%)`);g.addColorStop(1,`hsl(${(hue+240)%360},95%,65%)`);ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,s,s*.55,0,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s*.7,0,s*.22,0,6.283);ctx.fill();ctx.restore()}
 function depthRow(x,y){const i=Math.floor(x),j=Math.floor(y);if(i>=0&&i<W&&j>=0&&j<H){const v=solid[i+j*W];if(v===1||v===4||v===6||v===7||v===8||v===12)return j+1}return j}
@@ -15,7 +15,7 @@ function depthSpill(){const q=draw.dq;if(!q||!q.length)return;const sv=ctx;ctx.s
     for(let c=c0;c<=c1;c++){if(c<0||c>=W)continue;const ex=[];
       for(let jj=r;jj<Math.min(H,r+12);jj++){const v=solid[c+jj*W];if(!occl(v))continue;const yb=Y(jj+1),h=wallH[c+jj*W]||1.5;if(yb<top)continue;if(yb-TS-h*TS>bot)break;
         let cov=true;for(let cc=c;cc!==bc;cc+=Math.sign(bc-c))if(!occl(solid[cc+jj*W])){cov=false;break}if(cov&&!occl(solid[bc+jj*W])&&c!==bc)cov=false;if(cov)ex.push([yb-TS-h*TS-TS*.3,yb])}
-      if(L1M&&L1.grand)for(const[mx,my,mw,mh]of L1.grand.mass)if(c>=mx-1&&c<=mx+mw&&x>=mx&&x<mx+mw&&y<my+mh)ex.push([-1e9,1e9]);
+      if(L1.grand)for(const[mx,my,mw,mh]of L1.grand.mass)if(c>=mx-1&&c<=mx+mw&&x>=mx&&x<mx+mw&&y<my+mh)ex.push([-1e9,1e9]);
       ex.sort((a,b)=>a[0]-b[0]);let yy=top;for(const[a,b]of ex){if(a>yy)ctx.rect(X(c),yy,TS,Math.min(a,bot)-yy);yy=Math.max(yy,b);if(yy>=bot)break}if(yy<bot)ctx.rect(X(c),yy,TS,bot-yy)}
     ctx.clip();f();ctx.restore()}
   ctx.restore();ctx=sv}

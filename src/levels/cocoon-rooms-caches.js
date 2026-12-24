@@ -1,7 +1,7 @@
 // ---- cocoon rooms: one per wing (the wing's quiet room). There from the start: rot over the floor,
 // silk along the walls, and a row of the castle's dead wrapped against the north wall (the web victims' art).
 const COC_ROOM={kitchen:'scullery',household:'laundry',guard:'post',chapel:'sacr'};let COCR=null;
-/* bombs to find: a bundle of two lies in about half the rooms away from the nests and the cart, so you can stock up between fights (no mana to find: the flame never runs dry) */
+/* bombs to find: a bundle of two lies in about half the rooms away from the nests, so you can stock up between fights (no mana to find: the flame never runs dry) */
 const BOMB_ROOM=.5,BOMB_MAX=10;
 /* hidden upgrade orbs (design bible: Exploration): one or two dead-end rooms each hide an upgrade orb inside a burnable piece of furniture (the one farthest
    from the door); burn the piece away and the orb rises out of its ashes. A room off a north or south doorway may have that doorway webbed over too (burn it).
@@ -48,15 +48,15 @@ function cocoonRooms(){COCR={};for(const w in COC_ROOM){const r=L1R.find(q=>q.id
   // silk in the corners and down the side walls
   for(const[cx,cy]of[[rx,ry],[rx+rw-1,ry],[rx,ry+rh-1],[rx+rw-1,ry+rh-1]])for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const x=cx+a,y=cy+b,d=Math.hypot(a,b);if(d>2.3||!r.has(x,y)||isSolid(x,y)||nearDoor(x,y))continue;const k=x+y*W;webT[k]=Math.max(webT[k],Math.min(1,1.1-d/2.3))}}}
 function placeWebVictims(){WEB.str=null;WEB.had=null;webWall=new Uint8Array(N);WEB.walls=[];
-  if(!BOSSM){const cr=[];for(let k=0;k<N;k++){const i=k%W,j=(k/W)|0;if(Math.hypot(i-SX,j-SY)<12||nests.some(n=>Math.hypot(n.fx-i,n.fy-j)<6)||(L1M&&lvl&&lvl[k]))continue;const t=webCross(i,j);if(t&&t[0]===k&&!(CRM&&L1.rmMask&&t.some(q=>L1.rmMask[q]))/* never across the monastery's side rooms: you must be able to duck in */&&!cr.some(c=>Math.hypot(c.x-i,c.y-j)<10))cr.push({x:i,y:j,t})}
+  if(!BOSSM){const cr=[];for(let k=0;k<N;k++){const i=k%W,j=(k/W)|0;if(Math.hypot(i-SX,j-SY)<12||nests.some(n=>Math.hypot(n.fx-i,n.fy-j)<6)||(lvl&&lvl[k]))continue;const t=webCross(i,j);if(t&&t[0]===k&&!(CRM&&L1.rmMask&&t.some(q=>L1.rmMask[q]))/* never across the monastery's side rooms: you must be able to duck in */&&!cr.some(c=>Math.hypot(c.x-i,c.y-j)<10))cr.push({x:i,y:j,t})}
     for(let q=0,n=1+Math.floor(Math.random()*2);q<n&&cr.length;q++)makeWebWall(cr.splice(Math.floor(Math.random()*cr.length),1)[0].t)}
 // a few room corners (north wall + side wall) get a web; most hold a victim (cocoon or skeleton) at the web's centre, some stay empty so a corner web alone gives nothing away.
   // Sometimes a hiding survivor is moved into one instead: wrapped alive, a quarter of their life gone, freed by cutting (or burning) the web off them.
-  const cs=[];for(let k=W+1;k<N-W-1;k++){if(solid[k]||(water&&water[k])||(L1M&&lvl&&lvl[k]))continue;if(solid[k-W]!==1)continue;const sw=solid[k-1]===1,se=solid[k+1]===1;if(sw===se)continue;const i=k%W,j=(k/W)|0;if(Math.hypot(i-SX,j-SY)<10)continue;if(CRM&&L1.abMask&&L1.abMask[k]>=0)continue;/* no webs anywhere in the monastery's abbey */if(L1M&&cellOf&&cellOf[k]>=0&&L1R[cellOf[k]]&&L1R[cellOf[k]].wing==='abbey')continue;/* nor at the abbey's front */cs.push([i,j,sw?-1:1,k])}
+  const cs=[];for(let k=W+1;k<N-W-1;k++){if(solid[k]||(water&&water[k])||(lvl&&lvl[k]))continue;if(solid[k-W]!==1)continue;const sw=solid[k-1]===1,se=solid[k+1]===1;if(sw===se)continue;const i=k%W,j=(k/W)|0;if(Math.hypot(i-SX,j-SY)<10)continue;if(CRM&&L1.abMask&&L1.abMask[k]>=0)continue;/* no webs anywhere in the monastery's abbey */if(cellOf&&cellOf[k]>=0&&L1R[cellOf[k]]&&L1R[cellOf[k]].wing==='abbey')continue;/* nor at the abbey's front */cs.push([i,j,sw?-1:1,k])}
   for(let q=cs.length-1;q>0;q--){const r=Math.floor(Math.random()*(q+1));[cs[q],cs[r]]=[cs[r],cs[q]]}const took=[],K=BOSSM?0:3+Math.floor(Math.random()*3);let live=Math.random()<.5?folk.filter(f=>f.state==='hiding'&&!f.mon):[];
-  for(const[i,j,sd,k]of cs){if(took.length>=K)break;const cx=i+.5-sd*1.3,cy=j+1.6,ck=Math.floor(cx)+Math.floor(cy)*W;if(isSolid(Math.floor(cx),Math.floor(cy))||(water&&water[ck])||(L1M&&lvl&&lvl[ck]))continue;
+  for(const[i,j,sd,k]of cs){if(took.length>=K)break;const cx=i+.5-sd*1.3,cy=j+1.6,ck=Math.floor(cx)+Math.floor(cy)*W;if(isSolid(Math.floor(cx),Math.floor(cy))||(water&&water[ck])||(lvl&&lvl[ck]))continue;
     if(took.some(c=>Math.hypot(c[0]-i,c[1]-j)<10))continue;took.push([i,j]);
-    const r=2.5+Math.random()*.7;for(let b=-4;b<=4;b++)for(let a=-4;a<=4;a++){const x=Math.floor(cx)+a,y=Math.floor(cy)+b,d=Math.hypot(x+.5-cx,y+.5-cy);if(d>r||isSolid(x,y))continue;const kk=x+y*W;if(L1M&&lvl&&lvl[kk])continue;webT[kk]=Math.max(webT[kk],Math.min(1,1.25-d/r))}
+    const r=2.5+Math.random()*.7;for(let b=-4;b<=4;b++)for(let a=-4;a<=4;a++){const x=Math.floor(cx)+a,y=Math.floor(cy)+b,d=Math.hypot(x+.5-cx,y+.5-cy);if(d>r||isSolid(x,y))continue;const kk=x+y*W;if(lvl&&lvl[kk])continue;webT[kk]=Math.max(webT[kk],Math.min(1,1.25-d/r))}
     let v=null;if(live.length){const f=live.splice(Math.floor(Math.random()*live.length),1)[0];live=[];f.x=cx;f.y=cy+.3;f.state='webbed';f.hp=7.5;f.k=ck;f.sd=sd;v=f}
     else{if(Math.random()<.3)continue;const rr=Math.random(),p=rr<.5?'cocoon':rr<.8?'slump':'sprawl';v={x:cx,y:cy+.3,p,fx:-sd,web:1,k:ck,sd};bones.push(v)}
     // the nearest spider keeps to this catch: it idles beside it and comes at you from there

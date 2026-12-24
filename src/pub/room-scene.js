@@ -11,7 +11,7 @@ function pubKit(put,block,run){const[jx,jy]=PUBSPOT.chair,[tx,ty,tw,th]=PUBSPOT.
 // ---- the scene
 var PUBM=false,PUB=null;
 const PUBDBG=/(^|[#&])dbg\b/.test(location.hash);
-function pubStart(o){o=o||{};statsLoad();window.PUBFORCE=1;window.APFORCE=0;window.CYFORCE=0;window.L1FORCE=0;window.SWARMFORCE=0;window.BOSSFORCE=0;window.EXPLOREFORCE=0;window.BOTWATCH=false;MODE='flame';
+function pubStart(o){o=o||{};statsLoad();window.PUBFORCE=1;window.APFORCE=0;window.SWARMFORCE=0;window.BOSSFORCE=0;window.EXPLOREFORCE=0;window.BOTWATCH=false;
   start(true);pubInit(o)}
 function pubInit(o){const[jx,jy]=PUBSPOT.chair;P.x=jx+.5;P.y=jy+.5;P.vx=P.vy=0;P.face=0;P.d8=2;
   PUB={st:'intro',T:0,hot:!!(o.hot||window.PUBHOT||/(^|[#&])hot\b/.test(location.hash)),line:0,lines:null,tp:0,blip:0,rolled:{},atk:0,hideP:true,pose:'idle',poseT:0,flash:0,ember:0,puffT:1.5,smoke:[],zoom:1,fade:1,fadeTo:0,
@@ -20,7 +20,7 @@ function pubInit(o){const[jx,jy]=PUBSPOT.chair;P.x=jx+.5;P.y=jy+.5;P.vx=P.vy=0;P
   for(const h of hearths){h.lit=true;h.low=1}nextRainbow=1e9;nextCrate=1e9;wallBugs.length=0;cents.length=0;beetles.length=0;mites.length=0;foes.length=0;/* nothing crawls in the pub */
   camX=P.x;camY=P.y;document.body.classList.add('pub');resize();pubCanvas()}
 function pubLeave(){/* hand off into today's start: the approach, up to the castle doors */const hp=PUB?PUB.hpOut??P.hp:null;PUB=null;PUBM=false;document.body.classList.remove('pub');window.PUBFORCE=0;
-  window.EXPLOREFORCE=0;window.BOSSFORCE=0;window.BOTWATCH=false;window.L1FORCE=1;window.APFORCE=1;MODE='flame';start(true);if(hp!=null)P.hp=clamp(hp,1,P.max);resize();pubDraw()}
+  window.EXPLOREFORCE=0;window.BOSSFORCE=0;window.BOTWATCH=false;window.APFORCE=1;start(true);if(hp!=null)P.hp=clamp(hp,1,P.max);resize();pubDraw()}
 function pubSay(lines,next){PUB.st='talk';PUB.lines=lines;PUB.line=0;PUB.tp=0;PUB.next=next;PUB.T=0;PUB.lineN=(PUB.lineN||0)+1}
 function pubLine(){return PUB.lines&&PUB.lines[PUB.line]}
 function pubAdvance(){const L=pubLine();if(!L)return;if(PUB.tp<L.text.length){PUB.tp=L.text.length;return}PUB.line++;PUB.tp=0;PUB.T=0;PUB.lineN=(PUB.lineN||0)+1;if(PUB.line>=PUB.lines.length){const n=PUB.next;PUB.lines=null;n&&n()}}

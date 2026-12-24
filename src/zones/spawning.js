@@ -1,6 +1,7 @@
 // ---------- nests ----------
 // the crack's own room (level 1): a woken zone's bugs only ever appear inside it, never out in a hallway beyond its walls
-function zoneRoom(n){if(!L1M||!n)return null;if(n.zr!==undefined)return n.zr;let r=roomAt(n.fx,n.fy);for(let q=0;!r&&q<12;q++){const a=q/12*6.283;r=roomAt(n.fx+Math.cos(a)*1.2,n.fy+Math.sin(a)*1.2)}return n.zr=r}
+const roomAt=(x,y)=>{const tx=Math.floor(x),ty=Math.floor(y);for(const r of L1R)if(r.has(tx,ty))return r;return null};
+function zoneRoom(n){if(!n)return null;if(n.zr!==undefined)return n.zr;let r=roomAt(n.fx,n.fy);for(let q=0;!r&&q<12;q++){const a=q/12*6.283;r=roomAt(n.fx+Math.cos(a)*1.2,n.fy+Math.sin(a)*1.2)}return n.zr=r}
 function inZone(n,x,y,R){const r=zoneRoom(n);if(r)return r.has(Math.floor(x),Math.floor(y));return Math.hypot(x-n.fx,y-n.fy)<=R||!!(n.cells&&n.cells.includes(cellOf[Math.floor(x)+Math.floor(y)*W]))}
 function flankPos(n){for(let k=0;k<24;k++){const a=Math.random()*6.283,d=rnd(7,11),tx=Math.floor(P.x+Math.cos(a)*d),ty=Math.floor(P.y+Math.sin(a)*d);if(isSolid(tx,ty)||n&&!inZone(n,tx+.5,ty+.5,1e9))continue;const f=fieldP[tx+ty*W];if(f>20)continue;return[tx+.5,ty+.5]}return null}
 /* no hiding beside the nest, up against its wall where nothing comes down on you: stay there LANE.side s and the stone at your back cracks and bugs shove out of its foot; hold on another 1.2 s and a mass of them heaves up and throws you out down the room (a ram's knock, little damage) */
