@@ -4,14 +4,14 @@
 // it slides. You move any piece alone; a big creature needs another pushing with it for anything bigger than one tile.
 // It still blocks like furniture: the tiles under it carry solid 2 and bodyAt (so pathing, ghouls and flame find it); you and big bugs
 // collide with the turned box itself (pushBody). It burns as a whole (bodyIgnite) and hidden loot rides along with it.
-const BODY_FT=new Set([FT.TABLE,FT.STABLE,FT.TIPPED,FT.PEW,FT.BED,FT.STALL,FT.BIER,FT.DESK,FT.CRATE,FT.BLOCK,FT.SACK].filter(v=>v!=null));
+const BODY_FT=new Set([FT.TABLE,FT.PEW,FT.BED,FT.STALL,FT.BIER,FT.DESK,FT.CRATE,FT.BLOCK,FT.SACK].filter(v=>v!=null));
 const BODY={lin:1.1/* tiles a second, you square on a one-tile piece */,rot:1.0,dead:.45/* a push within this share of the half-width from its centre line turns it not at all (floor friction): only a push well toward an end swings it */,mass:.07,start:.1,shrink:-.02,lag:.1,snd:.26};
 let bodies=[],bodyAt=null;
 function bodyInit(){if(bodyInit.f===furn&&bodyAt&&bodyAt.length===N)return;bodyInit.f=furn;bodyAt=new Int16Array(N).fill(-1);bodies=[]}
 function bodyOf(k){return bodyAt&&bodyInit.f===furn&&bodyAt[k]>=0?bodies[bodyAt[k]]:null}
-const B_ARR=()=>[['solid',solid],['furn',furn],['fdir',fdir],['fheat',fheat],['fgen',fgen],['feast',feast],['seed',FSH.seed],['ox',FSH.ox],['oy',FSH.oy]];
+const B_ARR=()=>[['solid',solid],['furn',furn],['fdir',fdir],['fheat',fheat],['fgen',fgen],['tabTop',tabTop],['seed',FSH.seed],['ox',FSH.ox],['oy',FSH.oy]];
 /* lift a grid piece off the floor as a body */
-function bodyFrom(pc){bodyInit();fshInit();let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const k of pc){const i=k%W,j=(k/W)|0;a0=Math.min(a0,i);a1=Math.max(a1,i);b0=Math.min(b0,j);b1=Math.max(b1,j)}
+function bodyFrom(pc){bodyInit();fshInit();coverLift(pc[0]);let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9;for(const k of pc){const i=k%W,j=(k/W)|0;a0=Math.min(a0,i);a1=Math.max(a1,i);b0=Math.min(b0,j);b1=Math.max(b1,j)}
   const w=a1-a0+1,h=b1-b0+1,k0=pc[0],ox=FSH.px[k0]/16,oy=FSH.py[k0]/16;
   const b={id:bodies.length,ft:furn[k0],w,h,hx:a0,hy:b0,cx:a0+w/2+ox,cy:b0+h/2+oy,a:0,F:[],acc:0,stamps:[],burn:0,mv:0,snd:0,
     tiles:pc.map(k=>{const v={};for(const[n,A]of B_ARR())v[n]=A?A[k]:0;if(!v.seed)v.seed=k+1;return{k0:k,dx:k%W-a0,dy:((k/W)|0)-b0,v}})};

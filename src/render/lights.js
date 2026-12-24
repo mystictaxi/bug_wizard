@@ -27,6 +27,7 @@ function drawLights0(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl,nc)=>{if(vis
   {const B=balcR();if(B){const bi=L1R.findIndex(r=>r&&r.id==='balcony'),CR=cellRect(bi);add(B[0]+B[2]/2,B[1]+B[3]/2,Math.max(B[2],B[3])*.7,.3,'110,140,210',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3]})}}/* the balcony is open to the moon */
   for(const d of decor)if(d.kind==='window'){const CR=cellRect(d.room);add(d.x+d.w/2,d.y+1+d.w*.4,2.2+d.w*.45,.12,'110,140,210',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3],hN:d.h})}// moonlight, faint and cold
   for(const d of decor)if(d.lit){const c=d.room,CR=cellRect(c);add(d.x+d.w/2,d.y+1.4,3+Math.sin(t*9+d.x)*.2,.32,'255,150,70',{x0:CR[0],y0:CR[1],x1:CR[2],y1:CR[3],hN:d.h})}
+  if(L1M)tblCandles(Math.max(0,i0),Math.min(W-1,i1),Math.max(0,j0),Math.min(H-1,j1),(x,y)=>add(x,y-.4,2.6+Math.sin(t*9+x)*.12,.42,'255,150,70'));/* those on the tables */
   if((CRM||INM)&&L1.candles)for(const c of L1.candles)if((furn[Math.floor(c.x)+Math.floor(c.y)*W]===FT.CANDST||furn[Math.floor(c.x)+Math.floor(c.y)*W]===FT.NSTAND)&&vis(c.x,c.y,4))add(c.x,c.y-.4,2.6+Math.sin(t*9+c.x)*.12,.42,'255,150,70');/* the abbey's candles, still kept burning */
   if(L1.altar&&(CRM||INM&&altars.some(a=>a.c>=0))&&vis(L1.altar.x,L1.altar.y,10))add(L1.altar.x,L1.altar.y+1.5,9.5+Math.sin(t*9)*.2,.62,'255,160,80');/* the high altar's candles, all lit: enough to see the dead at prayer before it */
   for(const d of CNDL)if(d.n>0)add(d.x,d.y-.5,2.6+Math.sin(t*9+d.ph)*.12,.45,'110,170,255');/* the magic candle: a real flame, magic blue, it lights the floor round it */

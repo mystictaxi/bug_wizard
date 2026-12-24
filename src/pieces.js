@@ -1,7 +1,7 @@
 // PIECES: every placeable thing in the game, one entry per id. The id is the piece's one name everywhere:
 // its file (src/props/furniture/<id>.js ...), its studio subject(s) and the design bible.
 //   kind   furn: one furniture type in furn[] (FT name in ft), drawn tile by tile by drawFurnBase0
-//          cover: furniture several tiles big drawn as one piece by drawCover (big bed, great table, rug)
+//          cover: furniture several tiles big drawn as one piece by drawCover (big bed, rug)
 //   label  what it's called on screen and in the studio
 //   studio the studio subjects that show it (keys of STUDIO_SUBJECTS)
 //   art    its look. For furn: art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF) draws one tile of it at screen (x,y),

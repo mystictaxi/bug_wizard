@@ -141,7 +141,7 @@ function pubStudioQueue(){const S=STUDIO,k=S.subj,an=S.anim,x=(S.cx|0)+.5,y=(S.c
   if(f)draw.dq.push([depthRow(x,y),f,x,y])}
 function pubQueue(){const U=PUB;if(!U)return;const L=U.local,F=null;
   if(U.hideP){const x=P.x,y=P.y;draw.dq.push([depthRow(x,y),()=>{if(U.slump){pubBlit(jorynSlumpArt(U.masked),x,y,11,13,{flash:U.flash,cold:0})}else withFrontAt(x,y,()=>pubBlit(jorynSeatArt(U.pose,U.ember),x,y,15,20,{flash:U.flash,cold:0}));
-      if(!U.slump){const[tx,ty]=PUBSPOT.table;if(!U.masked&&U.pose!=='mask1')pubBlit(maskArt(),tx+1.15,ty+.55,4,3,{cold:.3,z:10});pubBlit(mugArt(),tx+2.05,ty+.75,1,3,{cold:.3,z:10})}
+      if(!U.slump){const[tx,ty]=PUBSPOT.table;if(!U.masked&&U.pose!=='mask1')pubBlit(maskArt(),tx+.95,ty+.55,4,3,{cold:.3,z:10});pubBlit(mugArt(),tx+1.6,ty+.75,1,3,{cold:.3,z:10})}
       pubSmoke()},x,y])}
   if(U.kit){const[kx,ky]=PUBSPOT.kit;draw.dq.push([depthRow(kx,ky),()=>pubBlit(jorynKitArt(),kx,ky,5,19,{cold:0}),kx,ky])}
   for(const[cx,cy]of PUBSPOT.candles)draw.dq.push([depthRow(cx,cy),()=>{pubBlit(candleArt(),cx,cy,1,6,{cold:.1,z:10})},cx,cy]);

@@ -3,7 +3,7 @@
 // a big creature (pushing harder) (ghoul, spider, skull crab, bombardier) moves a chair alone but needs another pushing the same way for anything bigger.
 // Each tile keeps its own seed (FSH.seed) so its art doesn't change when it moves, and what's on a table lags behind a shove (FSH.ox/oy, in art px):
 // pushed far enough off the trailing edge it falls and breaks on the floor (tblFall -> tblBits). Furniture crashes alert nothing.
-const SHOVE_FT=new Set([FT.CHAIR,FT.TABLE,FT.STABLE,FT.TIPPED,FT.PEW,FT.BED,FT.BARREL,FT.CRATE,FT.BLOCK,FT.SACK,FT.STALL,FT.BIER,FT.DESK].filter(v=>v!=null));
+const SHOVE_FT=new Set([FT.CHAIR,FT.TABLE,FT.PEW,FT.BED,FT.BARREL,FT.CRATE,FT.BLOCK,FT.SACK,FT.STALL,FT.BIER,FT.DESK].filter(v=>v!=null));
 const SHOVE={start:.15,chairCr:.08,vPl:22,vBig:30,vN:.04,jam:2,cost:{chair:1,big:1}};/* v: art px a second while pushed, slower the more tiles (vN) */
 const FSH={f:null,seed:null,ox:null,oy:null,px:null,py:null};let shoves=new Map(),tblFall=[],tblBits=[];
 function fshInit(){if(FSH.f===furn&&FSH.seed&&FSH.seed.length===N)return;FSH.f=furn;FSH.seed=new Int32Array(N);FSH.ox=new Int8Array(N);FSH.oy=new Int8Array(N);FSH.px=new Float32Array(N);FSH.py=new Float32Array(N);shoves=new Map();tblFall=[];tblBits=[]}
@@ -11,7 +11,7 @@ function fshInit(){if(FSH.f===furn&&FSH.seed&&FSH.seed.length===N)return;FSH.f=f
 function fseedOf(k){return FSH.f===furn&&FSH.seed&&FSH.seed[k]?FSH.seed[k]-1:k}
 /* what's on a table tile: null if it fell off, else its shift in art px */
 function ftopOf(k){if(FSH.f!==furn||!FSH.ox)return[0,0];const x=FSH.ox[k];return x===-128?null:[x,FSH.oy[k]]}
-function shovable(k){const f=furn&&furn[k];return!!f&&SHOVE_FT.has(f)&&solid[k]>0&&!(fburn&&fburn[k]>0)&&!(coverOf&&coverOf[k]>=0)&&!(daisLift&&daisLift[k])&&!chairMv.has(k)}
+function shovable(k){const f=furn&&furn[k];return!!f&&SHOVE_FT.has(f)&&solid[k]>0&&!(fburn&&fburn[k]>0)&&!(coverOf&&coverOf[k]>=0&&!coverLoose(k))&&!(daisLift&&daisLift[k])&&!chairMv.has(k)}
 function shovePiece(k){return furn[k]===FT.CHAIR?[k]:pieceOf(k)}
 /* something standing in the tile (a piece never slides onto anyone) */
 function shoveOcc(j,skip){const x=j%W,y=(j/W)|0,hit=(o,r)=>o&&o!==skip&&o.x+r>x&&o.x-r<x+1&&o.y+r>y&&o.y-r<y+1;
@@ -20,7 +20,7 @@ function shoveOcc(j,skip){const x=j%W,y=(j/W)|0,hit=(o,r)=>o&&o!==skip&&o.x+r>x&
 function shoveDest(pc,dx,dy,skip){const S=new Set(pc),f=furn[pc[0]];for(const k of pc){const j=k+dx+dy*W;if(S.has(j))continue;if(!chairOpen(j,k)||shoveOcc(j,skip)||(water&&water[j]&&!water[k])||furn[j])return false;
     /* never pushed against another piece of the same kind (they'd fuse into one) */for(const d of[1,-1,W,-W]){const q=j+d;if(q!==k&&!S.has(q)&&furn[q]===f&&!S.has(q-dx-dy*W))return false}}return true}
 /* slide the whole piece one tile; the leading edge goes first so no tile overwrites another */
-function movePiece(pc,dx,dy,dur){fshInit();const d=dx+dy*W,ord=pc.slice().sort((a,b)=>((b%W)*dx+((b/W)|0)*dy)-((a%W)*dx+((a/W)|0)*dy)),A=[solid,furn,fdir,fheat,fburn,fgen,fcaught,feast,FSH.ox,FSH.oy,FSH.px,FSH.py],moved=new Map();
+function movePiece(pc,dx,dy,dur){fshInit();const d=dx+dy*W,ord=pc.slice().sort((a,b)=>((b%W)*dx+((b/W)|0)*dy)-((a%W)*dx+((a/W)|0)*dy)),A=[solid,furn,fdir,fheat,fburn,fgen,fcaught,tabTop,FSH.ox,FSH.oy,FSH.px,FSH.py],moved=new Map();
   for(const k of ord){const j=k+d;for(const a of A)if(a){a[j]=a[k];a[k]=0}FSH.seed[j]=FSH.seed[k]||k+1;FSH.seed[k]=0;chairMv.delete(k);if(dur>0)chairMv.set(j,{dx,dy,t:dur,d:dur});FSPR.delete(k);FSPR.delete(j);moved.set(k,j)}
   for(const q of drops)if(q.hid&&q.hid.some(k=>moved.has(k))){q.hid=q.hid.map(k=>moved.get(k)??k);q.x+=dx;q.y+=dy}
   fieldDirty=true;return moved}
@@ -29,7 +29,7 @@ function tblShake(pc,dx,dy,hard){if(furn[pc[0]]!==FT.TABLE)return;const S=new Se
     /* on the trailing edge, slid far enough (or now and then on a hard shove): it goes over */const back=k-dx-dy*W;if(S.has(back))continue;const off=Math.abs(FSH.ox[k])>5||Math.abs(FSH.oy[k])>4||(hard&&Math.random()<.05);if(!off)continue;
     const it=tblSlot(k);FSH.ox[k]=-128;if(!it||it.cp)continue;tblFall.push({x:k%W+.5,y:((k/W)|0)+.55,z:.75,vx:-dx*rnd(.8,1.6)+rnd(-.4,.4),vy:-dy*rnd(.8,1.6)+rnd(-.3,.3),vz:rnd(.5,1.5),it,t:0})}}
 /* one shove: o leans on tile k toward (dx,dy) with strength pow (you 2, a big creature 1) */
-function furnPush(k,dx,dy,o,pow,dt){if(!shovable(k)||(!dx&&!dy))return false;fshInit();const pc=shovePiece(k),root=Math.min(...pc),dk=dx+','+dy;let S=shoves.get(root);
+function furnPush(k,dx,dy,o,pow,dt){if(!shovable(k)||(!dx&&!dy))return false;fshInit();const pc=shovePiece(k);coverLift(k);const root=Math.min(...pc),dk=dx+','+dy;let S=shoves.get(root);
   if(!S||S.dk!==dk||t-S.last>.4){S={dk,who:new Map(),acc:0,fr:-1,last:t};shoves.set(root,S)}S.last=t;S.who.set(o,{t,pow});
   let sum=0;for(const[w,v]of S.who)if(t-v.t<.25)sum+=v.pow;else S.who.delete(w);const n=pc.length,chair=furn[k]===FT.CHAIR;if(sum<(n>1?2:1))return false;
   if(S.fr===draw.fn)return false;S.fr=draw.fn;S.acc+=dt;const pl=o===P,big=!pl||sum>2,hold=chair?(pl?.1:SHOVE.chairCr):SHOVE.start;if(S.acc<hold)return false;if(chair)S.acc=-.15;
@@ -65,7 +65,7 @@ function steerS(x,y,gx,gy){const f=fieldPS;if(!f)return steerH(x,y,gx,gy);const 
 function tblFallTick(dt){if(!tblFall.length)return;for(const d of tblFall){d.t+=dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt;d.vz-=9*dt;if(d.z<=0){d.z=0;d.done=1;tblBreak(d)}}tblFall=tblFall.filter(d=>!d.done)}
 function tblBreak(d){const cols=tblCols(d.it),h=(Math.random()*1e9)|0;tblBits.push({x:d.x,y:d.y,cols,h});if(tblBits.length>120)tblBits.shift();sfx('smashpot');for(let q=0;q<5;q++){const a=Math.random()*6.283,sp=rnd(.6,1.8);debris.push({x:d.x,y:d.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6,z:.1,vz:rnd(1.5,3),life:rnd(.3,.6),s:.06,c:MU(cols[q%cols.length]),spin:0})}}
 /* an item's own colours, the two it uses most (its bits are those colours) */
-function tblCols(it){const n=new Map(),R=(a,b,w,h,c)=>{if(typeof c==='string'&&c[0]==='#')n.set(c,(n.get(c)||0)+Math.max(.5,w*h))};try{it.fn(R,it.feast?-3:0,it.feast?2:8,it.h)}catch(e){}const c=[...n].sort((a,b)=>b[1]-a[1]).map(q=>q[0]);return c.length?c.slice(0,3):['#6a6878']}
+function tblCols(it){const n=new Map(),R=(a,b,w,h,c)=>{if(typeof c==='string'&&c[0]==='#')n.set(c,(n.get(c)||0)+Math.max(.5,w*h))};try{it.fn(R,0,8,it.h)}catch(e){}const c=[...n].sort((a,b)=>b[1]-a[1]).map(q=>q[0]);return c.length?c.slice(0,3):['#6a6878']}
 function drawTblBits(i0,i1,j0,j1){if(!tblBits.length)return;const u=Math.max(1,Math.round(TS/16));
   for(const b of tblBits){if(b.x<i0-1||b.x>i1+1||b.y<j0-1||b.y>j1+1||!SEEN(b.x,b.y))continue;const x=Math.round(X(b.x)/u)*u,y=Math.round(Y(b.y)/u)*u;let h=b.h;
     for(let q=0;q<7;q++){h=Math.imul(h^(h>>>13),0x5bd1e995)>>>0;const a=((h%9)-4),c=(((h>>>8)%5)-2),w=(h>>>16)%3===0?2:1;ctx.fillStyle='#08060a';ctx.fillRect(x+a*u,y+(c+1)*u,w*u,u);ctx.fillStyle=MU(b.cols[q%b.cols.length]);ctx.fillRect(x+a*u,y+c*u,w*u,u)}}}

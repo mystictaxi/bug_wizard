@@ -18,10 +18,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `bomb_pickup` | pickup | Bombs | `props/pickups.js` | `bomb_pickup` |
 | `shield_pickup` | pickup | Shield (a few seconds unhurt; the castle\ | `props/pickups.js` | `shield_pickup` |
 | `cure_kit` | pickup | Tonic (takes a little exhaustion off; up to 3 carried) | `props/pickups.js` | `cure_kit` |
-| `small_table` | furn STABLE | Small table | `props/furniture/small_table.js` | `small_table` |
 | `writing_desk` | furn DESK | Writing desk (scriptorium) | `props/furniture/writing_desk.js` | `writing_desk` |
-| `table` | furn TABLE | Table | `props/furniture/table.js` | `table` |
-| `table_tipped` | furn TIPPED | Table (tipped over) | `props/furniture/table_tipped.js` | `table_tipped` |
+| `table` | furn TABLE | Table | `props/furniture/table.js` | `table`, `table_long`, `table_kitchen`, `table_bare` |
 | `chair` | furn CHAIR | Chair | `props/furniture/chair.js` | `chair`, `chair_down` |
 | `barrel` | furn BARREL | Barrel | `props/furniture/barrel.js` | `barrel` |
 | `crate` | furn CRATE | Crate | `props/furniture/crate.js` | `crate` |
@@ -52,7 +50,6 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `fountain` | furn FOUNT | Fountain | `props/furniture/fountain.js` | `fountain` |
 | `big_bed` | cover BIGBED | Big bed | `props/furniture/big_bed.js` | `big_bed` |
 | `high_altar` | cover HALTAR | High altar (monastery) | `props/furniture/high_altar.js` | `high_altar` |
-| `great_table` | cover GTABLE | Great table | `props/furniture/great_table.js` | `great_table` |
 | `rug` | cover RUG | Rug | `props/furniture/rug.js` | `rug` |
 | `window` | wall window | Window | `props/wall/window.js` | `win_clear`, `win_stained` |
 | `niche` | wall niche | Niche | `props/wall/niche.js` | `niche` |
@@ -162,7 +159,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `world/textures-mapgen.js` | 206 | FLOORT, chipTex, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed, loadSeed, zigCols, genMap, genMap0 |
 | `world/floors-doors.js` | 115 | FLOORK, CBS, cobTex, cobSlabs, cobEdge, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
 | `props/chandeliers.js` | 31 | chands, chandLit, chandInit, chandKill, chandCrash |
-| `bosses/centipede-fight.js` | 309 | BF, BC, bfDoors, bfGate, bfSealIn, bfInit, bfCine, nestCine, nestSpot, nestCineTick, scurSpawn, scurTick, bfTailOff, bfOverPlayer, bfLight, bfLip, bfOff, drawBossBody, bfSees, crashTable, bfFling, bfWreck, bfMilli, bfPop, bfDrop, l1Explore, bfOpenFront, bfBreakOut, bossBrain, bfAgony, bfDown, bfToss, bfLanding, bfMouthPt, bfGrabTick, bfFlyTick, bfHoleOpen, bfHoleIn, bfHolePush, pxOval, bfDish, drawBossFloor, bfBar, CH_BURN, chandTick, drawChandFloor, chandHz, chandPulleys, drawChandAir, drawBossAir |
+| `bosses/centipede-fight.js` | 305 | BF, BC, bfDoors, bfGate, bfSealIn, bfInit, bfCine, nestCine, nestSpot, nestCineTick, scurSpawn, scurTick, bfTailOff, bfOverPlayer, bfLight, bfLip, bfOff, drawBossBody, bfSees, bfFling, bfWreck, bfMilli, bfPop, bfDrop, l1Explore, bfOpenFront, bfBreakOut, bossBrain, bfAgony, bfDown, bfToss, bfLanding, bfMouthPt, bfGrabTick, bfFlyTick, bfHoleOpen, bfHoleIn, bfHolePush, pxOval, bfDish, drawBossFloor, bfBar, CH_BURN, chandTick, drawChandFloor, chandHz, chandPulleys, drawChandAir, drawBossAir |
 | `props/chairs-balcony.js` | 66 | chairMv, chairOpen, bumpChair, balcR, drawBalcFloor, drawBalcView, withFrontFurn, chairTick |
 | `levels/level-format.js` | 12 | EDGES, edgeRule, outAt, outMask, levelIn |
 | `levels/layout-rules.js` | 81 | CRACK_CAM, GRADE, L1MSG, LAYOUT, hallLen, fitLayout, tryStretch, L1MAIN |
@@ -208,7 +205,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/tilt-free.js` | 183 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfWarm, tfDrops, tfQueue, tfHim, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft, bayPat |
 | `render/tilt-gl.js` | 376 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFolTex, tglFolMask, tglFolTrunks, tglFace, tglCnvTex, tglWallTex, tglMarginE, tglPosP, tglPos, tglRimSubs, tglFillSub, tglSub, tglSeeCover, tglElev, tglElev0, TGL_N4, tvb, tglCC, tglCCGet, tglShelf, tglRing, tglUpA, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
 | `render/tilt-box.js` | 48 | FBOX, boxParts, furnSink, boxView, boxPush, boxGrid, boxCover, boxTile, boxFaces |
-| `world/covers.js` | 8 | clearCrackAsh, revealCover, coverEdge |
+| `world/covers.js` | 12 | clearCrackAsh, revealCover, coverEdge, coverLoose, coverLift |
 | `props/runners.js` | 81 | RUNNER_W, addRunner, layRunners, RUNPAL, runPix, runnerCanon, runnerAge, runnerArt |
 | `props/furniture-burning.js` | 67 | scorchRunner, runnerFire, RUNB, drawCover, drawCoverM, drawCover0, growMold, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
 | `audio/music.js` | 99 | MUS, MTHEMES, musInit, musChain, mBell, mThump, mNote, mKick, mHit, musCue, updMusic, updateNests |
@@ -255,15 +252,13 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/light-model.js` | 80 | visPoly, isWall, UNLIT, FLAME_G, flameInk, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/supply-camp.js` | 82 | CARTC, SUPC, drawLootCrate, supCrate, supTank, supSack, SUPP, SUPLAMP, supDrawPiece, drawSupplyRow, nestBar, drawSupplyFront, drawSupplyFloor |
 | `props/pickups.js` | 7 | — |
-| `props/tables.js` | 80 | WD, tblTheme, tblFlies, TSP_PAL, tblSpr, TSP, TSP_CP, TBL_S, TI, TBLIT, TBLCP, feastIt, tblSlot |
+| `props/tables.js` | 32 | WD, TBL_TOPS, tblTop, TSP_PAL, tblSpr, TSP, TBLIT, tblHash, tblItem, tblSlot, tblCandles |
 | `props/furniture-shove.js` | 73 | SHOVE_FT, SHOVE, FSH, fshInit, fseedOf, ftopOf, shovable, shovePiece, shoveOcc, shoveDest, movePiece, tblShake, furnPush, shoveProbe, furnAt, fieldPS, buildFieldS, steerS, tblFallTick, tblBreak, tblCols, drawTblBits, drawTblFall |
 | `props/furniture-bodies.js` | 124 | BODY_FT, BODY, bodies, bodyInit, bodyOf, B_ARR, bodyFrom, bodyOnGrid, bodyRender, bodyBox, boxLocal, boxWorld, inBox, boxCircle, bodyStamp, bodyFits, bodyArm, bodyShoveOut, bodyPush, bodyCrowd, bodyTick, bodyItems, bodyIgnite, pushBody, pushBodyBox, bodyAtPt, leanOn, bodyQueue, bodyStand, boxSouthAt, bodyFront, drawBody, bodyBlit, drawBody0 |
 | `render/tint-cache.js` | 6 | HURT_RED, MUC |
 | `props/furniture-draw.js` | 53 | FRIM, furnG, furnRec, drawFurnBase, WET_CUT, ALG_STRIP, algStrip, wetAlgae, wetDraw, drawFurn, drawFurnBase0, drawBurn |
-| `props/furniture/small_table.js` | 6 | — |
 | `props/furniture/writing_desk.js` | 14 | — |
-| `props/furniture/table.js` | 28 | — |
-| `props/furniture/table_tipped.js` | 6 | — |
+| `props/furniture/table.js` | 14 | — |
 | `props/furniture/chair.js` | 16 | — |
 | `props/furniture/barrel.js` | 7 | — |
 | `props/furniture/crate.js` | 7 | — |
@@ -292,13 +287,12 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `world/world-keep.js` | 24 | WK, WK_SKIP, wkScan, wkDiff, wkKey, wkSave, wkLoad, wkForce, wkPrebuild, wkReset |
 | `world/ladders.js` | 98 | LAD, LADS, ladReset, ladFade, ladFoot, ladHatch, LAD_SAY, ladTarget, ladGo, ladPin, ladDone, ladJet, ladTick, ladLights, ladPal, ladArt, ladDraw, ladFlames, LADP, ladLit, ladHatchArt, ladHatchDraw, ladHole, ladQueue, ladNes |
 | `props/furniture/stair_steps.js` | 15 | STEP, stairArt, stairQueue |
-| `world/interior.js` | 148 | INM, IN_WALLS, INK, IN_CLOTH, inOf, inRects, IN_FLIGHT, inCompile, inRoomAt, inWallOk, inHearths, inStep, inStairs, inThings, inCols, inDecor, inDressed, IN_COLD, candHeat, altarHeat, inWater, inCobwebs, inHs, inWoodF, inFloor, inWallWear, INST, stairTick, stairGo, stairPin, stairArrive, inNewDoc, inDemo, inCheck |
+| `world/interior.js` | 151 | INM, IN_WALLS, INK, IN_CLOTH, inOf, inRects, IN_FLIGHT, inTables, inCompile, inRoomAt, inWallOk, inHearths, inStep, inStairs, inThings, inCols, inDecor, inDressed, IN_COLD, candHeat, altarHeat, inWater, inCobwebs, inHs, inWoodF, inFloor, inWallWear, INST, stairTick, stairGo, stairPin, stairArrive, inNewDoc, inDemo, inCheck |
 | `world/interior-furnish.js` | 47 | IN_USE, IN_FIRES, inFurnish |
 | `world/crumble.js` | 77 | CRUM, CRUMS, crumReset, crumAdd, crumBomb, crumBreak, crumH, crumTell, crumGrit, crumFace, crumHeapArt, crumHeapDraw, crumFootDraw, crumBitsDraw, crumQueue |
 | `props/furniture/fountain.js` | 26 | — |
 | `props/furniture/big_bed.js` | 19 | — |
 | `props/furniture/high_altar.js` | 20 | — |
-| `props/furniture/great_table.js` | 8 | — |
 | `props/furniture/rug.js` | 7 | — |
 | `props/wall/window.js` | 56 | — |
 | `props/wall/niche.js` | 14 | — |
@@ -410,7 +404,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/undead/skull-chain.js` | 495 | skulls, SKEYE, SKREF, SKH, skN, skWrap, skullGrid, skullDir, SK_LT, skullShade, skullOoze, skullFlat, skullArt, drawSkullHead, skullTongueBack, skullFront, skullFlameOver, skullFlameRow, skullGone, skullFlameHit, skullQueue, SK_FIGHT, SK_HP, SK_START_D, skullPlace, SK_SPOT, skullSpots, SK_BODY, SK_CONE, skullInCone, skullConeLa, skullFling, skullBrood, skCine, skCineTick, skullWakes, skullFree, skullBlocker, skullStep, skullMouthScr, skullMouth, SK_EYES, skullEyes, skullTongueSeg, skullWeakHit, skullTongueHurt, skullBlindTo, skullTellFx, SK_STELL, skullGhouls, hurtSkull, SK_BACK, skullOpenYaw, skullShove, skullDeath, skullLetGo, skullUpdate, skullStudio, SKT_ROT, skullTongueOut, skullTongueTip, skullTongueDraw, skBugs, skBugPlace, skBugUpdate, skBugQueue, skBugDraw, skullSurfaceSpot, SK_HUNT, skRoomP, skullHuntSpot, skullHunt, SK_FLEE, skullFlee, skullSmash, skRubQ, skullRubble, skullRubbleTick, skullSpawnLarva, skullLarvaTick, drawLarva |
 | `creatures/undead/skull-burp.js` | 48 | SK_BURP, skGas, SKG_COL, skGasA, skGasR, skGasIn, skullBurp, skullBurpTell, skGasTick, skGasQueue, top0, skGasPut, skGasDraw |
 | `creatures/centipede-sprite.js` | 33 | CTSPR, centSprite |
-| `render/lights.js` | 62 | drawLights, dodgeOp, TORCH_POOL, drawLights0, dkLift, lastPoly |
+| `render/lights.js` | 63 | drawLights, dodgeOp, TORCH_POOL, drawLights0, dkLift, lastPoly |
 | `modes/speed-test.js` | 28 | BENCH_N, benchStart, BPROF_FN, benchProf, benchProfTable, benchProfLine, benchTick, benchEnd, benchCopy |
 | `render/eye-glow.js` | 23 | EYE_RED, eyeGlowInit, eyeGlowRun |
 | `render/crt-shader.js` | 92 | HUD_SIG, hudSig, texPut, RETRO, retroInit, sh, mat3, b, tx, t2, vec3, crtRowsInit, crtRows, retroOv, retroFx, g, N |

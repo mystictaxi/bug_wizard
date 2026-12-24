@@ -105,10 +105,8 @@ props/furniture-shove.js
 props/furniture-bodies.js
 render/tint-cache.js
 props/furniture-draw.js
-props/furniture/small_table.js
 props/furniture/writing_desk.js
 props/furniture/table.js
-props/furniture/table_tipped.js
 props/furniture/chair.js
 props/furniture/barrel.js
 props/furniture/crate.js
@@ -143,7 +141,6 @@ world/crumble.js
 props/furniture/fountain.js
 props/furniture/big_bed.js
 props/furniture/high_altar.js
-props/furniture/great_table.js
 props/furniture/rug.js
 props/wall/window.js
 props/wall/niche.js

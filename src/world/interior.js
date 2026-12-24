@@ -5,7 +5,7 @@
 //   room    {name,kind:'room'|'hall',use,floor,h,dress,age,cob,flood}   its tiles are the painted layer rm (its place in the list + 1); age, cob, flood: the map's own when left out
 //   door    {x,y,w,hz,k:'open'|'wood'|'locked'|'iron',tor,to,at}   hz 1: in a north or south wall. tor: torches beside it ('lit', 'unlit'). A door in an outer wall leads out: to = a map, at = its arrival spot
 //   stairs  a the foot of the flight up, b the head of the flight down, on another floor: the north wall's tile at each flight's west side
-//   thing   {k,x,y,w,h,d,lit,fill}   k: INK below; fill 1: put there by Furnish, so Reroll may take it away
+//   thing   {k,x,y,w,h,d,lit,top,fill}   k: INK below; top: what stands on a table; fill 1: put there by Furnish, so Reroll may take it away
 //   column  {x,y,st,s}
 // Floors are stacked down one map, fh tiles of each with 2*PM_M of rock between, so everything on the other floors carries on while he is away.
 let INM=false;
@@ -14,9 +14,9 @@ const IN_WALLS=[['stone','Castle stone'],['crypt','Abbey stone'],['boards','Old 
   IN_HT=[['chamber','Low'],['bridge','Tall'],['arena','Very tall'],['outer','Great']],
   IN_COLS=[['fluted','Fluted'],['clustered','Clustered'],['pier','Square pier'],['pilaster','Pilaster'],['masonry','Masonry'],['timber','Timber post'],['cobble','Cobble']];
 /* what can be put in a room. f its furniture type; w, h its tiles; rs: it can be made longer or deeper; v what it stops (the solid kinds); dir its
-   facings; lit: it burns, and can be put down cold; cover: several tiles drawn as one piece; wall: it goes on a north wall (x,y the wall's tile) */
+   facings; ev: always an even number across; top: things stand on it (TBL_TOPS, src/props/tables.js); lit: it burns, and can be put down cold; cover: several tiles drawn as one piece; wall: it goes on a north wall (x,y the wall's tile) */
 const INK={
-  table:{n:'Table',g:'Tables',f:'TABLE',w:3,h:2,rs:1},feast:{n:'Laid table',g:'Tables',f:'TABLE',w:2,h:6,rs:1,laid:1},small:{n:'Small table',g:'Tables',f:'STABLE',w:1,h:2},tipped:{n:'Table, tipped over',g:'Tables',f:'TIPPED',w:1,h:2,dir:[[1,'top to the east'],[3,'top to the west']]},grand:{n:'Great table',g:'Tables',f:'GTABLE',w:4,h:2,cover:1},desk:{n:'Writing desk',g:'Tables',f:'DESK',w:2,h:1,rs:1},
+  table:{n:'Table',g:'Tables',f:'TABLE',w:4,h:2,rs:1,ev:1,top:1,lit:1},desk:{n:'Writing desk',g:'Tables',f:'DESK',w:2,h:1,rs:1},
   chair:{n:'Chair',g:'Seats',f:'CHAIR',w:1,h:1,dir:[[2,'faces south'],[0,'faces north'],[1,'faces east'],[3,'faces west'],[5,'knocked over, east'],[7,'knocked over, west']]},pew:{n:'Pew',g:'Seats',f:'PEW',w:4,h:1,rs:1,dir:[[0,'faces north'],[1,'faces east'],[3,'faces west']]},stall:{n:'Choir stall',g:'Seats',f:'STALL',w:4,h:1,rs:1},
   bed:{n:'Narrow bed',g:'Beds',f:'BED',w:1,h:2},cot:{n:"Monk's bed",g:'Beds',f:'BIGBED',w:2,h:2,cover:1,cot:1},bigbed:{n:'Big bed',g:'Beds',f:'BIGBED',w:2,h:3,cover:1},nightstand:{n:'Nightstand',g:'Beds',f:'NSTAND',w:1,h:1,lit:1},
   shelf:{n:'Shelf',g:'Storage',f:'SHELF',w:3,h:1,rs:1},bookcase:{n:'Bookcase (on a wall)',g:'Storage',f:'BOOKCASE',w:3,h:1,rs:1},stack:{n:'Book stack',g:'Storage',f:'BSTACK',w:4,h:1,rs:1},rack:{n:'Weapon rack',g:'Storage',f:'RACK',w:3,h:1,rs:1},barrel:{n:'Barrel',g:'Storage',f:'BARREL',w:1,h:1,v:3},crate:{n:'Crate',g:'Storage',f:'CRATE',w:1,h:1,rs:1},sack:{n:'Flour sacks',g:'Storage',f:'SACK',w:1,h:1},heap:{n:'Sheeted heap',g:'Storage',f:'HEAP',w:3,h:3},chest:{n:'Stone chest (empty)',g:'Storage',f:'CHESTO',w:2,h:1},
@@ -36,7 +36,10 @@ function inRects(M,v,w,h){const B=[];let x0=w,y0=h,x1=-1,y1=-1;for(let k=0;k<M.l
     for(let y=R[1];y<R[1]+R[3];y++)for(let x=R[0];x<R[0]+R[2];x++)A[x+y*bw]=0;left-=best;B.push([x0+R[0],y0+R[1],R[2],R[3]])}
   return B}
 const IN_FLIGHT=3/* tiles a flight runs into the wall */;
-function inCompile(J){const I=J.paint.inn,w=J.W,h=J.H,M=pmUnrle(J.paint.L&&J.paint.L.rm||'',w*h),at=(x,y)=>x>=0&&y>=0&&x<w&&y<h?M[x+y*w]:0,R=[];
+/* a map from when there were five tables: each becomes the one table, its candles lit, as near its old size as an even width allows (never wider than it was, but for the one-tile ones) */
+function inTables(I){if(I.tv)return I;I.tv=1;const OLD={feast:[2,6,2],small:[2,2,2],tipped:[2,2,1],grand:[4,2,2],table:[3,2,2]};
+  for(const q of I.things){const o=OLD[q.k];if(!o)continue;const w=q.w||o[0];q.w=Math.max(2,w-w%2);q.h=q.h||o[1];q.top=q.top||o[2];if(q.k!=='table')delete q.d;q.k='table'}return I}
+function inCompile(J){const I=inTables(J.paint.inn),w=J.W,h=J.H,M=pmUnrle(J.paint.L&&J.paint.L.rm||'',w*h),at=(x,y)=>x>=0&&y>=0&&x<w&&y<h?M[x+y*w]:0,R=[];
   I.rooms.forEach((r,i)=>{const rects=inRects(M,i+1,w,h);if(!rects.length)return;const g=GRADE[r.h]?r.h:'chamber';
     for(const S of I.stairs||[])for(const e of[S.a,S.b])if(at(e[0],e[1]+1)===i+1)rects.push([e[0],e[1]-IN_FLIGHT+1,S.w||2,IN_FLIGHT]);/* a flight's alcove in the north wall is part of its room */
     R.push({id:'r'+(i+1),name:r.name||'',kind:'room'/* a hall's walls stand like a room's: the tilted view cuts what it must */,grade:g,role:'quiet',wing:'center',rot:0,floor:r.floor||'flag',rects,ri:i,light:r.light||''})});
@@ -65,8 +68,8 @@ function inThings(room){L1.candles=[];const fl=k=>k>=0&&k<N&&!solid[k]&&room[k]>
     if(q.k==='runner'){addRunner(q.x,q.y,w,h,h>=w,q.d||0,room[K[0]],h>=w?'s':'w',null);continue}
     const f=FT[D.f];if(D.cover){const c={id:covers.length,x:q.x,y:q.y,w,h,f,nest:null,tiles:K,left:K.length,loot:null,lair:false,emitT:-99,gone:false};if(D.cot)c.cot=1;if(q.k==='bones')c.fx=q.d?-1:1;if(D.lit&&q.lit===0)c.cold=1;for(const k of K){solid[k]=D.flat?0:2;furn[k]=f;coverOf[k]=c.id}covers.push(c);
       if(f===FT.HALTAR){L1.altar={x:q.x+3.5,y:q.y+.6};if(q.lit!==0)altars.push({x:q.x+3.5,y:q.y+.8,c:c.id})}continue}
-    for(const k of K){solid[k]=D.v||2;furn[k]=f;fdir[k]=D.d||q.d||0;if(D.laid)feast[k]=1+(((k*2654435761)>>>0)%5===0?1+((k>>2)%4):0)}
-    if(D.lit){const k=K[0],x=q.x+.5,y=q.y+.5;if(q.lit===0)fdir[k]=IN_COLD;else if(f===FT.CANDST)altars.push({x,y:y-.2});else L1.candles.push({x,y})}}}
+    for(const k of K){solid[k]=D.v||2;furn[k]=f;fdir[k]=D.d||q.d||0;if(D.top)tabTop[k]=(q.top||2)|(q.lit===0?4:8)}
+    if(D.lit&&!D.top){const k=K[0],x=q.x+.5,y=q.y+.5;if(q.lit===0)fdir[k]=IN_COLD;else if(f===FT.CANDST)altars.push({x,y:y-.2});else L1.candles.push({x,y})}}}
 /* columns stand where they were put; a big one fades out over the walls' height, as the castle's do */
 function inCols(room){L1C=[];colAt=new Int16Array(N).fill(-1);for(const q of L1.inn.cols||[]){const s=q.s||1,K=[];for(let b=0;b<s;b++)for(let a=0;a<s;a++)K.push(q.x+a+(q.y+b)*W);if(K.some(k=>solid[k]||room[k]<0||furn[k]||coverOf[k]>=0||runAt[k]>=0)){inOff(q);continue}
   const n=L1C.length,r=room[K[0]],h=L1R[r].H,side=d=>{for(let b=0;b<s;b++)if(solid[(d<0?q.x-1:q.x+s)+(q.y+b)*W]!==1)return false;return true};
@@ -129,7 +132,7 @@ function stairPin(dt){const S=P.lad,F=S.F,L=IN_FLIGHT-.6;S.t+=dt;P.inv=Math.max(
 function stairArrive(o){const S=o.lad;if(!S||!S.st||t<S.at)return;o.lad=null;const F=S.F,x=F.ox+F.w/2,y=F.oy+1.5;if(Math.hypot(P.x-x,P.y-y)>18)return;o.x=x+rnd(-.3,.3);o.y=y;o.vx=o.vy=0;skitter(.05,0)}
 // a new, empty interior (the editor's New map, Interior): w x h tiles of rock inside the margin, one floor
 function inNewDoc(w,h,name){const w2=w+2*PM_M,h2=h+2*PM_M;return{v:1,name:name||'New interior',W:w2,H:h2,start:[w2/2,h2/2],supply:[w2/2,h2/2],ground:[],doors:[],stairs:[],drop:[],piles:[],
-  grand:{plat:[],ledge:[],up:[],side:[],front:[],mass:[],banister:[],wells:[],drop:0,foot:0},regions:[],paint:{v:1,seed:1+Math.floor(Math.random()*1e9),z:'.'+w2*h2,lines:[],edits:{del:[],add:[]},L:{},play:{nests:[],picks:[],ev:[],npcs:[]},inn:{v:1,walls:'stone',age:0,cob:0,flood:0,fh:h,floors:['Ground floor'],rooms:[],doors:[],stairs:[],things:[],cols:[]}}}}
+  grand:{plat:[],ledge:[],up:[],side:[],front:[],mass:[],banister:[],wells:[],drop:0,foot:0},regions:[],paint:{v:1,seed:1+Math.floor(Math.random()*1e9),z:'.'+w2*h2,lines:[],edits:{del:[],add:[]},L:{},play:{nests:[],picks:[],ev:[],npcs:[]},inn:{v:1,tv:1,walls:'stone',age:0,cob:0,flood:0,fh:h,floors:['Ground floor'],rooms:[],doors:[],stairs:[],things:[],cols:[]}}}}
 /* the studio's: a room with a flight up in its north wall */
 function inDemo(){const d=inNewDoc(16,12,'Stairs'),M=new Uint8Array(d.W*d.H),I=d.paint.inn;for(let y=PM_M+4;y<PM_M+12;y++)for(let x=PM_M;x<PM_M+16;x++)M[x+y*d.W]=1;d.paint.L.rm=pmRle(M);I.rooms=[{name:'',kind:'room',floor:'flag',h:'chamber'}];I.stairs=[{a:[PM_M+7,PM_M+3],b:[-9,-9],w:2}];d.start=d.supply=[PM_M+8,PM_M+9];return levelIn(d)}
 // what is wrong with an interior, read from the map just built (pmCheck hands interiors over; findings as its own)

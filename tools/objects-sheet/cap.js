@@ -4,13 +4,7 @@ const F=(pred,up=0,extra='')=>`(()=>{const R=[],dn=new Set();for(let k=0;k<N;k++
   const f=furn[k];let a=k%W,b=(k/W)|0,c=a,d=b;const seen=new Set([k]),q=[k];while(q.length){const z=q.pop();const zx=z%W,zy=(z/W)|0;a=Math.min(a,zx);c=Math.max(c,zx);b=Math.min(b,zy);d=Math.max(d,zy);for(const o of[1,-1,W,-W]){const n=z+o;if(!seen.has(n)&&furn[n]===f&&Math.abs((n%W)-zx)<=1){seen.add(n);dn.add(n);q.push(n)}}}
   if(c-a>6||d-b>6)continue;R.push([a,b-${up},c-a+1,d-b+1+${up},k])}return R})()`;
 const E=[
- ['Furniture','Kitchen table','l1',`F(k=>furn[k]===FT.TABLE&&tblTheme(k)==='kit')`],
- ['Furniture','Guardroom table','l1',`F(k=>furn[k]===FT.TABLE&&tblTheme(k)==='guard')`],
- ['Furniture','Laundry table','l1',`F(k=>furn[k]===FT.TABLE&&tblTheme(k)==='wash')`],
- ['Furniture',"Captain's table",'l1',`F(k=>furn[k]===FT.TABLE&&tblTheme(k)==='capt')`],
- ['Furniture','Dining table','l1',`F(k=>furn[k]===FT.TABLE&&tblTheme(k)==='dine'&&!(feast&&feast[k]))`],
- ['Furniture','Feast table','l1',`F(k=>furn[k]===FT.TABLE&&feast&&feast[k])`],
- ['Furniture','Great table','n',`C(FT.GTABLE)`],
+ ['Furniture','Table','l1',`F(k=>furn[k]===FT.TABLE)`],
  ['Furniture','Chair','l1',`SETD(F(k=>furn[k]===FT.CHAIR),0)`],
  ['Furniture','Chair (back)','l1',`SETD(F(k=>furn[k]===FT.CHAIR),2)`],
  ['Furniture','Chair (side)','l1',`SETD(F(k=>furn[k]===FT.CHAIR),1)`],

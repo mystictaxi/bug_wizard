@@ -1,11 +1,11 @@
 // ---- the room (level 1 builder format): one small tavern room, a door east to the dark, a stub of street outside
 const L1PUB=levelIn(/*@JSON levels/pub.json@*/);
-const PUBSPOT={chair:[18,13],table:[17,14,3,2],stand:[16.35,14.75],counter:[9.5,13.6],slump:[25.2,17.5],door:[28.6,14.95],drink:[[9,16],[11,16]],kit:[20.55,14.55],candles:[[8.4,11.45],[11.2,14.45],[17.35,14.4]]};
+const PUBSPOT={chair:[18,13],table:[18,14,2,2],stand:[16.35,14.75],counter:[9.5,13.6],slump:[25.2,17.5],door:[28.6,14.95],drink:[[9,16],[11,16]],kit:[20.55,14.55],candles:[[8.4,11.45],[11.2,14.45],[18.3,14.4]]};
 // the room's fixed kit (called from the level 1 builder's furniture pass): the counter and its shelf, Joryn's table, the drinkers' table, barrels and crates
 function pubKit(put,block,run){const[jx,jy]=PUBSPOT.chair,[tx,ty,tw,th]=PUBSPOT.table;
-  run(7,8,5,FT.SHELF,2);block(7,11,5,2,FT.TABLE,2);put(6,13,FT.BARREL,3);put(6,14,FT.BARREL,3);put(6,18,FT.CRATE,2);put(7,18,FT.CRATE,2);
-  block(tx,ty,tw,th,FT.TABLE,2);put(jx,jy,FT.CHAIR,2,2);put(jx+1,ty+th,FT.CHAIR,2,4|1);// his chair; across from him one stands knocked askew
-  block(9,14,3,2,FT.TABLE,2);for(const[x,y]of PUBSPOT.drink)put(x,y,FT.CHAIR,2,0);
+  run(7,8,5,FT.SHELF,2);block(7,11,6,2,FT.TABLE,2);put(6,13,FT.BARREL,3);put(6,14,FT.BARREL,3);put(6,18,FT.CRATE,2);put(7,18,FT.CRATE,2);
+  block(tx,ty,tw,th,FT.TABLE,2);for(let b=0;b<th;b++)for(let a=0;a<tw;a++)tabTop[tx+a+(ty+b)*W]=1;/* bare: his own things lie on it */put(jx,jy,FT.CHAIR,2,2);put(jx+1,ty+th,FT.CHAIR,2,4|1);// his chair; across from him one stands knocked askew
+  block(8,14,4,2,FT.TABLE,2);for(const[x,y]of PUBSPOT.drink)put(x,y,FT.CHAIR,2,0);
   block(22,9,2,2,FT.TABLE,2);put(22,11,FT.CHAIR,2,1);put(24,18,FT.BARREL,3);put(25,18,FT.BARREL,3);put(24,9,FT.CRATE,2)}
 
 // ---- the scene

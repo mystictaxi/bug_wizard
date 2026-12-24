@@ -1,9 +1,9 @@
 // furniture sprites: a furniture tile's art (fillRects only) is recorded once and replayed as two images, the body and its rim-light mask; the mask takes
 // this frame's light as its alpha, so the lighting stays live. A tile whose record differs at two times (candles, flies, embers) is drawn live every frame;
-// so is a chair being pushed or a door burning. Any change to the furniture, feast or lit hearths (furnG) rebuilds them.
+// so is a chair being pushed or a door burning. Any change to the furniture, the tops or lit hearths (furnG) rebuilds them.
 let FRIM=null;const FSPR=new Map(),FREC={fillStyle:'',ops:null,fillRect(x,y,w,h){this.ops.push(x,y,w,h,TBLI&&this.fillStyle!=='rim'?'@'+this.fillStyle:this.fillStyle)}};/* '@': a thing on a table (kept apart for the NES furniture mask) */
 function furnG(){if(furnG.fn===draw.fn&&furnG.f===furn)return furnG.g;let h=0;for(let k=0;k<N;k++)if(furn[k])h=(Math.imul(h,31)+k*7+furn[k])|0;
-  if(feast)for(let k=0;k<N;k++)if(feast[k])h=(Math.imul(h,31)+k+feast[k]*131)|0;for(const q of hearths)h=(h*3+(q.lit?1:0))|0;furnG.fn=draw.fn;furnG.f=furn;return furnG.g=h}
+  if(tabTop)for(let k=0;k<N;k++)if(tabTop[k])h=(Math.imul(h,31)+k+tabTop[k]*131)|0;for(const q of hearths)h=(h*3+(q.lit?1:0))|0;furnG.fn=draw.fn;furnG.f=furn;return furnG.g=h}
 function furnRec(i,j,k,dt){const sc=ctx,st=t;FREC.ops=[];FREC.fillStyle='';ctx=FREC;FRIM='rim';t+=dt;try{drawFurnBase0(0,0,i,j,k)}finally{ctx=sc;t=st;FRIM=null}return FREC.ops}
 function drawFurnBase(x,y,i,j,k){if(FSH.f===furn&&FSH.px&&(FSH.px[k]||FSH.py[k])){const u=Math.max(1,Math.round(TS/16));x+=Math.round(FSH.px[k])*u;y+=Math.round(FSH.py[k])*u}/* nudged off its tile (furniture-shove.js) */if((chairMv.size&&chairMv.has(k))||(fburn&&fburn[k]>0))return drawFurnBase0(x,y,i,j,k);
   const key=TS+'|'+dpr+'|'+furnG()+'|'+solid[k]+(STUDIO?'|'+STUDIO.anim:'');let e=FSPR.get(k);
@@ -47,7 +47,7 @@ function drawFurnBase0(x,y,i,j,k){if(daisLift&&daisLift[k])y-=daisLift[k]*TS;if(
     disc=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const hw=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));if(hw>0)R2(cx-hw,cy+q,hw*2,1,c)}},
     arcF=(cx,cy,r,c)=>{for(let q=-r;q<r;q++){const dy=Math.round(Math.sqrt(Math.max(0,r*r-(q+.5)**2)));R2(cx+q,cy+dy-1,1,1,c)}};
   // tables stand 10 art px (75 cm) high, against the player's 23 (design bible: Scale): drawn 4 px up from their old 6 px, legs carried down to the floor
-  if(f===FT.TABLE||f===FT.STABLE){const TL=4,st=f===FT.STABLE,c=st?STD:WD;if(!same(W)){if(!w)R2(1,16-TL,st?3:2,TL,c);if(!e)R2(st?12:13,16-TL,st?3:2,TL,c)}y-=TL*u} /* kept here: R2 above must see the lifted y */
+  if(f===FT.TABLE){const TL=4;if(!same(W)){if(!w)R2(1,16-TL,2,TL,WD);if(!e)R2(13,16-TL,2,TL,WD)}y-=TL*u} /* kept here: R2 above must see the lifted y */
   // each furniture type's art is its piece's art (src/props/furniture/<id>.js, PIECES in src/pieces.js)
   const A=(FURN_ART||pieceArt())[f];if(A)return A(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF)}
 function drawBurn(x,y,k){if(!fburn||fburn[k]<=0)return;const u=Math.max(1,Math.round(TS/16));ctx.fillStyle=`rgba(0,0,0,${Math.min(.7,(1-fburn[k]/6)*.8).toFixed(2)})`;ctx.fillRect(x,y,TS,TS)}

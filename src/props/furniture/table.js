@@ -1,28 +1,14 @@
-// Table: furniture type FT.TABLE.
-piece('table',{kind:'furn',ft:'TABLE',label:"Table",studio:['table'],box:[{h:10,n:8,up:14}],
+// Table: furniture type FT.TABLE. The one table, any size: a planked top whose planks run its length, a dark rim at its ends, an apron and stubby legs at
+// the front. What stands on it is tabTop's choice (src/props/tables.js).
+piece('table',{kind:'furn',ft:'TABLE',label:"Table",studio:['table','table_long','table_kitchen','table_bare'],box:[{h:10,n:8,up:14}],
 art(x,y,i,j,k,u,f,R2,B0,B,rim,same,w,e,xa,xb,hs,disc,arcF){
-  if(f===FT.TABLE&&feast&&feast[k]){const R2=(a,b,w,h,c)=>{const q=TS/16,x0=Math.round(x+a*q),y0=Math.round(y+b*q);ctx.fillStyle=TBLI&&FMK&&ctx===FMK.g?'#f00':MU(c);ctx.fillRect(x0,y0,Math.round(x+(a+w)*q)-x0,Math.round(y+(b+h)*q)-y0)};const n=same(-W),s2=same(W),ya=n?0:3,yb=s2?16:10,TOP='#4a3626',TOPL='#5a4430',SEAM='#2e2018',RUN='#4a1e28',RUNE='#8a6a34';
-    // one long planked top across both tiles: dark rim on the outside edges, planks running the length, a cloth runner down the middle
-    R2(0,ya,16,yb-ya,TOP);if(!w)R2(0,ya,1,yb-ya,SEAM);if(!e)R2(15,ya,1,yb-ya,SEAM);
-    for(const px of(w?[4,9]:[5,10]))R2(px,ya,1,yb-ya,SEAM);if(((hs>>3)%5)===0)R2(w?1:2,ya+((hs>>6)%Math.max(1,yb-ya-1)),w?3:3,1,SEAM);
-    R2(w?0:13,ya,3,yb-ya,RUN);R2(w?2:13,ya,1,yb-ya,RUNE);
-    if(!n){R2(0,ya,16,1,TOPL);if(!w)R2(0,ya,1,1,SEAM);if(!e)R2(15,ya,1,1,SEAM);R2(0,ya-1,16,1,rim)}
-    if(!s2){R2(0,10,16,3,'#2a1c14');R2(0,10,16,1,SEAM);R2(w?0:13,10,3,2,'#3a141c');if(!w)R2(1,13,2,3,WD);if(!e)R2(13,13,2,3,WD)}
-    TBLI=1;try{if(w&&feast[k]>1){const kd=feast[k]-2,C2=R2;
-      tblSpr(C2,0,14,[TSP_CP.roast,TSP_CP.fruit,TSP_CP.pie][kd%3]);for(let f=0;f<3;f++){const an=t*(4+f*1.7)+(hs%9)+f*2.1;C2(Math.round(Math.cos(an)*4.5)-.5,Math.round(1.5+Math.sin(an*1.3)*2),1,1,'#08080c')}}
-    else if(!(e&&feast[k+1]>1)){const sl=tblSlot(k);if(sl)sl.fn(R2,sl.ox,sl.oy,sl.h)}}finally{TBLI=0}}
-  else if(f===FT.TABLE&&solid[k]!==11){const R3=(a,b,w,h,c)=>{const q=TS/16,x0=Math.round(x+a*q),y0=Math.round(y+b*q);ctx.fillStyle=TBLI&&FMK&&ctx===FMK.g?'#f00':MU(c);ctx.fillRect(x0,y0,Math.round(x+(a+w)*q)-x0,Math.round(y+(b+h)*q)-y0)};const n=same(-W),s2=same(W),ya=n?0:3,yb=s2?16:10,TOP='#4a3626',TOPL='#5a4430',SEAM='#2e2018';
-    // the great hall's look: one planked top across the whole table, planks running its length, a dark rim at the ends, an apron and legs at the front
+  if(f===FT.TABLE){const R3=(a,b,w,h,c)=>{const q=TS/16,x0=Math.round(x+a*q),y0=Math.round(y+b*q);ctx.fillStyle=TBLI&&FMK&&ctx===FMK.g?'#f00':MU(c);ctx.fillRect(x0,y0,Math.round(x+(a+w)*q)-x0,Math.round(y+(b+h)*q)-y0)};
+    const n=same(-W),s2=same(W),ya=n?0:3,yb=s2?16:10,TOP='#4a3626',TOPL='#5a4430',SEAM='#2e2018',run=d=>{let c=1;for(let q=1;c<24&&same(d*q);q++)c++;for(let q=1;c<24&&same(-d*q);q++)c++;return c},long=run(W)>run(1)/* deeper than it is wide */;
     R3(0,ya,16,yb-ya,TOP);if(!w)R3(0,ya,1,yb-ya,SEAM);if(!e)R3(15,ya,1,yb-ya,SEAM);
-    for(const py of(n?[2,7]:[8,13]))if(py>ya&&py<yb)R3(w?0:1,py,(e?16:15)-(w?0:1),1,SEAM);
-    if(((hs>>3)%3)===0){const band=n?((hs>>5)&1?[0,2]:[3,4]):((hs>>5)&1?[4,4]:[9,4]);if(band[0]>=ya&&band[0]+band[1]<=yb)R3(3+((hs>>7)%10),band[0],1,band[1],SEAM)}
+    if(long){for(const px of(w?[4,9]:[5,10]))R3(px,ya,1,yb-ya,SEAM);if(((hs>>3)%5)===0)R3(w?1:2,ya+((hs>>6)%Math.max(1,yb-ya-1)),3,1,SEAM)}
+    else{for(const py of(n?[2,7,12]:[8,13]))if(py<yb)R3(w?0:1,py,(e?16:15)-(w?0:1),1,SEAM);
+      if(((hs>>3)%3)===0){const band=n?((hs>>5)&1?[0,2]:[3,4]):((hs>>5)&1?[4,4]:[9,4]);if(band[0]>=ya&&band[0]+band[1]<=yb)R3(3+((hs>>7)%10),band[0],1,band[1],SEAM)}}
     if(!n){R3(0,ya,16,1,TOPL);if(!w)R3(0,ya,1,1,SEAM);if(!e)R3(15,ya,1,1,SEAM);R3(0,ya-1,16,1,rim)}
     if(!s2){R3(0,10,16,3,'#2a1c14');R3(0,10,16,1,SEAM);if(!w)R3(1,13,2,3,WD);if(!e)R3(13,13,2,3,WD)}
-    // what's left on it suits the room
-    const sl=tblSlot(k),SC=(o,p,S,dx=0,dy=0)=>(a,b,ww,hh,c)=>R3(o+(a-o)*S+dx,p+(b-p)*S+dy,ww*S,hh*S,c);
-    if(sl&&sl.cp){TBLI=1;try{TBLCP[sl.th](SC(0,sl.p,TBL_S.cp,sl.sx,sl.sy),sl.p,sl.h)}finally{TBLI=0}}
-    else if(sl){TBLI=1;try{sl.fn(SC(sl.ox,sl.oy,sl.s),sl.ox,sl.oy,sl.h)}finally{TBLI=0}}}
-  else if(f===FT.TABLE){const n=same(-W),s2=same(W),ya=n?0:2;R2(xa,ya,xb-xa,(s2?16:10)-ya,WT);ctx.fillStyle='rgba(0,0,0,.2)';for(let q=ya+3;q<(s2?16:10);q+=4)ctx.fillRect(x+xa*u,y+q*u,(xb-xa)*u,u);
-    if(!s2){R2(xa,10,xb-xa,2,WM);if(!w)R2(1,12,2,4,WD);if(!e)R2(13,12,2,4,WD)}if(!n)R2(xa,ya,xb-xa,1,rim);
-    const it=hs%11;if(it<2){R2(5,ya+3,5,3,'#3e4256');R2(6,ya+3,3,1,'#7e84a0')}else if(it===2){R2(9,ya+1,2,5,'#4a5068');R2(9,ya,2,1,'#9aa0ba')}else if(it===3){R2(4,ya+4,6,1,'#2a2e40')}}
+    const sl=tblSlot(k);if(sl){TBLI=1;try{sl.fn(R3,sl.ox,sl.oy)}finally{TBLI=0}}}
 }});
