@@ -184,6 +184,7 @@ outdoors/garden-draw.js
 render/wind-sway.js
 debug/sway-test.js
 outdoors/forest-canopy.js
+outdoors/forest-edge.js
 outdoors/tile-pieces.js
 outdoors/pools.js
 outdoors/streams.js
