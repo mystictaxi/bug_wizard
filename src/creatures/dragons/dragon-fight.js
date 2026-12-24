@@ -6,7 +6,7 @@
 //   e.D its kind, e.st its state (one of DRS), e.k s in it, e.open what is still to come of its entrance, e.wg [left, right] hits its wings have taken, e.dz hits on its face toward the next stun
 let dragons=[];const DRAGONS={};
 /* a new dragon: its piece. D: {stats: its section of creatures.json, ramp, moves, flight, opening, NECK, WINGS, TAIL}; info: the piece's own label, bestiary ... */
-function dragonKind(id,D,info){D=DRAGONS[id]={id,HOLD:'prowl',NECK:1,WINGS:1.12,TAIL:14,...D.stats,...D};const mine=()=>dragons.filter(e=>e.kind===id);
+function dragonKind(id,D,info){D=DRAGONS[id]={id,HOLD:'prowl',NECK:1,WINGS:1.12,TAIL:14,...D.stats,...D};D.ramp.wl=D.ramp.w;D.ramp.vl=D.ramp.v;const mine=()=>dragons.filter(e=>e.kind===id);
   return{kind:'creature',bug:id,ord:9,qord:9,queue:v=>dragonQueue(mine(),v),studio:[id],drawnBy:'drawDragon via bogFoeQueue (creatures/dragons/dragon-art.js)',
     foe:{list:mine,live:e=>e.st!=='die',at:e=>[e.x,e.y-.4],hurt:(e,d,b,q)=>hurtDragon(e,d,q),r:()=>D.R,body:e=>dragonBody(e),shove:1,weak:e=>dragonFace(e),soft:e=>dragonWings(e),bars:e=>dragonBars(e),splash:[.4,.6,.7,1.1],update:dt=>dragonUpdate(mine(),dt)},
     dd:10,anims:[['idle','Idle, neck following'],['walk','Walk'],...[...D.moves,'torn','stun',...(D.flight.length?['fly',...D.flight.filter((m,i,L)=>m!=='stomp'&&L.indexOf(m)===i)]:[])].map(m=>[m,DRM[m].label]),['die','Dying']],
@@ -19,10 +19,11 @@ const dragonOut=(e,x,y)=>{const c=Math.cos(e.h),s=Math.sin(e.h),k=e.D.SC/16,g=Ma
 function dragonHead(e,f=10){const N=dragonLines(e),p=dragonOut(e,N.at[0]+Math.cos(N.yaw)*f,N.at[1]+Math.sin(N.yaw)*f);return[p[0],p[1],(N.at[2]-Math.sin(N.p)*f)*e.D.SC]}
 /* its face, the weak spot, while it has left itself open (a state's `open`) and it is down where a blow reaches it */
 function dragonFace(e){const h=dragonHead(e);return DRS[e.st].open&&h[2]<e.D.LOW?[h[0],h[1]-h[2]/32,.95,e.D.FACE,'face']:null}
-/* its wings while they lie spread, each to be hurt by itself: [x, y, r, which] */
-function dragonWings(e){if(!DRS[e.st].spread)return null;const L=[];for(const s of[-1,1])if(dragonWhole(e,s<0?0:1))for(const[x,y]of[[6,34],[8,58],[6,84],[2,110],[4,134]])L.push([...dragonOut(e,x,y*s),1.3,s<0?0:1]);return L}
+/* its wings while they lie spread, flat along the ground, each to be hurt by itself: [x, y, r, which], all over the skin of it */
+const DRG_SPREAD=[[16,32],[30,62],[32,94],[26,126],[14,152],[-14,36],[-8,68],[-10,100],[-22,132],[-42,48],[-46,80],[-52,108]];
+function dragonWings(e){if(!DRS[e.st].spread)return null;const L=[];for(const s of[-1,1])if(dragonWhole(e,s<0?0:1))for(const[x,y]of DRG_SPREAD)L.push([...dragonOut(e,x,y*s),1.3,s<0?0:1]);return L}
 /* the thick of it, solid and hit like the rest: chest to rump, its four feet, the root of the tail, and the neck where it lies low. The tail's end can be stepped over */
-function dragonBody(e){const L=[[17,0,1.25],[-17,0,1.25],[24,33,.45],[24,-33,.45],[-20,33,.45],[-20,-33,.45]].map(([x,y,r])=>[...dragonOut(e,x,y),r]),N=dragonLines(e);for(let i=1;i<6;i++)L.push([...dragonOut(e,N.T[i][0],N.T[i][1]),N.T[i][3]*e.D.SC/16]);for(let i=2;i<N.L.length;i+=2){const c=N.L[i];if(c[2]*e.D.SC<e.D.LOW)L.push([...dragonOut(e,c[0],c[1]),c[3]*e.D.SC/16])}for(const[f,r]of[[-4,.7],[8,.75],[20,.55]]){const h=dragonHead(e,f);if(h[2]<e.D.LOW)L.push([h[0],h[1],r])}return L}
+function dragonBody(e){const L=[[17,0,1.25],[-17,0,1.25],[24,33,.45],[24,-33,.45],[-20,33,.45],[-20,-33,.45]].map(([x,y,r])=>[...dragonOut(e,x,y),r]),N=dragonLines(e);for(let i=1;i<6;i++)L.push([...dragonOut(e,N.T[i][0],N.T[i][1]),N.T[i][3]*e.D.SC/16]);for(let i=2;i<N.L.length;i+=2){const c=N.L[i];if(c[2]*e.D.SC<e.D.LOW)L.push([...dragonOut(e,c[0],c[1]),c[3]*e.D.SC/16])}for(const[f,r]of[[-4,.7],[8,.75],[20,.55]]){const h=dragonHead(e,f);if(h[2]<e.D.LOW)L.push([h[0],h[1],r])}/* and a wing laid along the ground: there is no running under it, only round it */for(const w of dragonWings(e)||[])L.push([w[0],w[1],1]);return L}
 /* which way and how far he is from the root of its neck, as it is drawn: [radians off its heading, art px] */
 function dragonOff(e){const c=Math.cos(e.h),s=Math.sin(e.h),k=16/e.D.SC,g=Math.min(1,DRG.GY/snakePress(e.x,e.y)),dx=(P.x-e.x)*k,dy=(P.y-e.y)*k/g,x=c*dx+s*dy-DRG_ROOT[0],y=c*dy-s*dx;return[Math.atan2(y,x),Math.hypot(x,y)]}
 /* its neck turned to him as far as it goes; right behind it he is as near one way as the other, so it stays on the side it is on */

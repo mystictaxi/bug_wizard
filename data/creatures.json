@@ -111,7 +111,7 @@
   "GUST": 7,
   "SPAN": 12,
   "_SPAN": "tiles to each side the sweep reaches; WBACK and WFORE behind and ahead of its middle",
-  "WBACK": 4,
+  "WBACK": 5,
   "WFORE": 3.6,
   "WDMG": 2,
   "SPREAD": 1.6,

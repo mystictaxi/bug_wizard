@@ -28,7 +28,7 @@ const drgSpine=(P,c,d,bk,h)=>{const r=c[3]*.85,a=[0,1,2].map(k=>c[k]+bk[k]*r),b=
 const DRG_WING={fold:{e:[-6,24,66],w:[10,32,108],t:[[-84,62,44],[-66,50,24],[-42,34,22]],b:[-28,14,34],o:[-12,16,34]},
   up:{e:[2,34,88],w:[6,54,134],t:[[-22,108,150],[-46,108,106],[-50,78,70]],b:[-28,12,36],o:[4,8,20]},
   open:{e:[4,50,82],w:[14,92,112],t:[[0,166,58],[-26,140,30],[-36,98,20]],b:[-30,14,32],o:[2,20,26]},
-  sweep:{e:[8,46,66],w:[26,96,74],t:[[36,150,5],[-14,128,2],[-46,92,3]],b:[-34,13,26],o:[6,16,16]}/* out as far as they go and down to the ground on both sides, long and broad: the sweep, and left hanging open */,
+  sweep:{e:[16,44,20],w:[36,92,10],t:[[30,152,4],[-38,138,3],[-80,94,3]],b:[-46,12,14],o:[9,14,3]}/* flat on the ground on both sides, as long and as broad as they go, all the skin to be seen: the sweep, and left lying open */,
   down:{e:[4,46,58],w:[12,86,60],t:[[2,142,4],[-20,122,-6],[-34,88,0]],b:[-30,14,30],o:[4,22,12]}};
 /* torn 0-3: whole, slightly torn, badly torn, in ribbons (a step every e.D.WTEAR hits) */
 function drgWing(D,P,s,pose,torn){const K=D.SC,V=DRG_WING[pose],S=[12,11*s,38],m=q=>[12+(q[0]-12)*D.WINGS,(11+(q[1]-11)*D.WINGS)*s,Math.max(3,38+(q[2]-38)*D.WINGS)]/* all of it from the shoulder out */,E=m(V.e),Wr=m(V.w),B=[V.b[0],V.b[1]*s,V.b[2]],bow=[V.o[0],V.o[1]*s,V.o[2]],g='w'+s,
@@ -36,7 +36,7 @@ function drgWing(D,P,s,pose,torn){const K=D.SC,V=DRG_WING[pose],S=[12,11*s,38],m
     len=(c,n=6)=>{let l=0,p=c(0);for(let i=1;i<=n;i++){const q=c(i/n);l+=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]);p=q}return l},
     web=(pts,a,c,cut,j0=0)=>{const n=Math.ceil(Math.max(len(a),len(c))*K*1.42),A=a(1),C=c(1),w=Math.ceil(Math.hypot(A[0]-C[0],A[1]-C[1],A[2]-C[2])*K*1.45)+1;
       for(let i=0;i<=n;i++){const f=i/n,p=a(f),q=c(f);for(let j=0;j<=w;j++){const u=j/w;if(f>1-(cut&&torn?cut+[0,.1,.24,.42][torn]+[0,.08,.16,.24][torn]*Math.sin(u*21+j0):cut)*Math.sin(Math.PI*u))continue;if(torn&&u>.1&&u<.92&&Math.sin(u*9+f*4+j0)*Math.sin(f*10-u*4+j0)>[1,.8,.5,.12][torn])continue;pts.push((p[0]+(q[0]-p[0])*u)*K,(p[1]+(q[1]-p[1])*u)*K,(p[2]+(q[2]-p[2])*u)*K,u<.1||u>.93?DCV:DCW)}}};
-  /* the skin, worked out once for each way it is held: the left wing's is the right one's turned over */const W=DRG.w||(DRG.w=new Map()),wk=D.id+pose+(torn||0);let pts=W.get(wk);if(!pts){const L=[];if(s<0){drgWing(D,[],1,pose,torn);pts=W.get(wk)}else{web(L,F[0],F[1],.3,1);web(L,F[1],F[2],.3,2.4);web(L,F[2],st(Wr,B),.2,4);web(L,st(E,Wr),st(E,B),0);web(L,st(S,E),st(S,B),0);pts=new Float32Array(L);drgCap(W,9);W.set(wk,pts)}}P.push({pts,s,up:0,g});
+  /* the skin, worked out once for each way it is held: the left wing's is the right one's turned over */const W=DRG.w||(DRG.w=new Map()),wk=D.id+pose+(torn||0);let pts=W.get(wk);if(!pts){const L=[];if(s<0){drgWing(D,[],1,pose,torn);pts=W.get(wk)}else{web(L,F[0],F[1],.3,1);web(L,F[1],F[2],.3,2.4);web(L,F[2],st(Wr,B),.2,4);web(L,st(E,Wr),st(E,B),0);web(L,st(S,E),st(S,B),0);pts=new Float32Array(L);drgCap(W,9);W.set(wk,pts)}}P.push({pts,s,up:0,g,cm:s<0?DRG_LW:null});
   const run=(c,r0,r1,o)=>{const n=Math.ceil(len(c)/3);for(let i=0;i<n;i++)drgPeg(P,c(i/n),c((i+1)/n),r0+(r1-r0)*i/n,r0+(r1-r0)*(i+1)/n,o)};
   drgPeg(P,S,E,5,3.4,{m:'g',g});drgPeg(P,E,Wr,3.4,2.5,{m:'b',g});F.forEach((c,i)=>{run(c,i?1.4:2.2,.9,{m:i?'y':'b',g});/* a claw at its tip */const a=c(.94),b=c(1),d=[0,1,2].map(k=>b[k]+(b[k]-a[k])*1.1);drgPeg(P,b,d,1.5,.5,{m:'z',g:'k'+s})});
   /* the hook at its wrist */drgPeg(P,Wr,[Wr[0]+9,Wr[1]+2*s,Wr[2]+8],2.4,.6,{m:'z',g:'k'+s})}
@@ -103,8 +103,10 @@ function drgCap(m,n){while(m.size>n)m.delete(m.keys().next().value)}
 /* flat: pressed to the ground, for its shadow */
 function drgBare(D,v,b,flat){const pk=D.id+b.fr+b.wing+b.dead+(b.tl||0)+(b.tr||0),k=v+'|'+pk+(flat?'f':'');let q=DRG.b.get(k);if(q)return q;const C=DRG.pt||(DRG.pt=new Map());let P=C.get(pk);if(!P){P=drgBody(D,b.fr,b.wing,b.dead,b.tl,b.tr);drgCap(C,8);C.set(pk,P)}
   lgClear(DRG_G);const X=lgLay(DRG_G,P,PM_ANG[v],flat);q=lgKeep(DRG_G,X);q.k=k;q.out=lgFinish(DRG_G,X);drgCap(DRG.b,36);DRG.b.set(k,q);return q}
+/* the left wing's skin is a material of its own, so the one that is hit can flash (L.hit: 1 the left, 2 the right) */
+const DRG_HIT='#f0c860',DRG_LW=(()=>{const T=new Uint8Array(256).map((v,i)=>i);for(const[a,b]of[['w','wl'],['v','vl']])for(let s=0;s<4;s++)T[lgCode(a,s)]=lgCode(b,s);return T})();
 /* its colours in this light: one for each material and tone */
-function drgInk(D,L){const k=D.id+L.base+'|'+(L.warm===2)+(L.sw?'|'+L.sw.k:'')+SHB.on;let q=DRG.c.get(k);if(!q){q=lgInk(monRamp(D.ramp,L.sw),L.base,L.warm===2,{E:EYE_RED});q.k=k;drgCap(DRG.c,24);DRG.c.set(k,q)}return q}
+function drgInk(D,L){const k=D.id+(L.hit||0)+L.base+'|'+(L.warm===2)+(L.sw?'|'+L.sw.k:'')+SHB.on;let q=DRG.c.get(k);if(!q){q=lgInk(monRamp(D.ramp,L.sw),L.base,L.warm===2,{E:EYE_RED,...(L.hit===1?{wl:DRG_HIT,vl:DRG_HIT}:L.hit===2?{w:DRG_HIT,v:DRG_HIT}:0)});q.k=k;drgCap(DRG.c,24);DRG.c.set(k,q)}return q}
 /* its body lit, as a canvas */
 function drgBodyArt(B,ink,mir){const C=B.cv||(B.cv=new Map()),k=ink.k+mir;let c=C.get(k);if(!c){drgCap(C,5);c=lgPaint(B.out,ink,mir);C.set(k,c)}return c}
 /* all of it, back to front: [canvas, across and down from its corner to the ground under its middle]. K keeps what was drawn last; key: what the neck and tail are now */
@@ -128,7 +130,7 @@ function dragonLines(e){const N=e.N||dragonLimb(e,0);if(N.gv!==N.v||N.gh!==e.h){
 function dragonView(e){const f=pmFacing(e.h),v=Math.abs(f),mir=f<0,w=(mir?Math.PI-PM_ANG[v]:PM_ANG[v])+pmYaw(),off=angW(e.h-w);return{v,mir,w,off,key:'|'+(e.N?e.N.v:0)+'|'+Math.round(w*50)+'|'+Math.round(off*50)}}
 /* so long a thing is lit by how near the light is to the nearest of it, not to its middle */
 function dragonLight(e){const x=e.x,y=e.y;let b=Math.hypot(P.x-x,P.y-y),q=null;for(const p of[dragonHead(e),dragonOut(e,30,0),dragonOut(e,-40,0)]){const l=Math.hypot(P.x-p[0],P.y-p[1]);if(l<b&&!isSolid(Math.floor(p[0]),Math.floor(p[1]))){b=l;q=p}}if(q){e.x=q[0];e.y=q[1]}try{return pmLight(e)}finally{e.x=x;e.y=y}}
-function dragonArt(e){const V=dragonView(e),N=e.N||dragonLimb(e,0);return drgArt(e.D,e.K||(e.K={}),V.v,V.mir,drgMir(dragonPose(e),V.mir),drgLimbLines(e.D,N,V.off,V.w,V.mir?-1:1),V.key,dragonLight(e))}
+function dragonArt(e){const V=dragonView(e),N=e.N||dragonLimb(e,0),L=dragonLight(e),h=t-e.wT[0]<.08?1:t-e.wT[1]<.08?2:0;if(h)L.hit=V.mir?3-h:h;return drgArt(e.D,e.K||(e.K={}),V.v,V.mir,drgMir(dragonPose(e),V.mir),drgLimbLines(e.D,N,V.off,V.w,V.mir?-1:1),V.key,L)}
 function drawDragon(e){const u=Math.max(1,Math.round(TS/16));if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDragon(e),TS*12,1);if(!drawDragon.k){drawDragon.k=1;try{nesKeep(()=>drawDragon(e))}finally{drawDragon.k=0}return}
   if(e.st==='die'&&e.k>e.D.DIE&&Math.floor(e.k*14)%2)return;const A=dragonArt(e),gx=X(0),gy=Y(0),px=gx+Math.round((X(e.x)-gx)/u)*u,fy=gy+Math.round((Y(e.y)+u*4-gy)/u)*u-Math.round(e.z||0)*u;
   ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */for(const[c,ox,oy,w,h]of A)ctx.drawImage(c,0,0,w,h,px-ox*u,fy-oy*u,w*u,h*u);ctx.restore();
@@ -144,8 +146,11 @@ function dragonNear(e){const K=e.K,dx=P.x-e.x,dy=P.y-e.y,a=tiltCards()?tfYaw():0
   const k=[K.n,K.L.k,K.mir,x,y,Y].join();if(K.nk!==k){K.nk=k;K.nr=lgNear(DRG_G,[K.B,...K.o],K.L,K.mir,x-DRG_WIN.w/2,y-DRG_WIN.up,DRG_WIN.w,DRG_WIN.h,Y,K.nc);if(K.nr)K.nc=K.nr;K.nx=x-DRG_WIN.w/2;K.ny=y-DRG_WIN.up}return K.nr&&[K.nr,K.nx,K.ny]}
 function drawDragonNear(e,N){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDragonNear(e,N),TS*12,1);if(!drawDragon.k){drawDragon.k=1;try{nesKeep(()=>drawDragonNear(e,N))}finally{drawDragon.k=0}return}if(e.st==='die'&&e.k>e.D.DIE&&Math.floor(e.k*14)%2)return;
   const u=Math.max(1,Math.round(TS/16)),gx=X(0),gy=Y(0),px=gx+Math.round((X(e.x)-gx)/u)*u,fy=gy+Math.round((Y(e.y)+u*4-gy)/u)*u;ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(N[0],0,0,DRG_WIN.w,DRG_WIN.h,px+N[1]*u,fy+N[2]*u,DRG_WIN.w*u,DRG_WIN.h*u);ctx.restore()}
+/* he stands farther off than its middle, among its limbs or on a wing laid flat: a card has one depth, so all of it would cover him. It goes in as a card standing just behind him instead, its
+   picture slid down by as much, so it stays where it was on the screen and whatever is nearer than him goes over him again (dragonNear). [tiles, x, y of the card, art px down] or null */
+function dragonBehind(e){if(!tiltCards())return null;const a=tfYaw(),dx=P.x-e.x,dy=P.y-e.y,n=dx*Math.sin(a)-dy*Math.cos(a);if(n<-.6||n>DRG.OY/16+2||Math.abs(dx*Math.cos(a)+dy*Math.sin(a))>DRG.OX/16+1)return null;const N=Math.ceil((n+.7)*2)/2;return[N,e.x+Math.sin(a)*N,e.y-Math.cos(a)*N,Math.round(N*16*snakePress(e.x,e.y))]}
 function dragonQueue(L,vis){for(const e of L){let on=0;for(const a of[0,-3,3,-6,6,-9,9])on=on||vis(e.x+a,e.y)||vis(e.x,e.y+a);const z=(e.z||0)/16;if(!on)continue;
   if(z>0){const[,x,y,w,h]=dragonShade(e);draw.dq.push([depthRow(e.x,e.y)-.3,()=>drawDragonShade(e),e.x,e.y,[Math.max(x,w-x)/16+.4,y/16+.4,(h-y)/16+.4]]);if(e.z>=DRG.HIGH)continue/* out of sight up there */}else if(!SEEN(e.x,e.y,e))continue;
   const A=dragonArt(e),m=f=>Math.max(...A.map(f))/16,a=tiltCards()?tfYaw():0,on1=Math.max(0,(P.y-e.y)*Math.cos(a)-(P.x-e.x)*Math.sin(a)+1.2)/* so much nearer to us and it is over him */,row=Math.max(depthRow(e.x,e.y),depthRow(P.x,P.y))+.4;
-  draw.dq.push([z>0?row:depthRow(e.x,e.y),()=>drawDragon(e),e.x,e.y,[m(a=>Math.max(a[1],a[3]-a[1]))+.4,m(a=>a[2])+.4+z,Math.max(.4,m(a=>a[4]-a[2])+.6-z),z>1.5?on1:0]]);
+  const U=z>0?null:dragonBehind(e),W2=m(a=>Math.max(a[1],a[3]-a[1]))+.4;if(U)draw.dq.push([depthRow(U[1],U[2]),()=>{const u=Math.max(1,Math.round(TS/16));ctx.save();ctx.translate(Math.round((X(U[1])-X(e.x))/u)*u,Math.round((Y(U[2])-Y(e.y))/u)*u+U[3]*u);drawDragon(e);ctx.restore()},U[1],U[2],[W2,Math.max(.4,m(a=>a[2])+.4-U[3]/16),m(a=>a[4]-a[2])+.6+U[3]/16,0]]);else draw.dq.push([z>0?row:depthRow(e.x,e.y),()=>drawDragon(e),e.x,e.y,[m(a=>Math.max(a[1],a[3]-a[1]))+.4,m(a=>a[2])+.4+z,Math.max(.4,m(a=>a[4]-a[2])+.6-z),z>1.5?on1:0]]);
   const N=z>0?null:dragonNear(e);if(N)draw.dq.push([row,()=>drawDragonNear(e,N),e.x,e.y,[Math.max(-N[1],N[1]+DRG_WIN.w)/16+.3,Math.max(.4,-N[2]/16+.3),Math.max(.4,(N[2]+DRG_WIN.h)/16+.6),on1],{near:1}])}}
