@@ -243,6 +243,7 @@ creatures/pack.js
 creatures/proto.js
 creatures/monster-edits.js
 creatures/dragons/dragon-art.js
+creatures/dragons/dragon-legs.js
 creatures/dragons/dragon-moves.js
 creatures/dragons/dragon-fight.js
 creatures/dragons/green-dragon.js

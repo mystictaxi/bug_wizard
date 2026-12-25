@@ -17,9 +17,9 @@ function lgLay(S,parts,ang,flat){const{W,H,ox,oy,gy:GY,C,G,Z}=S,ca=Math.cos(ang)
       if(!skin){C[k]=m;continue}const x=A0+A1*Y,y=B0+B1*Y,z=C0+C1*Y,nx=x/a,ny=y/b,nz=z/c;C[k]=skin(x,y,z,nz/Math.sqrt(nx*nx+ny*ny+nz*nz))}}}
   return[bx0,by0,bx1,by1]}
 const lgJoin=(...L)=>[Math.min(...L.map(b=>b[0])),Math.min(...L.map(b=>b[1])),Math.max(...L.map(b=>b[2])),Math.max(...L.map(b=>b[3]))];
-/* what is laid, kept, and put back on a clean sheet */
+/* what is laid, kept, and put back on a clean sheet (up: that much higher) */
 function lgKeep(S,X){const[x,y,x1,y1]=X,w=x1-x+1,h=y1-y+1,q={X,w,h,C:new Uint8Array(w*h),G:new Uint8Array(w*h),Z:new Float32Array(w*h)};for(let r=0;r<h;r++){const a=x+(y+r)*S.W;for(const k of['C','G','Z'])q[k].set(S[k].subarray(a,a+w),r*w)}return q}
-function lgPut(S,q){lgClear(S);const[x,y]=q.X,w=q.w;for(let r=0;r<q.h;r++){const a=x+(y+r)*S.W,b=r*w;S.C.set(q.C.subarray(b,b+w),a);S.G.set(q.G.subarray(b,b+w),a);S.Z.set(q.Z.subarray(b,b+w),a)}}
+function lgPut(S,q,up=0){lgClear(S);const x=q.X[0],y=q.X[1]-up,w=q.w;for(let r=Math.max(0,-y);r<q.h;r++){const a=x+(y+r)*S.W,b=r*w;S.C.set(q.C.subarray(b,b+w),a);S.G.set(q.G.subarray(b,b+w),a);S.Z.set(q.Z.subarray(b,b+w),a)}}
 /* a box of it finished: a black line round the shape, and along every edge that stands well in front of what is behind it. o: an old one to use again. o.Y: how far toward us each of its pixels stands from the creature's middle, px (a line stands with what it is round) */
 function lgFinish(S,X,o){const{W,H,C,G,Z,step}=S,x0=Math.max(0,X[0]-1),y0=Math.max(0,X[1]-1),x1=Math.min(W-1,X[2]+1),y1=Math.min(H-1,X[3]+1),w=Math.max(1,x1-x0+1),h=Math.max(1,y1-y0+1),n=w*h,E=lgMat('E')<<2;if(!o||o.C.length<n){const N=o?Math.ceil(n*1.3):n;o={C:new Uint8Array(N),Y:new Int16Array(N)}}const YY=o.Y,g=S.gy,gg=1+g*g;o.x=x0;o.y=y0;o.w=w;o.h=h;const O=o.C,D=[1,-1,W,-W];
   for(let y=y0,i=0;y<=y1;y++)for(let x=x0,k=x0+y*W;x<=x1;x++,k++,i++){const c=C[k];let v=c,n=k;if(c>>2!==1)for(let j=0;j<4;j++){if(j===0&&x===W-1||j===1&&x===0||j===2&&y===H-1||j===3&&y===0)continue;const q=k+D[j],m=C[q];if(!m)continue;if(!c||Z[q]-Z[k]>step&&(m&252)!==E&&!(G[q]&&G[q]===G[k])){v=4;n=q;break}}O[i]=v;if(v)YY[i]=(Z[n]+(y-S.oy)*g)/gg}return o}

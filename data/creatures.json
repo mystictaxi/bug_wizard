@@ -61,8 +61,6 @@
   "_FRONT": "radians off its heading: past this he is getting round it",
   "PATIENT": 5,
   "_PATIENT": "s he can stay out of its front before it takes off to come down facing him again",
-  "BEAT": 1.35,
-  "_BEAT": "steps a tile walked",
   "WAKE": 14,
   "NEAR": 7.8,
   "_NEAR": "how close it walks up to him: its neck does the rest",
