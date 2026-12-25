@@ -8,7 +8,7 @@ const GEAR={worn:[],stones:[],bag:[],sock:2,lift:null,say:''},GEAR_SOCK=6,GEAR_B
 function roomDark(){return!gearOn('torch')&&roomLitAt(P.x,P.y)<0}
 /* the slots as he faces us, his right hand first: name, short name for a phone, what it takes */
 const GEAR_SLOT=[['right hand','right','holds the sword or a shield'],['left hand','left','holds the torch or a shield'],['ring','ring','wears one ring']];
-/* k: what sort of box it goes in; at: which gear slot; mod: the fire shape a stone or ring gives (MODS), also its colour and its mark */
+/* k: what sort of box it goes in; at: which gear slot; mod: the fire shape a stone or ring gives (MODS), also its colour and its mark; el: the element a stone turns his magic to (ELEM, src/fx/elements.js) */
 const GEAR_IT={
   sword:{k:'g',at:0,nm:'sword',d:'cuts what comes close'},
   torch:{k:'g',at:1,nm:'magic torch',d:'light, and fire from its stones'},
@@ -21,7 +21,7 @@ const GEAR_IT={
   antler:{k:'s',nm:'antler stone',d:'the fire branches in a V',mod:'fork'},
   twin:{k:'s',nm:'twin-face stone',d:'also fires behind you',mod:'back'},
   spear:{k:'s',nm:'spear stone',d:'the fire reaches further',mod:'reach'},
-  frost:{k:'s',nm:'frost stone',d:'the fire burns cold: it freezes, and lights nothing',mod:'cold',col:'#6cb4ff'}};
+  frost:{k:'s',nm:'frost stone',d:'ice instead of fire: it freezes, and lights nothing',mod:'cold',el:'cold',col:'#6cb4ff'}};
 /* a ring's picture: one gold band, its stone in the ring's own colour (light, dark) */
 const gearRing=(c,C)=>({p:{k:'#14100c',g:'#b89a52',G:'#7a5c2a',c,C},g:['...kkkkk...','..kccccCk..','..kcccCCk..','...kcCCk...','..kkkkkkk..','.kggk.kgGk.','kggk...kgGk','kggk...kgGk','kgggk.kgGGk','.kggggGGGk.','..kkkkkkk..']});
 Object.assign(ICO,{
@@ -40,8 +40,6 @@ gearReset();
 function gearOn(id){return!BOTH()||GEAR.worn.includes(id)}
 /* the levels a socketed stone (while the torch is worn) or the ring he wears adds to a fire shape (MOD) */
 function gearMod(k){const has=s=>s&&GEAR_IT[s].mod===k;return BOTH()&&(GEAR.worn.some(has)||gearOn('torch')&&GEAR.stones.some(has))?1:0}
-/* the frost stone is in his torch: its flame is cold, whatever shape the other stones give it */
-const coldOn=()=>gearMod('cold')>0;
 const gearList=c=>c[0]==='g'?GEAR.worn:c[0]==='s'?GEAR.stones:GEAR.bag,gearAt=c=>gearList(c)[+c.slice(1)];
 const gearShut=c=>c[0]==='s'&&+c.slice(1)>=GEAR.sock,gearFits=(id,c)=>!gearShut(c)&&(!id||c[0]==='b'||GEAR_IT[id].k===c[0]&&(c[0]!=='g'||GEAR_IT[id].at===+c.slice(1)||GEAR_IT[id].also===+c.slice(1)));
 function gearSwap(a,b){const A=gearAt(a),B=gearAt(b);if(!gearFits(A,b))return false;let back=B;if(!gearFits(B,a)){/* hand to hand, and what was there can't cross over: it goes in the bag */const i=GEAR.bag.indexOf(null);if(a[0]!=='g'||b[0]!=='g'||i<0)return false;GEAR.bag[i]=B;back=null}gearList(a)[+a.slice(1)]=back;gearList(b)[+b.slice(1)]=A;
