@@ -99,8 +99,8 @@ const dragonOnWing=e=>(dragonWings(e)||[]).some(w=>Math.hypot(P.x-w[0],P.y-w[1])
 /* its fire licking at its jaws, before it comes */
 function dragonEmber(e,dt){const h=dragonHead(e,20);e.em=(e.em||0)+dt*50*Math.min(1,.3+e.k/e.D.PWIND);while(e.em>=1){e.em--;FJ.W.push({x:h[0]+rnd(-.2,.2),y:h[1]+.05,h:h[2]/16+rnd(-.1,.15),vx:rnd(-6,6)/16,vy:0,vh:rnd(16,34)/16,age:0,life:rnd(.2,.36),r0:rnd(1.6,3),hh:1.05})}}
 function dragonShove(a,v){P.vx=Math.cos(a)*v;P.vy=Math.sin(a)*v;P.stagger=.35;P.hop=Math.max(P.hop||0,.2)}
-/* where it comes down: right under its shadow if the length of it fits there, facing down the screen if it can; else the nearest place that will take it; else where it took off */
-function dragonSpot(e){for(let r=0;r<=4;r+=.5)for(let i=0;i<(r?12:1);i++){const a=i/12*6.283,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;for(let k=0;k<8;k++){const h=Math.PI/2+(k&1?-1:1)*Math.ceil(k/2)*Math.PI/4;if(dragonFits(e,x,y,h)){e.tg=[x,y,h];return}}}e.tg=e.up.slice()}
+/* where it comes down: facing down the screen, right under its shadow if the length of it fits there, else the nearest place that will take it so; facing up the screen only where nowhere will; else where it took off */
+function dragonSpot(e){for(const h of[Math.PI/2,-Math.PI/2])for(let r=0;r<=14;r+=.5)for(let i=0;i<(r?16:1);i++){const a=i/16*6.283,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;if(dragonFits(e,x,y,h)){e.tg=[x,y,h];return}}e.tg=[e.up[0],e.up[1],Math.PI/2]}
 // ---- the studio's: turned to him, the chosen action looped
 function dragonPin(e,ca,sa){const S=STUDIO,a=S.anim||'idle',D=e.D,M=DRM[a];e.x=S.cx;e.y=S.cy;e.h=Math.atan2(sa,ca);e.hp=e.max;e.near=0;e.sd=1;e.open=[];if(!M)e.ice=null;const w=a==='torn'?Math.floor((e.sT||0)/2.4)%4*Math.ceil(D.WING/3):0;e.wg=[w,w];
   {/* he stands off its shoulder, so both are on the screen whichever way it faces */const h=e.h+.8;P.x=S.cx+Math.cos(h)*5.4;P.y=S.cy+Math.sin(h)*5.4}if(S.pause)return;e.mv=0;e.z=0;e.sT=(e.sT||0)+S.dt;e.aim=a==='idle'?Math.sin(e.sT*.8)*1.1:0;
