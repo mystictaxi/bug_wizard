@@ -13,7 +13,7 @@ const MON={edits:{},vars:[],at:0},MON_SP=[.5,1.8];
 /* what can be set on a dragon: [its stat, what it is called, least, most, step, how it is written], under headings */
 const monOf=v=>v?v+' of '+P.max:'none',MON_DRAGON=[
   ['Breaking the wings',[['SPREAD','Wings stay down',.5,8,.1,v=>v+' s'],['WING','Hits to break a frozen wing',3,150,3,v=>v+' hits']]],
-  ['Freezing it',[['CHILL','Frost to freeze a wing or its head',1,60,1,v=>v+' hits'],['ICE','Stays frozen',1,20,.5,v=>v+' s'],['MELT','Frost melts off',0,5,.1,v=>v+' a second']]],
+  ['Freezing it',[['CHILL','Frost to freeze a wing or its head',1,60,1,v=>v+' hits'],['ICE','Stays frozen',1,20,.5,v=>v+' s'],['THAW','Before frost starts to melt',0,20,.5,v=>v+' s'],['MELT','Frost melts off',0,5,.1,v=>v+' a second']]],
   ['Stunning the head',[['DAZE','Hits to its frozen face',1,100,1,v=>v+' hits'],['STUN','Stays stunned',1,20,.5,v=>v+' s']]],
   ['Your damage to it',[['TAP','Frost flame, each hit',.5,20,.5,v=>v+''],['FACE','Hits to the face',1,6,.5,v=>v+'\u00d7'],['HIDE','When not stunned',0,1,.01,v=>Math.round(v*100)+'%']]],
   ['Its damage to you',[['BITE','Bite'],['LUNGE','Lunge'],['SLASH','Claws'],['WHIPD','Tail whip'],['WDMG','Wings'],['SHOT','Small fire blast'],['BURN','Arc of fire'],['SKY','Fire from the sky'],['CRUSH','Landing on you']].map(k=>[...k,0,12,.5,monOf])]];

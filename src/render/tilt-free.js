@@ -47,8 +47,8 @@ function tiltStrip(a,b,fn,n){const len=Math.hypot(b[0]-a[0],b[1]-a[1]);n=n||Math
    wiped with everything else drawn after the 3D view. So each bar keeps the foot of the card that pushed it (tfBarsAt), is set aside
    (tfBarsKeep) and stands next frame on a card of its own at that foot, in front of everything (top), as top-down draws it over the walls */
 function tfBarsAt(b,n){const F=draw.fbars;if(F)for(let i=n;i<F.length;i++)if(F[i][4]==null){F[i][4]=b.x;F[i][5]=b.y}}
-function tfBarsKeep(){const B=TILT.bars||(TILT.bars=[]),seen=new Set();for(const[x,y,k,w,wx,wy]of draw.fbars){const key=x+','+y;if(wx==null||seen.has(key))continue;seen.add(key);B.push([wx,wy,x-X(wx),y-Y(wy),k,w])}}
-function tfBarsQueue(){const B=TILT.bars;if(!B||!B.length)return;for(const[wx,wy,ox,oy,k,w]of B){const bw=(w||TS*1.2)/TS;tfAdd(wx,wy,()=>fbarDraw(X(wx)+ox,Y(wy)+oy,k,w),bw/2+.2,Math.max(.5,-oy/TS+.5),.3,{top:1})}B.length=0}
+function tfBarsKeep(){const B=TILT.bars||(TILT.bars=[]),seen=new Set();for(const[x,y,k,w,wx,wy,g]of draw.fbars){const key=x+','+y;if(wx==null||seen.has(key))continue;seen.add(key);B.push([wx,wy,x-X(wx),y-Y(wy),k,w,g])}}
+function tfBarsQueue(){const B=TILT.bars;if(!B||!B.length)return;for(const[wx,wy,ox,oy,k,w,g]of B){const bw=(w||TS*1.2)/TS;tfAdd(wx,wy,()=>fbarDraw(X(wx)+ox,Y(wy)+oy,k,w,g),bw/2+.2,Math.max(.5,-oy/TS+.5),.3,{top:1})}B.length=0}
 /* a depth-queue entry that doesn't say its card's size gets one fitted to what it draws, so nothing big (the monastery head, a tower) is cut
    down to the default square. Each kind (the code that queued it) is drawn onto a big sheet the first time it shows, and again every
    TFL.fitF frames (one kind a frame), and its card grows to hold what it drew: never smaller than the default, never shrinking */
@@ -87,8 +87,8 @@ function tfWarm(G){if(G.warmQ===undefined){/* the jobs, nearest him first: a sto
 function tfDrops(A){if(draw.dropFn)for(const d of drops)if(!d.hid&&SEEN(d.x,d.y,d))A(d.x,d.y+.3,()=>draw.dropFn(d),.8,1.6,.5)}/* pickups (bombs, kits, boosts) stand upright on the floor spot */
 function tfQueue(){TFL.rc=tfReach();if(!gard)return tfQueueL1();const G=gard,A=tfAdd;tfDrops(A);tfWarm(G);TFL.kk='rocks, bushes, statues';
   for(const R of G.rocks)A(R.x+R.w/2,R.y+R.d,()=>(R.crag||R.stump||R.hut||R.ruin?gDrawCrag:gDrawRock)(R),...(R.cust?pcBox(R.cust):[R.w/2+2,R.d+6,1]),{see:(R.hut||R.ruin)&&R.w>TFL.wide/* never a rock (Gage): only a hut or ruin among them */,fit:R/* a stone's card fitted to it (tglFit) */});
-  for(const p of G.cust||[]){const b=pcBox(p.q);A(p.x+.5,p.y+.5,()=>pcDraw(p),b[0],b[1],b[2],{see:pcWide(p.q)})}for(const f of G.fen||[])A(f.x+.5,f.y+.6,()=>pmFenceDraw(f),1.6,2.4,1.3);for(const it of G.pm&&G.pm.items||[])if(it.k==='light')A(it.x+.5,it.y+.6,()=>pcLightDraw(it),.8,1.9,.5);
-  for(const Bu of G.bushes)A(Bu.x+Bu.w/2,Bu.y+.95,()=>gDrawBush(Bu),Bu.w/2+1.5,4,1);for(const Lg of G.logs||[])A(Lg.x+Lg.w/2,Lg.y+1,()=>gDrawLog(Lg),Lg.w/2+2,3,1);
+  for(const p of G.cust||[]){const b=pcBox(p.q);A(p.x+.5,p.y+.5,()=>pcDraw(p),b[0],b[1],b[2],{see:pcWide(p.q),pl:/^(plant|tree|bush)$/.test(p.q.kind)})}for(const f of G.fen||[])A(f.x+.5,f.y+.6,()=>pmFenceDraw(f),1.6,2.4,1.3);for(const it of G.pm&&G.pm.items||[])if(it.k==='light')A(it.x+.5,it.y+.6,()=>pcLightDraw(it),.8,1.9,.5);
+  for(const Bu of G.bushes)A(Bu.x+Bu.w/2,Bu.y+.95,()=>gDrawBush(Bu),Bu.w/2+1.5,4,1,{pl:1}/* a plant */);for(const Lg of G.logs||[])A(Lg.x+Lg.w/2,Lg.y+1,()=>gDrawLog(Lg),Lg.w/2+2,3,1);
   if(!tglOk())/* the GL view builds the rim as a real ring (tglFount) */for(const F of G.founts||[]){const Ar=ftnArt(F);A(F.cx,F.cy,()=>{for(const j of Ar.byRow.keys())ftnDrawRow(F,j,-1e9,1e9)},FTN.R+3,FTN.R+6,FTN.R+2)}
   for(const S of G.statues)A(S.x+S.w/2,S.y+S.h,()=>(S.ftn?ftnDrawStatue:gDrawStatue)(S),S.w/2+2,S.h+7,1,{see:S.w>TFL.wide});for(const S of G.skel||[])A(S.x,S.y,()=>gDrawSkel(S),2,2,1);for(const o of G.bones||[])A(o.x,o.y,()=>cryptFlotDead(o),1,1.3,.6);
   TFL.kk='trees';{const a=tfYaw(),fx=Math.sin(a),fy=-Math.cos(a),FO=G.forest&&TGL.fol&&tglOk(),E=new Set(FO?[]:G.edgeT||[]),ES=FO?[]/* the wood's edge, trees and treetops: still quads of its own (forest-edge.js tglWood), never cards */:tfEdgeS(G);/* the wood's wall: a trunk behind him (between him and the camera) is left out, or it would hide him */
