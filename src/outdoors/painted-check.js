@@ -20,7 +20,7 @@ function pmCheck(doc){if(doc.paint.inn)return inCheck(doc);/* an interior (src/w
   for(const A of(P.edits&&P.edits.add)||[]){const k=A.x+A.y*W;if(A.x>=0&&A.y>=0&&A.x<W&&A.y<H&&!G.pz[k]&&A.k!=='t')add('warn','A hand-placed prop stands in the wall (unpainted ground)',A.x+.5,A.y+.5)}
   for(let i=0;i<hand.length;i++)for(let j=i+1;j<hand.length;j++){const a=hand[i],b=hand[j];if(a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.d&&b.y<a.y+a.d)add('warn','Two props overlap ('+a.n+', '+b.n+')',b.x+.5,b.y+.5)}
   const BM=G.pL&&G.pL.bd;if(BM)for(const a of hand)for(let y=a.y;y<a.y+a.d;y++)for(let x=a.x;x<a.x+a.w;x++)if(BM[x+y*W]){add('warn','A '+a.n+' stands inside a building',x+.5,y+.5);y=1e9;break}
-  swarmCheck(doc,add);
+  swarmCheck(doc,add);bossCheck(doc,add);
   // pictures named but not carried
   const A=P.assets||{},ids=new Set((A.pieces||[]).filter(q=>q.img).map(q=>q.id));
   for(const T of A.tex||[])if(!(T.img||[]).length)add('err','Texture "'+(T.name||'?')+'" has no picture');

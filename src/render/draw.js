@@ -260,7 +260,7 @@ function draw(){{const EY=!draw.eyeIn&&state==='play'&&cineEye();if(EY){/* a sce
   if(!(TILT.act&&TILT.free))/* tilted, the map's edge is in the 3D view: a black band here would be laid over it */{const ex0=X(0)+shx,ex1=X(W)+shx;ctx.fillStyle='#000';if(ex0>0)ctx.fillRect(0,0,ex0,VH);if(ex1<VW)ctx.fillRect(ex1,0,VW-ex1,VH)}
   /* nes: no see-through white wash over the screen (it read as a purple veil); the blast's own light does the work */
   if(redA>0){const g=ctx.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*.25,VW/2,VH/2,Math.max(VW,VH)*.75);g.addColorStop(0,'rgba(120,0,0,0)');g.addColorStop(1,`rgba(140,0,0,${Math.min(.85,redA*1.6)})`);ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH)}
-  const wctx=ctx;ctx=hctx;ctx.setTransform(hdpr,0,0,hdpr,0,0);ctx.clearRect(0,0,VW,VH);viewPanels(ctx);bfBar();drawBossBars()/* a read-out across the foot of the view, on the HUD like the boss fight's own bar: the world canvas goes through the tilt and the palette pass */;
+  const wctx=ctx;ctx=hctx;ctx.setTransform(hdpr,0,0,hdpr,0,0);ctx.clearRect(0,0,VW,VH);viewPanels(ctx);cineBars(ctx);bfBar();drawBossBars()/* a read-out across the foot of the view, on the HUD like the boss fight's own bar: the world canvas goes through the tilt and the palette pass */;
   ctx.save();{const zs=ZOOM.s||1;ctx.translate(VW/2,VH/2);ctx.scale(zs,zs);ctx.translate(-VW/2,-VH/2)}/* the frame under it is scaled about its middle: the words over the world follow */ctx.translate(shx,shy);
   pmNpcSays();for(const f of folk){if(!f.say||f.sayT<=0||f.state==='dead'||f.state==='saved')continue;const fx=X(f.x),a=Math.min(1,f.sayT*2);ctx.save();ctx.globalAlpha=a;npcSay(f.say,fx,Y(f.y));ctx.restore()}
   actTick();
