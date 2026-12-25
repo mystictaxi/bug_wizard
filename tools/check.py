@@ -9,6 +9,8 @@
 #   build  python3 build.py: rebuilds index.html, node --check, the pieces audit
 #   sizes  tools/check/sizes.js: every character, creature and object measured in art px against tools/check/sizes.json
 #          (a new or resized one must be reviewed beside the player, tools/capture/recipes/beside-player.json, then --accept)
+#   tilt   tools/check/tilt.js: every map opened from the title in the tilted view, as it is played, and every element stone cast in it: no
+#          script errors, no shader that won't build (the other steps run top-down)
 #   clip   tools/check/clip.js: the player stood on every walkable tile near something solid on the outdoor maps; his head must
 #          show unless something stands in front of him (known, reviewed spots in tools/check/clip-known.json)
 #   bot    bot/run.py, 2 game minutes on the forest, the bog, the bog tower and the monastery: no script errors
@@ -17,7 +19,7 @@
 import os,re,subprocess,sys,time,hashlib,concurrent.futures as cf
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));os.chdir(root)
 A=sys.argv[1:];env=dict(os.environ,PLAYWRIGHT_BROWSERS_PATH=os.environ.get('PLAYWRIGHT_BROWSERS_PATH','/opt/pw-browsers'))
-steps=A[A.index('--only')+1].split(',') if '--only' in A else ['build','sizes']+([] if '--fast' in A else ['clip'])+['bot']+(['same'] if '--same' in A else [])
+steps=A[A.index('--only')+1].split(',') if '--only' in A else ['build','sizes','tilt']+([] if '--fast' in A else ['clip'])+['bot']+(['same'] if '--same' in A else [])
 rx=next((a for a in A[A.index('--same')+1:A.index('--same')+2] if not a.startswith('--')),None) if '--same' in A else None
 res=[]
 def run(name,cmd,ok=lambda r:r.returncode==0,show=lambda o:o):
@@ -30,6 +32,7 @@ if behind not in ('','0'):print(f'NOTE: {behind} commits on origin/main are not 
 if 'build' in steps and not run('build',['python3','build.py']):print('build failed: nothing else checked');sys.exit(1)
 if 'sizes' in steps:run('sizes',['node','tools/check/sizes.js'])
 if 'clip' in steps:run('clip',['node','tools/check/clip.js'])
+if 'tilt' in steps:run('tilt',['node','tools/check/tilt.js'])
 if 'bot' in steps:
     try:import playwright  # noqa
     except ImportError:v=subprocess.run(['node','-e',"console.log(require('playwright/package.json').version)"],capture_output=True,text=True).stdout.strip();subprocess.run([sys.executable,'-m','pip','install','-q',f'playwright=={v}'])
