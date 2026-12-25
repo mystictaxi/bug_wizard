@@ -1,0 +1,7 @@
+// DIZZY: gold stars going round over the head of a creature that has been knocked senseless, so it shows on the creature itself and no words are needed.
+//   dizzyQueue(x, y, z, r, row): over the spot x,y (tiles), z art px up, a ring r art px across to each side; row: the depth of the body they must not go behind
+const DZY={N:5,FPS:12,TURN:24/* steps to go once round */,S:['.....#.....','....###....','....###....','###########','.#########.','..#######..','...#####...','..#######..','..###.###..','.##.....##.'],B:'#0a0a14',C:['#e0a030','#f0c860']};
+function dizzyQueue(x,y,z,r,row){draw.dq.push([Math.max(row,depthRow(x,y))+.5,()=>dizzyDraw(x,y,z,r),x,y,[(r+8)/16,(z+r*.4+9)/16,.3,1.5]])}
+function dizzyDraw(x,y,z,r){if(!dizzyDraw.k){dizzyDraw.k=1;try{nesKeep(()=>dizzyDraw(x,y,z,r))}finally{dizzyDraw.k=0}return}
+  const u=Math.max(1,Math.round(TS/16)),n=Math.floor(t*DZY.FPS),L=[];for(let i=0;i<DZY.N;i++){const a=(n/DZY.TURN+i/DZY.N)*6.283;L.push([Math.cos(a),Math.sin(a),i])}L.sort((a,b)=>a[1]-b[1]);
+  const cx=Math.round(X(x)),cy=Math.round(Y(y))-Math.round(z)*u;ctx.save();for(const[c,s,i]of L){const px=cx+(Math.round(c*r)-5)*u,py=cy+(Math.round(s*r*.4)-5)*u;for(const k of[0,1]){ctx.fillStyle=k?DZY.C[(n>>2)+i&1]:DZY.B;DZY.S.forEach((l,j)=>{const a=l.indexOf('#'),b=l.lastIndexOf('#');if(!k)ctx.fillRect(px+(a-1)*u,py+(j-1)*u,(b-a+3)*u,3*u);else for(let q=a;q<=b;q++)if(l[q]==='#')ctx.fillRect(px+q*u,py+j*u,u,u)})}}ctx.restore()}

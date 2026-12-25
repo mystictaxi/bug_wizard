@@ -47,8 +47,8 @@ function tiltStrip(a,b,fn,n){const len=Math.hypot(b[0]-a[0],b[1]-a[1]);n=n||Math
    wiped with everything else drawn after the 3D view. So each bar keeps the foot of the card that pushed it (tfBarsAt), is set aside
    (tfBarsKeep) and stands next frame on a card of its own at that foot, in front of everything (top), as top-down draws it over the walls */
 function tfBarsAt(b,n){const F=draw.fbars;if(F)for(let i=n;i<F.length;i++)if(F[i][4]==null){F[i][4]=b.x;F[i][5]=b.y}}
-function tfBarsKeep(){const B=TILT.bars||(TILT.bars=[]),seen=new Set();for(const[x,y,k,w,wx,wy]of draw.fbars){const key=x+','+y;if(wx==null||seen.has(key))continue;seen.add(key);B.push([wx,wy,x-X(wx),y-Y(wy),k,w])}}
-function tfBarsQueue(){const B=TILT.bars;if(!B||!B.length)return;for(const[wx,wy,ox,oy,k,w]of B){const bw=(w||TS*1.2)/TS;tfAdd(wx,wy,()=>fbarDraw(X(wx)+ox,Y(wy)+oy,k,w),bw/2+.2,Math.max(.5,-oy/TS+.5),.3,{top:1})}B.length=0}
+function tfBarsKeep(){const B=TILT.bars||(TILT.bars=[]),seen=new Set();for(const[x,y,k,w,wx,wy,g]of draw.fbars){const key=x+','+y;if(wx==null||seen.has(key))continue;seen.add(key);B.push([wx,wy,x-X(wx),y-Y(wy),k,w,g])}}
+function tfBarsQueue(){const B=TILT.bars;if(!B||!B.length)return;for(const[wx,wy,ox,oy,k,w,g]of B){const bw=(w||TS*1.2)/TS;tfAdd(wx,wy,()=>fbarDraw(X(wx)+ox,Y(wy)+oy,k,w,g),bw/2+.2,Math.max(.5,-oy/TS+.5),.3,{top:1})}B.length=0}
 /* a depth-queue entry that doesn't say its card's size gets one fitted to what it draws, so nothing big (the monastery head, a tower) is cut
    down to the default square. Each kind (the code that queued it) is drawn onto a big sheet the first time it shows, and again every
    TFL.fitF frames (one kind a frame), and its card grows to hold what it drew: never smaller than the default, never shrinking */

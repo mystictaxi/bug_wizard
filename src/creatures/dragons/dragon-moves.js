@@ -7,20 +7,20 @@
 //   its flight) it goes through the others: bites, lunges, small blasts, claws.
 const DRM={},DRS={};
 function drgMove(name,M){DRM[name]=M;Object.assign(DRS,M.states)}
-const DRG_DUST='#4a3a2a',drgFlap=(e,D)=>({neck:'fly',wing:['up','open','down','open'][Math.floor(e.k*8)&3]});
+const DRG_DUST='#4a3a2a',DRG_OUT={neck:'daze',wing:'sweep',dead:1,ko:1},drgFlap=(e,D)=>({neck:'fly',wing:['up','open','down','open'][Math.floor(e.k*8)&3]});
 // ---- between moves, and its entrance
 Object.assign(DRS,{
   /* he is not there, or left alone: it wanders in its own ground */rest:{watch:1,tick(e,{D,dt,d,lost}){const v=wanStep(e,wanOf(e),dt);if(v)dragonStep(e,e.wa,D.V*.7*v,dt);if(!lost&&d<D.WAKE&&sightClr(e.x,e.y,P.x,P.y)){e.open=[];dragonTo(e,'roar')}}},
   walk:{watch:1,tick(e,q){if(q.lost){q.to('rest');return}dragonDrift(e,q);if((e.cd<=0||e.k>q.D.SNARL&&dragonNearHead(e))&&sightClr(e.x,e.y,P.x,P.y))dragonPick(e,q)}},
   rec:{watch:1,open:1,tick(e,q){if(e.k>=q.D.REC)q.to('walk')}},
-  /* a wing frozen to the ground: it is held there, the wing to be broken, till it shakes the ice off */
-  ice:{iced:1,now:1,spread:1,pose:()=>({neck:'low',wing:'sweep'}),show(e){if(e.ice!==0)e.ice=1;e.aim=Math.sin(e.k*2.2)*.5},tick(e,q){e.aim=Math.sin(e.k*2.2)*.5;if(e.k>=q.D.ICE)q.to('wake')}},
-  /* its head frozen where it is, the face to be beaten till it is stunned */
-  numb:{iced:1,still:1,pose:()=>({neck:'low',wing:'sweep'}),show(e){e.ice='face';e.aim=.2},tick(e,q){if(e.k>=q.D.ICE)q.to('wake')}},
-  /* beaten senseless in the ice: it lies there, wings slumped. The only time it takes real harm */
-  stun:{iced:1,open:1,still:1,pose:()=>({neck:'low',wing:'sweep'}),show(e){e.ice='face';e.aim=.2},tick(e,q){if(e.k>=q.D.STUN)q.to('wake')}},
+  /* a wing frozen to the ground: out cold beside it (DRG_OUT: collapsed, eyes shut, tongue out, stars round its head), the wing to be broken, till it comes to and shakes the ice off */
+  ice:{iced:1,still:1,spread:1,pose:()=>DRG_OUT,show(e){if(e.ice!==0)e.ice=1;e.aim=e.ice?-.5:.5},tick(e,q){e.aim=e.ice?-.5:.5/* its head falls to the other side */;if(e.k>=q.D.ICE)q.to('wake')}},
+  /* its head frozen, the face to be beaten till it is stunned */
+  numb:{iced:1,still:1,pose:()=>DRG_OUT,show(e){e.ice='face';e.aim=.2},tick(e,q){if(e.k>=q.D.ICE)q.to('wake')}},
+  /* beaten senseless in the ice. The only time it takes real harm */
+  stun:{iced:1,open:1,still:1,pose:()=>DRG_OUT,show(e){e.ice='face';e.aim=.2},tick(e,q){if(e.k>=q.D.STUN)q.to('wake')}},
   /* and up again: the ice flies off it, with a roar that throws him clear of it */
-  wake:{iced:1,pose:e=>({neck:e.k<.5?'low':'roar',wing:e.k<.5?'sweep':'up'}),show(e){if(e.k>.5)e.ice=null},tick(e,q){if(e.k>.5)e.aim=clamp(q.dif,-1,1)*.5;if(!e.hit&&e.k>.5){e.hit=1;dragonShatter(e);sfx('roar');shake=Math.max(shake,.6);if(q.live&&q.d<q.D.GUST&&!P.gheld)dragonShove(q.toP,q.D.BLOW)}if(e.k>1.4){e.cd=.3;q.to('walk')}}},
+  wake:{iced:1,pose:e=>e.k<.5?{neck:'daze',wing:'sweep',dead:1}:{neck:'roar',wing:'up'},show(e){if(e.k>.5)e.ice=null},tick(e,q){if(e.k>.5)e.aim=clamp(q.dif,-1,1)*.5;if(!e.hit&&e.k>.5){e.hit=1;dragonShatter(e);sfx('roar');shake=Math.max(shake,.6);if(q.live&&q.d<q.D.GUST&&!P.gheld)dragonShove(q.toP,q.D.BLOW)}if(e.k>1.4){e.cd=.3;q.to('walk')}}},
   die:{pose:()=>({neck:'dead',dead:1}),tick(e,q){if(e.k>q.D.DIE+.7)e.gone=1}},
   /* a shadow gliding in to where it will land */come:{air:1,pose:drgFlap,tick(e,q){drgBeat(e);if(drgGo(e,e.tg[0],e.tg[1],q.D.COME/q.D.CT,q.dt)<.05&&e.k>=q.D.CT)q.to('lock')}},
   /* down, its neck along the ground, watching him; then up it comes */hush:{pose:()=>({neck:'low'}),tick(e,q){e.aim=clamp(q.dif,-1,1);if(e.k>=q.D.HUSH)q.next()}},
