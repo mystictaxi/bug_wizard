@@ -23,6 +23,7 @@ Read this only. Details, history and the long checklists are in `docs/rules-deta
 ## Code and push
 - Edit `src/` and run `python3 build.py`; never edit `index.html`. Levels are JSON.
 - Merge latest main before building and before pushing.
+- Game-wide in the same push: a system or gameplay change must work the same on every map and mode. Before pushing, check that none of castle, abbey, forest, arena, upgrade room, test hall, studio, editor maps or editor play switches it off, pins its numbers or still uses an old copy; move any that do onto the shared one.
 - `python3 tools/check.py --fast` must pass before pushing (full run only if map/terrain changed).
 - Push the playable change to main and the session branch first, then republish `index.html` to the artifact "Bug Wizard" (slug `dad93dfe-b15f-4b90-bc5d-e4849e2d3760`, never a new one), give the link; bot work comes after.
 - Bot is one brain everywhere: new creature = a `threats()` entry; new terrain/hazard = a candidate in `brCands` + a branch in `brDo`.
