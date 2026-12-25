@@ -2626,7 +2626,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'6915211b',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'8f9973ac',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -6646,7 +6646,7 @@ function invKey(k,e){if(!INV.on||!ov.classList.contains('hide'))return false;con
 function invAt(e){const r=cv.getBoundingClientRect();INV.pt=[e.clientX-r.left-HUDX,e.clientY-r.top];return invHit(e.clientX-r.left,e.clientY-r.top)}
 function invPress(q,e){invAt(e);INV.dn=null;if(!q)return;INV.sel=q.id;const was=GEAR.lift;invAct();if(GEAR.lift&&GEAR.lift!==was)INV.dn={id:q.id,x:e.clientX,y:e.clientY,on:0}}
 function invDrag(e){const D=INV.dn,q=invAt(e);if(D&&Math.hypot(e.clientX-D.x,e.clientY-D.y)>8)D.on=1;if(q&&(e.pointerType==='mouse'||D&&D.on))INV.sel=q.id}
-function invDrop(e){const D=INV.dn;INV.dn=null;if(!D||!D.on||!GEAR.lift)return;const q=invAt(e);if(q&&q.id===D.id||!q||!/^[gsb]\d/.test(q.id)){GEAR.lift=null;return}INV.sel=q.id;invAct();GEAR.lift=null}
+function invDrop(e){const D=INV.dn;INV.dn=null;if(!D||!D.on||!GEAR.lift)return;const q=invAt(e);if(q&&q.id===D.id||!q||!/^[gcsb]\d/.test(q.id)){GEAR.lift=null;return}INV.sel=q.id;invAct();GEAR.lift=null}
 function invHit(x,y){x-=HUDX;return INV.items.find(q=>x>=q.x-4&&x<=q.x+q.w+4&&y>=q.y-4&&y<=q.y+q.h+4)}
 /* the corner toggles (look, sound, speed, menu) in the chunky capitals. Side panels: stacked in the right panel's bottom corner, under the pause
    menu while paused; the phone: two to a row at the top right. Each is a button (hudCorner.b, read by the pointer handler in the HUD's own coordinates) */

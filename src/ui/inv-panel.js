@@ -64,7 +64,7 @@ function invKey(k,e){if(!INV.on||!ov.classList.contains('hide'))return false;con
 function invAt(e){const r=cv.getBoundingClientRect();INV.pt=[e.clientX-r.left-HUDX,e.clientY-r.top];return invHit(e.clientX-r.left,e.clientY-r.top)}
 function invPress(q,e){invAt(e);INV.dn=null;if(!q)return;INV.sel=q.id;const was=GEAR.lift;invAct();if(GEAR.lift&&GEAR.lift!==was)INV.dn={id:q.id,x:e.clientX,y:e.clientY,on:0}}
 function invDrag(e){const D=INV.dn,q=invAt(e);if(D&&Math.hypot(e.clientX-D.x,e.clientY-D.y)>8)D.on=1;if(q&&(e.pointerType==='mouse'||D&&D.on))INV.sel=q.id}
-function invDrop(e){const D=INV.dn;INV.dn=null;if(!D||!D.on||!GEAR.lift)return;const q=invAt(e);if(q&&q.id===D.id||!q||!/^[gsb]\d/.test(q.id)){GEAR.lift=null;return}INV.sel=q.id;invAct();GEAR.lift=null}
+function invDrop(e){const D=INV.dn;INV.dn=null;if(!D||!D.on||!GEAR.lift)return;const q=invAt(e);if(q&&q.id===D.id||!q||!/^[gcsb]\d/.test(q.id)){GEAR.lift=null;return}INV.sel=q.id;invAct();GEAR.lift=null}
 function invHit(x,y){x-=HUDX;return INV.items.find(q=>x>=q.x-4&&x<=q.x+q.w+4&&y>=q.y-4&&y<=q.y+q.h+4)}
 /* the corner toggles (look, sound, speed, menu) in the chunky capitals. Side panels: stacked in the right panel's bottom corner, under the pause
    menu while paused; the phone: two to a row at the top right. Each is a button (hudCorner.b, read by the pointer handler in the HUD's own coordinates) */
