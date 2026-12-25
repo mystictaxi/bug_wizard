@@ -56,7 +56,7 @@ function studioSubject(){const S=STUDIO,x=S.cx,y=S.cy;if(studioIsScene())return 
   shake=0;hitstop=0;rings.length=0;parts.length=0}
 /* a subject that is the player himself (the studio's player actions, P held on the stage) */
 function studioAsP(s){return s==='player'||s==='pigplayer'||!!(studioP(s)&&studioP(s).asPlayer)}
-function studioPre(dt){const S=STUDIO;S.dt=dt;if(S.subj==='sconce')for(const s of scons())s.lit=S.anim!=='cold';nextCrate=1e9;if(studioIsScene()){mites.length=0;beetles.length=0;cents.length=0;foes.length=0;folk.length=0}if(S.spin&&!S.pause)S.ang=(S.ang+dt*45)%360;P.hp=P.max=999;P.inv=0;P.mana=100;P.armor=P.amax;evT=1e9;introT=0;
+function studioPre(dt){const S=STUDIO;S.dt=dt;if(S.subj==='sconce')for(const s of scons())s.lit=S.anim!=='cold';nextCrate=1e9;if(studioIsScene()){mites.length=0;beetles.length=0;cents.length=0;foes.length=0;folk.length=0}if(S.spin&&!S.pause)S.ang=(S.ang+dt*45)%360;P.hp=P.max=999;P.inv=0;P.mana=MANA.max;P.armor=P.amax;evT=1e9;introT=0;
   const fire=studioAsP(S.subj)&&S.anim==='fire',block=/block/.test(S.anim);burnHeld=fire||block;window.BOTAIM=fire||block?S.ang*Math.PI/180:null;
   if(studioAsP(S.subj)){const sw=/^sw/.test(S.anim);P.weapon=sw?'sword':'flame';/* the sword out (Dec 11): idle, walking, or a swing every 0.7 s, forehand and backhand by turns */if(S.anim==='swing'&&!S.pause){S.swT=(S.swT||0)+dt;if(S.swT>=.85){S.swT=0;P.swordT=SW_DUR;P.swDur=SW_DUR;P.swA=S.ang*Math.PI/180;P.swId++}}else if(S.anim!=='swing')P.swordT=0}}
 function studioPin(){const S=STUDIO,a=S.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),e=S.ent;shake=0;if(salt)salt.life=0;

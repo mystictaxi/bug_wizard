@@ -12,7 +12,7 @@ function bfDoors(open,quiet){/* quiet: set up that way at the start, no noise, s
   if(hit){fieldDirty=true;if(quiet)return;fieldDirty=true;shake=Math.max(shake,.5);sfx('boom');sfx('rumble')}}
 function bfGate(){if(!BF||BOSSM||BF.open||!nests.every(q=>q.bossOnly||q.state==='dead'))return;BF.open=true;BF.openT=t+2.6}
 function bfSealIn(){// the fight is on and you're inside the hall: shut it, and kit you out as you'd be by now
-  const g=BF.g;if(BF.sealed||P.x<g.x+.7||P.x>g.x+g.w-.7||P.y<g.y+.7||P.y>g.y+g.h-.7)return;BF.sealed=true;bfDoors(false);if(!KEEPM)P.hp=P.max;P.mana=100;updBtns();showBanner('THE DOORS SHUT BEHIND YOU','','#ff3a3a')}
+  const g=BF.g;if(BF.sealed||P.x<g.x+.7||P.x>g.x+g.w-.7||P.y<g.y+.7||P.y>g.y+g.h-.7)return;BF.sealed=true;bfDoors(false);if(!KEEPM)P.hp=P.max;P.mana=MANA.max;updBtns();showBanner('THE DOORS SHUT BEHIND YOU','','#ff3a3a')}
 function bfInit(){const g=L1R.find(r=>r.id==='great');if(!g)return null;const fl=(x,y)=>x>=g.x&&x<g.x+g.w&&y>=g.y&&y<=112&&!solid[x+y*W]&&!lvl[x+y*W];
   const near=(x,y)=>{let b=null,bd=1e9;for(let yy=g.y;yy<=112;yy++)for(let xx=g.x;xx<g.x+g.w;xx++){if(!fl(xx,yy))continue;const d=Math.hypot(xx+.5-x,yy+.5-y);if(d<bd){bd=d;b=[xx+.5,yy+.5]}}return b};
   const B={n:BF0n(),sealed:BOSSM,open:BOSSM,state:'quiet',smoke:[],flung:[],dishes:[],litter:[],sacs:[],chand:[],lays:[],laySpots:[],edge:[],layT:28,mode:'stalk',scatterT:0,lure:null,cracks:0,spawnT:2,g};
