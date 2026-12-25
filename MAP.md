@@ -226,7 +226,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `ui/inv-panel.js` | 85 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invGearLeft, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invAt, invPress, invDrag, invDrop, invHit, invMenuN, toggleFS, hudCorner |
 | `player/gear.js` | 89 | GEAR, roomDark, GEAR_SLOT, GEAR_IT, gearRing, gearReset, gearHas, gearGive, gearKit, gearStart, gearOn, gearMod, gearList, gearShut, gearSwap, gearFree, gearAct, gearUp, GEAR_ST, gearIcon, gearBox, gearPage, gearWorb |
 | `render/draw.js` | 284 | drawPickOrb, MMC, mmWin, mmCol, draw, drawPart, tfSkipPart |
-| `render/draw-player.js` | 257 | WIZ_SHORT, HERO, heroSet, plWade, plFacing, drawPlayerLit, wd |
+| `render/draw-player.js` | 259 | WIZ_SHORT, HERO, heroSet, plWade, plFacing, plTurn, drawPlayerLit, wd |
 | `fx/bomb-blast.js` | 8 | drawBoom |
 | `render/draw-world.js` | 114 | drawSolids, drawRims, drawDoorways, drawClosets, drawWallFront, furnStands, furnDark, furnRim |
 | `render/draw-creatures.js` | 65 | drawDrops, drawManaBottle, drawCents, drawSpiders, drawFoes, drawNests, crack |
@@ -357,7 +357,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/pixel-model.js` | 59 | pmGrid, pmBlot, pmBlackBody, PM_RAMPS, pmShade, pmRamp, pmLit, pmYaw, pmFacing, PM_ANG, pmLight, FLYSH, flyShade |
 | `creatures/live-grid.js` | 35 | LG, lgMat, lgNew, lgClear, lgLay, lgJoin, lgKeep, lgPut, lgFinish, lgInk, lgCanvas, lgPaint, lgShade, lgNear |
 | `creatures/sprite-sheet.js` | 16 | sprKey, sprSheet |
-| `player/wizard.js` | 94 | WZ_RAMP, WZ_W, WZ_COLS, WZ, WZ_BCOLS, wizGrid, wizBall, wizLit, wizNear, wizPackRim, wizArt, wizRed, WIZP, BOTH, wizWind, wizTalk, WZ_RS, wizBladeTone, wizRestSword, WZ_GLOVE, WZ_WH, wizPlayerCol, wizSword, wizPlayer, wizRoom |
+| `player/wizard.js` | 98 | WZ_RAMP, WZ_W, WZ_COLS, WZ, WZ_BCOLS, wizGrid, wizBall, wizLit, wizNear, wizPackRim, wizArt, wizRed, WIZP, BOTH, wizWind, wizTalk, WZ_RS, wizBladeTone, wizRestSword, WZ_GLOVE, WZ_WH, wizPlayerCol, wizSword, wizMoving, wizMuzzle, wizPlayer, wizRoom |
 | `player/shield.js` | 43 | SHD, guardUp, guardWeight, guardStops, guardTick, SHD_ART, SHD_REST, shieldAt, shieldCell, shieldLayer |
 | `player/pipe.js` | 31 | PIPE, WZ_PIPE, pipeOn, pipeGrid, restNear, pipeHeld, pipeCan, pipeTry, pipeStop, pipeHurt, pipeTick, pipePlume |
 | `creatures/bugs/dragonfly.js` | 74 | dflies, DF, DF_RAMP, dflyParts, DF_EYE, dflyGrid, dflyArt, drawDfly, dflyLive, dflyAt, hurtDfly, dflyPlace, DF_CRUISE, dflyUpdate, dflyStudio, dflyQueue |
