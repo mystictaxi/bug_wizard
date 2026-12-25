@@ -124,15 +124,16 @@ function wizFlameHeat(tm,lean,H){const cx=WZF_W/2,cy=WZF_H-4;H.fill(0);
   const st=(x,y,r,v)=>{for(let yy=Math.max(0,Math.floor(y-r));yy<=Math.min(WZF_H-1,Math.ceil(y+r));yy++)for(let xx=Math.max(0,Math.floor(x-r));xx<=Math.min(WZF_W-1,Math.ceil(x+r));xx++){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r*r)H[yy*WZF_W+xx]+=v*(1-d2/(r*r))}};
   for(const[a,b]of[[-2,-2],[2,-2],[-2,0],[2,0],[0,-4]])st(cx+a,cy+b,2.2,1)/* up round the back of the ball */;for(let k=0;k<8;k++){const p=(tm*1.7+k/8)%1;st(cx+(k%3-1)*2.4*(1-p)+(fjN(k*7.3,tm*2.4)-.5)*3*p+lean*p*p*2,cy-3-p*9,2.5*(1-p)+.8,.95*(1-p*.55))}
   for(let y=0;y<WZF_H;y++)for(let x=0;x<WZF_W;x++){const i=y*WZF_W+x,v=H[i];if(v<=.01)continue;const ny=y+tm*30,n=fjN(x*.3,ny*.3)*.65+fjN(x*.69+9,(y+tm*42)*.69)*.35;H[i]=1-Math.exp(-v*(.5+n)*1.08)}return H}
-/* tongues of the fire in front of the ball: each climbs from under it over its edge, thinning to a point, on its own beat; its face stays clear. x: where it stands off the middle, w: how wide at the foot, h: how high at most (art px) */
-const ORB_LICKS=[[-3,2,6,0,1],[2,1,5,2.6,-1],[0,1,3,4.4,1]];
-function orbLicks(X0,Y0,u){nesKeep(()=>{const n=Math.floor(t*10);for(const[x,w,h,s,d]of ORB_LICKS){const H=Math.round(h*(.62+.38*Math.sin(n*.9+s)));for(let y=0;y<H;y++){const f=y/H,W=f<.4?w:1,k=f>.45?d*Math.round(.5+.5*Math.sin(n*.7+s)):0/* its tip curls in over the ball */;
-  for(let q=0;q<W;q++){const c=FJ_PAL[f>.7?2:q||w<2?4:3];ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;ctx.fillRect(X0+(x+q*d+k)*u,Y0+((x<-1||x>1?2:3)-y)*u,u,u)}}}})}
+/* the flame comes off the ball: a lick on either side starts as a point on its face, curls off over its shoulder, swells and runs up through its black edge into the fire above; the edge between them stays, each on its own beat.
+   Each is a path of columns up the ball, from its foot row (3) to the row the fire takes over (-5), in art px off its middle; w: 1 if it swells to the left, low: the lowest row it starts at, s: its beat */
+const ORB_LICKS=[{x:[0,0,-1,-2,-3,-3,-3,-3,-3],w:1,low:1,s:0},{x:[1,2,2,2,2,2,2,2,2],w:0,low:2,s:2.4}];
+function orbLicks(X0,Y0,u){nesKeep(()=>{const n=Math.floor(t*9);for(const L of ORB_LICKS){const a=L.low-Math.round(1+Math.sin(n*.8+L.s))/* the row its point is on now */;
+  for(let y=a;y>=-5;y--){const f=a-y,W=f<2||y>-1||y<-3?1:2/* it swells as it leaves the ball's side */,c=FJ_PAL[y<=-4?4:f<1?2:f<3?3:4],x=L.x[3-y];ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;ctx.fillRect(X0+(x-(W-1)*L.w)*u,Y0+y*u,W*u,u)}}})}
 /* the head of his staff, on the top of its shaft at bx, by: a crystal ball in its core's colours (staff-orb.js); with the fire core the ball is on fire. o.s: drawn at another size (the pause page) */
 function wizFlame(bx,by,lean,o){const sz=o&&o.s||1,orb=elOn();if(orb){staffOrb(orb,bx,by,Math.max(1/dpr,Math.round(TS*sz/16*dpr)/dpr));return}
   const g=TS*dpr/16*sz,q=wizFlame.o||(wizFlame.o={c:Object.assign(document.createElement('canvas'),{width:WZF_W,height:WZF_H}),H:new Float32Array(WZF_W*WZF_H)});
   const on=FJ.on>0,H=wizFlameHeat(t,on?lean*.4+Math.cos(P.aim)*1.3:lean/* casting, it leans into the shot that leaves it */,q.H),I=q.c.getContext('2d').createImageData(WZF_W,WZF_H),mx=WZF_W/2,my=WZF_H-4/* the ball's middle in the flame's box */;
-  /* the fire stands behind the ball, so the crystal reads whole and round; a few tongues lick up over its foot and sides (orbLicks) */
+  /* the fire stands behind the ball, so the crystal reads whole and round; licks come off the ball itself and run up into it (orbLicks) */
   for(let i=0;i<H.length;i++){let ci=-1;for(let k=1;k<6;k++)if(H[i]>=FJ_THR[k])ci=k;if(ci>=0){const cc=FJ_PAL[ci];I.data[i*4]=cc[0];I.data[i*4+1]=cc[1];I.data[i*4+2]=cc[2];I.data[i*4+3]=255}}
   const u=g/dpr,X0=Math.round(bx/u)*u,Y0=Math.round(by/u)*u-u;q.c.getContext('2d').putImageData(I,0,0);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(q.c,X0-mx*u-u/2,Y0-my*u,WZF_W*u,WZF_H*u);ctx.restore();staffBall('fire',X0,Y0,u);orbLicks(X0,Y0,u)}
 function torchFire(bx,by,lean,o){const gp=TS*dpr/16*(o&&o.s||1),Wd=Math.ceil(16*gp),Hd=Math.ceil(24*gp),cc=torchFire.cs||(torchFire.cs={}),ce=cc[Wd+'x'+Hd]||(cc[Wd+'x'+Hd]={c:document.createElement('canvas'),H:new Float32Array(Wd*Hd)}),c=ce.c;if(c.width!==Wd||c.height!==Hd){c.width=Wd;c.height=Hd}/* one canvas per size: the pilot light and the cressets */

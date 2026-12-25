@@ -14,13 +14,12 @@
 //   orb    the crystal ball: c its four colours, dark to light; bits(casting): what plays round it now, [x, y, which colour, behind it?] in art pixels off its middle
 //   strike no stream but bolts (elStrike): every: seconds between two bursts, veins: thin bolts in each, fan: how far they spread (radians), grab: how far to either side of his aim it finds a creature by itself (radians), jumps: how many more one leaps to, leap: how far (tiles, edge to edge), hold: how long one stays drawn (s), each its own while either side of it
 //   beat   how much of what plain fire does it does straight ahead (1 if not said)
-/* the lightning ball's veins, as in a plasma globe but outside the glass: five crooked lines rooted on the ball, reaching out all round it to about the same distance, some forking there. Each stays
-   alive and wanders to and fro round the ball while its kinks crawl, so it reads as a vein and never as a spark. A loop of 24 frames, quicker while he casts */
-const VEIN_N=24,VEINS=[];function orbVeins(on){const n=Math.floor(t*(on?20:12))%VEIN_N;if(VEINS[n])return VEINS[n];const o=[],at=new Set(),w=n/VEIN_N*6.283,put=(x,y,c,b)=>{const id=x+','+y;if(!at.has(id)){at.add(id);o.push([x,y,c,b])}},
-    line=(p,q,c,b)=>{const k=Math.max(1,Math.ceil(Math.max(Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]))));for(let e=0;e<=k;e++)put(Math.round(p[0]+(q[0]-p[0])*e/k),Math.round(p[1]+(q[1]-p[1])*e/k),c,b)},
-    P2=(a,r)=>[Math.cos(a)*r-.5,Math.sin(a)*r-.5];
-  for(let i=0;i<5;i++){const A=-1.571+i*1.257+.38*Math.sin(w+i*2.4)/* it wanders */,b=Math.sin(A)>.8/* down past the staff: behind it */,k=(j,s)=>s*Math.sin(w*(2+(i+j)%2)+i*1.9+j*2.3)/* its kinks */,z=i%2?1:-1;
-    const p0=P2(A,ORB_R+.4),p1=P2(A+z*.2+k(1,.1),ORB_R+1.6),p2=P2(A-z*.2+k(2,.12),ORB_R+3.4),R=ORB_R+5.4+k(3,.6);line(p0,p1,3,b);line(p1,p2,2,b);line(p2,P2(A+z*.14+k(4,.1),R),i%2?2:1,b);if(i!==2&&i!==3)line(p2,P2(A-z*.62+k(5,.1),R-.8),4,b)/* a fork */}
+/* the lightning ball's veins: crooked lines hugging the ball, one or two art pixels off its black outline and never further, so the ball stays round. Each stays alive while it creeps round the ball and
+   its kinks crawl, so it reads as a vein and never as a spark. A loop of 24 frames, quicker while he casts */
+const VEIN_N=24,VEINS=[];function orbVeins(on){const n=Math.floor(t*(on?20:12))%VEIN_N;if(VEINS[n])return VEINS[n];const o=[],at=new Set(),w=n/VEIN_N*6.283,R0=ORB_R+1.1,R1=ORB_R+2.75,
+    put=(x,y,c)=>{const id=x+','+y,d=Math.hypot(x+.5,y+.5);if(d>R0&&d<R1+.35&&!at.has(id)){at.add(id);o.push([x,y,c,0])}},P2=(a,r)=>[Math.cos(a)*r-.5,Math.sin(a)*r-.5],
+    line=(p,q,c)=>{const k=Math.max(1,Math.ceil(Math.max(Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]))));for(let e=0;e<=k;e++)put(Math.round(p[0]+(q[0]-p[0])*e/k),Math.round(p[1]+(q[1]-p[1])*e/k),c)};
+  for(let i=0;i<3;i++){const A=w/3+i*2.094/* a third of a turn a loop: each ends where the next began */;let q=null;for(let k=0;k<=5;k++){const p=P2(A+k*.27+.1*Math.sin(w*2+k*2.1),(k&1?R1:R0+.35)+.3*Math.sin(w*3+k*1.7));if(q)line(q,p,k===3?3:k===1||k===5?(k===5?4:1):2);q=p}}
   return VEINS[n]=o}
 const ELEM={
   /* frost: a blast of ice needles and cold powder shot straight out; what it strikes throws splinters */
