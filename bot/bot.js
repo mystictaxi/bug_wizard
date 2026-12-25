@@ -231,13 +231,13 @@ function engage(T,R=9,why,way){const P=E.P,fr=atkR();if(way){for(const q of T)in
   if(st.band==='out'){vx=P.x-tg.x;vy=P.y-tg.y}else if(st.band==='in'){const g=goTo(tg.x,tg.y,r-.4);vx=g[0];vy=g[1]}else aimAt(tg.ax??tg.x,tg.ay??tg.y);push();return(vx||vy)?steer(vx,vy):[0,0]}
 // ---- his gear (src/player/gear.js), the same on every map: whatever he owns is put where it does most good for what is in front of him, as a player would from
 // the pause page. The torch's sockets first take the stone the fight can't be won without (frost, for anything fire does nothing to), then the shapes that suit it;
-// frost comes out again once that is gone, since a cold flame lights nothing (no torches, doors or webs)
+// an element stone comes out again once what it was for is gone, since only plain fire lights things (no torches, doors or webs)
 const GEAR_HOLD=2.5/* s between two changes, so nothing flickers */;
-function gearWant(T){const P=E.P,near=(q,r)=>D(q.x,q.y,P.x,P.y)-(q.body||0)<r,im=st.fImm||(st.fImm=E.ev('e=>{const p=e&&e.kind&&kindP(e.kind);return!!(p&&p.foe&&p.foe.immune==="fire")}'));
+function gearWant(T){const P=E.P,near=(q,r)=>D(q.x,q.y,P.x,P.y)-(q.body||0)<r,im=st.fImm||(st.fImm=E.ev('e=>{const p=e&&e.kind&&kindP(e.kind);return!!(p&&p.foe&&foeImm(e,"fire"))}'));
   for(const q of T)if(im(q.ref)){st.coldT=E.t;st.coldFor=q.kind||'something fire does nothing to'}const cold=E.t-(st.coldT??-99)<8;
   let crowd=0,small=0,big=0,behind=false;const a=P.aim||0;for(const q of T){if(near(q,4.5)){crowd++;if(q.big||q.w>=3)big++;else small++}if(near(q,3)&&(q.x-P.x)*Math.cos(a)+(q.y-P.y)*Math.sin(a)<-.5)behind=true}
   /* the stones, the most wanted first: reach always helps, the V for a crowd, the twin face when something has got behind him */
-  const stones=[...(cold?['frost']:[]),...(crowd>=4?behind?['twin','antler','spear']:['antler','spear','twin']:behind?['spear','twin','antler']:['spear','antler','twin'])];
+  const stones=[...(cold?['frost']:crowd>=3?['lightning']/* it leaps through a crowd */:[]),...(crowd>=4?behind?['twin','antler','spear']:['antler','spear','twin']:behind?['spear','twin','antler']:['spear','antler','twin'])];
   /* the ring: waves throw a crowd back, a fire trail for big slow things that follow him, embers for the rest; bark for what no fire hurts */
   const ring=cold?['bark','ember']:crowd>=5?['wave','ember','cinder']:big>=2?['cinder','ember','wave']:['ember','wave','cinder'];
   /* badly hurt, the tank dry and only small things on him: the shield in place of the sword till the fire is back */
@@ -250,7 +250,7 @@ function gearTick(T){if(!E.ev('BOTH()'))return;const G=st.gear||(st.gear=E.ev('(
   if(!g.worn.includes('torch'))put('torch','g1');
   {const id=W.hand.find(own);if(id&&g.worn[0]!==id&&!g.worn.includes(id))put(id,'g0')}
   {const id=W.ring.find(own);if(id&&g.worn[2]!==id)put(id,'g2')}
-  const want=W.stones.filter(own).slice(0,g.sock);for(let i=0;i<g.sock;i++){const s=g.stones[i];if(s&&!want.includes(s)){const id=want.find(w=>!g.stones.includes(w));if(id)put(id,'s'+i);else if(s==='frost'&&free()>=0){G.swap('s'+i,'b'+free());said.push('frost stone out')}}}
+  const want=W.stones.filter(own).slice(0,g.sock);for(let i=0;i<g.sock;i++){const s=g.stones[i];if(s&&!want.includes(s)){const id=want.find(w=>!g.stones.includes(w));if(id)put(id,'s'+i);else if(G.it[s].el&&free()>=0){G.swap('s'+i,'b'+free());said.push(G.it[s].nm+' out')}}}
   for(const id of want)if(!g.stones.includes(id)){const i=g.stones.findIndex((s,i)=>!s&&i<g.sock);if(i>=0)put(id,'s'+i)}
   if(said.length){st.gearT=E.t;log(`gear: ${said.join(', ')}${W.stones[0]==='frost'?' (for the '+st.coldFor+')':''}`)}}
 const frostIn=()=>E.ev('coldOn()'),bladeIn=()=>E.ev('gearOn("sword")');

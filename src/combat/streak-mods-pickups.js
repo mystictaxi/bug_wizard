@@ -66,6 +66,7 @@ const MODICON={hp:['.......','.##.##.','#######','#######','.#####.','..###..','
   orbit:['..###..','.#...#.','#.....#','#..#..#','#.....#','.#...#.','..###..'],
   wave:['..###..','.#...#.','#..#..#','#.#.#.#','#..#..#','.#...#.','..###..'],
   trail:['......#','.....##','...#.#.','..##...','.#.....','##.....','#......'],
+  bolt:['....##.','...##..','..##...','.#####.','...##..','..##...','..#....'],
   cold:['...#...','.#.#.#.','..###..','#######','..###..','.#.#.#.','...#...']};
 /* nes: drawn again into the keep mask, so the palette pass leaves it as drawn (owner, Dec 7: upgrades keep their colours) */function nesKeep(fn){fn();if(!CMK)return;const sv=ctx,T=ctx.getTransform();ctx=CMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;ctx.imageSmoothingEnabled=false;try{fn()}finally{ctx.restore();ctx=sv}CMK.any=1}
 /* upgrades are round orbs with an icon; top-ups (health, armor, bombs) are drawn as the thing itself (drawTopUp) */function drawMod(d){if(!drawMod.k){drawMod.k=1;try{nesKeep(()=>drawMod(d))}finally{drawMod.k=0}return}if(MODS[d.mod])drawOrb(d.x,d.y,d.mod,Math.min(1,d.rise||0),d.ph);else drawTopUp(d.x,d.y,d.mod,Math.min(1,d.rise||0),d.ph)}

@@ -396,7 +396,7 @@ function skullTongueDraw(e){if(!skullTongueOut(e))return;const limp=e.st==='dead
       if(o>.45&&o<.75&&f>.1&&((g.i+Math.floor(t*20))%23===0))c='#8a9cc4'/* a wet glint sliding along it */;
       if(f<.12){const i2=TRi[c],dk=f<0?Math.round(2+(-f/.2)*4):1;c=TR[Math.max(0,i2-dk)]}/* back in the mouth: into the dark of the throat */c=SHB.on&&c==='#141c30'/* its underside and groove: shading.js */?'#000000':lc(c,f)}
     if(RIM&&g.dr<=1&&g.dr>.74&&g.f>.04&&c!=='#000000'){/* the warm rim: the edge that faces your flame catches it, like the head's own rim */const ql=Math.hypot(g.qx,g.qy)||1,lx=RIM[0]-g.ix*u,ly=RIM[1]-g.iy*u,ll=Math.hypot(lx,ly)||1,dt2=(g.qx*lx+g.qy*ly)/(ql*ll);
-      if(dt2>.45)c=coldOn()?(RIM[2]>.3&&dt2>.75?'#50a4ff':'#26527f'):RIM[2]>.3&&dt2>.75?'#d08a52':'#8a4e30'}
+      if(dt2>.45)c=elOn()?ELEM[elOn()].rim[RIM[2]>.3&&dt2>.75?0:1]:RIM[2]>.3&&dt2>.75?'#d08a52':'#8a4e30'}
     ctx.fillStyle=c;ctx.fillRect(g.ix*u,g.iy*u,u,u)}
   /* strings of slime hanging from its underside */
   for(const[x,y,r,i,f]of pts)if(f>.15&&f<.9&&i%5===2){const L=Math.round((2+((i*37+Math.floor(t*3))%5))*u),hx=S(x+((i*13)%3-1)*u),hy=S(y+rad(f));ctx.fillStyle=lc('#1e2a48',f);ctx.fillRect(hx,hy,u,L);ctx.fillStyle=lc('#2c3c66',f);ctx.fillRect(hx,hy+L,u,u)}

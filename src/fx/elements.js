@@ -9,17 +9,48 @@
 //   shard  how much of the shot is solid pieces, len: how long they are (art pixels)
 //   thr    how thick its cloud must be for each colour step, heat(v,x,y,ns): the grain that cuts it (v: how much is there; x,y in screen pixels fixed to the ground)
 //   splash where it strikes a big body
+//   rim    [bright, dim] the torch's rim on him and on the creatures near it;  chip: which of the four a splinter or spark goes through as it dies
+//   strike no stream but bolts (elStrike): every: seconds between two, jumps: how many more creatures one leaps to, leap: how far (tiles), hold: how long one stays drawn (s)
+//   beat   how much of what plain fire does it does straight ahead (1 if not said)
 const ELEM={
   /* frost: a blast of ice needles in a cold powder that sinks and rolls out along the floor; what it strikes throws splinters */
-  cold:{pal:[[20,80,160],[40,112,240],[80,164,255],[224,240,255]],hit:[88,160,255],sheen:9,snd:[2700,.55],drop:.4,drift:-.4,rest:.26,shard:.3,len:[5,9],
+  cold:{pal:[[20,80,160],[40,112,240],[80,164,255],[224,240,255]],hit:[88,160,255],sheen:9,rim:['#50a4ff','#26527f'],chip:[3,2,1],snd:[2700,.55],drop:.4,drift:-.4,rest:.26,shard:.3,len:[5,9],
     thr:[.1,.34,.52,.76,2,2],
     heat(v,x,y,ns){const c=Math.cos(P.aim),s=Math.sin(P.aim),u=x*c+y*s,w=y*c-x*s/* long streaks down the shot */;return v*(.2+1.15*(fjN(u*ns*.35-t*3,w*ns*1.7)*.65+fjN(x*ns*2.6,y*ns*2.6)*.35))},
     splash(s,f,cx,cy,R,u,box,C){/* a star of splinters flying apart, then dropping */
       if(f<.4){const a=(f<.2?4:2.5)*R;box(cx,cy,1.6*R,C[2]);for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]])for(let d=0;d<=a;d+=u)box(cx+i*d,cy+j*d,u/2,d>a*.6?C[1]:C[0])}
       for(let i=0;i<9;i++){const a=s.sd+i*.698+Math.sin(s.sd+i*5.1)*.25,ca=Math.cos(a),sa=Math.sin(a),d=(2+f*9)*R*(.65+.35*Math.abs(Math.sin(s.sd*3+i))),n=Math.max(1,Math.round((1-f)*4*R/u));
-        for(let k=0;k<n;k++)box(cx+ca*(d+k*u),cy+sa*(d+k*u)*.8+f*f*6*R,u/2,k===n-1&&f<.7?C[0]:k?C[1]:C[2])}}}};
+        for(let k=0;k<n;k++)box(cx+ca*(d+k*u),cy+sa*(d+k*u)*.8+f*f*6*R,u/2,k===n-1&&f<.7?C[0]:k?C[1]:C[2])}}},
+  /* lightning: jagged bolts crack from the torch to the first thing in their way and leap on from it to whatever is near, violet sparks where they land */
+  bolt:{pal:[[132,72,224],[232,180,32],[255,232,120],[255,252,232]],hit:[255,232,120],sheen:0,rim:['#e8c458','#7c6426'],chip:[3,0,0],snd:[3600,.3],drop:.45,drift:-1,rest:0,shard:1,beat:.67,
+    strike:{every:.07,jumps:3,leap:2.8,hold:.085},
+    splash(s,f,cx,cy,R,u,box,C){/* a knot of light, then short crooked arcs crawling off it */
+      if(f<.45){box(cx,cy,(f<.2?2.6:1.6)*R,C[1]);box(cx,cy,(f<.2?1.4:.8)*R,C[0])}
+      for(let i=0;i<5;i++){let a=s.sd+i*1.257,x=cx+Math.cos(a)*2*R,y=cy+Math.sin(a)*2*R;const n=Math.round((2+f*5)*R/u);
+        for(let k=0;k<n;k++){a+=Math.sin(s.sd*7+i*3.3+k*2.1+Math.floor(f*4)*1.7)*.8;x+=Math.cos(a)*u;y+=Math.sin(a)*u;if(k>=n*(f-.35))box(x,y,u/2,f>.6?C[3]:k%3?C[1]:C[0])}}}}};
 for(const k in ELEM)ELEM[k].hex=ELEM[k].pal.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''));
 /* the element of the stone in his torch, or null: plain fire. Two in at once: the first socket's */
 const elOn=()=>{if(!BOTH()||!gearOn('torch'))return null;for(const s of GEAR.stones)if(s&&GEAR_IT[s].el)return GEAR_IT[s].el;return null},coldOn=()=>elOn()==='cold';
+const EL_KEYS=Object.keys(ELEM);
 /* loose splinters knocked off at x,y,h (tiles), flying roughly along vx,vy; they drop and skip on the floor */
 function elChips(c,x,y,h,vx,vy,n){for(let i=0;i<n;i++)FJ.sp.push({c,x,y,h,vx:vx+rnd(-1.6,1.6),vy:vy+rnd(-1,1),vh:rnd(.6,2.6),age:0,life:rnd(.25,.5),nb:1})}
+/* every creature his magic can go for by itself now: [x, y, the creature]. Not the calm, the harmless or the hidden */
+function elFoes(){const o=[],put=(x,y,e)=>{if(!leftBe(e))o.push([x,y,e])};
+  for(const m of mites)if(!m.dead&&!(m.climb>0)&&m.kind!=='moth')put(m.x,m.y,m);for(const b of beetles)if(!b.dead)put(b.x,b.y,b);for(const f of foes)if(!f.dead)put(f.x,f.y,f);
+  for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die')put(g.x,g.y-.3,g);for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=bogFoeAt(e);put(x,y,e)}
+  if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead)put(S.x,S.y,S);for(const c of cents)if(!c.dead)for(const s of c.segs)if(!s.hidden)put(s.x,s.y,c);for(const e of skulls)if(e.st!=='dead'&&e.st!=='dying')put(e.x,e.y-.6,e);return o}
+/* one crooked line from a to b ([x, y, height], tiles): its corners, pulled off the straight by up to a quarter of a tile, less at both ends */
+function elJag(a,b,c,w,back){const d=Math.hypot(b[0]-a[0],b[1]-a[1])||.01,n=Math.max(2,Math.ceil(d/.34)),px=-(b[1]-a[1])/d,py=(b[0]-a[0])/d,pts=[a];
+  for(let i=1;i<n;i++){const u=i/n,q=rnd(-.24,.24);pts.push([a[0]+(b[0]-a[0])*u+px*q,a[1]+(b[1]-a[1])*u+py*q,a[2]+(b[2]-a[2])*u+rnd(-.13,.13)])}pts.push(b);
+  FJ.blt.push({c,w,back,pts,t0:t,own:w>1/* rides along with him, as his stream does */})}
+/* the bolts of one moment: down each of his streams (dirs, off the aim) from a, to the first creature or wall within R; from a creature on to the next. What a leap touches takes a blow
+   by the same rules as the jets' (elHits, jetRun): the bolt itself only shows where his jets are landing */
+let elHits=[];
+function elStrike(el,a,dirs,R){const Z=ELEM[el].strike,F=elFoes(),seen=new Set()/* one leap to each, however many streams he has */;let far=null;
+  for(const o of dirs){const an=P.aim+o+rnd(-.05,.05),ca=Math.cos(an),sa=Math.sin(an),back=Math.cos(o)<0;let x=a[0],y=a[1],hit=null;
+    for(let d=.2;d<=R&&!hit;d+=.15){const nx=a[0]+ca*d,ny=P.y+(a[1]-P.y)*(1-d/R)+sa*d;let m=.55;for(const f of F){const q=Math.hypot(f[0]-nx,f[1]-ny);if(q<m){m=q;hit=f}}if(isSolid(Math.floor(nx),Math.floor(ny))&&!hit)break;x=nx;y=ny}
+    const e=hit?[hit[0],hit[1],.5]:[x,y,.4];elJag(a,e,el,2,back);elChips(el,e[0],e[1],e[2],0,0,1);if(!far||Math.hypot(e[0]-P.x,e[1]-P.y)>Math.hypot(far.x-P.x,far.y-P.y))far={x:e[0],y:e[1],h:e[2]};
+    if(Math.random()<.5){/* a dead end off the side of it */const u=rnd(.35,.8),b=an+(Math.random()<.5?-1:1)*rnd(.5,1),l=rnd(.4,.8),q=[a[0]+(e[0]-a[0])*u,a[1]+(e[1]-a[1])*u,a[2]+(e[2]-a[2])*u];elJag(q,[q[0]+Math.cos(b)*l,q[1]+Math.sin(b)*l,q[2]],el,0,back)}
+    if(hit)seen.add(hit[2]);for(let n=0,at=hit;at&&n<Z.jumps;n++){let to=null,bd=Z.leap;for(const f of F){if(seen.has(f[2]))continue;const d=Math.hypot(f[0]-at[0],f[1]-at[1]);if(d<bd&&losClear(at[0],at[1],f[0],f[1])){bd=d;to=f}}if(!to)break;
+      seen.add(to[2]);elJag([at[0],at[1],.5],[to[0],to[1],.5],el,1,false);elChips(el,to[0],to[1],.5,0,0,1);elHits.push({x:to[0],y:to[1],vx:(to[0]-at[0])*.01,vy:(to[1]-at[1])*.01,life:.001,d:1,el});at=to}}
+  if(t-(elStrike.s||-9)>.13||t<elStrike.s){elStrike.s=t;sfx('zap')}return far}

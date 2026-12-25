@@ -20,7 +20,7 @@ function nesSprite(a,w,h,L){const im=a.getImageData(0,0,w,h),D=im.data,M=nesSpri
     if(!sil){if(lit&&((x-cx)*lx+(y-cy)*ly)<-6)v-=1;/* only the far edge: his cloth keeps its steel blue *//* the side away from the light */if(y>L.fy-6&&dt>8)v-=1;/* his feet, out of his torch's reach */if(dt<5)v+=1}
     let s0=ST[q];s0=s0<0?-1:Math.max(-1,Math.min(3,s0+v));let c=s0<0?0:NRAMP[RI[q]][s0];
     if(lit&&(rx||ry)&&(sil||y<L.fy-5)){/* not along the tatters at his feet *//* the rim: an edge pixel whose neighbour toward the light is empty */const nx=x+rx,ny=y+ry,e=nx<0||ny<0||nx>=w||ny>=h||!A[nx+ny*w],e2=rx&&ry?(!A[(x+rx)+y*w]||!A[x+(y+ry)*w]):(rx?(y>0&&!A[x+rx+(y-1)*w]):(x>0&&!A[x-1+(y+ry)*w])&&false);
-      if(e||(sil&&e2))c=L.warm?(L.warm===3?0x50a4ff:0xd06a50):(L.I>.5?0xa895de:0x806bb8)}
+      if(e||(sil&&e2))c=L.warm?rimNum(L.warm):(L.I>.5?0xa895de:0x806bb8)}
     D[o]=c>>16;D[o+1]=c>>8&255;D[o+2]=c&255;D[o+3]=255}
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=x+y*w;if(A[q])continue;if((x>0&&A[q-1])||(x<w-1&&A[q+1])||(y>0&&A[q-w])||(y<h-1&&A[q+w])){const o=q*4;D[o]=D[o+1]=D[o+2]=0;D[o+3]=255}}
   a.putImageData(im,0,0)}

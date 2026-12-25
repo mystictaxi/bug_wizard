@@ -9,7 +9,7 @@ let dragons=[];const DRAGONS={};
 /* a new dragon: its piece. D: {stats: its section of creatures.json, ramp, moves, flight, opening, NECK, WINGS, TAIL}; info: the piece's own label, bestiary ... */
 function dragonKind(id,D,info){D=DRAGONS[id]={id,HOLD:'prowl',NECK:1,WINGS:1.12,TAIL:14,...D.stats,...D};D.ramp.wl=D.ramp.w;D.ramp.vl=D.ramp.v;for(const m of['b','g','y','z'])D.ramp[m+'l']=D.ramp[m+'r']=D.ramp[m]/* a wing's own bones and skin */;const mine=()=>dragons.filter(e=>e.kind===id);
   return{kind:'creature',bug:id,ord:9,qord:9,queue:v=>dragonQueue(mine(),v),studio:[id],drawnBy:'drawDragon via bogFoeQueue (creatures/dragons/dragon-art.js)',
-    foe:{list:mine,clear:()=>{dragons=dragons.filter(e=>e.kind!==id)},live:e=>e.st!=='die',at:e=>[e.x,e.y-.4],immune:'fire',hurt:(e,d,b,q,el)=>hurtDragon(e,d,q,el),r:()=>D.R,body:e=>dragonBody(e),shove:1,weak:e=>dragonFace(e),soft:e=>dragonWings(e),bars:e=>dragonBars(e),splash:[.4,.6,.7,1.1],update:dt=>dragonUpdate(mine(),dt)},
+    foe:{list:mine,clear:()=>{dragons=dragons.filter(e=>e.kind!==id)},live:e=>e.st!=='die',at:e=>[e.x,e.y-.4],immune:['fire','bolt']/* only frost bites on it */,hurt:(e,d,b,q,el)=>hurtDragon(e,d,q,el),r:()=>D.R,body:e=>dragonBody(e),shove:1,weak:e=>dragonFace(e),soft:e=>dragonWings(e),bars:e=>dragonBars(e),splash:[.4,.6,.7,1.1],update:dt=>dragonUpdate(mine(),dt)},
     dd:10,anims:[['idle','Idle, neck following'],['walk','Walk'],...[...D.moves,'bellow','torn','ice','numb',...(D.flight.length?['fly',...D.flight.flat().filter((m,i,L)=>m!=='stomp'&&L.indexOf(m)===i)]:[])].map(m=>[m,DRM[m].label]),['die','Dying']],
     make:(x,y)=>dragonSpawn(x,y,id),pin:(e,ca,sa)=>dragonPin(e,ca,sa),...info}}
 // ---- where its parts are in the map

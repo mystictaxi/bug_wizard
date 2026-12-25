@@ -12,8 +12,8 @@ let UNLIT=0;
 // Never lay a flame's glow on a surface with 'lighter'; that is for the flames themselves
 const FLAME_G=181;function flameOp(){return dodgeOp()}
 function flameInk(w){return(`rgba(${FLAME_G},${FLAME_G},${FLAME_G},`)+(+w).toFixed(3)+')'}
-/* the flame's rim colour: warm orange, or ice blue while the frost stone is in his torch; sprites keep it in their warm value (3 = cold) so their caches stay apart */
-const rimHeat=()=>coldOn()?3:1,rimInk=w=>w===3?'#50a4ff':'#d06a50';
+/* the flame's rim colour: warm orange, or that of the element stone in his torch (ELEM's rim); sprites keep it in their warm value (3 on: which element) so their caches stay apart */
+const rimHeat=()=>{const e=elOn();return e?3+EL_KEYS.indexOf(e):1},rimInk=w=>w>2?ELEM[EL_KEYS[w-3]].rim[0]:'#d06a50',rimNum=w=>parseInt(rimInk(w).slice(1),16);
 function propTone(x,y,z,cold,seen){if(UNLIT)return[null,'rgba(0,0,0,0)',null];if(seen===undefined)seen=faceSeen(x,Math.floor(y));const v=wallLight(x,y,z);return[null,`rgba(0,1,6,${((seen?Math.max(.38,1-v[0]):1)).toFixed(3)})`,null]}
 // lay a tone over a shape: paint(style) redraws the shape's own pixels in that style (fill or stroke)
 function toneOver(T,paint){if(T[0])paint(T[0]);paint(T[1]);if(T[2]){ctx.save();ctx.globalCompositeOperation='lighter';paint(T[2]);ctx.restore()}}

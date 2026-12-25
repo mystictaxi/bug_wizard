@@ -21,7 +21,8 @@ const GEAR_IT={
   antler:{k:'s',nm:'antler stone',d:'the fire branches in a V',mod:'fork'},
   twin:{k:'s',nm:'twin-face stone',d:'also fires behind you',mod:'back'},
   spear:{k:'s',nm:'spear stone',d:'the fire reaches further',mod:'reach'},
-  frost:{k:'s',nm:'frost stone',d:'ice instead of fire: it freezes, and lights nothing',mod:'cold',el:'cold',col:'#6cb4ff'}};
+  frost:{k:'s',nm:'frost stone',d:'ice instead of fire: it freezes, and lights nothing',mod:'cold',el:'cold',col:'#6cb4ff'},
+  lightning:{k:'s',nm:'lightning stone',d:'bolts that leap from foe to foe, and light nothing',mod:'bolt',el:'bolt',col:'#ffe878'}};
 /* a ring's picture: one gold band, its stone in the ring's own colour (light, dark) */
 const gearRing=(c,C)=>({p:{k:'#14100c',g:'#b89a52',G:'#7a5c2a',c,C},g:['...kkkkk...','..kccccCk..','..kcccCCk..','...kcCCk...','..kkkkkkk..','.kggk.kgGk.','kggk...kgGk','kggk...kgGk','kgggk.kgGGk','.kggggGGGk.','..kkkkkkk..']});
 Object.assign(ICO,{

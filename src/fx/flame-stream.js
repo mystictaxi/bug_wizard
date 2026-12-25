@@ -2,13 +2,13 @@
 // lick upward, and heat maps onto a warm palette. The jet leaves the nozzle near level and lifts as it goes (hot flame rises), sheds ragged clumps from a third of the way out,
 // and burns out at its reach. Higher flame levels get wilder (surges, whip, more shedding, flares at the tip); at 7-8 the core
 // is the hottest and widest (no blue: four fire colours only). Positions are tiles: x,y the floor spot (P's convention), h the height above the floor.
-const FJ={P:[],W:[],pud:[],sc:[],sp:[],sm:[],acc:0,sacc:0,on:0,cv:null,g:null,H:null,S:null,B:null,key:-1,empty:true,tip:null,lift:0,rows:[],bb:null,ba:null,bt:[]};
+const FJ={P:[],W:[],pud:[],sc:[],sp:[],sm:[],acc:0,sacc:0,on:0,cv:null,g:null,H:null,S:null,B:null,key:-1,empty:true,tip:null,blt:[]/* an element's bolts (elStrike, elements.js) */,lift:0,rows:[],bb:null,ba:null,bt:[]};
 // FIRE4: every fire effect (stream, burning things, the torch, bombs, splashes, embers, the boosts) is drawn in these four flat colours, NES style:
 // red, orange, amber and a white-hot middle. The heat steps below land on them; no other colours, blue included.
 const FIRE4=[[176,40,16],[236,100,24],[255,180,40],[255,248,224]],FIRE4H=FIRE4.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')),
   /* an element's four colours on the same heat steps: his torch's flame, and its cloud (ELEM, elements.js) */elPal=e=>{const E=ELEM[e],p=E.pal;return E.steps||(E.steps=[p[0],p[0],p[1],p[2],p[3],p[3]])},
   FJ_PAL=[FIRE4[0],FIRE4[0],FIRE4[1],FIRE4[2],FIRE4[3],FIRE4[3]],FJ_HOT=FJ_PAL,
-  /* the flames' own colours, hot and cold: the palette pass leaves them as drawn */FJ_FP=new Float32Array([...FJ_PAL,...elPal('cold'),FIRE4[3],FIRE4[3],FIRE4[3],FIRE4[3],FIRE4[2],FIRE4[2],FIRE4[1],FIRE4[1],FIRE4[3],FIRE4[2],FIRE4[2],FIRE4[3]].flat().map(v=>v/255)),FJ_THR=[.10,.26,.44,.62,.80,.93],FJ_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47),FJ_Z0=9/16,FJ_FOOT=6/16,FJ_RISE=7/16/* how far the stream lifts by its tip */,FJ_PUD=0;// FJ_PUD: burning patches where the stream lands (off: too much clutter; the stream should be gone right after you stop)
+  /* the flames' own colours, fire's and every element's: the palette pass leaves them as drawn */FJ_FP=new Float32Array((()=>{const C=[...FIRE4,...Object.values(ELEM).flatMap(e=>e.pal)];while(C.length<24/* fp[24] in crt-shader.js */)C.push(FIRE4[3]);return C})().flat().map(v=>v/255)),FJ_THR=[.10,.26,.44,.62,.80,.93],FJ_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47),FJ_Z0=9/16,FJ_FOOT=6/16,FJ_RISE=7/16/* how far the stream lifts by its tip */,FJ_PUD=0;// FJ_PUD: burning patches where the stream lands (off: too much clutter; the stream should be gone right after you stop)
 function fjHash(x,y){let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295}
 function fjN(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=fjHash(xi,yi),b=fjHash(xi+1,yi),c=fjHash(xi,yi+1),d=fjHash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
 // WHERE THE FIRE GOES: the torch's streams as angles off the aim, shared by the drawn particles and the jets that do the hits, so fire burns where it shows.
@@ -18,16 +18,18 @@ const fanOut=(n,w)=>Array.from({length:n},(_,k)=>n>1?-w+2*w*k/(n-1):0),
 /* the next drawn particle's stream: ahead and behind by turns, each side going round its own streams */
 function fjLane(){const B=flameBacks(),F=flameProngs();FJ.n=((FJ.n||0)+1)%5040;const back=B.length&&FJ.n%2,L=back?B:F;return L.length?L[(B.length?FJ.n>>1:FJ.n)%L.length]:0}
 /* one beat of the torch's hits. Straight ahead always burns in full. Each prong burns at half (every other beat), so close up, where they all meet, a V does double; each stream behind burns in full */
-function flameBeat(man){P.jetN=((P.jetN||0)+1)%2;const L=[0,...flameProngs().filter((_,k)=>k%2===P.jetN),...flameBacks()],el=elOn();
+function flameBeat(man){P.jetN=((P.jetN||0)+1)%2;const L=[0,...flameProngs().filter((_,k)=>k%2===P.jetN),...flameBacks()],el=elOn();if(el&&ELEM[el].beat!=null&&(P.elB=(P.elB||0)+ELEM[el].beat)<1)return;P.elB=Math.max(0,(P.elB||0)-1);
   for(const o of L){const s=Math.cos(o)<0?-.5:.5/* from the torch, or from his back */,a=P.aim+o+rnd(-.06,.06),v=rnd(11,12.5);jets.push({x:P.x+Math.cos(P.aim)*s,y:P.y+Math.sin(P.aim)*s,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:flameR()/v,d:0,man,el})}}
 // The flame in flight rides with the nozzle: whatever the player moved since last frame, airborne stream and jets move too, so walking with (or against)
 // the aim never stretches or shortens the reach. Big jumps (respawn, map change) aren't carried.
 function nozCarry(o){const dx=P.x-(o.lx??P.x),dy=P.y-(o.ly??P.y);o.lx=P.x;o.ly=P.y;return Math.abs(dx)+Math.abs(dy)>1.5?[0,0]:[dx,dy]}
-function fjReset(){FJ.P=[];FJ.W=[];FJ.pud=[];FJ.sc=[];FJ.sp=[];FJ.sm=[];FJ.acc=FJ.sacc=FJ.on=FJ.foeOn=0;foeJets=[];FJ.tip=null;FJ.empty=true;FJ.key=-1;FJ.ba=null;FJ.bt=[]}
+function fjReset(){FJ.P=[];FJ.W=[];FJ.pud=[];FJ.sc=[];FJ.sp=[];FJ.sm=[];FJ.blt=[];elHits=[];FJ.acc=FJ.sacc=FJ.on=FJ.foeOn=0;foeJets=[];FJ.tip=null;FJ.empty=true;FJ.key=-1;FJ.ba=null;FJ.bt=[]}
 function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm0=.85+((P.fW||P.flame)-1)*.06,wm=wm0,T=.3,WZB=WIZ()&&P._wizB/* the wizard: the fire leaves his torch's ball (kept in tiles, so no view can move it) */,WS=!WZB&&WORBP&&P._pilot,z0=WZB?Math.max(FJ_Z0,WZB.h+3/16/* from the heart of the torch's flame, which keeps burning */):WS?Math.max(FJ_Z0,(Y(P.y)+FJ_FOOT*TS-P._pilot[1])/TS):FJ_Z0,vz0=2/16,gz=-2*FJ_RISE/(T*T)/* hot flame rises: it leaves near level and lifts as it goes */,a=P.aim,ca=Math.cos(a),sa=Math.sin(a),nx=WZB?WZB.x:WS?P.x+(P._pilot[0]-X(P.x))/TS:P.x+ca*13/16,ny=WZB||WS?P.y+sa*.15:P.y+sa*11/16/* Worb: the fire leaves the orb at the top of his staff */,Pp=FJ.P,Wp=FJ.W;
-  {const[cx,cy]=nozCarry(FJ);if(cx||cy)for(const p of Pp)if(p.land<0&&!p.foe){p.x+=cx;p.y+=cy}}
-  FJ.on-=dt;FJ.foeOn=Math.max(0,(FJ.foeOn||0)-dt);const on=FJ.on>0,el=elOn(),EL=el?ELEM[el]:null,gzE=EL?2*(z0+vz0*T-EL.drop)/(T*T):gz;if(EL)FJ.el=el;
-  if(on){const whip=(fjN(7.7,t*4)-.5)*.4*ch;FJ.acc+=dt*240*(1+.4*MOD('fork'))*(1+.6*Math.min(1,MOD('back'))+.25*Math.max(0,MOD('back')-1))*Math.max(.6,1+ch*(fjN(5.1,t*6)-.4)*.9);
+  {const[cx,cy]=nozCarry(FJ);if(cx||cy){for(const p of Pp)if(p.land<0&&!p.foe){p.x+=cx;p.y+=cy}for(const b of FJ.blt)if(b.own)b.pts=b.pts.map(q=>[q[0]+cx,q[1]+cy,q[2]])}}
+  FJ.on-=dt;FJ.foeOn=Math.max(0,(FJ.foeOn||0)-dt);const on=FJ.on>0,el=elOn(),EL=el?ELEM[el]:null,gzE=EL?2*(z0+vz0*T-EL.drop)/(T*T):gz;if(EL&&EL.heat)FJ.el=el;
+  FJ.blt=FJ.blt.filter(b=>t>=b.t0&&t-b.t0<ELEM[b.c].strike.hold);let end=null;
+  if(on&&EL&&EL.strike){FJ.acc=0;if(!(t<FJ.zT&&FJ.zT-t<1)){FJ.zT=t+EL.strike.every*rnd(.8,1.2);const F=flameProngs();FJ.end=elStrike(el,[nx,ny,z0],[...(F.length?F:[0]),...flameBacks()],R)}end=FJ.end}
+  else if(on){const whip=(fjN(7.7,t*4)-.5)*.4*ch;FJ.acc+=dt*240*(1+.4*MOD('fork'))*(1+.6*Math.min(1,MOD('back'))+.25*Math.max(0,MOD('back')-1))*Math.max(.6,1+ch*(fjN(5.1,t*6)-.4)*.9);
     if(FJ.tip&&Math.random()<dt*1.6*ch)for(let b=0;b<6;b++)Wp.push({c:el,x:FJ.tip.x+rnd(-5,5)/16,y:FJ.tip.y,h:FJ.tip.h+rnd(-3,3)/16,vx:rnd(-12,12)/16,vy:0,vh:rnd(25,55)/16,age:0,life:rnd(.22,.4),r0:rnd(1.6,2.6)*wm});
     while(FJ.acc>=1){FJ.acc--;const v=R/T*(1.04-(.34+.22*ch)*Math.random()**2),aa=a+whip+rnd(-.05,.05)*(1+1.5*ch)+fjLane(),bkj=Math.cos(aa-a)<0;Pp.push({c:el,gz:gzE,sh:EL&&Math.random()<EL.shard?rnd(EL.len[0],EL.len[1]):0,x:bkj?(WZB||WS?nx:P.x)-ca*.4:nx,y:bkj?(WZB||WS?ny:P.y)-sa*.3:ny,/* back jet: mirrored about the torch, so straight down it goes straight up */z:z0,vz:vz0*(1+rnd(-.1,.1)*(1+2*ch)),vx:Math.cos(aa)*v,vy:Math.sin(aa)*v,age:0,d:0,id:Math.random()*100,o:0,land:-1,rl:EL?EL.rest:.09,em:0,bkj})}}
   else FJ.acc=0;
@@ -52,14 +54,14 @@ function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm0=.85+((P.fW||P.flame)-1
       if(Math.random()<dt*2.6*f)FJ.sm.push({x:i+rnd(.15,.85),y:yb+.3,h:top+rnd(10,16)*(fur?.4+.6*Math.min(1,f):.7+.3*f)/16,vx:rnd(-3,3)/16,vh:rnd(10,16)/16,age:0,life:rnd(1.1,1.7),r0:rnd(1.8,2.8)});/* smoke leaves from above the flames' tops, so it shows over the fire */
       if(Math.random()<dt*2.5*f)FJ.sp.push({x:i+rnd(.15,.85),y:yb+.3,h:top+rnd(2,8)/16,vx:rnd(-8,8)/16,vy:0,vh:rnd(18,34)/16,age:0,life:rnd(.5,1),nb:1})}}
   // WALL SPLASHES (licks, made where the jets hit a wall): spray clumps that flatten out along the wall face and climb it as they burn out
-  {const wm=.85+((P.fW||P.flame)-1)*.06;for(const l of licks){const a=1-l.life/l.max;l.em=(l.em||0)+dt*70;while(l.em>=1){l.em--;Wp.push({c:l.c,x:l.x+l.s*a*.45+rnd(-2,2)/16,y:l.y-FJ_FOOT,h:.3+a*.5+rnd(-1.5,1.5)/16,vx:(l.s*rnd(8,18)+rnd(-5,5))/16,vy:0,vh:rnd(24,46)/16,age:0,life:rnd(.18,.32),r0:(1.4+1.6*l.k)*rnd(.8,1.2)*wm,hh:.95})}if(l.c&&ELEM[l.c].shard&&Math.random()<dt*14)elChips(l.c,l.x,l.y-FJ_FOOT+.1,.4+a*.4,l.s,.6,1)}}
+  {const wm=.85+((P.fW||P.flame)-1)*.06;for(const l of licks){const a=1-l.life/l.max;if(!l.c||ELEM[l.c].heat)l.em=(l.em||0)+dt*70;while(l.em>=1){l.em--;Wp.push({c:l.c,x:l.x+l.s*a*.45+rnd(-2,2)/16,y:l.y-FJ_FOOT,h:.3+a*.5+rnd(-1.5,1.5)/16,vx:(l.s*rnd(8,18)+rnd(-5,5))/16,vy:0,vh:rnd(24,46)/16,age:0,life:rnd(.18,.32),r0:(1.4+1.6*l.k)*rnd(.8,1.2)*wm,hh:.95})}if(l.c&&ELEM[l.c].shard&&Math.random()<dt*14)elChips(l.c,l.x,l.y-FJ_FOOT+.1,.4+a*.4,l.s,.6,1)}}
   for(const w of Wp){w.age+=dt;w.x+=w.vx*dt;w.y+=w.vy*dt;if(w.c)w.h=Math.max(0,w.h+w.vh*dt*ELEM[w.c].drift);else w.h+=w.vh*dt}FJ.W=Wp.filter(w=>w.age<w.life);
   if(on&&FJ.tip&&Math.random()<dt*22*(1+2.5*ch)){const f=(.3+Math.random()*.6)*Math.min(1,Math.hypot(FJ.tip.x-nx,FJ.tip.y-ny)/R),v=R*rnd(1.4,2.6);FJ.sp.push({c:el,x:nx+ca*R*f,y:ny+sa*R*f,h:z0*.8,vx:ca*v+rnd(-15,15)/16,vy:sa*v+rnd(-15,15)/16,vh:20/16,age:0,life:rnd(.3,.55)})}
   for(const s of FJ.sp){s.age+=dt;const f=Math.exp(-dt*2.5);s.vx*=f;s.vy*=f;s.vh=s.vh*f+(s.c&&ELEM[s.c].drift<0?-14:40/16)*dt;s.px=s.x;s.py=s.y;s.ph=s.h;s.x+=s.vx*dt;s.y+=s.vy*dt;s.h+=s.vh*dt;if(s.c&&s.h<0){s.h=0;s.vh*=-.35}if(!s.nb&&isSolid(Math.floor(s.x),Math.floor(s.y)))s.age=s.life}FJ.sp=FJ.sp.filter(s=>s.age<s.life);
   if(on&&FJ.tip&&!el/* only fire smokes */){FJ.sacc+=dt*12*(1+ch);while(FJ.sacc>=1){FJ.sacc--;const f=rnd(-.25,.05);FJ.sm.push({x:FJ.tip.x+ca*R*f+rnd(-3,3)/16,y:FJ.tip.y+sa*R*f,h:rnd(13,19)/16,vx:ca*8/16+rnd(-4,4)/16,vh:rnd(14,22)/16,age:0,life:rnd(1.1,1.7),r0:rnd(2,3.2)})}}
   for(const m of FJ.sm){m.age+=dt;m.x+=m.vx*dt;m.h+=m.vh*dt}FJ.sm=FJ.sm.filter(m=>m.age<m.life);
-  let fd=-1;FJ.tip=null;for(const p of FJ.P)if(!p.foe&&p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}
-  FJ.empty=!(FJ.bt.length||FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length)}
+  let fd=-1;FJ.tip=null;for(const p of FJ.P)if(!p.foe&&p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}if(end)FJ.tip=end;
+  FJ.empty=!(FJ.bt.length||FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length||FJ.blt.length)}
 /* the stream in front of the player's own figure (his torch held out toward the camera): those parts are laid in row FJ_ME, drawn by the player after himself */
 const FJ_ME=-2,FJ_OVER=()=>!!(WIZ()&&P._wizB&&P._wizB.front);
 function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.width,h=cv.height;
@@ -81,8 +83,13 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   for(const q of FJ.pud){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,0);stamp(H,sx,sy,3*(1-u*.5),.5*(1-u),rw)}
     for(const m of FJ.sm){const u=m.age/m.life,[sx,sy,rw]=scr(m.x,m.y,m.h);const sv=.55*Math.sin(Math.PI*Math.min(1,u*1.3))*(1-u*.3);stamp(S,sx,sy,m.r0+u*5,sv,rw,.3);if(m.g)stamp(G,sx,sy,m.r0+u*5,sv,rw,0)}
   const pt=[];for(const s of FJ.sc){const[sx,sy,rw]=scr(s.x,s.y,0);pt.push([Math.round(sx),Math.round(sy),1-s.age/s.life,0,rw])}
-  for(const s of FJ.sp){const[sx,sy,rw]=scr(s.x,s.y,s.h),[tx,ty]=scr(s.px??s.x,s.py??s.y,s.ph??s.h),u=s.age/s.life;if(s.c){const q=ELEM[s.c].pal;bit(sx,sy,u<.35||(s.age*20|0)%4===0?q[3]:u<.7?q[2]:q[1],rw);continue}pt.push([Math.round(sx),Math.round(sy),u,1,rw]);if(u<.6)pt.push([Math.round(tx),Math.round(ty),u,2,rw])}
+  for(const s of FJ.sp){const[sx,sy,rw]=scr(s.x,s.y,s.h),[tx,ty]=scr(s.px??s.x,s.py??s.y,s.ph??s.h),u=s.age/s.life;if(s.c){const q=ELEM[s.c].pal;const C=ELEM[s.c].chip;bit(sx,sy,q[u<.35||(s.age*20|0)%4===0?C[0]:u<.7?C[1]:C[2]],rw);continue}pt.push([Math.round(sx),Math.round(sy),u,1,rw]);if(u<.6)pt.push([Math.round(tx),Math.round(ty),u,2,rw])}
   for(const[a,b]of pt){if(a<0||b<0||a>=w||b>=h)continue;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}
+  /* bolts: a pale core, its edge a step darker; the leaps thinner, the dead ends thinnest; as one dies only a thin dark line is left */
+  for(const b of FJ.blt){const q=ELEM[b.c].pal,old=(t-b.t0)/ELEM[b.c].strike.hold>.6,S=b.pts.map(p=>scr(p[0],p[1],p[2],b.back)),core=b.w&&!old?q[3]:b.w?q[2]:q[1],edge=[],mid=[];
+    for(let i=1;i<S.length;i++){const[ax,ay]=S[i-1],[bx,by,rw]=S[i],n=Math.max(1,Math.ceil(Math.max(Math.abs(bx-ax),Math.abs(by-ay))/GQ)),fl=Math.abs(bx-ax)>Math.abs(by-ay);
+      for(let k=0;k<=n;k++){const x=ax+(bx-ax)*k/n,y=ay+(by-ay)*k/n;mid.push([x,y,rw]);if(!old&&b.w)edge.push([fl?x:x+GQ,fl?y+GQ:y,rw,b.w>1?q[2]:q[1]]);if(!old&&b.w>1)edge.push([fl?x:x-GQ,fl?y-GQ:y,rw,q[1]])}}
+    for(const[x,y,rw,c]of edge)bit(x,y,c,rw);for(const[x,y,rw]of mid)bit(x,y,core,rw)}
   if(x1<x0){FJ.bb=null;return}
   // each pixel belongs to the floor row of whatever put the most heat there: one layer per row, so the walls' depth pass can slot each between the right walls
   const bw=x1-x0+1,bh=y1-y0+1,L=new Map(),lay=r=>{let o=L.get(r);if(!o){o={r,img:new ImageData(bw,bh),a:1e9,b:-1}; L.set(r,o)}return o};

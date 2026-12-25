@@ -191,7 +191,7 @@ function pieceArt(){FURN_ART=[];COVER_ART=[];WALL_ART={};DOOR_ART={};
 //                        body(e) [[x,y,r],...] the rest of a long one: solid to him and the others (crowd.js) and hit like the rest of it
 //                        shove 1: so huge that its body pushes him out of its way as it moves (crowd.js)
 //                        soft(e) [[x,y,r,which],...] parts that can be hurt but not walked into (a spread wing): hurt gets `which` as its fourth
-//                        hurt's fifth is 'fire' or 'cold' for his flame; immune:'fire' for one that takes no harm from it
+//                        hurt's fifth is 'fire' or his stone's element ('cold', 'bolt'); immune: one of these, or a list, that does it no harm
 //                        weak(e) [x,y,r,times the damage,which] its weak spot, tried first (`which` as for soft)
 //                        bars(e) a boss's bars at the foot of the view (ui/hud-draw.js): [{f: how full, c: its colour, n: its name, g: a thin icy one under it, how frozen}, ...] side by side, or null for none now
 //                        r(e) its hit radius, splash [dx,dy,size,life] the flame's splash on it, update(dt) every frame
@@ -216,16 +216,18 @@ function foeP(e){return kindP(e.kind).foe}
 function bogFoes(){const o=[];for(const p of crOrd())if(p.foe)for(const e of p.foe.list())o.push(e);return o}
 function bogFoeLive(e){return!e.pin&&!e.studio&&foeP(e).live(e)}/* one held for a picture is left alone */
 function bogFoeAt(e){return foeP(e).at(e)}
-/* el: 'fire' or 'cold' when it is his flame (or a fire ring's), nothing for the blade. A creature can be immune to one (foe.immune) */
-function hurtBogFoe(e,d,bomb,part,el){if(el&&foeP(e).immune===el){foeShrug(e);return}const was=bogFoeLive(e);if(e.harmless===2)e.harmless=0/* calm till hurt */;foeP(e).hurt(e,d,bomb,part,el);foeKillCheck(e,was)}
+/* el: 'fire', 'cold' or 'bolt' when it is his magic (or a fire ring's), nothing for the blade. A creature can be immune to one (foe.immune) */
+function hurtBogFoe(e,d,bomb,part,el){if(el&&foeImm(e,el)){foeShrug(e);return}const was=bogFoeLive(e);if(e.harmless===2)e.harmless=0/* calm till hurt */;foeP(e).hurt(e,d,bomb,part,el);foeKillCheck(e,was)}
+/* el: 'fire' or an element; immune: one of them or a list */
+function foeImm(e,el){const i=foeP(e).immune;return!!el&&!!i&&(i===el||Array.isArray(i)&&i.includes(el))}
 /* it does nothing to it, and says so */
 function foeShrug(e){if(t-(e.shT??-9)<1.6)return;e.shT=t;const a=Math.atan2(P.y-e.y,P.x-e.x),l=Math.min(3,Math.hypot(P.x-e.x,P.y-e.y)*.6);txt(e.x+Math.cos(a)*l,e.y+Math.sin(a)*l-1,'NO EFFECT','#8a86a0',16)}
 /* calm (till it's hurt) or harmless: he never goes for one by himself (auto-aim, auto-swing, the bot); his own aim still hits it */function leftBe(e){return!!(e.calm||e.harmless||e.high)}/* e.high: up out of reach, only its shadow left */
 function bogFoeR(e){return foeP(e).r(e)}
 /* a blow of any kind on one: test(x, y, r) says whether it reaches a spot (or how hard: a number). One with a weak spot (foe.weak(e) -> [x, y, r,
    how many times the damage]) is tried there first. What test gave back, or 0 for a miss */
-function bogFoeStrike(e,D,test,el){if(e.high)return 0;const w=foeP(e).weak&&foeP(e).weak(e),k=w&&test(w[0],w[1],w[2]);if(k){if(!(t-(e.wkT||-9)<.2)&&foeP(e).immune!==(el||1)){e.wkT=t;burst(w[0],w[1],7,el==='cold'?'#6cb4ff':'#b01830',3.2);sfx('squish')}hurtBogFoe(e,D*w[3]*k,0,w[4],el);return k}
-  const S=foeP(e).soft&&foeP(e).soft(e);if(S)for(const[sx,sy,sr,part]of S){const k=test(sx,sy,sr);if(k){if(!(t-(e.sfT||-9)<.15)&&foeP(e).immune!==(el||1)){e.sfT=t;burst(sx,sy,7,el==='cold'?'#6cb4ff':'#d06a50',3.2);sfx('squish')}hurtBogFoe(e,D*k,0,part,el);return k}}
+function bogFoeStrike(e,D,test,el){if(e.high)return 0;const w=foeP(e).weak&&foeP(e).weak(e),k=w&&test(w[0],w[1],w[2]);if(k){if(!(t-(e.wkT||-9)<.2)&&!foeImm(e,el)){e.wkT=t;burst(w[0],w[1],7,ELEM[el]?ELEM[el].hex[2]:'#b01830',3.2);sfx('squish')}hurtBogFoe(e,D*w[3]*k,0,w[4],el);return k}
+  const S=foeP(e).soft&&foeP(e).soft(e);if(S)for(const[sx,sy,sr,part]of S){const k=test(sx,sy,sr);if(k){if(!(t-(e.sfT||-9)<.15)&&!foeImm(e,el)){e.sfT=t;burst(sx,sy,7,ELEM[el]?ELEM[el].hex[2]:'#d06a50',3.2);sfx('squish')}hurtBogFoe(e,D*k,0,part,el);return k}}
   const[x,y]=bogFoeAt(e);let q=test(x,y,bogFoeR(e));const B=!q&&foeP(e).body;if(B)for(const[bx,by,br]of B(e))if(q=test(bx,by,Math.max(br,.3)))break;/* anywhere along a long one */
   if(q)hurtBogFoe(e,D*q,0,undefined,el);return q||0}
 function foesPlace(map){for(const p of crOrd())if(p.place&&p.place[map])p.place[map]()}
@@ -383,6 +385,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'thud':tone(70,.25,'sine',.5,38);noise(.2,420,'lowpass',.35);break;
     case'drum':tone(62,.32,'sine',.55,34);noise(.12,260,'lowpass',.4);break;
     case'drum2':tone(58,.2,'sine',.32,36);noise(.08,220,'lowpass',.22);break;
+    case'zap':/* a bolt of the lightning stone: a dry snap over a short buzz */noise(.035,rnd(3000,5200),'highpass',.13,.8);noise(.07,rnd(1500,2600),'bandpass',.12,2.5,500);tone(rnd(105,150),.06,'sawtooth',.035,60);break;
     case'tick':noise(.04,5200,'highpass',.12);tone(1400,.03,'square',.03);break;
     /* the crypt's great head: a huge dead throat, and the wet weight of it */
     case'hwake':gvox(48,38,2.4,.8,[300,560],[420,760],.6);noise(1.8,260,'lowpass',.5,.8,70);tone(38,2,'sine',.45,26);break;
@@ -2082,31 +2085,62 @@ function drawL1Flights(vis){// the upper flights climb away from the landing ove
 //   shard  how much of the shot is solid pieces, len: how long they are (art pixels)
 //   thr    how thick its cloud must be for each colour step, heat(v,x,y,ns): the grain that cuts it (v: how much is there; x,y in screen pixels fixed to the ground)
 //   splash where it strikes a big body
+//   rim    [bright, dim] the torch's rim on him and on the creatures near it;  chip: which of the four a splinter or spark goes through as it dies
+//   strike no stream but bolts (elStrike): every: seconds between two, jumps: how many more creatures one leaps to, leap: how far (tiles), hold: how long one stays drawn (s)
+//   beat   how much of what plain fire does it does straight ahead (1 if not said)
 const ELEM={
   /* frost: a blast of ice needles in a cold powder that sinks and rolls out along the floor; what it strikes throws splinters */
-  cold:{pal:[[20,80,160],[40,112,240],[80,164,255],[224,240,255]],hit:[88,160,255],sheen:9,snd:[2700,.55],drop:.4,drift:-.4,rest:.26,shard:.3,len:[5,9],
+  cold:{pal:[[20,80,160],[40,112,240],[80,164,255],[224,240,255]],hit:[88,160,255],sheen:9,rim:['#50a4ff','#26527f'],chip:[3,2,1],snd:[2700,.55],drop:.4,drift:-.4,rest:.26,shard:.3,len:[5,9],
     thr:[.1,.34,.52,.76,2,2],
     heat(v,x,y,ns){const c=Math.cos(P.aim),s=Math.sin(P.aim),u=x*c+y*s,w=y*c-x*s/* long streaks down the shot */;return v*(.2+1.15*(fjN(u*ns*.35-t*3,w*ns*1.7)*.65+fjN(x*ns*2.6,y*ns*2.6)*.35))},
     splash(s,f,cx,cy,R,u,box,C){/* a star of splinters flying apart, then dropping */
       if(f<.4){const a=(f<.2?4:2.5)*R;box(cx,cy,1.6*R,C[2]);for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1]])for(let d=0;d<=a;d+=u)box(cx+i*d,cy+j*d,u/2,d>a*.6?C[1]:C[0])}
       for(let i=0;i<9;i++){const a=s.sd+i*.698+Math.sin(s.sd+i*5.1)*.25,ca=Math.cos(a),sa=Math.sin(a),d=(2+f*9)*R*(.65+.35*Math.abs(Math.sin(s.sd*3+i))),n=Math.max(1,Math.round((1-f)*4*R/u));
-        for(let k=0;k<n;k++)box(cx+ca*(d+k*u),cy+sa*(d+k*u)*.8+f*f*6*R,u/2,k===n-1&&f<.7?C[0]:k?C[1]:C[2])}}}};
+        for(let k=0;k<n;k++)box(cx+ca*(d+k*u),cy+sa*(d+k*u)*.8+f*f*6*R,u/2,k===n-1&&f<.7?C[0]:k?C[1]:C[2])}}},
+  /* lightning: jagged bolts crack from the torch to the first thing in their way and leap on from it to whatever is near, violet sparks where they land */
+  bolt:{pal:[[132,72,224],[232,180,32],[255,232,120],[255,252,232]],hit:[255,232,120],sheen:0,rim:['#e8c458','#7c6426'],chip:[3,0,0],snd:[3600,.3],drop:.45,drift:-1,rest:0,shard:1,beat:.67,
+    strike:{every:.07,jumps:3,leap:2.8,hold:.085},
+    splash(s,f,cx,cy,R,u,box,C){/* a knot of light, then short crooked arcs crawling off it */
+      if(f<.45){box(cx,cy,(f<.2?2.6:1.6)*R,C[1]);box(cx,cy,(f<.2?1.4:.8)*R,C[0])}
+      for(let i=0;i<5;i++){let a=s.sd+i*1.257,x=cx+Math.cos(a)*2*R,y=cy+Math.sin(a)*2*R;const n=Math.round((2+f*5)*R/u);
+        for(let k=0;k<n;k++){a+=Math.sin(s.sd*7+i*3.3+k*2.1+Math.floor(f*4)*1.7)*.8;x+=Math.cos(a)*u;y+=Math.sin(a)*u;if(k>=n*(f-.35))box(x,y,u/2,f>.6?C[3]:k%3?C[1]:C[0])}}}}};
 for(const k in ELEM)ELEM[k].hex=ELEM[k].pal.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''));
 /* the element of the stone in his torch, or null: plain fire. Two in at once: the first socket's */
 const elOn=()=>{if(!BOTH()||!gearOn('torch'))return null;for(const s of GEAR.stones)if(s&&GEAR_IT[s].el)return GEAR_IT[s].el;return null},coldOn=()=>elOn()==='cold';
+const EL_KEYS=Object.keys(ELEM);
 /* loose splinters knocked off at x,y,h (tiles), flying roughly along vx,vy; they drop and skip on the floor */
 function elChips(c,x,y,h,vx,vy,n){for(let i=0;i<n;i++)FJ.sp.push({c,x,y,h,vx:vx+rnd(-1.6,1.6),vy:vy+rnd(-1,1),vh:rnd(.6,2.6),age:0,life:rnd(.25,.5),nb:1})}
+/* every creature his magic can go for by itself now: [x, y, the creature]. Not the calm, the harmless or the hidden */
+function elFoes(){const o=[],put=(x,y,e)=>{if(!leftBe(e))o.push([x,y,e])};
+  for(const m of mites)if(!m.dead&&!(m.climb>0)&&m.kind!=='moth')put(m.x,m.y,m);for(const b of beetles)if(!b.dead)put(b.x,b.y,b);for(const f of foes)if(!f.dead)put(f.x,f.y,f);
+  for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die')put(g.x,g.y-.3,g);for(const e of bogFoes())if(bogFoeLive(e)){const[x,y]=bogFoeAt(e);put(x,y,e)}
+  if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead)put(S.x,S.y,S);for(const c of cents)if(!c.dead)for(const s of c.segs)if(!s.hidden)put(s.x,s.y,c);for(const e of skulls)if(e.st!=='dead'&&e.st!=='dying')put(e.x,e.y-.6,e);return o}
+/* one crooked line from a to b ([x, y, height], tiles): its corners, pulled off the straight by up to a quarter of a tile, less at both ends */
+function elJag(a,b,c,w,back){const d=Math.hypot(b[0]-a[0],b[1]-a[1])||.01,n=Math.max(2,Math.ceil(d/.34)),px=-(b[1]-a[1])/d,py=(b[0]-a[0])/d,pts=[a];
+  for(let i=1;i<n;i++){const u=i/n,q=rnd(-.24,.24);pts.push([a[0]+(b[0]-a[0])*u+px*q,a[1]+(b[1]-a[1])*u+py*q,a[2]+(b[2]-a[2])*u+rnd(-.13,.13)])}pts.push(b);
+  FJ.blt.push({c,w,back,pts,t0:t,own:w>1/* rides along with him, as his stream does */})}
+/* the bolts of one moment: down each of his streams (dirs, off the aim) from a, to the first creature or wall within R; from a creature on to the next. What a leap touches takes a blow
+   by the same rules as the jets' (elHits, jetRun): the bolt itself only shows where his jets are landing */
+let elHits=[];
+function elStrike(el,a,dirs,R){const Z=ELEM[el].strike,F=elFoes(),seen=new Set()/* one leap to each, however many streams he has */;let far=null;
+  for(const o of dirs){const an=P.aim+o+rnd(-.05,.05),ca=Math.cos(an),sa=Math.sin(an),back=Math.cos(o)<0;let x=a[0],y=a[1],hit=null;
+    for(let d=.2;d<=R&&!hit;d+=.15){const nx=a[0]+ca*d,ny=P.y+(a[1]-P.y)*(1-d/R)+sa*d;let m=.55;for(const f of F){const q=Math.hypot(f[0]-nx,f[1]-ny);if(q<m){m=q;hit=f}}if(isSolid(Math.floor(nx),Math.floor(ny))&&!hit)break;x=nx;y=ny}
+    const e=hit?[hit[0],hit[1],.5]:[x,y,.4];elJag(a,e,el,2,back);elChips(el,e[0],e[1],e[2],0,0,1);if(!far||Math.hypot(e[0]-P.x,e[1]-P.y)>Math.hypot(far.x-P.x,far.y-P.y))far={x:e[0],y:e[1],h:e[2]};
+    if(Math.random()<.5){/* a dead end off the side of it */const u=rnd(.35,.8),b=an+(Math.random()<.5?-1:1)*rnd(.5,1),l=rnd(.4,.8),q=[a[0]+(e[0]-a[0])*u,a[1]+(e[1]-a[1])*u,a[2]+(e[2]-a[2])*u];elJag(q,[q[0]+Math.cos(b)*l,q[1]+Math.sin(b)*l,q[2]],el,0,back)}
+    if(hit)seen.add(hit[2]);for(let n=0,at=hit;at&&n<Z.jumps;n++){let to=null,bd=Z.leap;for(const f of F){if(seen.has(f[2]))continue;const d=Math.hypot(f[0]-at[0],f[1]-at[1]);if(d<bd&&losClear(at[0],at[1],f[0],f[1])){bd=d;to=f}}if(!to)break;
+      seen.add(to[2]);elJag([at[0],at[1],.5],[to[0],to[1],.5],el,1,false);elChips(el,to[0],to[1],.5,0,0,1);elHits.push({x:to[0],y:to[1],vx:(to[0]-at[0])*.01,vy:(to[1]-at[1])*.01,life:.001,d:1,el});at=to}}
+  if(t-(elStrike.s||-9)>.13||t<elStrike.s){elStrike.s=t;sfx('zap')}return far}
 // FLAMETHROWER STREAM (visual only: the `jets` still do every hit, ignite and burn). Particles pour heat into a game-pixel buffer, a scrolling noise eats the edges so tongues
 // lick upward, and heat maps onto a warm palette. The jet leaves the nozzle near level and lifts as it goes (hot flame rises), sheds ragged clumps from a third of the way out,
 // and burns out at its reach. Higher flame levels get wilder (surges, whip, more shedding, flares at the tip); at 7-8 the core
 // is the hottest and widest (no blue: four fire colours only). Positions are tiles: x,y the floor spot (P's convention), h the height above the floor.
-const FJ={P:[],W:[],pud:[],sc:[],sp:[],sm:[],acc:0,sacc:0,on:0,cv:null,g:null,H:null,S:null,B:null,key:-1,empty:true,tip:null,lift:0,rows:[],bb:null,ba:null,bt:[]};
+const FJ={P:[],W:[],pud:[],sc:[],sp:[],sm:[],acc:0,sacc:0,on:0,cv:null,g:null,H:null,S:null,B:null,key:-1,empty:true,tip:null,blt:[]/* an element's bolts (elStrike, elements.js) */,lift:0,rows:[],bb:null,ba:null,bt:[]};
 // FIRE4: every fire effect (stream, burning things, the torch, bombs, splashes, embers, the boosts) is drawn in these four flat colours, NES style:
 // red, orange, amber and a white-hot middle. The heat steps below land on them; no other colours, blue included.
 const FIRE4=[[176,40,16],[236,100,24],[255,180,40],[255,248,224]],FIRE4H=FIRE4.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')),
   /* an element's four colours on the same heat steps: his torch's flame, and its cloud (ELEM, elements.js) */elPal=e=>{const E=ELEM[e],p=E.pal;return E.steps||(E.steps=[p[0],p[0],p[1],p[2],p[3],p[3]])},
   FJ_PAL=[FIRE4[0],FIRE4[0],FIRE4[1],FIRE4[2],FIRE4[3],FIRE4[3]],FJ_HOT=FJ_PAL,
-  /* the flames' own colours, hot and cold: the palette pass leaves them as drawn */FJ_FP=new Float32Array([...FJ_PAL,...elPal('cold'),FIRE4[3],FIRE4[3],FIRE4[3],FIRE4[3],FIRE4[2],FIRE4[2],FIRE4[1],FIRE4[1],FIRE4[3],FIRE4[2],FIRE4[2],FIRE4[3]].flat().map(v=>v/255)),FJ_THR=[.10,.26,.44,.62,.80,.93],FJ_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47),FJ_Z0=9/16,FJ_FOOT=6/16,FJ_RISE=7/16/* how far the stream lifts by its tip */,FJ_PUD=0;// FJ_PUD: burning patches where the stream lands (off: too much clutter; the stream should be gone right after you stop)
+  /* the flames' own colours, fire's and every element's: the palette pass leaves them as drawn */FJ_FP=new Float32Array((()=>{const C=[...FIRE4,...Object.values(ELEM).flatMap(e=>e.pal)];while(C.length<24/* fp[24] in crt-shader.js */)C.push(FIRE4[3]);return C})().flat().map(v=>v/255)),FJ_THR=[.10,.26,.44,.62,.80,.93],FJ_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47),FJ_Z0=9/16,FJ_FOOT=6/16,FJ_RISE=7/16/* how far the stream lifts by its tip */,FJ_PUD=0;// FJ_PUD: burning patches where the stream lands (off: too much clutter; the stream should be gone right after you stop)
 function fjHash(x,y){let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295}
 function fjN(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=fjHash(xi,yi),b=fjHash(xi+1,yi),c=fjHash(xi,yi+1),d=fjHash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
 // WHERE THE FIRE GOES: the torch's streams as angles off the aim, shared by the drawn particles and the jets that do the hits, so fire burns where it shows.
@@ -2116,16 +2150,18 @@ const fanOut=(n,w)=>Array.from({length:n},(_,k)=>n>1?-w+2*w*k/(n-1):0),
 /* the next drawn particle's stream: ahead and behind by turns, each side going round its own streams */
 function fjLane(){const B=flameBacks(),F=flameProngs();FJ.n=((FJ.n||0)+1)%5040;const back=B.length&&FJ.n%2,L=back?B:F;return L.length?L[(B.length?FJ.n>>1:FJ.n)%L.length]:0}
 /* one beat of the torch's hits. Straight ahead always burns in full. Each prong burns at half (every other beat), so close up, where they all meet, a V does double; each stream behind burns in full */
-function flameBeat(man){P.jetN=((P.jetN||0)+1)%2;const L=[0,...flameProngs().filter((_,k)=>k%2===P.jetN),...flameBacks()],el=elOn();
+function flameBeat(man){P.jetN=((P.jetN||0)+1)%2;const L=[0,...flameProngs().filter((_,k)=>k%2===P.jetN),...flameBacks()],el=elOn();if(el&&ELEM[el].beat!=null&&(P.elB=(P.elB||0)+ELEM[el].beat)<1)return;P.elB=Math.max(0,(P.elB||0)-1);
   for(const o of L){const s=Math.cos(o)<0?-.5:.5/* from the torch, or from his back */,a=P.aim+o+rnd(-.06,.06),v=rnd(11,12.5);jets.push({x:P.x+Math.cos(P.aim)*s,y:P.y+Math.sin(P.aim)*s,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:flameR()/v,d:0,man,el})}}
 // The flame in flight rides with the nozzle: whatever the player moved since last frame, airborne stream and jets move too, so walking with (or against)
 // the aim never stretches or shortens the reach. Big jumps (respawn, map change) aren't carried.
 function nozCarry(o){const dx=P.x-(o.lx??P.x),dy=P.y-(o.ly??P.y);o.lx=P.x;o.ly=P.y;return Math.abs(dx)+Math.abs(dy)>1.5?[0,0]:[dx,dy]}
-function fjReset(){FJ.P=[];FJ.W=[];FJ.pud=[];FJ.sc=[];FJ.sp=[];FJ.sm=[];FJ.acc=FJ.sacc=FJ.on=FJ.foeOn=0;foeJets=[];FJ.tip=null;FJ.empty=true;FJ.key=-1;FJ.ba=null;FJ.bt=[]}
+function fjReset(){FJ.P=[];FJ.W=[];FJ.pud=[];FJ.sc=[];FJ.sp=[];FJ.sm=[];FJ.blt=[];elHits=[];FJ.acc=FJ.sacc=FJ.on=FJ.foeOn=0;foeJets=[];FJ.tip=null;FJ.empty=true;FJ.key=-1;FJ.ba=null;FJ.bt=[]}
 function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm0=.85+((P.fW||P.flame)-1)*.06,wm=wm0,T=.3,WZB=WIZ()&&P._wizB/* the wizard: the fire leaves his torch's ball (kept in tiles, so no view can move it) */,WS=!WZB&&WORBP&&P._pilot,z0=WZB?Math.max(FJ_Z0,WZB.h+3/16/* from the heart of the torch's flame, which keeps burning */):WS?Math.max(FJ_Z0,(Y(P.y)+FJ_FOOT*TS-P._pilot[1])/TS):FJ_Z0,vz0=2/16,gz=-2*FJ_RISE/(T*T)/* hot flame rises: it leaves near level and lifts as it goes */,a=P.aim,ca=Math.cos(a),sa=Math.sin(a),nx=WZB?WZB.x:WS?P.x+(P._pilot[0]-X(P.x))/TS:P.x+ca*13/16,ny=WZB||WS?P.y+sa*.15:P.y+sa*11/16/* Worb: the fire leaves the orb at the top of his staff */,Pp=FJ.P,Wp=FJ.W;
-  {const[cx,cy]=nozCarry(FJ);if(cx||cy)for(const p of Pp)if(p.land<0&&!p.foe){p.x+=cx;p.y+=cy}}
-  FJ.on-=dt;FJ.foeOn=Math.max(0,(FJ.foeOn||0)-dt);const on=FJ.on>0,el=elOn(),EL=el?ELEM[el]:null,gzE=EL?2*(z0+vz0*T-EL.drop)/(T*T):gz;if(EL)FJ.el=el;
-  if(on){const whip=(fjN(7.7,t*4)-.5)*.4*ch;FJ.acc+=dt*240*(1+.4*MOD('fork'))*(1+.6*Math.min(1,MOD('back'))+.25*Math.max(0,MOD('back')-1))*Math.max(.6,1+ch*(fjN(5.1,t*6)-.4)*.9);
+  {const[cx,cy]=nozCarry(FJ);if(cx||cy){for(const p of Pp)if(p.land<0&&!p.foe){p.x+=cx;p.y+=cy}for(const b of FJ.blt)if(b.own)b.pts=b.pts.map(q=>[q[0]+cx,q[1]+cy,q[2]])}}
+  FJ.on-=dt;FJ.foeOn=Math.max(0,(FJ.foeOn||0)-dt);const on=FJ.on>0,el=elOn(),EL=el?ELEM[el]:null,gzE=EL?2*(z0+vz0*T-EL.drop)/(T*T):gz;if(EL&&EL.heat)FJ.el=el;
+  FJ.blt=FJ.blt.filter(b=>t>=b.t0&&t-b.t0<ELEM[b.c].strike.hold);let end=null;
+  if(on&&EL&&EL.strike){FJ.acc=0;if(!(t<FJ.zT&&FJ.zT-t<1)){FJ.zT=t+EL.strike.every*rnd(.8,1.2);const F=flameProngs();FJ.end=elStrike(el,[nx,ny,z0],[...(F.length?F:[0]),...flameBacks()],R)}end=FJ.end}
+  else if(on){const whip=(fjN(7.7,t*4)-.5)*.4*ch;FJ.acc+=dt*240*(1+.4*MOD('fork'))*(1+.6*Math.min(1,MOD('back'))+.25*Math.max(0,MOD('back')-1))*Math.max(.6,1+ch*(fjN(5.1,t*6)-.4)*.9);
     if(FJ.tip&&Math.random()<dt*1.6*ch)for(let b=0;b<6;b++)Wp.push({c:el,x:FJ.tip.x+rnd(-5,5)/16,y:FJ.tip.y,h:FJ.tip.h+rnd(-3,3)/16,vx:rnd(-12,12)/16,vy:0,vh:rnd(25,55)/16,age:0,life:rnd(.22,.4),r0:rnd(1.6,2.6)*wm});
     while(FJ.acc>=1){FJ.acc--;const v=R/T*(1.04-(.34+.22*ch)*Math.random()**2),aa=a+whip+rnd(-.05,.05)*(1+1.5*ch)+fjLane(),bkj=Math.cos(aa-a)<0;Pp.push({c:el,gz:gzE,sh:EL&&Math.random()<EL.shard?rnd(EL.len[0],EL.len[1]):0,x:bkj?(WZB||WS?nx:P.x)-ca*.4:nx,y:bkj?(WZB||WS?ny:P.y)-sa*.3:ny,/* back jet: mirrored about the torch, so straight down it goes straight up */z:z0,vz:vz0*(1+rnd(-.1,.1)*(1+2*ch)),vx:Math.cos(aa)*v,vy:Math.sin(aa)*v,age:0,d:0,id:Math.random()*100,o:0,land:-1,rl:EL?EL.rest:.09,em:0,bkj})}}
   else FJ.acc=0;
@@ -2150,14 +2186,14 @@ function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm0=.85+((P.fW||P.flame)-1
       if(Math.random()<dt*2.6*f)FJ.sm.push({x:i+rnd(.15,.85),y:yb+.3,h:top+rnd(10,16)*(fur?.4+.6*Math.min(1,f):.7+.3*f)/16,vx:rnd(-3,3)/16,vh:rnd(10,16)/16,age:0,life:rnd(1.1,1.7),r0:rnd(1.8,2.8)});/* smoke leaves from above the flames' tops, so it shows over the fire */
       if(Math.random()<dt*2.5*f)FJ.sp.push({x:i+rnd(.15,.85),y:yb+.3,h:top+rnd(2,8)/16,vx:rnd(-8,8)/16,vy:0,vh:rnd(18,34)/16,age:0,life:rnd(.5,1),nb:1})}}
   // WALL SPLASHES (licks, made where the jets hit a wall): spray clumps that flatten out along the wall face and climb it as they burn out
-  {const wm=.85+((P.fW||P.flame)-1)*.06;for(const l of licks){const a=1-l.life/l.max;l.em=(l.em||0)+dt*70;while(l.em>=1){l.em--;Wp.push({c:l.c,x:l.x+l.s*a*.45+rnd(-2,2)/16,y:l.y-FJ_FOOT,h:.3+a*.5+rnd(-1.5,1.5)/16,vx:(l.s*rnd(8,18)+rnd(-5,5))/16,vy:0,vh:rnd(24,46)/16,age:0,life:rnd(.18,.32),r0:(1.4+1.6*l.k)*rnd(.8,1.2)*wm,hh:.95})}if(l.c&&ELEM[l.c].shard&&Math.random()<dt*14)elChips(l.c,l.x,l.y-FJ_FOOT+.1,.4+a*.4,l.s,.6,1)}}
+  {const wm=.85+((P.fW||P.flame)-1)*.06;for(const l of licks){const a=1-l.life/l.max;if(!l.c||ELEM[l.c].heat)l.em=(l.em||0)+dt*70;while(l.em>=1){l.em--;Wp.push({c:l.c,x:l.x+l.s*a*.45+rnd(-2,2)/16,y:l.y-FJ_FOOT,h:.3+a*.5+rnd(-1.5,1.5)/16,vx:(l.s*rnd(8,18)+rnd(-5,5))/16,vy:0,vh:rnd(24,46)/16,age:0,life:rnd(.18,.32),r0:(1.4+1.6*l.k)*rnd(.8,1.2)*wm,hh:.95})}if(l.c&&ELEM[l.c].shard&&Math.random()<dt*14)elChips(l.c,l.x,l.y-FJ_FOOT+.1,.4+a*.4,l.s,.6,1)}}
   for(const w of Wp){w.age+=dt;w.x+=w.vx*dt;w.y+=w.vy*dt;if(w.c)w.h=Math.max(0,w.h+w.vh*dt*ELEM[w.c].drift);else w.h+=w.vh*dt}FJ.W=Wp.filter(w=>w.age<w.life);
   if(on&&FJ.tip&&Math.random()<dt*22*(1+2.5*ch)){const f=(.3+Math.random()*.6)*Math.min(1,Math.hypot(FJ.tip.x-nx,FJ.tip.y-ny)/R),v=R*rnd(1.4,2.6);FJ.sp.push({c:el,x:nx+ca*R*f,y:ny+sa*R*f,h:z0*.8,vx:ca*v+rnd(-15,15)/16,vy:sa*v+rnd(-15,15)/16,vh:20/16,age:0,life:rnd(.3,.55)})}
   for(const s of FJ.sp){s.age+=dt;const f=Math.exp(-dt*2.5);s.vx*=f;s.vy*=f;s.vh=s.vh*f+(s.c&&ELEM[s.c].drift<0?-14:40/16)*dt;s.px=s.x;s.py=s.y;s.ph=s.h;s.x+=s.vx*dt;s.y+=s.vy*dt;s.h+=s.vh*dt;if(s.c&&s.h<0){s.h=0;s.vh*=-.35}if(!s.nb&&isSolid(Math.floor(s.x),Math.floor(s.y)))s.age=s.life}FJ.sp=FJ.sp.filter(s=>s.age<s.life);
   if(on&&FJ.tip&&!el/* only fire smokes */){FJ.sacc+=dt*12*(1+ch);while(FJ.sacc>=1){FJ.sacc--;const f=rnd(-.25,.05);FJ.sm.push({x:FJ.tip.x+ca*R*f+rnd(-3,3)/16,y:FJ.tip.y+sa*R*f,h:rnd(13,19)/16,vx:ca*8/16+rnd(-4,4)/16,vh:rnd(14,22)/16,age:0,life:rnd(1.1,1.7),r0:rnd(2,3.2)})}}
   for(const m of FJ.sm){m.age+=dt;m.x+=m.vx*dt;m.h+=m.vh*dt}FJ.sm=FJ.sm.filter(m=>m.age<m.life);
-  let fd=-1;FJ.tip=null;for(const p of FJ.P)if(!p.foe&&p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}
-  FJ.empty=!(FJ.bt.length||FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length)}
+  let fd=-1;FJ.tip=null;for(const p of FJ.P)if(!p.foe&&p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}if(end)FJ.tip=end;
+  FJ.empty=!(FJ.bt.length||FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length||FJ.blt.length)}
 /* the stream in front of the player's own figure (his torch held out toward the camera): those parts are laid in row FJ_ME, drawn by the player after himself */
 const FJ_ME=-2,FJ_OVER=()=>!!(WIZ()&&P._wizB&&P._wizB.front);
 function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.width,h=cv.height;
@@ -2179,8 +2215,13 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   for(const q of FJ.pud){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,0);stamp(H,sx,sy,3*(1-u*.5),.5*(1-u),rw)}
     for(const m of FJ.sm){const u=m.age/m.life,[sx,sy,rw]=scr(m.x,m.y,m.h);const sv=.55*Math.sin(Math.PI*Math.min(1,u*1.3))*(1-u*.3);stamp(S,sx,sy,m.r0+u*5,sv,rw,.3);if(m.g)stamp(G,sx,sy,m.r0+u*5,sv,rw,0)}
   const pt=[];for(const s of FJ.sc){const[sx,sy,rw]=scr(s.x,s.y,0);pt.push([Math.round(sx),Math.round(sy),1-s.age/s.life,0,rw])}
-  for(const s of FJ.sp){const[sx,sy,rw]=scr(s.x,s.y,s.h),[tx,ty]=scr(s.px??s.x,s.py??s.y,s.ph??s.h),u=s.age/s.life;if(s.c){const q=ELEM[s.c].pal;bit(sx,sy,u<.35||(s.age*20|0)%4===0?q[3]:u<.7?q[2]:q[1],rw);continue}pt.push([Math.round(sx),Math.round(sy),u,1,rw]);if(u<.6)pt.push([Math.round(tx),Math.round(ty),u,2,rw])}
+  for(const s of FJ.sp){const[sx,sy,rw]=scr(s.x,s.y,s.h),[tx,ty]=scr(s.px??s.x,s.py??s.y,s.ph??s.h),u=s.age/s.life;if(s.c){const q=ELEM[s.c].pal;const C=ELEM[s.c].chip;bit(sx,sy,q[u<.35||(s.age*20|0)%4===0?C[0]:u<.7?C[1]:C[2]],rw);continue}pt.push([Math.round(sx),Math.round(sy),u,1,rw]);if(u<.6)pt.push([Math.round(tx),Math.round(ty),u,2,rw])}
   for(const[a,b]of pt){if(a<0||b<0||a>=w||b>=h)continue;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}
+  /* bolts: a pale core, its edge a step darker; the leaps thinner, the dead ends thinnest; as one dies only a thin dark line is left */
+  for(const b of FJ.blt){const q=ELEM[b.c].pal,old=(t-b.t0)/ELEM[b.c].strike.hold>.6,S=b.pts.map(p=>scr(p[0],p[1],p[2],b.back)),core=b.w&&!old?q[3]:b.w?q[2]:q[1],edge=[],mid=[];
+    for(let i=1;i<S.length;i++){const[ax,ay]=S[i-1],[bx,by,rw]=S[i],n=Math.max(1,Math.ceil(Math.max(Math.abs(bx-ax),Math.abs(by-ay))/GQ)),fl=Math.abs(bx-ax)>Math.abs(by-ay);
+      for(let k=0;k<=n;k++){const x=ax+(bx-ax)*k/n,y=ay+(by-ay)*k/n;mid.push([x,y,rw]);if(!old&&b.w)edge.push([fl?x:x+GQ,fl?y+GQ:y,rw,b.w>1?q[2]:q[1]]);if(!old&&b.w>1)edge.push([fl?x:x-GQ,fl?y-GQ:y,rw,q[1]])}}
+    for(const[x,y,rw,c]of edge)bit(x,y,c,rw);for(const[x,y,rw]of mid)bit(x,y,core,rw)}
   if(x1<x0){FJ.bb=null;return}
   // each pixel belongs to the floor row of whatever put the most heat there: one layer per row, so the walls' depth pass can slot each between the right walls
   const bw=x1-x0+1,bh=y1-y0+1,L=new Map(),lay=r=>{let o=L.get(r);if(!o){o={r,img:new ImageData(bw,bh),a:1e9,b:-1}; L.set(r,o)}return o};
@@ -2542,7 +2583,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'4ea62504',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'0571d7f9',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -2781,13 +2822,13 @@ function engage(T,R=9,why,way){const P=E.P,fr=atkR();if(way){for(const q of T)in
   if(st.band==='out'){vx=P.x-tg.x;vy=P.y-tg.y}else if(st.band==='in'){const g=goTo(tg.x,tg.y,r-.4);vx=g[0];vy=g[1]}else aimAt(tg.ax??tg.x,tg.ay??tg.y);push();return(vx||vy)?steer(vx,vy):[0,0]}
 // ---- his gear (src/player/gear.js), the same on every map: whatever he owns is put where it does most good for what is in front of him, as a player would from
 // the pause page. The torch's sockets first take the stone the fight can't be won without (frost, for anything fire does nothing to), then the shapes that suit it;
-// frost comes out again once that is gone, since a cold flame lights nothing (no torches, doors or webs)
+// an element stone comes out again once what it was for is gone, since only plain fire lights things (no torches, doors or webs)
 const GEAR_HOLD=2.5/* s between two changes, so nothing flickers */;
-function gearWant(T){const P=E.P,near=(q,r)=>D(q.x,q.y,P.x,P.y)-(q.body||0)<r,im=st.fImm||(st.fImm=E.ev('e=>{const p=e&&e.kind&&kindP(e.kind);return!!(p&&p.foe&&p.foe.immune==="fire")}'));
+function gearWant(T){const P=E.P,near=(q,r)=>D(q.x,q.y,P.x,P.y)-(q.body||0)<r,im=st.fImm||(st.fImm=E.ev('e=>{const p=e&&e.kind&&kindP(e.kind);return!!(p&&p.foe&&foeImm(e,"fire"))}'));
   for(const q of T)if(im(q.ref)){st.coldT=E.t;st.coldFor=q.kind||'something fire does nothing to'}const cold=E.t-(st.coldT??-99)<8;
   let crowd=0,small=0,big=0,behind=false;const a=P.aim||0;for(const q of T){if(near(q,4.5)){crowd++;if(q.big||q.w>=3)big++;else small++}if(near(q,3)&&(q.x-P.x)*Math.cos(a)+(q.y-P.y)*Math.sin(a)<-.5)behind=true}
   /* the stones, the most wanted first: reach always helps, the V for a crowd, the twin face when something has got behind him */
-  const stones=[...(cold?['frost']:[]),...(crowd>=4?behind?['twin','antler','spear']:['antler','spear','twin']:behind?['spear','twin','antler']:['spear','antler','twin'])];
+  const stones=[...(cold?['frost']:crowd>=3?['lightning']/* it leaps through a crowd */:[]),...(crowd>=4?behind?['twin','antler','spear']:['antler','spear','twin']:behind?['spear','twin','antler']:['spear','antler','twin'])];
   /* the ring: waves throw a crowd back, a fire trail for big slow things that follow him, embers for the rest; bark for what no fire hurts */
   const ring=cold?['bark','ember']:crowd>=5?['wave','ember','cinder']:big>=2?['cinder','ember','wave']:['ember','wave','cinder'];
   /* badly hurt, the tank dry and only small things on him: the shield in place of the sword till the fire is back */
@@ -2800,7 +2841,7 @@ function gearTick(T){if(!E.ev('BOTH()'))return;const G=st.gear||(st.gear=E.ev('(
   if(!g.worn.includes('torch'))put('torch','g1');
   {const id=W.hand.find(own);if(id&&g.worn[0]!==id&&!g.worn.includes(id))put(id,'g0')}
   {const id=W.ring.find(own);if(id&&g.worn[2]!==id)put(id,'g2')}
-  const want=W.stones.filter(own).slice(0,g.sock);for(let i=0;i<g.sock;i++){const s=g.stones[i];if(s&&!want.includes(s)){const id=want.find(w=>!g.stones.includes(w));if(id)put(id,'s'+i);else if(s==='frost'&&free()>=0){G.swap('s'+i,'b'+free());said.push('frost stone out')}}}
+  const want=W.stones.filter(own).slice(0,g.sock);for(let i=0;i<g.sock;i++){const s=g.stones[i];if(s&&!want.includes(s)){const id=want.find(w=>!g.stones.includes(w));if(id)put(id,'s'+i);else if(G.it[s].el&&free()>=0){G.swap('s'+i,'b'+free());said.push(G.it[s].nm+' out')}}}
   for(const id of want)if(!g.stones.includes(id)){const i=g.stones.findIndex((s,i)=>!s&&i<g.sock);if(i>=0)put(id,'s'+i)}
   if(said.length){st.gearT=E.t;log(`gear: ${said.join(', ')}${W.stones[0]==='frost'?' (for the '+st.coldFor+')':''}`)}}
 const frostIn=()=>E.ev('coldOn()'),bladeIn=()=>E.ev('gearOn("sword")');
@@ -3750,6 +3791,7 @@ const MODICON={hp:['.......','.##.##.','#######','#######','.#####.','..###..','
   orbit:['..###..','.#...#.','#.....#','#..#..#','#.....#','.#...#.','..###..'],
   wave:['..###..','.#...#.','#..#..#','#.#.#.#','#..#..#','.#...#.','..###..'],
   trail:['......#','.....##','...#.#.','..##...','.#.....','##.....','#......'],
+  bolt:['....##.','...##..','..##...','.#####.','...##..','..##...','..#....'],
   cold:['...#...','.#.#.#.','..###..','#######','..###..','.#.#.#.','...#...']};
 /* nes: drawn again into the keep mask, so the palette pass leaves it as drawn (owner, Dec 7: upgrades keep their colours) */function nesKeep(fn){fn();if(!CMK)return;const sv=ctx,T=ctx.getTransform();ctx=CMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;ctx.imageSmoothingEnabled=false;try{fn()}finally{ctx.restore();ctx=sv}CMK.any=1}
 /* upgrades are round orbs with an icon; top-ups (health, armor, bombs) are drawn as the thing itself (drawTopUp) */function drawMod(d){if(!drawMod.k){drawMod.k=1;try{nesKeep(()=>drawMod(d))}finally{drawMod.k=0}return}if(MODS[d.mod])drawOrb(d.x,d.y,d.mod,Math.min(1,d.rise||0),d.ph);else drawTopUp(d.x,d.y,d.mod,Math.min(1,d.rise||0),d.ph)}
@@ -6165,7 +6207,7 @@ function crowdHold(ox,oy,dt){if(STUDIO||P.hp<=0)return;const hold=(x0,y0,r,big)=
   for(const[o,q]of crowdLong())if(!off(o))hold(q[0],q[1],q[2],foeP(o).shove)}
 /* the flame stream in flight: called from update() */
 /* the flame stream's jets: flight, hits, fades */
-const JET_CARRY={};function updJets(dt){jetRun(jets,dt,nozCarry(JET_CARRY));if(foeJets.length){jetRun(foeJets,dt,[0,0]);foeJets=foeJets.filter(j=>j.life>0)}}
+const JET_CARRY={};function updJets(dt){jetRun(jets,dt,nozCarry(JET_CARRY));if(elHits.length){const L=elHits;elHits=[];jetRun(L,dt,[0,0])}/* what an element's bolts leapt to */if(foeJets.length){jetRun(foeJets,dt,[0,0]);foeJets=foeJets.filter(j=>j.life>0)}}
 /* his, or a creature's (j.foe, fx/foe-flame.js): both burn the same things, but his burns creatures and theirs burns him */
 function jetRun(L,dt,[cx,cy]){for(const j of L){const hot=!j.el/* an element stone's magic hurts what it touches but lights nothing (elements.js) */;j.x+=cx;j.y+=cy;const st=Math.hypot(j.vx,j.vy)*dt;j.px=j.x;j.py=j.y;j.x+=j.vx*dt;j.y+=j.vy*dt;if(LADS.length)ladJet(j);j.d+=st;j.life-=dt;/* a cold wall torch catches from any flame that passes close in front of it, not only a dead-on hit */if(hot&&!j.sc)for(const c of scons())if(!c.lit&&Math.abs(j.x-c.x-.5)<1.3&&j.y>c.y+.85&&j.y<c.y+2.4){j.sc=1;c.heat+=1;if(c.heat>=SC_HEAT)lightSconce(c);break}
     const tx=Math.floor(j.x),ty=Math.floor(j.y);if(j.foe&&foeJetZ(j)>FFL.TOP)continue/* still coming down from above: over trees, walls and his head */;if(halfIn(j.x,j.y)){j.life=0;continue}
@@ -6591,7 +6633,8 @@ const GEAR_IT={
   antler:{k:'s',nm:'antler stone',d:'the fire branches in a V',mod:'fork'},
   twin:{k:'s',nm:'twin-face stone',d:'also fires behind you',mod:'back'},
   spear:{k:'s',nm:'spear stone',d:'the fire reaches further',mod:'reach'},
-  frost:{k:'s',nm:'frost stone',d:'ice instead of fire: it freezes, and lights nothing',mod:'cold',el:'cold',col:'#6cb4ff'}};
+  frost:{k:'s',nm:'frost stone',d:'ice instead of fire: it freezes, and lights nothing',mod:'cold',el:'cold',col:'#6cb4ff'},
+  lightning:{k:'s',nm:'lightning stone',d:'bolts that leap from foe to foe, and light nothing',mod:'bolt',el:'bolt',col:'#ffe878'}};
 /* a ring's picture: one gold band, its stone in the ring's own colour (light, dark) */
 const gearRing=(c,C)=>({p:{k:'#14100c',g:'#b89a52',G:'#7a5c2a',c,C},g:['...kkkkk...','..kccccCk..','..kcccCCk..','...kcCCk...','..kkkkkkk..','.kggk.kgGk.','kggk...kgGk','kggk...kgGk','kgggk.kgGGk','.kggggGGGk.','..kkkkkkk..']});
 Object.assign(ICO,{
@@ -7427,8 +7470,8 @@ let UNLIT=0;
 // Never lay a flame's glow on a surface with 'lighter'; that is for the flames themselves
 const FLAME_G=181;function flameOp(){return dodgeOp()}
 function flameInk(w){return(`rgba(${FLAME_G},${FLAME_G},${FLAME_G},`)+(+w).toFixed(3)+')'}
-/* the flame's rim colour: warm orange, or ice blue while the frost stone is in his torch; sprites keep it in their warm value (3 = cold) so their caches stay apart */
-const rimHeat=()=>coldOn()?3:1,rimInk=w=>w===3?'#50a4ff':'#d06a50';
+/* the flame's rim colour: warm orange, or that of the element stone in his torch (ELEM's rim); sprites keep it in their warm value (3 on: which element) so their caches stay apart */
+const rimHeat=()=>{const e=elOn();return e?3+EL_KEYS.indexOf(e):1},rimInk=w=>w>2?ELEM[EL_KEYS[w-3]].rim[0]:'#d06a50',rimNum=w=>parseInt(rimInk(w).slice(1),16);
 function propTone(x,y,z,cold,seen){if(UNLIT)return[null,'rgba(0,0,0,0)',null];if(seen===undefined)seen=faceSeen(x,Math.floor(y));const v=wallLight(x,y,z);return[null,`rgba(0,1,6,${((seen?Math.max(.38,1-v[0]):1)).toFixed(3)})`,null]}
 // lay a tone over a shape: paint(style) redraws the shape's own pixels in that style (fill or stroke)
 function toneOver(T,paint){if(T[0])paint(T[0]);paint(T[1]);if(T[2]){ctx.save();ctx.globalCompositeOperation='lighter';paint(T[2]);ctx.restore()}}
@@ -11545,7 +11588,7 @@ function nesSprite(a,w,h,L){const im=a.getImageData(0,0,w,h),D=im.data,M=nesSpri
     if(!sil){if(lit&&((x-cx)*lx+(y-cy)*ly)<-6)v-=1;/* only the far edge: his cloth keeps its steel blue *//* the side away from the light */if(y>L.fy-6&&dt>8)v-=1;/* his feet, out of his torch's reach */if(dt<5)v+=1}
     let s0=ST[q];s0=s0<0?-1:Math.max(-1,Math.min(3,s0+v));let c=s0<0?0:NRAMP[RI[q]][s0];
     if(lit&&(rx||ry)&&(sil||y<L.fy-5)){/* not along the tatters at his feet *//* the rim: an edge pixel whose neighbour toward the light is empty */const nx=x+rx,ny=y+ry,e=nx<0||ny<0||nx>=w||ny>=h||!A[nx+ny*w],e2=rx&&ry?(!A[(x+rx)+y*w]||!A[x+(y+ry)*w]):(rx?(y>0&&!A[x+rx+(y-1)*w]):(x>0&&!A[x-1+(y+ry)*w])&&false);
-      if(e||(sil&&e2))c=L.warm?(L.warm===3?0x50a4ff:0xd06a50):(L.I>.5?0xa895de:0x806bb8)}
+      if(e||(sil&&e2))c=L.warm?rimNum(L.warm):(L.I>.5?0xa895de:0x806bb8)}
     D[o]=c>>16;D[o+1]=c>>8&255;D[o+2]=c&255;D[o+3]=255}
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=x+y*w;if(A[q])continue;if((x>0&&A[q-1])||(x<w-1&&A[q+1])||(y>0&&A[q-w])||(y<h-1&&A[q+w])){const o=q*4;D[o]=D[o+1]=D[o+2]=0;D[o+3]=255}}
   a.putImageData(im,0,0)}
@@ -14427,8 +14470,8 @@ function wizLit(G,L,back,K){const c=document.createElement('canvas');c.width=G.W
 /* back: 0 facing us, 1 straight from behind (all silhouette), -1/2 the back diagonals NW/NE: the side he's turned toward keeps its colour, fading into the silhouette across his back (dithered) */
 function wizNear(x,y,back){if(back===1||!back)return false;const s=back===2?1:-1,v=(x-WZ_OX)*s+(PM_BAY[(x&3)+(y&3)*4]/16-.5)*6;return v>3}
 /* from behind: the torch beside him catches the pack's near edge and its top lip a little, fading with distance (as the old tank did) */
-function wizPackRim(m,x,y,at,b,dx,d){if(m!=='L'||!b)return'#000000';const near=dx&&at(x+Math.sign(dx),y)!=='L',top=at(x,y-1)!=='L';if(!near&&!top)return'#000000';const k=(near?1:.6)*(1-d/24);const c3=coldOn();return k>.55?(c3?'#50a4ff':'#d06a50'):k>.25?(c3?'#26527f':'#7a3426'):'#000000'}
-function wizArt(d8,col,L){const k=(WZ_NOTORCH()?'b|':'')+d8+'|'+col+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(coldOn()?'c':'');let c=WZ.c.get(k);if(c)return c;const G=wizGrid(d8,col);if(!G)return null;if(WZ.c.size>400)WZ.c.clear();c=wizLit(G,L,d8===6?1:d8===5?-1:d8===7?2:0);WZ.c.set(k,c);return c}
+function wizPackRim(m,x,y,at,b,dx,d){if(m!=='L'||!b)return'#000000';const near=dx&&at(x+Math.sign(dx),y)!=='L',top=at(x,y-1)!=='L';if(!near&&!top)return'#000000';const k=(near?1:.6)*(1-d/24);const e=elOn(),E=e?ELEM[e].rim:['#d06a50','#7a3426'];return k>.55?E[0]:k>.25?E[1]:'#000000'}
+function wizArt(d8,col,L){const k=(WZ_NOTORCH()?'b|':'')+d8+'|'+col+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(elOn()||'');let c=WZ.c.get(k);if(c)return c;const G=wizGrid(d8,col);if(!G)return null;if(WZ.c.size>400)WZ.c.clear();c=wizLit(G,L,d8===6?1:d8===5?-1:d8===7?2:0);WZ.c.set(k,c);return c}
 /* hurt: every pixel to a red of its own brightness, black kept, as the player flashes */
 function wizRed(c){const r=document.createElement('canvas');r.width=c.width;r.height=c.height;const g=r.getContext('2d');g.drawImage(c,0,0);const id=g.getImageData(0,0,r.width,r.height),D=id.data,RS=[[136,20,0],[216,40,0],[248,120,88]];
   for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const l=D[i]*.3+D[i+1]*.59+D[i+2]*.11;if(l<28)continue;const q=RS[l<70?0:l<140?1:2];D[i]=q[0];D[i+1]=q[1];D[i+2]=q[2]}g.putImageData(id,0,0);return r}
@@ -16629,7 +16672,7 @@ let dragons=[];const DRAGONS={};
 /* a new dragon: its piece. D: {stats: its section of creatures.json, ramp, moves, flight, opening, NECK, WINGS, TAIL}; info: the piece's own label, bestiary ... */
 function dragonKind(id,D,info){D=DRAGONS[id]={id,HOLD:'prowl',NECK:1,WINGS:1.12,TAIL:14,...D.stats,...D};D.ramp.wl=D.ramp.w;D.ramp.vl=D.ramp.v;for(const m of['b','g','y','z'])D.ramp[m+'l']=D.ramp[m+'r']=D.ramp[m]/* a wing's own bones and skin */;const mine=()=>dragons.filter(e=>e.kind===id);
   return{kind:'creature',bug:id,ord:9,qord:9,queue:v=>dragonQueue(mine(),v),studio:[id],drawnBy:'drawDragon via bogFoeQueue (creatures/dragons/dragon-art.js)',
-    foe:{list:mine,clear:()=>{dragons=dragons.filter(e=>e.kind!==id)},live:e=>e.st!=='die',at:e=>[e.x,e.y-.4],immune:'fire',hurt:(e,d,b,q,el)=>hurtDragon(e,d,q,el),r:()=>D.R,body:e=>dragonBody(e),shove:1,weak:e=>dragonFace(e),soft:e=>dragonWings(e),bars:e=>dragonBars(e),splash:[.4,.6,.7,1.1],update:dt=>dragonUpdate(mine(),dt)},
+    foe:{list:mine,clear:()=>{dragons=dragons.filter(e=>e.kind!==id)},live:e=>e.st!=='die',at:e=>[e.x,e.y-.4],immune:['fire','bolt']/* only frost bites on it */,hurt:(e,d,b,q,el)=>hurtDragon(e,d,q,el),r:()=>D.R,body:e=>dragonBody(e),shove:1,weak:e=>dragonFace(e),soft:e=>dragonWings(e),bars:e=>dragonBars(e),splash:[.4,.6,.7,1.1],update:dt=>dragonUpdate(mine(),dt)},
     dd:10,anims:[['idle','Idle, neck following'],['walk','Walk'],...[...D.moves,'bellow','torn','ice','numb',...(D.flight.length?['fly',...D.flight.flat().filter((m,i,L)=>m!=='stomp'&&L.indexOf(m)===i)]:[])].map(m=>[m,DRM[m].label]),['die','Dying']],
     make:(x,y)=>dragonSpawn(x,y,id),pin:(e,ca,sa)=>dragonPin(e,ca,sa),...info}}
 // ---- where its parts are in the map
@@ -16742,7 +16785,7 @@ piece('dragon',dragonKind('dragon',{name:'Green dragon',stats:CR.dragon,
   HOLD:'prowl'/* how it carries its neck between moves (DRG_NECK) */,NECK:1,WINGS:1.12,TAIL:14/* joints */,
   ramp:{b:['#0a0a14','#1c4124','#336b37','#336b37']/* its hide, dark green */,g:['#0a0a14','#0a0a14','#1c4124','#1c4124']/* and where it turns from the light */,y:['#0a0a14','#7c533e','#b89a52','#b89a52'],o:['#0a0a14','#3f263f','#7c533e','#7c533e']/* belly plates, and the seams between */,
   w:['#0a0a14','#7c533e','#d06a50','#d06a50'],v:['#0a0a14','#3f263f','#7c533e','#7c533e']/* the wings' skin, and its folds */,z:LIMB_CLAW,s:['#0a0a14','#5a1841','#be3030','#be3030']/* spines */,r:['#0a0a14','#3a0a14','#761626','#761626']/* its mouth */}},{label:'Green dragon',
-  bestiary:{after:'sala',name:'Green dragon',blurb:'Three times your height with its head up, and longer than the room is wide.',notes:['Its neck follows you by itself, whatever its body is doing','Its hide turns nearly every blow. First break both its wings, then stun its head: only while it lies stunned can you do it real harm','Fire does nothing to it. Put the frost stone in your torch','With its wings broken, freeze its face while its head is down after a strike, then beat on it','Between its great attacks it bites, up to three times over, springs at you head first and spits small blasts of fire','It rears back, its jaws alight, before it breathes: the fire swings round the front of it in a half circle','It hardly ever turns: go round the side of it and its wings sweep out, very wide, and hurt and throw you, get behind it and the tail comes round','Get clear as the wings sweep and they lie spread a moment: freeze one, and break it before the ice is shaken off. With both in ribbons it can never fly again','In under its chest it slashes with its front claws','Gone up out of sight, it is a shadow on the ground: when that lines up, get off its line: it breathes a long flame down along it, or spits fans of fireballs; when it darkens, get out from under it']},}));
+  bestiary:{after:'sala',name:'Green dragon',blurb:'Three times your height with its head up, and longer than the room is wide.',notes:['Its neck follows you by itself, whatever its body is doing','Its hide turns nearly every blow. First break both its wings, then stun its head: only while it lies stunned can you do it real harm','Neither fire nor lightning does anything to it. Put the frost stone in your torch','With its wings broken, freeze its face while its head is down after a strike, then beat on it','Between its great attacks it bites, up to three times over, springs at you head first and spits small blasts of fire','It rears back, its jaws alight, before it breathes: the fire swings round the front of it in a half circle','It hardly ever turns: go round the side of it and its wings sweep out, very wide, and hurt and throw you, get behind it and the tail comes round','Get clear as the wings sweep and they lie spread a moment: freeze one, and break it before the ice is shaken off. With both in ribbons it can never fly again','In under its chest it slashes with its front claws','Gone up out of sight, it is a shadow on the ground: when that lines up, get off its line: it breathes a long flame down along it, or spits fans of fireballs; when it darkens, get out from under it']},}));
 // MY MONSTERS ON EVERY DEVICE: each of his own uploaded monsters (proto.js, PRL) is also kept in the hosted page's database, so one made on the PC shows on the phone.
 //   'protom/<id>'      {id,name,_t,n,len} (or {id,_t,del:1} once deleted, so a device that still has it lets it go)
 //   'protoc/<id>_<i>'  {s} : the monster's JSON cut into pieces (its pictures ride inside as data URLs)
@@ -17166,7 +17209,7 @@ function skullTongueDraw(e){if(!skullTongueOut(e))return;const limp=e.st==='dead
       if(o>.45&&o<.75&&f>.1&&((g.i+Math.floor(t*20))%23===0))c='#8a9cc4'/* a wet glint sliding along it */;
       if(f<.12){const i2=TRi[c],dk=f<0?Math.round(2+(-f/.2)*4):1;c=TR[Math.max(0,i2-dk)]}/* back in the mouth: into the dark of the throat */c=SHB.on&&c==='#141c30'/* its underside and groove: shading.js */?'#000000':lc(c,f)}
     if(RIM&&g.dr<=1&&g.dr>.74&&g.f>.04&&c!=='#000000'){/* the warm rim: the edge that faces your flame catches it, like the head's own rim */const ql=Math.hypot(g.qx,g.qy)||1,lx=RIM[0]-g.ix*u,ly=RIM[1]-g.iy*u,ll=Math.hypot(lx,ly)||1,dt2=(g.qx*lx+g.qy*ly)/(ql*ll);
-      if(dt2>.45)c=coldOn()?(RIM[2]>.3&&dt2>.75?'#50a4ff':'#26527f'):RIM[2]>.3&&dt2>.75?'#d08a52':'#8a4e30'}
+      if(dt2>.45)c=elOn()?ELEM[elOn()].rim[RIM[2]>.3&&dt2>.75?0:1]:RIM[2]>.3&&dt2>.75?'#d08a52':'#8a4e30'}
     ctx.fillStyle=c;ctx.fillRect(g.ix*u,g.iy*u,u,u)}
   /* strings of slime hanging from its underside */
   for(const[x,y,r,i,f]of pts)if(f>.15&&f<.9&&i%5===2){const L=Math.round((2+((i*37+Math.floor(t*3))%5))*u),hx=S(x+((i*13)%3-1)*u),hy=S(y+rad(f));ctx.fillStyle=lc('#1e2a48',f);ctx.fillRect(hx,hy,u,L);ctx.fillStyle=lc('#2c3c66',f);ctx.fillRect(hx,hy+L,u,u)}
