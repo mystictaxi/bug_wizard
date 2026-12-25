@@ -161,7 +161,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `fx/elements.js` | 57 | ELEM, elOn, EL_KEYS, elChips, elFoes, elJag, elHits, elStrike |
 | `fx/flame-stream.js` | 138 | FJ, FIRE4, fjHash, fjN, fanOut, fjLane, flameBeat, nozCarry, fjReset, fjStep, FJ_ME, fjRender, WZF_W, wizFlameHeat, wizFlame, torchFire, fjDraw, FJ_CARD |
 | `fx/kill-pop.js` | 9 | KPOP, killPop, foeKillCheck |
-| `fx/flame-hit.js` | 14 | FH_HOLD, flameLit, fhTint |
+| `fx/flame-hit.js` | 21 | FH_HOLD, flameLit, fhInk, fhKeep, fhTint |
 | `fx/flame-splash.js` | 19 | FLS, flSplash, flSplashQueue, drawFlSplash, flSplashOne |
 | `fx/dizzy.js` | 7 | DZY, dizzyQueue, dizzyDraw |
 | `render/depth-pass.js` | 28 | depthRow, depthQueue, occl, depthSpill, depthDrawRows, depthDrawRows0 |
