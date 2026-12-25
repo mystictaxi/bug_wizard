@@ -3,17 +3,18 @@
 // on mana (survOn, below).
 //   burn   tank used per second of fire (100 = full)      drop  chance a kill leaves a bottle, rising as the tank runs low (low)
 //   rest   seconds without casting before the tank refills by itself   fill  seconds to refill from empty   lock  seconds the tank stays dead after he drains it
+//   back   the tank has to refill this far after a drain before the flame lights again, so a held button can't keep it at zero
 //   dropV  mana in a dropped can                          bottles  bottles on the map per 1000 floor tiles, each canV, gap tiles apart
-const MANA={rest:1,fill:3.5,lock:2,burn:5,drop:.14,low:.2,dropV:20,cans:2.5,canV:35,gap:16,start:12};
+const MANA={max:50,back:.25,rest:1,fill:3.5,lock:2,burn:5,drop:.14,low:.2,dropV:20,cans:2.5,canV:35,gap:16,start:12};
 /* the survival rules (mana, the magic candle, exhaustion) are one system on every map that's played. Only the scenes (the road in, the pub) and the test rooms
    (the monster arena and upgrade room, the swarm room, the boss test, the studio) go without */
 function survOn(){return !RDM&&!PUBM&&!UPGM&&!SWR&&!BOSSM&&!STUDIO}
 function manaOn(){return survOn()}
-function manaBurn(dt){tireAdd(TIRE.cast*dt);if(!manaOn()){P.mana=100;return}P.mana=Math.max(0,P.mana-dt*MANA.burn);P.manaRest=0;if(P.mana<=0)P.manaLock=MANA.lock;if(window.MANAST)MANAST.fire+=dt}
+function manaBurn(dt){tireAdd(TIRE.cast*dt);if(!manaOn()){P.mana=MANA.max;return}P.mana=Math.max(0,P.mana-dt*MANA.burn);P.manaRest=0;if(P.mana<=0){P.manaLock=MANA.lock;P.manaDry=1}if(window.MANAST)MANAST.fire+=dt}
 // the tank refills by itself once he has stopped casting for MANA.rest, filling in MANA.fill; drained to zero it stays dead for MANA.lock first
-function manaTick(dt){if(!manaOn())return;P.manaRest=(P.manaRest||0)+dt;if(P.manaLock>0){P.manaLock-=dt;return}if(P.manaRest>=MANA.rest&&P.mana<100)P.mana=Math.min(100,P.mana+dt*100/MANA.fill)}
+function manaTick(dt){if(!manaOn()){P.manaDry=0;return}if(P.manaDry&&P.mana>=MANA.max*MANA.back)P.manaDry=0;P.manaRest=(P.manaRest||0)+dt;if(P.manaLock>0){P.manaLock-=dt;return}if(P.manaRest>=MANA.rest&&P.mana<MANA.max)P.mana=Math.min(100,P.mana+dt*100/MANA.fill)}
 // a kill in a fight: the drier the tank, the likelier a bottle (drop at full, drop+low when empty)
-function manaKillDrop(x,y){if(!manaOn())return;const ch=MANA.drop+MANA.low*(1-P.mana/100);if(Math.random()>=ch)return;
+function manaKillDrop(x,y){if(!manaOn())return;const ch=MANA.drop+MANA.low*(1-P.mana/MANA.max);if(Math.random()>=ch)return;
   drops.push({x:x+rnd(-.3,.3),y:y+rnd(-.2,.2),kind:'mana',v:MANA.dropV,life:1e9});if(window.MANAST)MANAST.dropped++}
 // bottles on open floor, spread over the map, none by the start: the crypt's wading floor, or (the forest) dry ground walkable from the start
 function manaFloor(){const f=new Uint8Array(N);if(CRM){for(let k=0;k<N;k++)if(!solid[k]&&CRY.d[k])f[k]=1;return f}if(CRY){const g=manaFloor0();for(let k=0;k<N;k++)if(CRY.d[k])g[k]=0;return g}/* nothing left lying in the abbey's flood outside */return manaFloor0()}
