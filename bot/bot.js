@@ -9,6 +9,7 @@
 const st={mode:'',goal:null,field:null,fkey:'',fT:-9,stuckT:0,last:[0,0],odir:1,evt:[],lastAct:null,bombT:0,nudge:0,nudgeV:[0,0]};
 const log=m=>{st.evt.push(`${E.t.toFixed(0)}s ${m}`)};window.BOTLOG=st.evt;
 const D=(a,b,c,d)=>Math.hypot(a-c,b-d);
+const DRG_OPEN=/^(rec|spread|stun|ice|numb|sprawl|down)$/;/* a dragon's states in which it does nothing to him */
 // ---- path field (Dijkstra with tile costs; respects level steps) ----
 /* a step the walker can take: the game's, less walking sideways along a ledge's face (step off a lip and you land at its foot, you never stand on the rock) */
 function stepOK(a,b){if(!E.canStep(a,b))return false;const L=st.ldgK;return!(L&&L.F[a]&&L.F[b]&&!L.RP[a]&&!L.RP[b]&&(a-b===1||b-a===1))}
@@ -107,14 +108,13 @@ function threats(){const P=E.P,o=[],tw=(dx,dy)=>{const l=Math.hypot(dx,dy)||1;re
     if(e.kind==='proto'){/* a creature made from a picture: its lunge, charge, dive or spit runs through where you stand; open while it recovers or is stunned */const op=e.st==='rec'||e.st==='stun',q={x:e.x,y:e.y,w:e.r>.55?4:2,big:e.r>.55?1:0,reach:op?1.4:e.r+1.4,open:op,ref:e,bomb:e.r>.55?1:0,kind:'prototype'};
       if(e.at==='tail'||e.at==='slam'){/* all round it: back off until it is done *//* a long snake: round where the end of its tail swings from */const L=e.at==='tail'&&E.ev('snakeLong')(e),c=L?E.ev('snakePivot')(e):[e.x,e.y],[dx,dy]=tw(P.x-c[0],P.y-c[1]);q.x=c[0];q.y=c[1];q.reach=(L?E.ev('snakeEnd')(e):E.ev('atkTail')(e))+1;q.lane={dx,dy,len:q.reach+1,wid:6,hold:.3,back:.9}}
       else if(e.st==='wind'||e.st==='rush'||e.st==='air'){const[dx,dy]=e.st==='rush'?tw(e.ux,e.uy):tw(P.x-e.x,P.y-e.y);q.lane={dx,dy,len:5,wid:e.r*2+.6,hold:.35}}o.push(q);continue}
-    if(e.wg){/* any dragon: its strike, claws and breath run out ahead of it, its tail comes round behind, its wings sweep out to its sides; open while its head is down, its wings lie spread or it recovers */
-      const op=e.st==='rec'||e.st==='spread'||e.st==='stun'||e.st==='ice'||e.st==='numb'||e.st==='bite'&&e.k>.3,q={x:e.x,y:e.y,w:7,big:1,reach:op?2.4:4,open:op,ref:e,bomb:1,kind:'dragon',body:2},[dx,dy]=tw(P.x-e.x,P.y-e.y);
-      if(e.st==='bwind'||e.st==='bite'&&!op)q.lane={dx,dy,len:9,wid:3,hold:.4};else if(e.st==='cwind'||e.st==='claw')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:5,wid:4,hold:.35};else if(e.st==='gwind'||e.st==='gust'){const s=-Math.sin(e.h)*(P.x-e.x)+Math.cos(e.h)*(P.y-e.y)>0?1:-1;q.lane={dx:-Math.sin(e.h)*s,dy:Math.cos(e.h)*s,len:8,wid:6,hold:.4}}else if(e.st==='pwind'||e.st==='breath'||e.st==='spit')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:12,wid:20,hold:.5};else if(e.high){/* only its shadow: off its line, or out from under it */q.open=false;q.reach=.1;q.minor=1;if(e.st==='line'||e.st==='pass')q.lane={dx,dy,len:22,wid:4,hold:.4};else if(e.st==='seek'||e.st==='lock'||e.st==='slam')q.lane={dx:0,dy:1,len:5,wid:6,hold:.5,x0:e.x,y0:e.y-2.5}}else if(e.st==='twind'||e.st==='whip')q.lane={dx:-Math.cos(e.h),dy:-Math.sin(e.h),len:8,wid:12,hold:.4,back:.9};o.push(q);continue}
+    if(e.wg){/* any dragon: how it is fought, and what each of its moves asks for, is dragonStep's; here it is only something huge, to be kept clear of by everything else */
+      o.push({x:e.x,y:e.y,w:7,big:1,reach:4,open:DRG_OPEN.test(e.st),ref:e,bomb:0,kind:'dragon',body:2,far:22,...(e.high?{reach:.1,open:false,minor:1}:{})});continue}
     const open=e.st==='rec'||e.st==='rise'||e.st==='flee',q={x:e.x,y:e.y,w:4,big:1,reach:open?1.6:2.6,open,ref:e,bomb:1,kind:'salamander'};
     if(e.st==='bwind'||e.st==='bite')q.lane={dx:Math.cos(e.h),dy:Math.sin(e.h),len:2.6,wid:1.6,hold:.45,back:.6};else if(e.st==='twind'||e.st==='whip')q.lane={dx:-Math.cos(e.h),dy:-Math.sin(e.h),len:3,wid:5.5,hold:.4,back:.8};o.push(q)}
   const S=E.ev('typeof gard!=="undefined"&&gard&&gard.striders||[]');for(const q of S)if(q.big&&!q.dead)o.push({x:q.x,y:q.y,w:3,big:1,reach:1.5,ref:q,kind:'strider'});
   /* only what is in sight (or close enough to hear): nothing round a corner or out in the dark is known */
-  return o.filter(q=>spot(q.x,q.y)||q.body&&D(q.x,q.y,P.x,P.y)<q.body+2.5)}
+  return o.filter(q=>spot(q.x,q.y)||q.body&&D(q.x,q.y,P.x,P.y)<q.body+2.5||q.far&&D(q.x,q.y,P.x,P.y)<q.far&&(q.ref.high||E.losClear(P.x,P.y,q.x,q.y))/* far: too big to miss across a hall */)}
 const bugs=threats;
 let HGAS=null;const hgasAt=(x,y)=>(HGAS||(HGAS=E.ev('(x,y)=>typeof skGasIn==="function"&&skGas.length>0&&skGasIn(x,y)')))(x,y)?2:0;/* the monastery head's poison cloud, where it can be seen (it lies in plain sight) */
 const sporeAt=(x,y)=>{const k=Math.floor(x)+Math.floor(y)*E.W;return(hgasAt(x,y)+E.spore&&E.spore[k]>.25?E.spore[k]:0)+(E.gas&&E.gas[k]>0?1.5:0)+(E.acid&&E.acid[k]>.1?E.acid[k]*2+.5:0)+(E.fire&&E.fire[k]>0&&(E.P.heat||0)>2.5?2:0)};
@@ -209,7 +209,7 @@ function pickWeapon(T,allow){const P=E.P;if(E.ev('BOTH()')||P.gheld||P.tongued||
 // so they wind up (and get sidestepped), then walked in on while they recover. Anything else close pushes us off a little. null: nothing to fight within R
 /* is it in the way: a boss (the goal once seen), anything about to reach it, or something quick coming at it that it can't walk away from.
    A slow one further off (a ghoul shambling up) is walked past, burned only if it comes into reach */
-const INWAY_BOSS=new Set(['the head','great dragonfly'])/* the bosses: always the goal once seen */;
+const INWAY_BOSS=new Set(['the head','great dragonfly','dragon'])/* the bosses: always the goal once seen */;
 function inWay(q){const P=E.P,d=D(q.x,q.y,P.x,P.y),o=q.ref;if(INWAY_BOSS.has(q.kind))return true;
   /* a ghoul is slow: walk on past it; it is only in the way when it stands in our road ahead, or is winding up a lunge at us right here */
   if(q.kind==='ghoul'){const g=st.goV,a=g&&d>.01?((q.x-P.x)*g[0]+(q.y-P.y)*g[1])/(d*Math.hypot(g[0],g[1])||1):0;return o&&(o.st==='wind'||o.st==='lunge')&&d<(q.reach||1)+.6||d<1.4||a>.6&&d<3.2}
@@ -229,6 +229,129 @@ function engage(T,R=9,why,way){const P=E.P,fr=atkR();if(way){for(const q of T)in
   if(tg.open){st.mode='fight-press';st.band=null;if(td>1.3){const g=goTo(tg.x,tg.y,1.1);vx=g[0]*1.5;vy=g[1]*1.5}push();return(vx||vy)?steer(vx,vy):[0,0]}
   st.mode='fight-hold';const r=tg.reach;if(td<r-.9)st.band='out';else if(st.band==='out'&&td>r-.4)st.band=null;else if(td>r+.3)st.band='in';else if(st.band==='in'&&td<r-.3)st.band=null;/* just inside its reach, so it winds up now (and is sidestepped) rather than following us about */
   if(st.band==='out'){vx=P.x-tg.x;vy=P.y-tg.y}else if(st.band==='in'){const g=goTo(tg.x,tg.y,r-.4);vx=g[0];vy=g[1]}else aimAt(tg.ax??tg.x,tg.ay??tg.y);push();return(vx||vy)?steer(vx,vy):[0,0]}
+// ---- his gear (src/player/gear.js), the same on every map: whatever he owns is put where it does most good for what is in front of him, as a player would from
+// the pause page. The torch's sockets first take the stone the fight can't be won without (frost, for anything fire does nothing to), then the shapes that suit it;
+// frost comes out again once that is gone, since a cold flame lights nothing (no torches, doors or webs)
+const GEAR_HOLD=2.5/* s between two changes, so nothing flickers */;
+function gearWant(T){const P=E.P,near=(q,r)=>D(q.x,q.y,P.x,P.y)-(q.body||0)<r,im=st.fImm||(st.fImm=E.ev('e=>{const p=e&&e.kind&&kindP(e.kind);return!!(p&&p.foe&&p.foe.immune==="fire")}'));
+  for(const q of T)if(im(q.ref)){st.coldT=E.t;st.coldFor=q.kind||'something fire does nothing to'}const cold=E.t-(st.coldT??-99)<8;
+  let crowd=0,small=0,big=0,behind=false;const a=P.aim||0;for(const q of T){if(near(q,4.5)){crowd++;if(q.big||q.w>=3)big++;else small++}if(near(q,3)&&(q.x-P.x)*Math.cos(a)+(q.y-P.y)*Math.sin(a)<-.5)behind=true}
+  /* the stones, the most wanted first: reach always helps, the V for a crowd, the twin face when something has got behind him */
+  const stones=[...(cold?['frost']:[]),...(crowd>=4?behind?['twin','antler','spear']:['antler','spear','twin']:behind?['spear','twin','antler']:['spear','antler','twin'])];
+  /* the ring: waves throw a crowd back, a fire trail for big slow things that follow him, embers for the rest; bark for what no fire hurts */
+  const ring=cold?['bark','ember']:crowd>=5?['wave','ember','cinder']:big>=2?['cinder','ember','wave']:['ember','wave','cinder'];
+  /* badly hurt, the tank dry and only small things on him: the shield in place of the sword till the fire is back */
+  const dry=P.manaDry||P.manaLock>0||P.mana<4,guard=!cold&&!big&&small>0&&P.hp<P.max*.45&&(dry||st.guard&&P.mana<E.ev('MANA.max')*.6);st.guard=guard;
+  return{stones,ring,hand:guard?['shield','sword']:['sword','shield']}}
+function gearTick(T){if(!E.ev('BOTH()'))return;const G=st.gear||(st.gear=E.ev('({G:GEAR,swap:gearSwap,fits:gearFits,it:GEAR_IT})')),W=gearWant(T),g=G.G,own=id=>g.worn.includes(id)||g.stones.includes(id)||g.bag.includes(id);
+  if(E.ev('SHDH()')===0)E.ev(`swHeld=${!!(st.guard&&(E.P.manaDry||E.P.mana<4))}`);else if(st.wasSh)E.ev('swHeld=false');st.wasSh=E.ev('SHDH()')===0;/* behind it while there is no fire */if(st.wasSh&&st.guard){let b=null,bd=5;for(const q of T){const d=D(q.x,q.y,E.P.x,E.P.y);if(d<bd){bd=d;b=q}}if(b)aimAt(b.x,b.y)}
+  const urgent=W.stones[0]==='frost'&&own('frost')&&!g.stones.includes('frost')||W.hand[0]==='shield'&&!g.worn.includes('shield')&&own('shield');if(!urgent&&E.t-(st.gearT??-9)<GEAR_HOLD||E.P.swordT>0)return;
+  const free=()=>g.bag.indexOf(null),said=[],put=(id,to)=>{const i=g.bag.indexOf(id);if(i>=0&&G.swap('b'+i,to)){said.push(G.it[id].nm);return true}return false};
+  if(!g.worn.includes('torch'))put('torch','g1');
+  {const id=W.hand.find(own);if(id&&g.worn[0]!==id&&!g.worn.includes(id))put(id,'g0')}
+  {const id=W.ring.find(own);if(id&&g.worn[2]!==id)put(id,'g2')}
+  const want=W.stones.filter(own).slice(0,g.sock);for(let i=0;i<g.sock;i++){const s=g.stones[i];if(s&&!want.includes(s)){const id=want.find(w=>!g.stones.includes(w));if(id)put(id,'s'+i);else if(s==='frost'&&free()>=0){G.swap('s'+i,'b'+free());said.push('frost stone out')}}}
+  for(const id of want)if(!g.stones.includes(id)){const i=g.stones.findIndex((s,i)=>!s&&i<g.sock);if(i>=0)put(id,'s'+i)}
+  if(said.length){st.gearT=E.t;log(`gear: ${said.join(', ')}${W.stones[0]==='frost'?' (for the '+st.coldFor+')':''}`)}}
+const frostIn=()=>E.ev('coldOn()'),bladeIn=()=>E.ev('gearOn("sword")');
+// ---- a dragon (src/creatures/dragons/). It is beaten in order, and so does he: stand off its shoulder, out of reach of its jaws, till it sweeps its wings; step out ahead of
+// them; hold the frost on the wing while it lies spread, and again, till it is ice; break the ice with the sword; the same for the other wing; then the frost on its face
+// whenever its head is down after a strike, the sword on the frozen face till it is stunned, and fire and bombs on it for as long as it lies there. All the while the
+// next step is the one that meets least of what it is doing (drgRisk), wherever he is on the way to. Lengths come from the dragon's own numbers, so any size of it will do
+const DRB={V:4.9/* tiles/s he makes, at a run */,LOOK:[.08,.16,.24,.33,.43,.55,.7,.9]/* s ahead a step is judged at */};
+const drgF=()=>st.drgF||(st.drgF=E.ev('({out:dragonOut,head:dragonHead,wings:dragonWings,body:dragonBody,stage:dragonStage,whole:dragonWhole,span:drgSpan,K:drgK,J:()=>foeJets,z:foeJetZ,top:FFL.TOP,face:dragonFace})'));
+/* a spot as the dragon has it: x ahead of it, y to its right */
+const drgAt=(e,x,y,h=e.h)=>{const c=Math.cos(h),s=Math.sin(h),a=x-e.x,b=y-e.y;return[c*a+s*b,c*b-s*a]},drgPt=(e,x,y,h=e.h)=>[e.x+Math.cos(h)*x-Math.sin(h)*y,e.y+Math.sin(h)*x+Math.cos(h)*y];
+const segD=(x,y,a,b,c,d)=>{const u=c-a,v=d-b,k=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/(u*u+v*v||1)));return Math.hypot(x-a-u*k,y-b-v*k)};
+/* what the dragon is doing, as (x, y, s ahead) -> how bad it is to be there then */
+function drgRisk(e,out){const F=drgF(),Dn=e.D,K=F.K(Dn),L=[],P=E.P,s=e.st,k=e.k,near=(d,r,w)=>d<r?w*(1+(r-d)/r):0,JW=12;
+  /* its fire, all of it that is in the air: each bit where it will be */const J=F.J(),n=Math.max(1,Math.ceil(J.length/36));for(let i=0;i<J.length;i+=n){const j=J[i],f=j.foe,v=Math.hypot(j.vx,j.vy);if(D(j.x,j.y,P.x,P.y)>16)continue;L.push((x,y,T)=>{if(T>j.life+.05||f.z-f.sl*(j.d+v*T)>F.top)return 0;return near(D(x,y,j.x+j.vx*T,j.y+j.vy*T),.75+.3*f.wm*Math.min(1,(j.d+v*T)/f.R),JW/Math.sqrt(n))})}
+  const lock=()=>st.drgL&&st.drgL.e===e?st.drgL:st.drgL={e,x:P.x,y:P.y};
+  if(s==='bwind'){if(k<Dn.BWIND-.08||!st.drgL||st.drgL.e!==e)st.drgL={e,x:P.x,y:P.y}}
+  if(s==='bwind'||s==='bite'&&!e.hit){const l=lock(),h=F.head(e,0),a=Math.atan2(l.y-e.y,l.x-e.x),t0=s==='bwind'?Math.max(0,Dn.BWIND-k):-k;L.push((x,y,T)=>T>t0+.04&&T<t0+.36?near(segD(x,y,l.x-Math.cos(a)*1.1*K,l.y-Math.sin(a)*1.1*K,l.x+Math.cos(a)*.9*K,l.y+Math.sin(a)*.9*K),Dn.JAW+.25,9):0)}else if(s!=='bite')st.drgL=null;
+  if(!out&&(s==='crouch'||s==='spring'&&!e.hit)){const a=s==='spring'?e.la:e.h+Math.max(-1,Math.min(1,drgAng(Math.atan2(P.y-e.y,P.x-e.x)-e.h))),h=F.head(e,12),go=Dn.LV*(s==='spring'?Math.max(0,Dn.LTIME-k):Dn.LTIME)+2.9*K,x0=h[0],y0=h[1],t0=s==='crouch'?Dn.LWIND-k:0;L.push((x,y,T)=>T>t0-.05&&T<t0+.4?near(segD(x,y,x0,y0,x0+Math.cos(a)*go,y0+Math.sin(a)*go),Dn.JAW*1.1+.5,9):0)}
+  if(s==='gwind'||s==='gust'&&!e.hit){const t0=s==='gwind'?Dn.GWIND-k:0;L.push((x,y,T)=>{if(T<t0-.12)return 0;const[a,b]=drgAt(e,x,y);return(F.whole(e,b<0?0:1)&&Math.abs(b)<Dn.SPAN+.4&&Math.abs(b)>.6*K&&a>-Dn.WBACK-.4&&a<Dn.WFORE+.35)?9:0})}
+  if(s==='pwind'||s==='breath'){/* a line of fire out of its mouth, swung round the front of it from one side to the other */const h=F.out(e,24,0),R=Dn.FIRE_R+6.2*K;L.push((x,y,T)=>{const q=(s==='breath'?k:k-Dn.PWIND)+T,d=D(x,y,h[0],h[1]);if(d>R)return 0;let m=0;for(const o of[-.12,.05,.2]){const u=q-Math.max(0,d-4*K)/Dn.FIRE_V+o;if(u<0||u>Dn.BREATH)continue;const w=e.h+e.sd*(u/Dn.BREATH-.5)*Math.PI;m=Math.max(m,near(segD(x,y,h[0],h[1],h[0]+Math.cos(w)*R,h[1]+Math.sin(w)*R),2.1,7))}return m})}
+  if(s==='cwind'||s==='claw'&&!e.hit){const c=F.out(e,36,e.sd*8);L.push((x,y)=>near(D(x,y,c[0],c[1]),Dn.CLAW+.4,8))}
+  if(s==='twind'||s==='whip'&&!e.hit)L.push((x,y)=>{const[a,b]=drgAt(e,x,y),d=Math.hypot(a,b);return d<Dn.TAIL_R+.3&&a<d*.35?7:0});
+  if(s==='line'||s==='pass'){const v=Dn.PASS,t0=s==='line'?Math.max(0,Dn.LINE-k):0;L.push((x,y,T)=>{const g=v*Math.max(0,T-t0),[a,b]=drgAt({x:e.x+Math.cos(e.h)*g,y:e.y+Math.sin(e.h)*g},x,y,e.h);return a>2&&a<Dn.NOSE+Dn.FIRE_R+4?near(Math.abs(b),3.4,3):0})}
+  if((s==='lock'||s==='slam'||s==='seek'&&e.ov>.1)&&e.tg){const[cx,cy,h]=e.tg,o={x:cx,y:cy,h};L.push((x,y)=>{const[a,b]=drgAt(o,x,y,h);return near(Math.hypot(a,b),Dn.STOMP+1,9)+near(segD(a,b,0,0,8.4*K,0),1.9*K,8)+near(segD(a,b,0,0,-9*K,0),1.7*K,6)+(Math.hypot(a,b)<4.6*K?4:0)})}
+  /* free to strike: out of reach of its jaws, its lunge, its claws and its tail unless there is something to be had there */
+  if(!e.air&&!DRG_IDLE.test(s)){const bait=F.stage(e)==='head'&&/^(walk|rec|sprawl)$/.test(s)?0:.5,lull=s==='sprawl'?Dn.DOWN-k+Dn.REC:s==='rec'?Dn.REC-k:-1;/* s it still lies there spent */L.push((x,y,T)=>{if(T<lull+.1)return 0;const[a,b]=drgAt(e,x,y),d=Math.hypot(a,b),f=Math.abs(Math.atan2(b,a));return(d<Dn.REACH+.9&&f<2.9?1.1:0)+(f<1.3&&d<Dn.FAR+.3?bait:0)+(f>1.7&&d<Dn.TAIL_R+.4?1.4:0)+(d<Dn.CNEAR&&f<1.6?1.2:0)})}
+  return L}
+/* room for him there, shoulders and all: he is wider than a spot, and leaning on a wall gets him nowhere */
+const drgFree=(x,y)=>{const P=E.P,w=.68;if(!walkable(x,y,P.x,P.y))return false;for(const[a,b]of[[-w,0],[w,0],[0,-w],[0,w]])if(E.isSolid(Math.floor(x+a),Math.floor(y+b))&&!E.isSolid(Math.floor(P.x+a),Math.floor(P.y+b)))return false;return true};
+const drgAng=a=>Math.atan2(Math.sin(a),Math.cos(a)),DRG_IDLE=/^(ice|numb|stun|spread|gust|die|down)$/;
+/* the way round its body (it is solid all over) and the walls to a spot: the farthest point of the shortest way that he can walk straight to */
+function drgRound(gx,gy){const P=E.P,W=E.W,H=E.H,B=st.drgB||[],key=Math.round(gx)+','+Math.round(gy),c=st.drgWay;if(c&&c.key===key&&E.t-c.t<.12&&D(P.x,P.y,...c.p)>.6)return c.p;
+  const M=21,x0=Math.max(1,Math.floor(P.x)-M),y0=Math.max(1,Math.floor(P.y)-M),x1=Math.min(W-2,x0+2*M),y1=Math.min(H-2,y0+2*M),n=x1-x0+1,m=y1-y0+1;if(n<2||m<2)return[gx,gy];
+  const blk=new Uint8Array(n*m);for(let j=0;j<m;j++)for(let i=0;i<n;i++)if(E.isSolid(x0+i,y0+j))blk[i+j*n]=1;
+  for(const b of B){const r=b[2]+.85;for(let j=Math.max(0,Math.floor(b[1]-r-y0));j<=Math.min(m-1,b[1]+r-y0);j++)for(let i=Math.max(0,Math.floor(b[0]-r-x0));i<=Math.min(n-1,b[0]+r-x0);i++)if(D(x0+i+.5,y0+j+.5,b[0],b[1])<r)blk[i+j*n]=2}
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),g=cl(Math.floor(gx)-x0,0,n-1)+cl(Math.floor(gy)-y0,0,m-1)*n,s=Math.floor(P.x)-x0+(Math.floor(P.y)-y0)*n,f=new Float32Array(n*m).fill(1e9),q=[g];f[g]=0;
+  for(let h=0;h<q.length;h++){const k=q[h],i=k%n,j=(k/n)|0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;const u=i+a,w=j+b;if(u<0||w<0||u>=n||w>=m)continue;const z=u+w*n;if(blk[z]&&z!==s&&!(blk[k]===2&&blk[z]===2)/* a goal inside the body: out of it the short way */)continue;if(a&&b&&(blk[i+a+j*n]===1||blk[i+(j+b)*n]===1))continue;const v=f[k]+(a&&b?1.414:1)+(blk[z]?3:0);if(v<f[z]-.01){f[z]=v;q.push(z)}}}
+  let p=[gx,gy];if(f[s]<1e8){const free=(x,y)=>{const d=D(x,y,P.x,P.y),N=Math.ceil(d/.5);for(let i=1;i<=N;i++){const a=Math.floor(P.x+(x-P.x)*i/N)-x0,b=Math.floor(P.y+(y-P.y)*i/N)-y0;if(a<0||b<0||a>=n||b>=m)return false;const z=a+b*n;if(z!==s&&blk[z])return false}return true};
+    if(!free(gx,gy)){let k=s,last=null;for(let i=0;i<60&&k!==g;i++){let b=k,bv=f[k];const u=k%n,w=(k/n)|0;for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const a=u+x,c=w+y;if(a<0||c<0||a>=n||c>=m)continue;const z=a+c*n;if(f[z]<bv){bv=f[z];b=z}}if(b===k)break;k=b;const x=x0+k%n+.5,y=y0+((k/n)|0)+.5;if(last&&!free(x,y))break;last=[x,y]}if(last)p=last}}
+  st.drgWay={key,t:E.t,p};return p}
+/* the step (one of sixteen ways, or none) that meets least of it on the way to (gx,gy); w: how much getting there counts */
+function drgMove(R,T,gx,gy,w=1,tol=.3){const P=E.P,v=DRB.V*(E.ev('tirePace()')||1),g0=D(P.x,P.y,gx,gy),B=st.drgB||[];if(g0>1.2)[gx,gy]=drgRound(gx,gy);let best=[0,0],bs=1e9;
+  const hit=(x,y)=>B.some(b=>{const r=b[2]+.8,d=D(x,y,b[0],b[1]);return d<r&&d<D(P.x,P.y,b[0],b[1])-.05});
+  for(let a=-1;a<16;a++){const c=a<0?0:Math.cos(a*Math.PI/8),s=a<0?0:Math.sin(a*Math.PI/8);let L=0;if(a>=0){for(const r of[.4,.8,1.3,2,2.8,3.6]){if(!drgFree(P.x+c*r,P.y+s*r)||hit(P.x+c*r,P.y+s*r))break;L=r}if(!L)continue}
+    let sc=0;for(let i=0;i<DRB.LOOK.length;i++){const t=DRB.LOOK[i],l=Math.min(L,v*t),x=P.x+c*l,y=P.y+s*l,f=1.25-t;for(const r of R)sc+=r(x,y,t)*f;for(const q of T)if(q.kind!=='dragon'){const d=D(x,y,q.x,q.y)-(q.body||0);if(d<(q.reach||1)+.3)sc+=q.w*.35*f}}
+    const l=Math.min(L,v*.4),d=D(P.x+c*l,P.y+s*l,gx,gy);sc+=(a<0&&g0<tol?0:d*w*1.1)+(L<2&&a>=0?(2-L)*.5:0);if(st.drgV&&a>=0)sc-=(c*st.drgV[0]+s*st.drgV[1])*.25/* no dithering */;if(sc<bs){bs=sc;best=[c,s]}}
+  st.drgV=best;st.drgS=bs;return best}
+/* the flame, or the blade, at (x,y): the bot aims as a phone player does, true only when he stands still or walks about that way */
+function drgFlame(x,y,v){const P=E.P,a=Math.atan2(y-P.y,x-P.x);if((v[0]||v[1])&&Math.abs(drgAng(Math.atan2(v[1],v[0])-a))>.75||P.mana<=0||P.manaDry)return false;P.aim=st.cAim=a;window.BOTAIM=a;E.setBurn(true);return true}
+function drgSwing(x,y){const P=E.P;P.aim=st.cAim=Math.atan2(y-P.y,x-P.x);if(P.swordCd<=0)E.ev('swapWeapon()')}
+function dragonStep(T){const P=E.P;let q=null,bd=1e9;for(const o of T)if(o.kind==='dragon'){const d=D(o.x,o.y,P.x,P.y);if(d<bd){bd=d;q=o}}
+  /* kept in mind while it is out of sight a moment */let e=q?q.ref:null;if(e){st.drg=e;st.drgT=E.t}else if(st.drg&&E.t-st.drgT<(st.drg.high?20:6)/* gone up: it will be back */&&st.drg.st!=='die'&&!st.drg.gone)e=st.drg;if(e)st.coldT=E.t;if(!e){st.drg=null;return null}
+  const F=drgF(),Dn=e.D,K=F.K(Dn),s=e.st;st.drgB=e.air?[]:F.body(e);const R=drgRisk(e),stage=F.stage(e),fr=E.flameR(),say=m=>{if(st.drgM!==m){st.drgM=m;log('dragon: '+m)}};
+  /* nothing in the bag that can hurt it: keep well away, and go on with everything else when it is far off */
+  if(!frostIn()||!bladeIn()){if(!e.air&&D(e.x,e.y,P.x,P.y)>Dn.FAR+4)return null;say('no frost stone and sword to fight it with: keeping away');st.mode='dragon-away';const a=Math.atan2(P.y-e.y,P.x-e.x),g=BR.goV&&E.t-BR.goT<2?BR.goV:[Math.cos(a),Math.sin(a)];return drgMove(R,T,P.x+g[0]*4+Math.cos(a)*3,P.y+g[1]*4+Math.sin(a)*3,.6)}
+  const faceAt=()=>{const w=F.face(e);if(w)return w;const h=F.head(e);return[h[0],h[1]-h[2]/32,.95*K]},[ax,ay]=drgAt(e,P.x,P.y),closest=L=>{let b=null,d0=1e9;for(const c of L||[]){const d=D(c[0],c[1],P.x,P.y)-c[2];if(d<d0){d0=d;b=c}}return b&&[...b,d0]};
+  if(e.air){/* only its shadow: off its line, out from under it, and round to its shoulder as it comes down */st.mode='dragon-air';let gx,gy;const h=E.ev('[W/2,H/2]');
+    if(s==='lock'||s==='slam'||s==='seek'&&e.tg&&e.ov>.05){const o={x:e.tg[0],y:e.tg[1],h:e.tg[2]},b=drgAt(o,P.x,P.y)[1];[gx,gy]=drgPt(o,2.2*K,(b<0?-1:1)*Dn.SPAN*.84)}
+    else if(s==='line'||s==='pass'){/* it leads him as it lines up, so: flat out one way, square to its line, and back the other as it comes */if(st.drgR!==e.ln){st.drgR=e.ln;const a=e.ln+Math.PI/2,room=g=>{let r=0;while(r<7&&walkable(P.x+Math.cos(a)*g*(r+.5),P.y+Math.sin(a)*g*(r+.5),P.x,P.y))r+=.5;return r};const p=room(1),m=room(-1),g=p>m?1:-1;st.drgSd=[Math.cos(a)*g,Math.sin(a)*g]}
+      const g=s==='line'?1:-1;if(s==='line')return st.drgSd;gx=P.x+st.drgSd[0]*g*6;gy=P.y+st.drgSd[1]*g*6}
+    else[gx,gy]=h;return drgMove(R,T,gx,gy,.8,1.5)}
+  if(s==='die'){st.mode='dragon-done';say('down');return[0,0]}
+  if(stage==='life'&&s==='stun'){say('stunned: everything on it');st.mode='dragon-stun';const h=faceAt(),d=D(h[0],h[1],P.x,P.y);if(D(e.x,e.y,P.x,P.y)<99&&d<E.ev('BOMB_R')+1.6&&bombOk()&&E.ev('inArea')(e.x,e.y,Math.floor(P.x),Math.floor(P.y))){E.dropBomb();st.bombT=E.t}
+    if(d<E.ev('swordR()')+h[2]+.6)drgSwing(h[0],h[1]);if(d<E.ev('swordR()')+h[2]-.3)return[0,0];if(d<fr+.6&&P.mana>1&&!P.manaDry)drgFlame(h[0],h[1],drgGo(h));return drgMove(R,T,h[0],h[1],1)}
+  if(e.ice!=null&&(s==='ice'||s==='numb')){/* frozen: the sword on what is frozen, till it shakes free */say(e.ice==='face'?'its face is ice: beating on it':'a wing is ice: breaking it');st.mode='dragon-break';
+    const c=e.ice==='face'?[...faceAt(),0]:closest(F.wings(e).filter(w=>w[3]===e.ice));if(c){const d=D(c[0],c[1],P.x,P.y)-c[2];if(d<E.ev('swordR()')+.6)drgSwing(c[0],c[1])/* swung as he gets there, so the first blow lands at once */;if(d<E.ev('swordR()')-.3)return d>.95?drgGo(c):[0,0];return drgMove(R,T,c[0],c[1],1)}}
+  const face=faceAt(),low=F.head(e)[2]<Dn.LOW;
+  if(stage==='wings'){/* which wing: the one with more frost on it, else the one he is nearer */
+    const ok=w=>F.whole(e,w);let w=st.drgW;if(w==null||!ok(w)||!DRG_IDLE.test(s)&&Math.abs(ay)>4&&ok(ay<0?0:1)&&e.ch[w]<4)w=ay<0?0:1;if(!ok(w))w=1-w;st.drgW=w;const sg=w?1:-1;
+    if(s==='gust'||s==='spread'){say('its wing lies open: frost on it');st.mode='dragon-freeze';const c=closest((F.wings(e)||[]).filter(z=>z[3]===w));
+      if(c){const d=c[c.length-1];if(d<fr+.1){let v=[0,0];if(d>fr*.75)v=drgGo(c);if(s==='gust'||e.k<Dn.SPREAD-.12){if(drgFlame(c[0],c[1],v))return v}}else return drgMove(R,T,c[0],c[1],1)}}
+    st.mode='dragon-bait';say('off its shoulder, waiting for the wings');
+    if(s==='pwind'||s==='breath'){/* behind the line its fire ends at, or clear beyond it */const o=Math.abs(ay)>4||ax<6?drgPt(e,-2.4,(ay<0?-1:1)*Math.max(Math.abs(ay),Dn.TAIL_R+.8)):drgFar(e,Dn.FAR+3);return drgMove(R,T,o[0],o[1],1.2)}
+    const out=s==='gwind',[gx,gy]=drgPt(e,out?Dn.WFORE+1.05:Dn.WFORE*.45,sg*(out?Math.min(Dn.SPAN*.8,Math.max(Dn.REACH+.6,Math.abs(ay))):Dn.SPAN*.86));return drgMove(R,T,gx,gy,out?1.4:1)}
+  /* its wings are gone: its face, whenever that is down */
+  st.mode='dragon-face';say('its wings are gone: frost on its face');const d=D(face[0],face[1],P.x,P.y),open=low&&DRG_FACE.test(s)&&e.ice==null;
+  if(open&&d<fr+1.1*K+(s==='sprawl'?3:0)){/* from straight out past its nose, where its jaws won't reach once it is up again; and gone from any nearer in time */
+    const dc=D(e.x,e.y,P.x,P.y),tl=(s==='rec'?Dn.REC-e.k:(s==='bite'&&e.n>1?Dn.SNAP:Dn.DOWN)-e.k+Dn.REC)-.12;
+    if((Dn.REACH+.5-dc)/DRB.V<tl){if(d<fr+.72*K){const v=drgStill(R)?[0,0]:drgMove(R,T,face[0],face[1],.3);drgFlame(face[0],face[1],v);return v}
+      const o=[P.x-face[0],P.y-face[1]],u=[face[0]-e.x,face[1]-e.y],lo=Math.hypot(...o)||1,lu=Math.hypot(...u)||1,m=[o[0]/lo+u[0]/lu,o[1]/lo+u[1]/lu],lm=Math.hypot(...m)||1,v=drgMove(R,T,face[0]+m[0]/lm*(fr+.6*K),face[1]+m[1]/lm*(fr+.6*K),1.4);if(d<fr+.9*K)drgFlame(face[0],face[1],v);return v}}
+  /* caught inside its reach: straight out by the shortest open way, not round it */
+  if(D(e.x,e.y,P.x,P.y)<Dn.REACH+.8&&s!=='crouch'&&s!=='spring'){const o=drgOut(e,Dn.REACH+3);return drgMove(R,T,o[0],o[1],4)}
+  /* it can only be had after it has sprung at him and missed: just inside the lunge's range, back out of it as it crouches, and in on its head where it ends up */
+  if(s==='crouch'||s==='spring'){/* straight out: its head comes down just short of him. With a wall there, off to the side of its line */
+    const a0=Math.atan2(P.y-e.y,P.x-e.x),f=drgAng(a0-e.h),a=a0+(Math.abs(f)>.62?Math.sign(f)*(Math.abs(f)>.85?.85:1.2):0)/* it can't aim further round than about there, so off that way too */,o=[P.x+Math.cos(a)*4,P.y+Math.sin(a)*4];let l=0;while(l<3.2&&drgFree(P.x+Math.cos(a)*(l+.4),P.y+Math.sin(a)*(l+.4)))l+=.4;
+    return drgMove(l>=2.4&&D(e.x,e.y,P.x,P.y)>10.4?drgRisk(e,1):R,T,o[0],o[1],2.4)}
+  if(s==='pwind'||s==='breath'){const o=drgFar(e,Dn.FAR+5);return drgMove(R,T,o[0],o[1],1.4)}
+  const o=drgFar(e,0);return drgMove(R,T,o[0],o[1],1.8)}
+const drgHem=(x,y)=>{let n=0;for(let i=0;i<8;i++)for(const q of[2.5,5])if(E.isSolid(Math.floor(x+Math.cos(i*Math.PI/4)*q),Math.floor(y+Math.sin(i*Math.PI/4)*q)))n++;return n}/* how hemmed in by walls a spot is */;
+/* the nearest spot r tiles off from it that is clear of the corners, kept to till he is out: in a corner, changing his mind is what gets him bitten */
+function drgOut(e,r){const P=E.P,k=st.drgEx;if(k&&E.t-k.t<2.2&&D(k.x,k.y,P.x,P.y)>1&&D(k.x,k.y,e.x,e.y)>r-2)return[k.x,k.y];
+  const a0=Math.atan2(P.y-e.y,P.x-e.x);let b=[P.x,P.y],bs=1e9;for(let i=-14;i<=14;i++){const a=a0+i*Math.PI/14,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;if(E.isSolid(Math.floor(x),Math.floor(y)))continue;const sc=D(x,y,P.x,P.y)+Math.abs(i)*.35+drgHem(x,y)*1.5;if(sc<bs){bs=sc;b=[x,y]}}
+  st.drgEx={x:b[0],y:b[1],t:E.t};return b}
+/* a spot r tiles off in front of it, with room behind to run back to. It springs only at what is before it, so where a wall leaves no such room (and it is on the ground
+   for good, so it can turn) he stands off behind its shoulder till it has turned round to him */
+function drgFar(e,r0){const P=E.P,Dn=e.D,L=[],/* the spot to be sprung at from: he can just run clear of it (its spring, its neck and its jaws, less what he runs meanwhile), and be at its head as it lies there */
+  spot=g=>Dn.LV*Dn.LTIME+6.2*drgF().K(Dn)*(1-.14*Math.min(1,g))+2.9-DRB.V*(Dn.LWIND+Dn.LTIME-.1);let r=r0||spot(1);let b=null,bs=1e9,front=0;for(let i=0;i<72;i++){const f=drgAng(i/72*Math.PI*2),a=e.h+f,c=Math.cos(a),s=Math.sin(a);let l=0;while(l<r+6&&!E.isSolid(Math.floor(e.x+c*(l+1)),Math.floor(e.y+s*(l+1))))l+=1;L.push([f,a,c,s,l]);if(Math.abs(f)<.95)front=Math.max(front,l)}
+  const hem=drgHem,shut=drgF().stage(e)==='head'&&front<r+3;if(shut)r=Math.max(r,e.D.TAIL_R+3);for(const[f,a,c,s,l]of L){const u=Math.min(r0||shut?r:Math.min(Dn.FAR-.3,spot(Math.abs(f))+1.3*Math.abs(c)-1.1/* its neck lies longer across the view than up and down it (dragonOut) */),l-1.2),x=e.x+c*u,y=e.y+s*u,g=Math.abs(f);let sc=(shut?(g<1.75?9:0)+Math.abs(g-2.2)*2:r0?(g>.5?(g-.5)*5:0):Math.abs(g-1.05)*9+Math.abs(c)*.6+(g>1.12?7:0)/* it springs only at what is before it, and turns no further than this to do it */)+(r-u)*4+Math.max(0,r+4-l)*1.6+hem(x,y)*1.3+D(x,y,P.x,P.y)*.45;if(st.drgFa!=null)sc+=Math.abs(drgAng(a-st.drgFa))*1.2;if(sc<bs){bs=sc;b=[x,y,a]}}st.drgFa=b[2];return b}
+const DRG_FACE=/^(bite|sprawl|rec|down)$/,drgGo=c=>{const P=E.P,d=D(c[0],c[1],P.x,P.y)||1;return[(c[0]-P.x)/d,(c[1]-P.y)/d]};
+const drgStill=R=>{const P=E.P;return!R.some(r=>[.1,.25,.4].some(t=>r(P.x,P.y,t)>2))};
 /* only staying alive (BOTOPT.survive, the monster arena): it looks for nothing and goes nowhere. Hemmed in, or hurt with something near, it gets clear first,
    by the way that leaves the most room round it; else it fights what comes at it, at its own distance; with nothing near it waits in the middle */
 const home=()=>st.home||(st.home=[E.P.x,E.P.y]);
@@ -671,6 +794,7 @@ window.BOT=dt=>{const P=E.P;if(E.setBurn)E.setBurn(false);if(E.state!=='play')re
   st.hT=(st.hT||0)+1;{const g=wallGap(P.x,P.y);if(g<.3)st.hN=(st.hN||0)+1;if(g<.75)st.hN2=(st.hN2||0)+1;const hm=st.hm||(st.hm={}),md=st.mode.split('-')[0],e=hm[md]||(hm[md]=[0,0]);e[0]++;if(g<.75)e[1]++}/* time spent scraping a wall */const T=threats();
   if(brainMap())brTick(dt,T);/* where the time goes, whatever it is doing */
   if(brainMap()){const tw=E.ev('typeof bogTowers!=="undefined"&&bogTowers[0]');if(tw&&E.ev('P.onShell')===tw&&((tw.lv??2)<2||E.ev('TWR_CUT')&&E.P.y-tw.y>E.ev('TWR.RC')/16-.6)){const v=towerStep(T);if(v)return want(v)}}/* up inside the bog tower's shell: nothing reaches you there, so no dodging out of it */
+  gearTick(T);{const v=dragonStep(T);if(v)return want(v)}
   {const dg=dodge(T,brainMap()&&BR.goV&&E.t-BR.goT<1?BR.goV:null);if(dg)return want(dg)}
   bombRule(T);
   if(O.survive)return want(survive(T));
