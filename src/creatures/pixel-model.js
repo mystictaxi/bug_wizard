@@ -50,3 +50,10 @@ const PM_ANG=[Math.PI/2,Math.PI/4,0,-Math.PI/4,-Math.PI/2];
 function pmLight(e){let L=worbLight(e.x,e.y,e);const dT=Math.hypot(LX-e.x,LY-e.y),tc=sightClr(P.x,P.y,e.x,e.y)?Math.max(0,1-dT/9.5)*.5:0,I=Math.max(e.wl?e.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
   if(b!==L.base){const tw=tc>=(e.wl?e.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-e.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-e.y)):L.ry,warm:tw?1:L.warm}}
   if(e.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:2};const sw=monSw(e)/* wears other colours (monster-edits.js) */;return sw?{...L,sw}:L}
+/* a flyer's shadow on the ground: its shape c (solid black) at x,y,w,h, seen through a dither that stands still while the shape slides past under it, so the pattern never crawls or changes. thick: darker, about to come
+   down. Tilted, the card's own dither does it (tilt-gl.js, soft alpha); seen from above, the pattern is pinned to the floor */
+const PMS={c:null,p:[]};
+function pmShade(c,sw,sh,x,y,w,h,thick){const A=thick?.75:.5;ctx.save();ctx.imageSmoothingEnabled=false;if(TFL.card){ctx.globalAlpha=A;ctx.drawImage(c,0,0,sw,sh,x,y,w,h);ctx.restore();return}
+  const u=Math.max(1,Math.round(TS/16)),W1=Math.ceil(w/u)+1,H1=Math.ceil(h/u)+1,q=PMS.c||(PMS.c=document.createElement('canvas'));if(q.width<W1)q.width=W1;if(q.height<H1)q.height=H1;const g=q.getContext('2d'),px=Math.floor((x-X(0))/u),py=Math.floor((y-Y(0))/u);
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.imageSmoothingEnabled=false;g.drawImage(c,0,0,sw,sh,0,0,Math.round(w/u),Math.round(h/u));g.globalCompositeOperation='destination-out';
+  g.translate(-(px&3),-(py&3));g.fillStyle=bayPat(g,thick?12:8);g.fillRect(0,0,W1+4,H1+4);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';ctx.drawImage(q,0,0,W1,H1,Math.round(X(0))+px*u,Math.round(Y(0))+py*u,W1*u,H1*u);ctx.restore()}
