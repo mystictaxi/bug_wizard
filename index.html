@@ -2269,7 +2269,7 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
 const WZF_W=13,WZF_H=17;
 function wizFlameHeat(tm,lean,H){const cx=WZF_W/2,cy=WZF_H-4;H.fill(0);
   const st=(x,y,r,v)=>{for(let yy=Math.max(0,Math.floor(y-r));yy<=Math.min(WZF_H-1,Math.ceil(y+r));yy++)for(let xx=Math.max(0,Math.floor(x-r));xx<=Math.min(WZF_W-1,Math.ceil(x+r));xx++){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r*r)H[yy*WZF_W+xx]+=v*(1-d2/(r*r))}};
-  for(const[a,b]of[[-3,-1],[3,-1],[-2,1],[2,1],[0,-3]])st(cx+a,cy+b,2.4,1)/* all round the ball */;for(let k=0;k<8;k++){const p=(tm*1.7+k/8)%1;st(cx+(k%3-1)*2.4*(1-p)+(fjN(k*7.3,tm*2.4)-.5)*3*p+lean*p*p*2,cy-2-p*9,2.3*(1-p)+.8,.95*(1-p*.55))}
+  for(const[a,b]of[[-2,-1],[2,-1],[-2,1],[2,1],[0,-3]])st(cx+a,cy+b,2.2,1)/* all round the ball */;for(let k=0;k<8;k++){const p=(tm*1.7+k/8)%1;st(cx+(k%3-1)*2.4*(1-p)+(fjN(k*7.3,tm*2.4)-.5)*3*p+lean*p*p*2,cy-2-p*9,2.3*(1-p)+.8,.95*(1-p*.55))}
   for(let y=0;y<WZF_H;y++)for(let x=0;x<WZF_W;x++){const i=y*WZF_W+x,v=H[i];if(v<=.01)continue;const ny=y+tm*30,n=fjN(x*.3,ny*.3)*.65+fjN(x*.69+9,(y+tm*42)*.69)*.35;H[i]=1-Math.exp(-v*(.5+n)*1.08)}return H}
 /* the head of his staff, on the top of its shaft at bx, by: a crystal ball in its core's colours (staff-orb.js); with the fire core the ball is on fire. o.s: drawn at another size (the pause page) */
 function wizFlame(bx,by,lean,o){const sz=o&&o.s||1,orb=elOn();if(orb){staffOrb(orb,bx,by,Math.max(1/dpr,Math.round(TS*sz/16*dpr)/dpr));return}
@@ -2298,7 +2298,7 @@ const FJ_CARD=[.6,3.5,1.5,1]/* tilted view: one column's card, half a tile each 
 const ORB_R=3/* art px; one more is its black outline */,ORB_IMG={},ORB_FIRE=['#8a1c08','#e04a10','#ffa028','#ffe89a'],orbCols=el=>el==='fire'?ORB_FIRE:ELEM[el].orb.c;
 /* the ball in one of four beats of its glow: brightest in the middle, darker toward the rim, a glint up on its left */
 function orbImg(el,k){const id=el+k;if(ORB_IMG[id])return ORB_IMG[id];const S=ORB_R*2+2,c=document.createElement('canvas'),g=c.getContext('2d'),q=orbCols(el),m=S/2;c.width=c.height=S;
-  const put=(x,y,h)=>{g.fillStyle=h;g.fillRect(x,y,1,1)};for(let y=0;y<S;y++)for(let x=0;x<S;x++){const d=Math.hypot(x+.5-m,y+.5-m);if(d>ORB_R+1.05)continue;if(d>ORB_R+.05){put(x,y,'#000000');continue}
+  const put=(x,y,h)=>{g.fillStyle=h;g.fillRect(x,y,1,1)};for(let y=0;y<S;y++)for(let x=0;x<S;x++){const d=Math.hypot(x+.5-m,y+.5-m);if(d>ORB_R+1.05)continue;if(d>ORB_R+.05){if(el!=='fire')put(x,y,'#000000')/* on fire, the flames are its edge */;continue}
     const e=Math.hypot(x+.5-m-.3,y+.5-m-.5)-k*.25;put(x,y,q[e<.75?3:e<1.6?2:e<2.5?1:0])}
   put(m-2,m-2,q[3]);return ORB_IMG[id]=c}
 /* the ball itself, its middle at x, y; u one art pixel */
@@ -2628,7 +2628,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'3f890867',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'f29513f4',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;

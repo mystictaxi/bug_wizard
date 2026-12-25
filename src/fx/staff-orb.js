@@ -3,7 +3,7 @@
 const ORB_R=3/* art px; one more is its black outline */,ORB_IMG={},ORB_FIRE=['#8a1c08','#e04a10','#ffa028','#ffe89a'],orbCols=el=>el==='fire'?ORB_FIRE:ELEM[el].orb.c;
 /* the ball in one of four beats of its glow: brightest in the middle, darker toward the rim, a glint up on its left */
 function orbImg(el,k){const id=el+k;if(ORB_IMG[id])return ORB_IMG[id];const S=ORB_R*2+2,c=document.createElement('canvas'),g=c.getContext('2d'),q=orbCols(el),m=S/2;c.width=c.height=S;
-  const put=(x,y,h)=>{g.fillStyle=h;g.fillRect(x,y,1,1)};for(let y=0;y<S;y++)for(let x=0;x<S;x++){const d=Math.hypot(x+.5-m,y+.5-m);if(d>ORB_R+1.05)continue;if(d>ORB_R+.05){put(x,y,'#000000');continue}
+  const put=(x,y,h)=>{g.fillStyle=h;g.fillRect(x,y,1,1)};for(let y=0;y<S;y++)for(let x=0;x<S;x++){const d=Math.hypot(x+.5-m,y+.5-m);if(d>ORB_R+1.05)continue;if(d>ORB_R+.05){if(el!=='fire')put(x,y,'#000000')/* on fire, the flames are its edge */;continue}
     const e=Math.hypot(x+.5-m-.3,y+.5-m-.5)-k*.25;put(x,y,q[e<.75?3:e<1.6?2:e<2.5?1:0])}
   put(m-2,m-2,q[3]);return ORB_IMG[id]=c}
 /* the ball itself, its middle at x, y; u one art pixel */
