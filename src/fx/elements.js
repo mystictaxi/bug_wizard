@@ -54,21 +54,21 @@ function elJag(a,b,c,o){const d=Math.hypot(b[0]-a[0],b[1]-a[1])||.01,n=Math.max(
   for(let i=1;i<n;i++){const u=i/n,q=rnd(-.2,.2)+bow*Math.sin(Math.PI*u);pts.push([a[0]+(b[0]-a[0])*u+px*q,a[1]+(b[1]-a[1])*u+py*q,a[2]+(b[2]-a[2])*u+rnd(-.12,.12)])}pts.push(b);
   FJ.blt.push({c,w:o.w||0,back:!!o.back,own:!!o.own,to:o.to||0,tip:!!o.tip,pts,t0:t,h:ELEM[c].strike.hold*rnd(.6,1.5),sd:Math.random()*97|0});return pts}
 /* small veins splitting off one partway, forward and to a side, each fizzling out */
-function elFork(pts,c,o,n){for(let k=0;k<n;k++){const i=1+Math.floor(Math.random()*(pts.length-2)),p=pts[i],q=pts[i+1],a=Math.atan2(q[1]-p[1],q[0]-p[0])+(Math.random()<.5?-1:1)*rnd(.35,.9),l=rnd(.35,.85);
+function elFork(pts,c,o,n){for(let k=0;k<n;k++){const i=1+Math.floor(Math.random()*(pts.length-2)),p=pts[i],q=pts[i+1],a=Math.atan2(q[1]-p[1],q[0]-p[0])+(Math.random()<.5?-1:1)*rnd(.35,.9),l=o.own?Math.min(rnd(.35,.85),fjGo(p[0],p[1],a)):rnd(.35,.85)/* never past his reach */;
   elJag(p,[p[0]+Math.cos(a)*l,p[1]+Math.sin(a)*l,p[2]+rnd(-.15,.15)],c,{...o,w:0,bow:0,tip:1})}}
 /* the bolts of one moment: down each of his streams (dirs, off the aim) from a. Lightning finds its own way: each takes the creature nearest his aim within the element's grab, as far off as
-   he starts casting at one (R and FLAME_LEAD), then leaps on from it to whatever is near; with none there its veins fan out and fizzle, no two at the same length, or stop at the first wall. What his jets don't
+   he starts casting at one (R, the reach of every core), then leaps on from it to whatever is near; with none there its veins fan out and fizzle, no two at the same length, or stop at the first wall. What his jets don't
    reach themselves takes a blow by the same rules as theirs (elHits, jetRun) */
 let elHits=[];
 function elStrike(el,a,dirs,R){const Z=ELEM[el].strike,F=elFoes(el),seen=new Set()/* one bolt to each, however many streams he has */;let far=null;
   const gap=(x,y,f)=>Math.max(0,Math.hypot(f[0]-x,f[1]-y)-f[3]),blow=(f,x,y)=>elHits.push({x:f[0],y:f[1],vx:(f[0]-x)*.01,vy:(f[1]-y)*.01,life:.001,d:1,el});
   for(const o of dirs){const an=P.aim+o+rnd(-.05,.05),ca=Math.cos(an),sa=Math.sin(an),back=Math.cos(o)<0;let x=a[0],y=a[1],hit=null,bs=1e9;
-    for(const f of F){if(seen.has(f[2]))continue;const dx=f[0]-P.x,dy=f[1]-P.y,d=Math.hypot(dx,dy),g=gap(P.x,P.y,f);if(g>R+FLAME_LEAD)continue;
+    for(const f of F){if(seen.has(f[2]))continue;const dx=f[0]-P.x,dy=f[1]-P.y,d=Math.hypot(dx,dy),g=gap(P.x,P.y,f);if(g>R)continue;
       const off=Math.max(0,Math.abs(angDiff(Math.atan2(dy,dx),P.aim+o))-Math.asin(Math.min(1,f[3]/Math.max(d,.01))))/* to its near side */;if(off>Z.grab&&g>.3)continue;const q=g+off*2+(f[4]?9:0)/* one it does nothing to only if nothing else is there */;if(q<bs&&losClear(P.x,P.y,f[0],f[1])){bs=q;hit=f}}
-    if(hit){const dx=hit[0]-P.x,dy=hit[1]-P.y,u=dx*Math.cos(P.aim+o)+dy*Math.sin(P.aim+o),w=Math.abs(dy*Math.cos(P.aim+o)-dx*Math.sin(P.aim+o));if(!hit[4]&&(u<0||u>R||w>hit[3]+.16))blow(hit,P.x,P.y)}
+    if(hit){const dx=hit[0]-P.x,dy=hit[1]-P.y,u=dx*Math.cos(P.aim+o)+dy*Math.sin(P.aim+o),w=Math.abs(dy*Math.cos(P.aim+o)-dx*Math.sin(P.aim+o));if(!hit[4]&&(u<0||u-hit[3]>R-.1||w>hit[3]+.16))blow(hit,P.x,P.y)}
     for(let v=0;v<Z.veins;v++){const fan=v?((v&1)*2-1)*Z.fan*rnd(.35,1):rnd(-.08,.08),op={own:1,back,w:v?0:1};let e;
       if(hit){/* each lands somewhere else on its body */const q=v?hit[3]*.6:0;e=[hit[0]+rnd(-q,q),hit[1]+rnd(-q,q)*.5,rnd(.35,.75)];op.bow=v?Math.sign(fan)*rnd(.15,.45):0;op.to=Math.max(.01,P.y-hit[1])}
-      else{const l=R*(v?rnd(.5,1):rnd(.85,1.15)),c=Math.cos(an+fan),q=Math.sin(an+fan);x=a[0];y=a[1];op.tip=1;for(let d=.2;d<=l;d+=.15){const nx=a[0]+c*d,ny=P.y+(a[1]-P.y)*(1-d/l)+q*d;if(isSolid(Math.floor(nx),Math.floor(ny))){op.tip=0;break}x=nx;y=ny}e=[x,y,a[2]+(v?rnd(-.25,.25):0)]}
+      else{const l=fjGo(a[0],a[1],an+fan)*(v?rnd(.6,1):rnd(.94,1)),c=Math.cos(an+fan),q=Math.sin(an+fan);x=a[0];y=a[1];op.tip=1;for(let d=.2;d<=l;d+=.15){const nx=a[0]+c*d,ny=a[1]+q*d;if(isSolid(Math.floor(nx),Math.floor(ny))){op.tip=0;break}x=nx;y=ny}e=[x,y,a[2]+(v?rnd(-.25,.25):0)]}
       const pts=elJag(a,e,el,op);if(v<2)elFork(pts,el,{own:1,back,to:op.to},Math.random()<.6?1:2);if(!v){if(hit||!op.tip||Math.random()<.4)elChips(el,e[0],e[1],e[2],0,0,1);if(!far||Math.hypot(e[0]-P.x,e[1]-P.y)>Math.hypot(far.x-P.x,far.y-P.y))far={x:e[0],y:e[1],h:e[2]}}}
     if(hit)seen.add(hit[2]);for(let n=0,at=hit;at&&n<Z.jumps;n++){let to=null,bd=Z.leap;for(const f of F){if(seen.has(f[2])||f[4])continue;const d=Math.max(0,gap(at[0],at[1],f)-at[3]);if(d<bd&&losClear(at[0],at[1],f[0],f[1])){bd=d;to=f}}if(!to)break;
       seen.add(to[2]);const A=[at[0],at[1],.5],B=[to[0],to[1],.5];elFork(elJag(A,B,el,{w:1}),el,{},1);elJag(A,B,el,{bow:rnd(.15,.4)*(Math.random()<.5?-1:1)});elChips(el,to[0],to[1],.5,0,0,1);blow(to,at[0],at[1]);at=to}}

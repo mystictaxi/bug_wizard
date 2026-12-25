@@ -21,7 +21,7 @@ const GEAR_IT={
   wave:{k:'g',at:2,nm:'flame-wave ring',d:'rings of fire roll out from you',mod:'wave'},
   antler:{k:'s',nm:'antler stone',d:'the shot branches in a V',mod:'fork'},
   twin:{k:'s',nm:'twin-face stone',d:'also shoots behind you',mod:'back'},
-  spear:{k:'s',nm:'spear stone',d:'the shot reaches further',mod:'reach'},
+  spear:{k:'s',nm:'spear stone',d:'the shot reaches one tile further',mod:'reach'},
   fire:{k:'c',nm:'fire core',d:'flame: it burns and lights things',mark:'burn',col:'#f0702c'},
   frost:{k:'c',nm:'frost core',d:'ice: it freezes, and lights nothing',mark:'cold',el:'cold',col:'#6cb4ff'},
   lightning:{k:'c',nm:'lightning core',d:'bolts that leap from foe to foe',mark:'bolt',el:'bolt',col:'#ffe878'}};

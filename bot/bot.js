@@ -316,7 +316,7 @@ function dragonStep(T){const P=E.P;let q=null,bd=1e9;for(const o of T)if(o.kind=
     else[gx,gy]=h;return drgMove(R,T,gx,gy,.8,1.5)}
   if(s==='die'){st.mode='dragon-done';say('down');return[0,0]}
   if(stage==='life'&&s==='stun'){say('stunned: everything on it');st.mode='dragon-stun';const h=faceAt(),d=D(h[0],h[1],P.x,P.y);if(D(e.x,e.y,P.x,P.y)<99&&d<E.ev('BOMB_R')+1.6&&bombOk()&&E.ev('inArea')(e.x,e.y,Math.floor(P.x),Math.floor(P.y))){E.dropBomb();st.bombT=E.t}
-    if(d<E.ev('swordR()')+h[2]+.6)drgSwing(h[0],h[1]);if(d<E.ev('swordR()')+h[2]-.3)return[0,0];if(d<fr+.6&&P.mana>1&&!P.manaDry)drgFlame(h[0],h[1],drgGo(h));return drgMove(R,T,h[0],h[1],1)}
+    if(d<E.ev('swordR()')+h[2]+.6)drgSwing(h[0],h[1]);if(d<E.ev('swordR()')+h[2]-.3)return[0,0];if(d<fr-.3&&P.mana>1&&!P.manaDry)drgFlame(h[0],h[1],drgGo(h));return drgMove(R,T,h[0],h[1],1)}
   if(e.ice!=null&&(s==='ice'||s==='numb')){/* frozen: the sword on what is frozen, till it shakes free */say(e.ice==='face'?'its face is ice: beating on it':'a wing is ice: breaking it');st.mode='dragon-break';
     const c=e.ice==='face'?[...faceAt(),0]:closest(F.wings(e).filter(w=>w[3]===e.ice));if(c){const d=D(c[0],c[1],P.x,P.y)-c[2];if(d<E.ev('swordR()')+.6)drgSwing(c[0],c[1])/* swung as he gets there, so the first blow lands at once */;if(d<E.ev('swordR()')-.3)return d>.95?drgGo(c):[0,0];return drgMove(R,T,c[0],c[1],1)}}
   const face=faceAt(),low=F.head(e)[2]<Dn.LOW;
@@ -332,7 +332,7 @@ function dragonStep(T){const P=E.P;let q=null,bd=1e9;for(const o of T)if(o.kind=
   if(open&&d<fr+1.1*K+(s==='sprawl'?3:0)){/* from straight out past its nose, where its jaws won't reach once it is up again; and gone from any nearer in time */
     const dc=D(e.x,e.y,P.x,P.y),tl=(s==='rec'?Dn.REC-e.k:(s==='bite'&&e.n>1?Dn.SNAP:Dn.DOWN)-e.k+Dn.REC)-.12;
     if((Dn.REACH+.5-dc)/DRB.V<tl){if(d<fr+.72*K){const v=drgStill(R)?[0,0]:drgMove(R,T,face[0],face[1],.3);drgFlame(face[0],face[1],v);return v}
-      const o=[P.x-face[0],P.y-face[1]],u=[face[0]-e.x,face[1]-e.y],lo=Math.hypot(...o)||1,lu=Math.hypot(...u)||1,m=[o[0]/lo+u[0]/lu,o[1]/lo+u[1]/lu],lm=Math.hypot(...m)||1,v=drgMove(R,T,face[0]+m[0]/lm*(fr+.6*K),face[1]+m[1]/lm*(fr+.6*K),1.4);if(d<fr+.9*K)drgFlame(face[0],face[1],v);return v}}
+      const o=[P.x-face[0],P.y-face[1]],u=[face[0]-e.x,face[1]-e.y],lo=Math.hypot(...o)||1,lu=Math.hypot(...u)||1,m=[o[0]/lo+u[0]/lu,o[1]/lo+u[1]/lu],lm=Math.hypot(...m)||1,v=drgMove(R,T,face[0]+m[0]/lm*(fr-.3*K),face[1]+m[1]/lm*(fr-.3*K),1.4);if(d<fr*K)drgFlame(face[0],face[1],v);return v}}
   /* caught inside its reach: straight out by the shortest open way, not round it */
   if(D(e.x,e.y,P.x,P.y)<Dn.REACH+.8&&s!=='crouch'&&s!=='spring'){const o=drgOut(e,Dn.REACH+3);return drgMove(R,T,o[0],o[1],4)}
   /* it can only be had after it has sprung at him and missed: just inside the lunge's range, back out of it as it crouches, and in on its head where it ends up */

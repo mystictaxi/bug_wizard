@@ -159,7 +159,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/l1-build.js` | 176 | genL1, genL10, l1Spores, l1Tick |
 | `world/stairs-rails.js` | 40 | FLIGHT_RISE, l1Lift, l1Lift0, drawRail, drawRail0, drawL1Flights |
 | `fx/elements.js` | 75 | ELEM, elOn, EL_KEYS, elChips, elFoes, elJag, elFork, elHits, elStrike |
-| `fx/flame-stream.js` | 146 | FJ, FIRE4, fjHash, fjN, fanOut, fjLane, flameBeat, nozCarry, fjReset, fjStep, BOLT_UP, fjRender, WZF_W, wizFlameHeat, wizFlame, torchFire, fjDraw, FJ_CARD |
+| `fx/flame-stream.js` | 148 | FJ, FIRE4, fjHash, fjN, fanOut, fjLane, flameBeat, nozCarry, JET_W, fjReset, fjStep, FJ_TIP, fjRender, WZF_W, wizFlameHeat, wizFlame, torchFire, fjDraw, FJ_CARD |
 | `fx/staff-orb.js` | 12 | ORB_R, orbImg, staffBall, staffOrb |
 | `fx/kill-pop.js` | 9 | KPOP, killPop, foeKillCheck |
 | `fx/flame-hit.js` | 21 | FH_HOLD, flameLit, fhInk, fhKeep, fhTint |
