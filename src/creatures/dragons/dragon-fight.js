@@ -41,7 +41,7 @@ function dragonSpawn(x,y,id='dragon'){const D=DRAGONS[id],e={kind:id,D,x,y,h:Mat
 /* how far along he is with it: its wings, then its head, then its life while it lies stunned */
 const dragonStage=e=>e.st==='stun'||e.st==='die'?'life':dragonWhole(e,0)||dragonWhole(e,1)?'wings':'head';
 /* its bars, for where he is with it: one for each wing (as they lie on the screen while it faces him), its head's, filling, then its life */
-function dragonBars(e){if(e.st==='rest'||e.st==='come'||e.st==='die')return null;const D=e.D,S=dragonStage(e),g=q=>e.ice===q?1-e.k/D.ICE:e.ch[q]/D.CHILL/* the frost gathering, then the ice giving way */,n=(q,s)=>e.ice===q?'Frozen':s,w=s=>({f:Math.max(0,1-e.wg[s]/D.WING),c:'#d06a50',n:n(s,'Wing'),g:dragonWhole(e,s)?g(s):0});return S==='wings'?[w(1),w(0)]:S==='head'?[{f:e.dz/D.DAZE,c:'#e0a030',n:n('face','Stun'),g:g('face')}]:[{f:e.hp/e.max,n:DRAGONS[e.kind].name}]}
+function dragonBars(e){if(e.st==='rest'||e.st==='come'||e.st==='die')return null;const D=e.D,S=dragonStage(e),g=q=>e.ice===q?1:e.ch[q]/D.CHILL/* the frost gathering; full for as long as it is frozen, empty once the ice bursts */,n=(q,s)=>e.ice===q?'Frozen':s,w=s=>({f:Math.max(0,1-e.wg[s]/D.WING),c:'#d06a50',n:n(s,'Wing'),g:dragonWhole(e,s)?g(s):0});return S==='wings'?[w(1),w(0)]:S==='head'?[{f:e.dz/D.DAZE,c:'#e0a030',n:n('face','Stun'),g:g('face')}]:[{f:e.hp/e.max,n:DRAGONS[e.kind].name}]}
 /* the ice bursts off it */
 function dragonShatter(e){if(e.ice==null)return;const p=e.ice==='face'?[-8,4,16].map(f=>dragonHead(e,f)):[30,60,90,120].map(y=>dragonOut(e,y<100?14:0,y*(e.ice?1:-1)));for(const[x,y]of p){burst(x,y,8,'#a4d0fc',5);burst(x,y,5,'#6cb4ff',4)}sfx('crack');e.ice=null}
 /* frost it has been spared for a while melts off it again */
