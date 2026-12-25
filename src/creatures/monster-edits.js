@@ -24,7 +24,7 @@ const MONK={
   dfly:{hp:()=>DF.HP,dmg:1,ramp:()=>DF_RAMP,pic:(v,mir,q,L)=>[dflyArt(v,mir,DF_BEAT[q],0,L),20,36]},
   ebat:{hp:()=>EB.HP,dmg:1,ramp:()=>EB_RAMP,pic:(v,mir,q,L)=>[ebatArt(v,mir,q%3,0,0,L),40,46]},
   sala:{hp:()=>SL.HP,dmg:1,ramp:()=>SL_RAMP,pic:(v,mir,q,L)=>[salArt(v,mir,'',q,1,L),34,50]},
-  dragon:{hp:()=>CR.dragon.HP,dmg:0,knobs:MON_DRAGON,stats:()=>CR.dragon,ramp:()=>DRAGONS.dragon.ramp,u:.5,pic:(v,mir,q,L)=>{const[c,x,y]=drgWhole(DRAGONS.dragon,v,mir,{fr:DRG_WALK[q]},L);return[c,x,y+20]}},
+  dragon:{hp:()=>CR.dragon.HP,dmg:0,knobs:MON_DRAGON,stats:()=>CR.dragon,ramp:()=>DRAGONS.dragon.ramp,u:.5,pic:(v,mir,q,L)=>{const[c,x,y]=drgWhole(DRAGONS.dragon,v,mir,{ft:drgTread(q)},L);return[c,x,y+20]}},
   roll:{hp:()=>RL.HP,dmg:1,ramp:()=>RL_RAMP,pic:(v,mir,q,L)=>[rolArt(v,mir,'open',0,L),RL_OX,RL_OY]}};
 /* its numbers as [heading, [knob, ...]], and one of them by its name */
 const monKnobs=id=>MONK[id]&&MONK[id].knobs||[],monKnob=(id,k)=>monKnobs(id).flatMap(g=>g[1]).find(q=>q[0]===k);
