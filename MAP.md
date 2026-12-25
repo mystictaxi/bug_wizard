@@ -176,7 +176,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `debug/inspect.js` | 137 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, INSP_PICK, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
 | `debug/wall-debug.js` | 33 | WALLDBG, wallDbgDraw |
 | `combat/streak-mods-pickups.js` | 113 | smash, KS, MODS, stkAt, MOD, layBoost, modGive, boostTick, stkFight, stkReset, stkKill, SP, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, LITP, litPick, drawTopUp, drawOrb, boostHud |
-| `combat/mana.js` | 26 | MANA, survOn, manaOn, manaBurn, manaTick, manaKillDrop, manaFloor, manaFloor0, manaCans |
+| `combat/mana.js` | 27 | MANA, survOn, manaOn, manaBurn, manaTick, manaKillDrop, manaFloor, manaFloor0, manaCans |
 | `creatures/small-bugs-kill.js` | 13 | MDIE, mDieVis, killMite, curl |
 | `combat/damage.js` | 31 | spawnBoss, bossCount, hurtBeetle, hurtCent, hurtFoe, chipT, hurtPlayer, HITK, hitNear, hitKnock |
 | `creatures/survivors.js` | 58 | LINES, pick, say, FOLK_ON, placeFolk, hurtFolk, killFolk, updateFolk, ABS, abSurvivor, abSay, abNear, abTalk, abTick |
