@@ -45,7 +45,7 @@ function ghoulPose(g,vi){const side=vi===2,T=t+(g.ph??(g.ph=Math.random()*6.283)
   return Q}
 function ghoulArt(vi,base,rx,ry,warm,ox=0,sw=null){const k=vi+'|'+base+'|'+rx+'|'+ry+'|'+warm+'|'+ox+(sw?'|'+sw.k:''),RA=pmRamp(monRamp(GHOUL.ramp,sw));let cv=GHOUL.c.get(k);if(cv)return cv;const G=GHOUL.v[vi],H=G.length,W2=G[0].length;cv=document.createElement('canvas');cv.width=W2;cv.height=H;const g=cv.getContext('2d'),at=(x,y)=>x<0||y<0||x>=W2||y>=H?'.':G[y][x],rimOn=pmBlackBody({M:G.join('').split('').map(ch=>ch==='.'||ch==='K'||!GHOUL.key[ch]?'':GHOUL.key[ch][0])},RA);
   for(let y=0;y<H;y++)for(let x=0;x<W2;x++){const ch=G[y][x];if(ch==='.')continue;let c;
-    if(ch==='K'){c='#000000';if(rimOn&&base>-9&&(rx||ry)&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?'#d06a50':'#806bb8'/* the rim, only on a black body (Dec 23) */}
+    if(ch==='K'){c='#000000';if(rimOn&&base>-9&&(rx||ry)&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?rimInk(warm):'#806bb8'/* the rim, only on a black body (Dec 23) */}
     else{const[m,st]=GHOUL.key[ch];let s=st+base;const away=rx&&(x+ox-GHOUL.cx)*rx<-3;if(away)s-=1;/* the side away from the light */c=s<0||SHB.on&&(away||st<2)?'#000000':RA[m][Math.min(3,s)]}
     if(warm===2&&c!=='#000000')c='#ff3a3a'/* hit flash */;g.fillStyle=c;g.fillRect(x,y,1,1)}
   GHOUL.c.set(k,cv);return cv}
@@ -56,7 +56,7 @@ function drawGhoul(g){if(!fhTint.in&&flameLit(g))return fhTint(g,()=>drawGhoul(g
   if(g.st==='sunk'||g.st==='wait')return;const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(g.x)-gx0)/u)*u,fy=gy0+Math.round((Y(g.y)+u*6-gy0)/u)*u,H=GHOUL.H,wet=ghoulInWater(g);
   const[vi,mir]=ghoulView(g.fx??0,g.fy??1);let L=worbLight(g.x,g.y,g);{/* brighter than Worb's steps (owner: "they stay dark too long, you have to get right on them with the light"): your torch reaches them a good
      way out (its full reach, not the pool of light on the floor), as long as nothing stands between you */const dT=Math.hypot(LX-g.x,LY-g.y),tc=sightClr(P.x,P.y,g.x,g.y)?Math.max(0,1-dT/9.5)*.5:0,I=Math.max(g.wl?g.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
-    if(b!==L.base){const tw=tc>=(g.wl?g.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-g.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-g.y)):L.ry,warm:tw?1:L.warm}}}if(g.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:2}/* caught by the fire: lit from it, rimmed warm */;
+    if(b!==L.base){const tw=tc>=(g.wl?g.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-g.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-g.y)):L.ry,warm:tw?rimHeat():L.warm}}}if(g.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:2}/* caught by the fire: lit from it, rimmed warm */;
   const sw=monSw(g),cv=ghoulArt(vi,L.base,mir?-L.rx:L.rx,L.ry,L.warm,0,sw),W2=GHOUL.w0,cm=GHOUL.cm[vi],rm=GHOUL.rm[vi],CX=x=>x<0?x:x>=cm.length?x+cm[cm.length-1]-cm.length+1:cm[x],RY=y=>y<0?y:y>=rm.length?y+rm[rm.length-1]-rm.length+1:rm[y];
   /* how far down in the water: rising out of it, sinking back when it dies */
   const sink=g.st==='rise'?Math.round((1-ghoulHeave(Math.min(1,g.k/GH_RISE)))*(H-3)):g.st==='die'?Math.round(Math.min(1,g.k/GH_DIE)*(H-3)):0;

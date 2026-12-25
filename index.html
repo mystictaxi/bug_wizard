@@ -2496,7 +2496,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'fdc843e6',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'3aa0fea1',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -6979,7 +6979,7 @@ const wd=plWade();
     let vx=0,vy=0,I=0,cr=0,cg=0,cb=0;for(const l of lastLs){if(l[3]<=.05)continue;const cl=l[5];if(cl&&(P.x<cl.x0||P.x>cl.x1||P.y<cl.y0||P.y>cl.y1))continue;const d=Math.hypot(l[0]-P.x,l[1]-P.y)||1;if(d>=l[2])continue;const q=l[3]*(1-d/l[2]),pc=(l[4]||'255,200,140').split(',');vx+=(l[0]-P.x)/d*q;vy+=(l[1]-P.y)/d*q;I+=q;cr+=pc[0]*q;cg+=pc[1]*q;cb+=pc[2]*q}
     const mI=Math.hypot(vx,vy),lux=mI?vx/mI:0,luy=mI?vy/mI:1,coh=I?Math.min(1,mI/I):0,lcol=I?`${cr/I|0},${cg/I|0},${cb/I|0}`:'255,200,140',Ik=Math.min(1,I),bk=Math.max(0,-luy),
       db=[.42,.94,.56,.56][P.face??0],dark=clamp(db-.25*Ik,db-.25,db);/* his back in shadow, brightest from the front where his torch is */a.globalCompositeOperation='source-atop';a.fillStyle=`rgba(3,4,10,${0})`;a.fillRect(0,0,w,h);/* part of his shade goes into the light/dark bands below */
-    if(!HERO){const pp=P._pilot,wr=lcol.split(',').map(Number);let ox2=0,oy2=0,oI=0;for(const l of lastLs){if(l[3]<=.05||Math.hypot(l[0]-LX,l[1]-(LY+l1Lift(P.x,P.y)))<1.2)continue;/* his own torch (and the glow round it) is counted apart: it never makes him a silhouette */const cl=l[5];if(cl&&(P.x<cl.x0||P.x>cl.x1||P.y<cl.y0||P.y>cl.y1))continue;const d=Math.hypot(l[0]-P.x,l[1]-P.y)||1;if(d>=l[2])continue;const q=l[3]*(1-d/l[2]);ox2+=(l[0]-P.x)/d*q;oy2+=(l[1]-P.y)/d*q;oI+=q}const om=Math.hypot(ox2,oy2);nesSprite(a,w,h,{ol:oI>.15?{x:ox2/om,y:oy2/om,coh:Math.min(1,om/oI),I:Math.min(1,oI)}:null,lx:lux,ly:luy,coh,I:Ik,warm:wr[0]>wr[2]+30,face:P.face??0,tx:pp?(pp[0]-ox)*dpr:-99,ty:pp?(pp[1]-oy)*dpr:-99,fy:(Y(P.y)-oy)*dpr+Math.max(1,Math.round(TS/16))*dpr*(mountRider()?14:6)/* in the saddle his boots hang lower, still in his torch's reach */})}
+    if(!HERO){const pp=P._pilot,wr=lcol.split(',').map(Number);let ox2=0,oy2=0,oI=0;for(const l of lastLs){if(l[3]<=.05||Math.hypot(l[0]-LX,l[1]-(LY+l1Lift(P.x,P.y)))<1.2)continue;/* his own torch (and the glow round it) is counted apart: it never makes him a silhouette */const cl=l[5];if(cl&&(P.x<cl.x0||P.x>cl.x1||P.y<cl.y0||P.y>cl.y1))continue;const d=Math.hypot(l[0]-P.x,l[1]-P.y)||1;if(d>=l[2])continue;const q=l[3]*(1-d/l[2]);ox2+=(l[0]-P.x)/d*q;oy2+=(l[1]-P.y)/d*q;oI+=q}const om=Math.hypot(ox2,oy2);nesSprite(a,w,h,{ol:oI>.15?{x:ox2/om,y:oy2/om,coh:Math.min(1,om/oI),I:Math.min(1,oI)}:null,lx:lux,ly:luy,coh,I:Ik,warm:wr[0]>wr[2]+30?rimHeat():0,face:P.face??0,tx:pp?(pp[0]-ox)*dpr:-99,ty:pp?(pp[1]-oy)*dpr:-99,fy:(Y(P.y)-oy)*dpr+Math.max(1,Math.round(TS/16))*dpr*(mountRider()?14:6)/* in the saddle his boots hang lower, still in his torch's reach */})}
     if(wade&&!HERO&&draw.pwl!=null){const wl=draw.pwl;wadeCut([a,b],wl,w,h,ox);draw.pwl=null}
     if(mountRider()&&MT.CUT){/* in the saddle: anything of him below the cut is hidden in the beetle's back */const sl=Math.round((Y(P.y)+Math.max(1,Math.round(TS/16))*(6-MT.CUT)-oy)*dpr);a.clearRect(0,sl,w,h-sl);b.clearRect(0,sl,w,h-sl)}
     
@@ -7250,6 +7250,8 @@ let UNLIT=0;
 // Never lay a flame's glow on a surface with 'lighter'; that is for the flames themselves
 const FLAME_G=181;function flameOp(){return dodgeOp()}
 function flameInk(w){return(`rgba(${FLAME_G},${FLAME_G},${FLAME_G},`)+(+w).toFixed(3)+')'}
+/* the flame's rim colour: warm orange, or ice blue while the frost stone is in his torch; sprites keep it in their warm value (3 = cold) so their caches stay apart */
+const rimHeat=()=>coldOn()?3:1,rimInk=w=>w===3?'#50a4ff':'#d06a50';
 function propTone(x,y,z,cold,seen){if(UNLIT)return[null,'rgba(0,0,0,0)',null];if(seen===undefined)seen=faceSeen(x,Math.floor(y));const v=wallLight(x,y,z);return[null,`rgba(0,1,6,${((seen?Math.max(.38,1-v[0]):1)).toFixed(3)})`,null]}
 // lay a tone over a shape: paint(style) redraws the shape's own pixels in that style (fill or stroke)
 function toneOver(T,paint){if(T[0])paint(T[0]);paint(T[1]);if(T[2]){ctx.save();ctx.globalCompositeOperation='lighter';paint(T[2]);ctx.restore()}}
@@ -7270,7 +7272,7 @@ const RIMB={};function rimLight(cx,cy,z,x0,y0,wc,hc,paint,o){if(UNLIT)return;o=o
   const a=RB.ax,b=RB.bx;a.setTransform(1,0,0,1,0,0);a.globalCompositeOperation='source-over';a.globalAlpha=1;a.clearRect(0,0,w,h);a.setTransform(dpr,0,0,dpr,-x0*dpr,-y0*dpr);a.imageSmoothingEnabled=false;
   const sv=ctx;ctx=a;paint();ctx=sv;a.setTransform(1,0,0,1,0,0);
   const dx=Math.abs(ux)>(o.lvp?.12:.38)?Math.sign(ux):0,dy=uy<-.38||(o.flat&&uy>.38)?Math.sign(uy):0;/* a standing prop's bottom edge is where it meets the floor, not an outline: never rimmed (light from in front lights its face instead); flat ones keep it */b.setTransform(1,0,0,1,0,0);b.globalCompositeOperation='source-over';b.clearRect(0,0,w,h);
-  const SH=uy<-.38&&!o.lvp?[[0,-1],[-1,0],[1,0]]:[[dx,dy]];/* a column: as in the normal game, only the side toward the light *//* nes, lit from behind: the top and both sides of the silhouette */if(rim>=.04&&(dx||dy)){if(SH.length>1){if(!RB.c){RB.c=document.createElement('canvas');RB.cx=RB.c.getContext('2d')}const c=RB.c,cg=RB.cx;if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}for(const[sx,sy]of SH){cg.globalCompositeOperation='source-over';cg.clearRect(0,0,w,h);cg.drawImage(RB.a,0,0,w,h,0,0,w,h);cg.globalCompositeOperation='destination-out';cg.drawImage(RB.a,0,0,w,h,-sx,-sy,w,h);b.drawImage(c,0,0,w,h,0,0,w,h)}}else{b.drawImage(RB.a,0,0,w,h,0,0,w,h);b.globalCompositeOperation='destination-out';b.drawImage(RB.a,0,0,w,h,-dx,-dy,w,h)}b.globalCompositeOperation='source-in';b.fillStyle='#d06a50';b.fillRect(0,0,w,h);if(fade<1){/* nes: the rim fades in and out pixel by pixel (an ordered dither fixed to the piece), never a pop */const k=Math.max(0,Math.min(15,Math.round(fade*16))),P4=rimLight.dp||(rimLight.dp=[]);if(!P4[k]){const c=document.createElement('canvas');c.width=c.height=4;const q2=c.getContext('2d');q2.fillStyle='#000';for(let q=0;q<16;q++)if(BAY[q]>=k)q2.fillRect(q%4,q>>2,1,1);P4[k]=c}b.globalCompositeOperation='destination-out';const pt=b.createPattern(P4[k],'repeat');try{pt.setTransform(new DOMMatrix([1,0,0,1,-Math.round((x0+camX*TS)*dpr),-Math.round((y0+camY*TS)*dpr)]))}catch(e){}/* fixed to the world: neighbouring pieces share one pattern */b.fillStyle=pt;b.fillRect(0,0,w,h);b.globalCompositeOperation='source-over'}}
+  const SH=uy<-.38&&!o.lvp?[[0,-1],[-1,0],[1,0]]:[[dx,dy]];/* a column: as in the normal game, only the side toward the light *//* nes, lit from behind: the top and both sides of the silhouette */if(rim>=.04&&(dx||dy)){if(SH.length>1){if(!RB.c){RB.c=document.createElement('canvas');RB.cx=RB.c.getContext('2d')}const c=RB.c,cg=RB.cx;if(c.width<w||c.height<h){c.width=Math.max(c.width,w);c.height=Math.max(c.height,h)}for(const[sx,sy]of SH){cg.globalCompositeOperation='source-over';cg.clearRect(0,0,w,h);cg.drawImage(RB.a,0,0,w,h,0,0,w,h);cg.globalCompositeOperation='destination-out';cg.drawImage(RB.a,0,0,w,h,-sx,-sy,w,h);b.drawImage(c,0,0,w,h,0,0,w,h)}}else{b.drawImage(RB.a,0,0,w,h,0,0,w,h);b.globalCompositeOperation='destination-out';b.drawImage(RB.a,0,0,w,h,-dx,-dy,w,h)}b.globalCompositeOperation='source-in';b.fillStyle=rimInk(rimHeat());b.fillRect(0,0,w,h);if(fade<1){/* nes: the rim fades in and out pixel by pixel (an ordered dither fixed to the piece), never a pop */const k=Math.max(0,Math.min(15,Math.round(fade*16))),P4=rimLight.dp||(rimLight.dp=[]);if(!P4[k]){const c=document.createElement('canvas');c.width=c.height=4;const q2=c.getContext('2d');q2.fillStyle='#000';for(let q=0;q<16;q++)if(BAY[q]>=k)q2.fillRect(q%4,q>>2,1,1);P4[k]=c}b.globalCompositeOperation='destination-out';const pt=b.createPattern(P4[k],'repeat');try{pt.setTransform(new DOMMatrix([1,0,0,1,-Math.round((x0+camX*TS)*dpr),-Math.round((y0+camY*TS)*dpr)]))}catch(e){}/* fixed to the world: neighbouring pieces share one pattern */b.fillStyle=pt;b.fillRect(0,0,w,h);b.globalCompositeOperation='source-over'}}
   /* o.rimMask: where the rim may go (e.g. not up a faded top, whose soft edge would read as an edge facing the light) */if(o.mask||o.rimMask)for(const m of o.mask?[a,b]:[b]){const mk=o.mask||o.rimMask;m.globalCompositeOperation='destination-in';m.setTransform(dpr,0,0,dpr,-x0*dpr,-y0*dpr);const sv2=ctx;ctx=m;mk();ctx=sv2;m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over'}
   a.globalCompositeOperation='source-in';a.fillStyle=`rgba(60,80,190,${cold.toFixed(3)})`;a.fillRect(0,0,w,h);a.globalCompositeOperation='source-atop';a.fillStyle=`rgba(2,3,8,${Math.min(.9,sil).toFixed(3)})`;a.fillRect(0,0,w,h);a.globalCompositeOperation='source-over';
   ctx.save();ctx.imageSmoothingEnabled=false;const dw=w/dpr,dh=h/dpr;if(cold>=.02||sil>=.02)ctx.drawImage(RB.a,0,0,w,h,x0,y0,dw,dh);if(rim>=.04&&(dx||dy))ctx.drawImage(RB.b,0,0,w,h,x0,y0,dw,dh);ctx.restore()}
@@ -11366,7 +11368,7 @@ function nesSprite(a,w,h,L){const im=a.getImageData(0,0,w,h),D=im.data,M=nesSpri
     if(!sil){if(lit&&((x-cx)*lx+(y-cy)*ly)<-6)v-=1;/* only the far edge: his cloth keeps its steel blue *//* the side away from the light */if(y>L.fy-6&&dt>8)v-=1;/* his feet, out of his torch's reach */if(dt<5)v+=1}
     let s0=ST[q];s0=s0<0?-1:Math.max(-1,Math.min(3,s0+v));let c=s0<0?0:NRAMP[RI[q]][s0];
     if(lit&&(rx||ry)&&(sil||y<L.fy-5)){/* not along the tatters at his feet *//* the rim: an edge pixel whose neighbour toward the light is empty */const nx=x+rx,ny=y+ry,e=nx<0||ny<0||nx>=w||ny>=h||!A[nx+ny*w],e2=rx&&ry?(!A[(x+rx)+y*w]||!A[x+(y+ry)*w]):(rx?(y>0&&!A[x+rx+(y-1)*w]):(x>0&&!A[x-1+(y+ry)*w])&&false);
-      if(e||(sil&&e2))c=L.warm?(dt<10||L.I>.6?0xd06a50:0xd06a50):(L.I>.5?0xa895de:0x806bb8)}
+      if(e||(sil&&e2))c=L.warm?(L.warm===3?0x50a4ff:0xd06a50):(L.I>.5?0xa895de:0x806bb8)}
     D[o]=c>>16;D[o+1]=c>>8&255;D[o+2]=c&255;D[o+3]=255}
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=x+y*w;if(A[q])continue;if((x>0&&A[q-1])||(x<w-1&&A[q+1])||(y>0&&A[q-w])||(y<h-1&&A[q+w])){const o=q*4;D[o]=D[o+1]=D[o+2]=0;D[o+3]=255}}
   a.putImageData(im,0,0)}
@@ -11379,7 +11381,7 @@ function nesCMClear(){if(!CMK){CMK=document.createElement('canvas');CMK.g=CMK.ge
 function nesCrit(e,fn,rad,o){o=o||{};if(NCIN||(typeof vecSpr!=='undefined'&&vecSpr.on))return fn();if(!CMK){/* no mask (a flame-tint pass): draw it plainly, without coming back here */NCIN++;try{return fn()}finally{NCIN--}}const T=ctx.getTransform(),cxp=X(e.x)*T.a+T.e,cyp=Y(e.y)*T.d+T.f,Rr=Math.ceil(rad*T.a)+2,px0=Math.floor(cxp-Rr),py0=Math.floor(cyp-Rr*(o.up||1)),w=Rr*2,h=Math.ceil(Rr*(1+(o.up||1)));
   {const cc=(ctx&&ctx.canvas)||cv;if(px0>cc.width||py0>cc.height||px0+w<0||py0+h<0)return}/* off the canvas it's drawn on (the tilted view draws into an atlas bigger than the screen) */
   if(o.flash==null&&e.hp!=null){if(e._hp!=null&&e.hp<e._hp)e._nf=t;e._hp=e.hp}const fl=o.flash!=null?o.flash:(e._nf!=null&&t-e._nf<.07);
-  const[ux,uy,I]=lightVec(e.x,e.y,null,true),lit=lightLv(e.x,e.y),back=!o.soft&&uy<-.4&&I>.15,sdx=Math.abs(ux)>.38?Math.sign(ux):0,sdy=Math.abs(uy)>.38?Math.sign(uy):0,rimOn=lit>.22&&I>.12,warm=I>.6||lit>.75;
+  const[ux,uy,I]=lightVec(e.x,e.y,null,true),lit=lightLv(e.x,e.y),back=!o.soft&&uy<-.4&&I>.15,sdx=Math.abs(ux)>.38?Math.sign(ux):0,sdy=Math.abs(uy)>.38?Math.sign(uy):0,rimOn=lit>.22&&I>.12,warm=I>.6||lit>.75?rimHeat():0;
   const red=!o.soft&&typeof gard!=='undefined'&&!!gard&&!!gard.forest&&!gard.crag&&!gard.road/* the forest's bugs have red eyes, so they stand out in the grass (Dec 16) */,gm=!!o.gm,P={sdx,sdy,rimOn,lit,back,fl,red,gm,gu:Math.max(1,Math.round(TS/16*T.a))};
   /* most bugs are one cached sprite copied to the screen: their recoloured look is kept per sprite, light side, rim and hit flash, so a swarm costs a copy per bug, not a pixel pass per bug (perf, Dec 8) */
   if(!o.soft){const R=nesCrit.R||(nesCrit.R={l:[],bad:0,T:null,px:null});R.l.length=0;R.bad=0;R.T=T;if(!R.px)R.px=new Proxy({},{get:(_,k)=>k==='drawImage'?(...a)=>{R.l.push(a)}:k==='getTransform'?()=>R.T:(R.bad=1,()=>{}),set:()=>{R.bad=1;return true}});
@@ -13800,9 +13802,9 @@ function worbLight(ox,oy,S){let vx=0,vy=0,I=0,wr=0;for(const l of lastLs){if(l[3
   if(S){/* steadied (owner: "Worb flickers"): the flames flutter, so what reaches him is eased over time and each step only changes once it is clearly past its line, else his whole sprite and its rim would jump between steps every frame */
     const k=S.wl?.12:1,w=S.wl||(S.wl={I,vx,vy,wr,base:0,warm:0,rx:0,ry:0});w.I+=(I-w.I)*k;w.vx+=(vx-w.vx)*k;w.vy+=(vy-w.vy)*k;w.wr+=(wr-w.wr)*k;I=w.I;vx=w.vx;vy=w.vy;wr=w.wr;
     const T=[.45,.22,.08],B=[0,-1,-2,-9],h=.03;let b=I>T[0]?0:I>T[1]?-1:I>T[2]?-2:-9;const bi=B.indexOf(w.base),ni=B.indexOf(b);if(ni>bi&&bi<3&&I>T[bi]-h)b=w.base;else if(ni<bi&&I<T[ni]+h)b=w.base;w.base=b;
-    w.warm=wr>(w.warm?25:55)*I?1:0;const m=Math.hypot(vx,vy),coh=I?m/I:0,ax=(c,ok)=>ok?Math.sign(c):0;
+    w.warm=wr>(w.warm?25:55)*I?rimHeat():0;const m=Math.hypot(vx,vy),coh=I?m/I:0,ax=(c,ok)=>ok?Math.sign(c):0;
     w.rx=ax(vx,b>-9&&coh>.25&&Math.abs(vx/m)>(w.rx?.3:.45));w.ry=ax(vy,b>-9&&coh>.25&&Math.abs(vy/m)>(w.ry?.3:.45));return{base:b,rx:w.rx,ry:w.ry,warm:w.warm}}
-  const base=I>.45?0:I>.22?-1:I>.08?-2:-9,m=Math.hypot(vx,vy),coh=I?m/I:0;return{base,rx:base>-9&&coh>.3&&Math.abs(vx/m)>.38?Math.sign(vx):0,ry:base>-9&&coh>.3&&Math.abs(vy/m)>.38?Math.sign(vy):0,warm:wr>40*I?1:0}}
+  const base=I>.45?0:I>.22?-1:I>.08?-2:-9,m=Math.hypot(vx,vy),coh=I?m/I:0;return{base,rx:base>-9&&coh>.3&&Math.abs(vx/m)>.38?Math.sign(vx):0,ry:base>-9&&coh>.3&&Math.abs(vy/m)>.38?Math.sign(vy):0,warm:wr>40*I?rimHeat():0}}
 /* one view of him (0 front, 1 back, 2 side facing right; mir: the side view turned to face left), feet on the floor line fy, centred on px */
 function worbBlit(vi,mir,px,fy,L,A){const u=Math.max(1,Math.round(TS/16)),V=WORB.v[vi],H=V.g.length,cv=worbArt(L.base,mir?-L.rx:L.rx,L.ry,L.warm,vi,A&&A.fr!=null?A.fr:-1),W2=cv.width,x0=px-V.cx*u,y0=fy-(H-(V.dr||0))*u;/* dr: rows of robe that drag on the floor toward us, below his feet (the back view) */
   ctx.save();ctx.imageSmoothingEnabled=false;if(mir){ctx.translate(px*2,0);ctx.scale(-1,1)}
@@ -13850,7 +13852,7 @@ const SURV={g:{"F":[".....KKKKKKKK.....","...KKhhhhhhhhKK...","..KhhhhhhhhhhhhK.
 function survArt(v,base,rx,ry,warm){const k=v+'|'+base+'|'+rx+'|'+ry+'|'+warm;let cv=SURV.c.get(k);if(cv)return cv;const G=SURV.g[v],H=G.length,W2=G[0].length,at=(x,y)=>x<0||y<0||x>=W2||y>=H?'.':G[y][x];
   cv=document.createElement('canvas');cv.width=W2;cv.height=H;const g=cv.getContext('2d');
   for(let y=0;y<H;y++)for(let x=0;x<W2;x++){const ch=G[y][x];if(ch==='.')continue;let c;
-    if(ch==='K'){c='#000000';if(base>-9&&(rx||ry)&&y<H-3&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?'#d06a50':'#806bb8'/* the rim toward the light */}
+    if(ch==='K'){c='#000000';if(base>-9&&(rx||ry)&&y<H-3&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?rimInk(warm):'#806bb8'/* the rim toward the light */}
     else{const[rp,st]=SURV.key[ch];let s=st+base;if(rx&&(x-SURV.cx)*rx<-3)s-=1;/* the side away from the light */c=s<0?'#000000':SURV.ramp[rp][Math.min(3,s)]}
     g.fillStyle=c;g.fillRect(x,y,1,1)}
   SURV.c.set(k,cv);return cv}
@@ -13944,7 +13946,7 @@ function ghoulPose(g,vi){const side=vi===2,T=t+(g.ph??(g.ph=Math.random()*6.283)
   return Q}
 function ghoulArt(vi,base,rx,ry,warm,ox=0,sw=null){const k=vi+'|'+base+'|'+rx+'|'+ry+'|'+warm+'|'+ox+(sw?'|'+sw.k:''),RA=pmRamp(monRamp(GHOUL.ramp,sw));let cv=GHOUL.c.get(k);if(cv)return cv;const G=GHOUL.v[vi],H=G.length,W2=G[0].length;cv=document.createElement('canvas');cv.width=W2;cv.height=H;const g=cv.getContext('2d'),at=(x,y)=>x<0||y<0||x>=W2||y>=H?'.':G[y][x],rimOn=pmBlackBody({M:G.join('').split('').map(ch=>ch==='.'||ch==='K'||!GHOUL.key[ch]?'':GHOUL.key[ch][0])},RA);
   for(let y=0;y<H;y++)for(let x=0;x<W2;x++){const ch=G[y][x];if(ch==='.')continue;let c;
-    if(ch==='K'){c='#000000';if(rimOn&&base>-9&&(rx||ry)&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?'#d06a50':'#806bb8'/* the rim, only on a black body (Dec 23) */}
+    if(ch==='K'){c='#000000';if(rimOn&&base>-9&&(rx||ry)&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?rimInk(warm):'#806bb8'/* the rim, only on a black body (Dec 23) */}
     else{const[m,st]=GHOUL.key[ch];let s=st+base;const away=rx&&(x+ox-GHOUL.cx)*rx<-3;if(away)s-=1;/* the side away from the light */c=s<0||SHB.on&&(away||st<2)?'#000000':RA[m][Math.min(3,s)]}
     if(warm===2&&c!=='#000000')c='#ff3a3a'/* hit flash */;g.fillStyle=c;g.fillRect(x,y,1,1)}
   GHOUL.c.set(k,cv);return cv}
@@ -13955,7 +13957,7 @@ function drawGhoul(g){if(!fhTint.in&&flameLit(g))return fhTint(g,()=>drawGhoul(g
   if(g.st==='sunk'||g.st==='wait')return;const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(g.x)-gx0)/u)*u,fy=gy0+Math.round((Y(g.y)+u*6-gy0)/u)*u,H=GHOUL.H,wet=ghoulInWater(g);
   const[vi,mir]=ghoulView(g.fx??0,g.fy??1);let L=worbLight(g.x,g.y,g);{/* brighter than Worb's steps (owner: "they stay dark too long, you have to get right on them with the light"): your torch reaches them a good
      way out (its full reach, not the pool of light on the floor), as long as nothing stands between you */const dT=Math.hypot(LX-g.x,LY-g.y),tc=sightClr(P.x,P.y,g.x,g.y)?Math.max(0,1-dT/9.5)*.5:0,I=Math.max(g.wl?g.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
-    if(b!==L.base){const tw=tc>=(g.wl?g.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-g.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-g.y)):L.ry,warm:tw?1:L.warm}}}if(g.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:2}/* caught by the fire: lit from it, rimmed warm */;
+    if(b!==L.base){const tw=tc>=(g.wl?g.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-g.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-g.y)):L.ry,warm:tw?rimHeat():L.warm}}}if(g.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:2}/* caught by the fire: lit from it, rimmed warm */;
   const sw=monSw(g),cv=ghoulArt(vi,L.base,mir?-L.rx:L.rx,L.ry,L.warm,0,sw),W2=GHOUL.w0,cm=GHOUL.cm[vi],rm=GHOUL.rm[vi],CX=x=>x<0?x:x>=cm.length?x+cm[cm.length-1]-cm.length+1:cm[x],RY=y=>y<0?y:y>=rm.length?y+rm[rm.length-1]-rm.length+1:rm[y];
   /* how far down in the water: rising out of it, sinking back when it dies */
   const sink=g.st==='rise'?Math.round((1-ghoulHeave(Math.min(1,g.k/GH_RISE)))*(H-3)):g.st==='die'?Math.round(Math.min(1,g.k/GH_DIE)*(H-3)):0;
@@ -14139,7 +14141,7 @@ function pmRamp(R){let q=PM_RAMPS.get(R);if(!q){q={};for(const m in R)q[m]=R[m].
 function pmLit(G,ramp0,base,rx,ry,warm,cx,keep,dith,mir){const ramp=pmRamp(ramp0),rimOn=pmBlackBody(G,ramp);let band=0,off=4,blk=SHB.on;if(cx&&typeof cx==='object'){if(cx.col)blk=0;band=cx.band||0;off=cx.off||4;cx=cx.c}const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W];
   for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const m=G.M[x+y*G.W];if(!m)continue;let col;
     if(keep&&keep[m])col=keep[m];
-    else if(m==='K'){col='#000000';if(rimOn&&base>-9&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=warm?'#d06a50':'#806bb8'}
+    else if(m==='K'){col='#000000';if(rimOn&&base>-9&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=warm?rimInk(warm):'#806bb8'}
     else{const R=ramp[m];if(!R)continue;if(dith&&dith[m]&&(x+y)%2){if(dith[m]===2)continue/* see-through: the ground shows between */;col='#000000'}else{let s=G.S[x+y*G.W]+base;const away=rx&&(x-cx)*rx<-off-(band?band*(PM_BAY[(x&3)+(y&3)*4]+.5)/16:0);if(away)s-=1;col=blk&&(away||G.S[x+y*G.W]<2)?'#000000'/* shading.js */:s<0?R[0]:R[Math.min(3,s)]}}
     if(warm===2&&col!=='#000000')col='#ff3a3a'/* the hit: the whole body flashes red, outline stays black (warm 2 = hurt, part of every cache key) */;g.fillStyle=col;g.fillRect(mir?G.W-1-x:x,y,1,1)}
   return c}
@@ -14150,7 +14152,7 @@ function pmFacing(h){h-=pmYaw();const k=((Math.round(h/(Math.PI/4))%8)+8)%8;retu
 const PM_ANG=[Math.PI/2,Math.PI/4,0,-Math.PI/4,-Math.PI/2];
 /* the light on a creature, as the ghouls take it: your torch reaches it a good way out when nothing stands between */
 function pmLight(e){let L=worbLight(e.x,e.y,e);const dT=Math.hypot(LX-e.x,LY-e.y),tc=sightClr(P.x,P.y,e.x,e.y)?Math.max(0,1-dT/9.5)*.5:0,I=Math.max(e.wl?e.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
-  if(b!==L.base){const tw=tc>=(e.wl?e.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-e.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-e.y)):L.ry,warm:tw?1:L.warm}}
+  if(b!==L.base){const tw=tc>=(e.wl?e.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-e.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-e.y)):L.ry,warm:tw?rimHeat():L.warm}}
   if(e.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:2};const sw=monSw(e)/* wears other colours (monster-edits.js) */;return sw?{...L,sw}:L}
 // PARTS DRAWN LIVE: the same rounded parts as pixel-model.js, for a big creature of which some is always moving (the dragon's neck and tail). What stands
 // still is laid once and kept; what moves is laid into it afresh, by depth, and only the ground it covers is given its outline and lit again. Nothing
@@ -14231,7 +14233,7 @@ function wizLit(G,L,back,K){const c=document.createElement('canvas');c.width=G.W
     else if(m==='K'){col='#000000';/* black stays black; only a rim sits on the outline, toward a light with open air beyond, and never along his feet */
       const rx=d?(Math.abs(dx)>d*.38?Math.sign(dx):0):0,ry=d?(Math.abs(dy)>d*.38?Math.sign(dy):0):0;
       if(y<feet){if(back&&(b||NT)&&(!at(x-1,y)||!at(x+1,y)||!at(x,y-1)))col=RIM/* from behind: his torch rims the whole silhouette */;
-        else if(b&&d<16&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=RIM;else if(L.base>-9&&(L.rx||L.ry)&&ry>=0&&!at(x+L.rx,y+L.ry)&&at(x-L.rx,y-L.ry))col=NT?RIM:L.warm?'#d06a50':'#806bb8'}
+        else if(b&&d<16&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=RIM;else if(L.base>-9&&(L.rx||L.ry)&&ry>=0&&!at(x+L.rx,y+L.ry)&&at(x-L.rx,y-L.ry))col=NT?RIM:L.warm?rimInk(L.warm):'#806bb8'}
       if(back&&col==='#000000'&&y>=WZ_FOOT-WZ_HEMB&&(!at(x-1,y)||!at(x+1,y)||!at(x,y+1)||!at(x,y-1)))col='#121a50'/* from behind, under the torch's rim: the cloak's foot and his boots outlined in the forest centipede's dark blue */}
     else{const R=RMP[m];if(!R)continue;const v=d*(G.shine||1)+(PM_BAY[(x&3)+(y&3)*4]/16-.5)*4,tb=!b?-9:v<7?1:v<19?0:v<30?-1:-2;
       let rb=L.base;if(rb>-9&&L.rx&&(x-OX)*L.rx+(K?(PM_BAY[(x&3)+(y&3)*4]/16-.5)*4:0)<-4)rb-=1;const s=G.S[x+y*G.W]+Math.max(tb,rb);col=K&&rb<=-9?'#000000'/* no light reaches him */:back&&!wizNear(x,y,back)?wizPackRim(m,x,y,at,b,dx,d)/* from behind he is a black silhouette */:s<0?R[0]:R[Math.min(3,s)]}
@@ -14240,8 +14242,8 @@ function wizLit(G,L,back,K){const c=document.createElement('canvas');c.width=G.W
 /* back: 0 facing us, 1 straight from behind (all silhouette), -1/2 the back diagonals NW/NE: the side he's turned toward keeps its colour, fading into the silhouette across his back (dithered) */
 function wizNear(x,y,back){if(back===1||!back)return false;const s=back===2?1:-1,v=(x-WZ_OX)*s+(PM_BAY[(x&3)+(y&3)*4]/16-.5)*6;return v>3}
 /* from behind: the torch beside him catches the pack's near edge and its top lip a little, fading with distance (as the old tank did) */
-function wizPackRim(m,x,y,at,b,dx,d){if(m!=='L'||!b)return'#000000';const near=dx&&at(x+Math.sign(dx),y)!=='L',top=at(x,y-1)!=='L';if(!near&&!top)return'#000000';const k=(near?1:.6)*(1-d/24);return k>.55?'#d06a50':k>.25?'#7a3426':'#000000'}
-function wizArt(d8,col,L){const k=(WZ_NOTORCH()?'b|':'')+d8+'|'+col+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=WZ.c.get(k);if(c)return c;const G=wizGrid(d8,col);if(!G)return null;if(WZ.c.size>400)WZ.c.clear();c=wizLit(G,L,d8===6?1:d8===5?-1:d8===7?2:0);WZ.c.set(k,c);return c}
+function wizPackRim(m,x,y,at,b,dx,d){if(m!=='L'||!b)return'#000000';const near=dx&&at(x+Math.sign(dx),y)!=='L',top=at(x,y-1)!=='L';if(!near&&!top)return'#000000';const k=(near?1:.6)*(1-d/24);const c3=coldOn();return k>.55?(c3?'#50a4ff':'#d06a50'):k>.25?(c3?'#26527f':'#7a3426'):'#000000'}
+function wizArt(d8,col,L){const k=(WZ_NOTORCH()?'b|':'')+d8+'|'+col+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(coldOn()?'c':'');let c=WZ.c.get(k);if(c)return c;const G=wizGrid(d8,col);if(!G)return null;if(WZ.c.size>400)WZ.c.clear();c=wizLit(G,L,d8===6?1:d8===5?-1:d8===7?2:0);WZ.c.set(k,c);return c}
 /* hurt: every pixel to a red of its own brightness, black kept, as the player flashes */
 function wizRed(c){const r=document.createElement('canvas');r.width=c.width;r.height=c.height;const g=r.getContext('2d');g.drawImage(c,0,0);const id=g.getImageData(0,0,r.width,r.height),D=id.data,RS=[[136,20,0],[216,40,0],[248,120,88]];
   for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const l=D[i]*.3+D[i+1]*.59+D[i+2]*.11;if(l<28)continue;const q=RS[l<70?0:l<140?1:2];D[i]=q[0];D[i+1]=q[1];D[i+2]=q[2]}g.putImageData(id,0,0);return r}
@@ -16670,7 +16672,7 @@ function skullArt(k,lift,sw,base,rx,ry,warm,gz=[0,0],lt=null,bl=0){const key=k+'
 function drawSkullHead(e){/* no flame-hit tint on it: its hurt shows on the life bar */if(e.st==='under')return;if(!drawSkullHead.k){drawSkullHead.k=1;try{nesKeep(()=>drawSkullHead(e))}finally{drawSkullHead.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*6-gy0)/u)*u;
   let L=worbLight(e.x,e.y,e);{/* the torch reaches it a good way out, as it does a ghoul */const dT=Math.hypot(LX-e.x,LY-e.y),tc=sightClr(P.x,P.y,e.x,e.y)?Math.max(0,1-dT/9.5)*.5:0,I=Math.max(e.wl?e.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
-    if(b!==L.base){const tw=tc>=(e.wl?e.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-e.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-e.y)):L.ry,warm:tw?1:L.warm}}}
+    if(b!==L.base){const tw=tc>=(e.wl?e.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-e.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-e.y)):L.ry,warm:tw?rimHeat():L.warm}}}
     /* the pupils follow the player: how far round from where the head faces, in steps, and down when he is close below */
   const da=skWrap(Math.atan2(P.x-e.x,P.y-e.y)-(e.dir|0)*Math.PI/4),gz=[Math.max(-2,Math.min(2,Math.round(da/.3))),P.y-e.y>1.5?1:P.y<e.y-.5?-1:0];
   if(e.st==='stun')gz[0]=0,gz[1]=-4/* stunned, its eyes roll up under the lids: only a sliver of the pupils shows */;
@@ -16944,7 +16946,7 @@ function skullTongueDraw(e){if(!skullTongueOut(e))return;const limp=e.st==='dead
       if(o>.45&&o<.75&&f>.1&&((g.i+Math.floor(t*20))%23===0))c='#8a9cc4'/* a wet glint sliding along it */;
       if(f<.12){const i2=TRi[c],dk=f<0?Math.round(2+(-f/.2)*4):1;c=TR[Math.max(0,i2-dk)]}/* back in the mouth: into the dark of the throat */c=SHB.on&&c==='#141c30'/* its underside and groove: shading.js */?'#000000':lc(c,f)}
     if(RIM&&g.dr<=1&&g.dr>.74&&g.f>.04&&c!=='#000000'){/* the warm rim: the edge that faces your flame catches it, like the head's own rim */const ql=Math.hypot(g.qx,g.qy)||1,lx=RIM[0]-g.ix*u,ly=RIM[1]-g.iy*u,ll=Math.hypot(lx,ly)||1,dt2=(g.qx*lx+g.qy*ly)/(ql*ll);
-      if(dt2>.45)c=RIM[2]>.3&&dt2>.75?'#d08a52':'#8a4e30'}
+      if(dt2>.45)c=coldOn()?(RIM[2]>.3&&dt2>.75?'#50a4ff':'#26527f'):RIM[2]>.3&&dt2>.75?'#d08a52':'#8a4e30'}
     ctx.fillStyle=c;ctx.fillRect(g.ix*u,g.iy*u,u,u)}
   /* strings of slime hanging from its underside */
   for(const[x,y,r,i,f]of pts)if(f>.15&&f<.9&&i%5===2){const L=Math.round((2+((i*37+Math.floor(t*3))%5))*u),hx=S(x+((i*13)%3-1)*u),hy=S(y+rad(f));ctx.fillStyle=lc('#1e2a48',f);ctx.fillRect(hx,hy,u,L);ctx.fillStyle=lc('#2c3c66',f);ctx.fillRect(hx,hy+L,u,u)}

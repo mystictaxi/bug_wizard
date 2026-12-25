@@ -122,7 +122,7 @@ function skullArt(k,lift,sw,base,rx,ry,warm,gz=[0,0],lt=null,bl=0){const key=k+'
 function drawSkullHead(e){/* no flame-hit tint on it: its hurt shows on the life bar */if(e.st==='under')return;if(!drawSkullHead.k){drawSkullHead.k=1;try{nesKeep(()=>drawSkullHead(e))}finally{drawSkullHead.k=0}return}
   const u=Math.max(1,Math.round(TS/16)),gx0=X(0),gy0=Y(0),px=gx0+Math.round((X(e.x)-gx0)/u)*u,fy=gy0+Math.round((Y(e.y)+u*6-gy0)/u)*u;
   let L=worbLight(e.x,e.y,e);{/* the torch reaches it a good way out, as it does a ghoul */const dT=Math.hypot(LX-e.x,LY-e.y),tc=sightClr(P.x,P.y,e.x,e.y)?Math.max(0,1-dT/9.5)*.5:0,I=Math.max(e.wl?e.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
-    if(b!==L.base){const tw=tc>=(e.wl?e.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-e.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-e.y)):L.ry,warm:tw?1:L.warm}}}
+    if(b!==L.base){const tw=tc>=(e.wl?e.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-e.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-e.y)):L.ry,warm:tw?rimHeat():L.warm}}}
     /* the pupils follow the player: how far round from where the head faces, in steps, and down when he is close below */
   const da=skWrap(Math.atan2(P.x-e.x,P.y-e.y)-(e.dir|0)*Math.PI/4),gz=[Math.max(-2,Math.min(2,Math.round(da/.3))),P.y-e.y>1.5?1:P.y<e.y-.5?-1:0];
   if(e.st==='stun')gz[0]=0,gz[1]=-4/* stunned, its eyes roll up under the lids: only a sliver of the pupils shows */;
@@ -396,7 +396,7 @@ function skullTongueDraw(e){if(!skullTongueOut(e))return;const limp=e.st==='dead
       if(o>.45&&o<.75&&f>.1&&((g.i+Math.floor(t*20))%23===0))c='#8a9cc4'/* a wet glint sliding along it */;
       if(f<.12){const i2=TRi[c],dk=f<0?Math.round(2+(-f/.2)*4):1;c=TR[Math.max(0,i2-dk)]}/* back in the mouth: into the dark of the throat */c=SHB.on&&c==='#141c30'/* its underside and groove: shading.js */?'#000000':lc(c,f)}
     if(RIM&&g.dr<=1&&g.dr>.74&&g.f>.04&&c!=='#000000'){/* the warm rim: the edge that faces your flame catches it, like the head's own rim */const ql=Math.hypot(g.qx,g.qy)||1,lx=RIM[0]-g.ix*u,ly=RIM[1]-g.iy*u,ll=Math.hypot(lx,ly)||1,dt2=(g.qx*lx+g.qy*ly)/(ql*ll);
-      if(dt2>.45)c=RIM[2]>.3&&dt2>.75?'#d08a52':'#8a4e30'}
+      if(dt2>.45)c=coldOn()?(RIM[2]>.3&&dt2>.75?'#50a4ff':'#26527f'):RIM[2]>.3&&dt2>.75?'#d08a52':'#8a4e30'}
     ctx.fillStyle=c;ctx.fillRect(g.ix*u,g.iy*u,u,u)}
   /* strings of slime hanging from its underside */
   for(const[x,y,r,i,f]of pts)if(f>.15&&f<.9&&i%5===2){const L=Math.round((2+((i*37+Math.floor(t*3))%5))*u),hx=S(x+((i*13)%3-1)*u),hy=S(y+rad(f));ctx.fillStyle=lc('#1e2a48',f);ctx.fillRect(hx,hy,u,L);ctx.fillStyle=lc('#2c3c66',f);ctx.fillRect(hx,hy+L,u,u)}

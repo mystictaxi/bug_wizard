@@ -20,7 +20,7 @@ function nesSprite(a,w,h,L){const im=a.getImageData(0,0,w,h),D=im.data,M=nesSpri
     if(!sil){if(lit&&((x-cx)*lx+(y-cy)*ly)<-6)v-=1;/* only the far edge: his cloth keeps its steel blue *//* the side away from the light */if(y>L.fy-6&&dt>8)v-=1;/* his feet, out of his torch's reach */if(dt<5)v+=1}
     let s0=ST[q];s0=s0<0?-1:Math.max(-1,Math.min(3,s0+v));let c=s0<0?0:NRAMP[RI[q]][s0];
     if(lit&&(rx||ry)&&(sil||y<L.fy-5)){/* not along the tatters at his feet *//* the rim: an edge pixel whose neighbour toward the light is empty */const nx=x+rx,ny=y+ry,e=nx<0||ny<0||nx>=w||ny>=h||!A[nx+ny*w],e2=rx&&ry?(!A[(x+rx)+y*w]||!A[x+(y+ry)*w]):(rx?(y>0&&!A[x+rx+(y-1)*w]):(x>0&&!A[x-1+(y+ry)*w])&&false);
-      if(e||(sil&&e2))c=L.warm?(dt<10||L.I>.6?0xd06a50:0xd06a50):(L.I>.5?0xa895de:0x806bb8)}
+      if(e||(sil&&e2))c=L.warm?(L.warm===3?0x50a4ff:0xd06a50):(L.I>.5?0xa895de:0x806bb8)}
     D[o]=c>>16;D[o+1]=c>>8&255;D[o+2]=c&255;D[o+3]=255}
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=x+y*w;if(A[q])continue;if((x>0&&A[q-1])||(x<w-1&&A[q+1])||(y>0&&A[q-w])||(y<h-1&&A[q+w])){const o=q*4;D[o]=D[o+1]=D[o+2]=0;D[o+3]=255}}
   a.putImageData(im,0,0)}
@@ -33,7 +33,7 @@ function nesCMClear(){if(!CMK){CMK=document.createElement('canvas');CMK.g=CMK.ge
 function nesCrit(e,fn,rad,o){o=o||{};if(NCIN||(typeof vecSpr!=='undefined'&&vecSpr.on))return fn();if(!CMK){/* no mask (a flame-tint pass): draw it plainly, without coming back here */NCIN++;try{return fn()}finally{NCIN--}}const T=ctx.getTransform(),cxp=X(e.x)*T.a+T.e,cyp=Y(e.y)*T.d+T.f,Rr=Math.ceil(rad*T.a)+2,px0=Math.floor(cxp-Rr),py0=Math.floor(cyp-Rr*(o.up||1)),w=Rr*2,h=Math.ceil(Rr*(1+(o.up||1)));
   {const cc=(ctx&&ctx.canvas)||cv;if(px0>cc.width||py0>cc.height||px0+w<0||py0+h<0)return}/* off the canvas it's drawn on (the tilted view draws into an atlas bigger than the screen) */
   if(o.flash==null&&e.hp!=null){if(e._hp!=null&&e.hp<e._hp)e._nf=t;e._hp=e.hp}const fl=o.flash!=null?o.flash:(e._nf!=null&&t-e._nf<.07);
-  const[ux,uy,I]=lightVec(e.x,e.y,null,true),lit=lightLv(e.x,e.y),back=!o.soft&&uy<-.4&&I>.15,sdx=Math.abs(ux)>.38?Math.sign(ux):0,sdy=Math.abs(uy)>.38?Math.sign(uy):0,rimOn=lit>.22&&I>.12,warm=I>.6||lit>.75;
+  const[ux,uy,I]=lightVec(e.x,e.y,null,true),lit=lightLv(e.x,e.y),back=!o.soft&&uy<-.4&&I>.15,sdx=Math.abs(ux)>.38?Math.sign(ux):0,sdy=Math.abs(uy)>.38?Math.sign(uy):0,rimOn=lit>.22&&I>.12,warm=I>.6||lit>.75?rimHeat():0;
   const red=!o.soft&&typeof gard!=='undefined'&&!!gard&&!!gard.forest&&!gard.crag&&!gard.road/* the forest's bugs have red eyes, so they stand out in the grass (Dec 16) */,gm=!!o.gm,P={sdx,sdy,rimOn,lit,back,fl,red,gm,gu:Math.max(1,Math.round(TS/16*T.a))};
   /* most bugs are one cached sprite copied to the screen: their recoloured look is kept per sprite, light side, rim and hit flash, so a swarm costs a copy per bug, not a pixel pass per bug (perf, Dec 8) */
   if(!o.soft){const R=nesCrit.R||(nesCrit.R={l:[],bad:0,T:null,px:null});R.l.length=0;R.bad=0;R.T=T;if(!R.px)R.px=new Proxy({},{get:(_,k)=>k==='drawImage'?(...a)=>{R.l.push(a)}:k==='getTransform'?()=>R.T:(R.bad=1,()=>{}),set:()=>{R.bad=1;return true}});
