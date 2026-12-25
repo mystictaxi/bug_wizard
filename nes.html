@@ -2093,7 +2093,7 @@ function drawL1Flights(vis){// the upper flights climb away from the landing ove
 const ELEM={
   /* frost: a blast of ice needles and cold powder shot straight out; what it strikes throws splinters */
   cold:{pal:[[20,80,160],[40,112,240],[80,164,255],[224,240,255]],hit:[88,160,255],sheen:9,rim:['#50a4ff','#26527f'],chip:[3,2,1],snd:[2700,.55],
-    orb:{c:['#1450a0','#2870f0','#50a4ff','#e0f0ff'],bits(on){/* ice crystals going slowly round it, passing behind */const o=[];for(let i=0;i<4;i++){const a=t*(on?2.6:1.1)+i*1.571,x=Math.round(Math.cos(a)*7),y=Math.round(Math.sin(a)*3.4+(i%2?-2:1)),b=Math.sin(a)<0;
+    orb:{c:['#1450a0','#2870f0','#50a4ff','#e0f0ff'],bits(on){/* ice crystals going slowly round it, passing behind */const o=[];for(let i=0;i<4;i++){const a=t*(on?2.6:1.1)+i*1.571,x=Math.round(Math.cos(a)*6),y=Math.round(Math.sin(a)*2.8+(i%2?-2:1)),b=Math.sin(a)<0;
       o.push([x,y,3,b],[x,y-1,2,b],[x,y+1,2,b]);if(i%2)o.push([x-1,y,2,b],[x+1,y,2,b]);else o.push([x,y-2,2,b])}return o}},
     spray:.45,drift:0,rest:.12,shard:.3,len:[5,9],
     thr:[.1,.34,.52,.76,2,2],
@@ -2105,7 +2105,7 @@ const ELEM={
   /* lightning: jagged bolts crack from the torch to the first thing in their way and leap on from it to whatever is near, violet sparks where they land */
   bolt:{pal:[[132,72,224],[232,180,32],[255,232,120],[255,252,232]],hit:[255,232,120],sheen:0,rim:['#e8c458','#7c6426'],chip:[3,0,0],snd:[3600,.3],
     orb:{c:['#a86410','#e8b420','#ffe878','#fffce8'],bits(on){/* little crooked bolts jumping off it, each in a new place every few frames */const o=[],n=Math.floor(t*(on?16:9)),h=k=>{const v=Math.sin(n*12.9+k*78.2)*43758.5;return v-Math.floor(v)};
-      for(let i=0;i<(on?4:3);i++){if(!on&&h(i+9)<.25)continue;const a=(i+h(i))*6.283/(on?4:3),c=Math.cos(a),s=Math.sin(a);let k=h(i+20)<.5?1:-1;for(let d=5;d<9+(h(i+30)*3|0);d++){if(d%2)k=-k;const w=k*.9;o.push([Math.round(c*d-s*w),Math.round(s*d+c*w),d<7?3:2,0])}}return o}},
+      for(let i=0;i<(on?4:3);i++){if(!on&&h(i+9)<.25)continue;const a=(i+h(i))*6.283/(on?4:3),c=Math.cos(a),s=Math.sin(a);let k=h(i+20)<.5?1:-1;for(let d=4;d<7+(h(i+30)*3|0);d++){if(d%2)k=-k;const w=k*.9;o.push([Math.round(c*d-s*w),Math.round(s*d+c*w),d<6?3:2,0])}}return o}},
     spray:0,drift:0,rest:0,shard:1,beat:.67,
     strike:{every:.07,veins:3,fan:.34,grab:.6,jumps:3,leap:4,hold:.085},
     splash(s,f,cx,cy,R,u,box,C){/* a knot of light, then short crooked arcs crawling off it */
@@ -2294,12 +2294,12 @@ const FJ_CARD=[.6,3.5,1.5,1]/* tilted view: one column's card, half a tile each 
 // THE STAFF'S HEAD. What he carries is a short staff that holds one core stone (GEAR.core, src/player/gear.js). With the fire core it is a torch: the flame on its end (wizFlame,
 // flame-stream.js). With any other core a crystal ball sits there, glowing from inside in that core's colours, with the element's own bits round it (ELEM's orb.bits). His shots leave
 // from its middle, as they leave the flame.
-const ORB_R=4/* art px; one more is its black outline */,ORB_IMG={};
+const ORB_R=3/* art px; one more is its black outline */,ORB_IMG={};
 /* the ball in one of four beats of its glow: brightest in the middle, darker toward the rim, a glint up on its left */
 function orbImg(el,k){const id=el+k;if(ORB_IMG[id])return ORB_IMG[id];const S=ORB_R*2+2,c=document.createElement('canvas'),g=c.getContext('2d'),q=ELEM[el].orb.c,m=S/2;c.width=c.height=S;
   const put=(x,y,h)=>{g.fillStyle=h;g.fillRect(x,y,1,1)};for(let y=0;y<S;y++)for(let x=0;x<S;x++){const d=Math.hypot(x+.5-m,y+.5-m);if(d>ORB_R+1.05)continue;if(d>ORB_R+.05){put(x,y,'#000000');continue}
-    const e=Math.hypot(x+.5-m-.3,y+.5-m-.5)-k*.35;put(x,y,q[e<1.1?3:e<2.3?2:e<3.4?1:0])}
-  put(m-3,m-2,q[3]);put(m-2,m-3,q[3]);return ORB_IMG[id]=c}
+    const e=Math.hypot(x+.5-m-.3,y+.5-m-.5)-k*.25;put(x,y,q[e<.75?3:e<1.6?2:e<2.5?1:0])}
+  put(m-2,m-2,q[3]);return ORB_IMG[id]=c}
 /* on the staff's end: bx, by the top of its shaft (screen px), u one art pixel */
 function staffOrb(el,bx,by,u){const E=ELEM[el].orb,on=FJ.on>0,k=on?3:Math.round(1+Math.sin(t*3.2)),S=ORB_R*2+2,x=Math.round(bx/u)*u,y=Math.round(by/u)*u-u,L=E.bits(on),R=L=>{for(const[a,b,c]of L){ctx.fillStyle=E.c[c];ctx.fillRect(x+a*u,y+b*u,u,u)}};
   nesKeep(()=>{ctx.save();ctx.imageSmoothingEnabled=false;R(L.filter(q=>q[3]));ctx.drawImage(orbImg(el,k),x-S/2*u,y-S/2*u,S*u,S*u);R(L.filter(q=>!q[3]));ctx.restore()})}
@@ -2626,7 +2626,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'8f9973ac',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'8fa56d78',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;

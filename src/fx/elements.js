@@ -17,7 +17,7 @@
 const ELEM={
   /* frost: a blast of ice needles and cold powder shot straight out; what it strikes throws splinters */
   cold:{pal:[[20,80,160],[40,112,240],[80,164,255],[224,240,255]],hit:[88,160,255],sheen:9,rim:['#50a4ff','#26527f'],chip:[3,2,1],snd:[2700,.55],
-    orb:{c:['#1450a0','#2870f0','#50a4ff','#e0f0ff'],bits(on){/* ice crystals going slowly round it, passing behind */const o=[];for(let i=0;i<4;i++){const a=t*(on?2.6:1.1)+i*1.571,x=Math.round(Math.cos(a)*7),y=Math.round(Math.sin(a)*3.4+(i%2?-2:1)),b=Math.sin(a)<0;
+    orb:{c:['#1450a0','#2870f0','#50a4ff','#e0f0ff'],bits(on){/* ice crystals going slowly round it, passing behind */const o=[];for(let i=0;i<4;i++){const a=t*(on?2.6:1.1)+i*1.571,x=Math.round(Math.cos(a)*6),y=Math.round(Math.sin(a)*2.8+(i%2?-2:1)),b=Math.sin(a)<0;
       o.push([x,y,3,b],[x,y-1,2,b],[x,y+1,2,b]);if(i%2)o.push([x-1,y,2,b],[x+1,y,2,b]);else o.push([x,y-2,2,b])}return o}},
     spray:.45,drift:0,rest:.12,shard:.3,len:[5,9],
     thr:[.1,.34,.52,.76,2,2],
@@ -29,7 +29,7 @@ const ELEM={
   /* lightning: jagged bolts crack from the torch to the first thing in their way and leap on from it to whatever is near, violet sparks where they land */
   bolt:{pal:[[132,72,224],[232,180,32],[255,232,120],[255,252,232]],hit:[255,232,120],sheen:0,rim:['#e8c458','#7c6426'],chip:[3,0,0],snd:[3600,.3],
     orb:{c:['#a86410','#e8b420','#ffe878','#fffce8'],bits(on){/* little crooked bolts jumping off it, each in a new place every few frames */const o=[],n=Math.floor(t*(on?16:9)),h=k=>{const v=Math.sin(n*12.9+k*78.2)*43758.5;return v-Math.floor(v)};
-      for(let i=0;i<(on?4:3);i++){if(!on&&h(i+9)<.25)continue;const a=(i+h(i))*6.283/(on?4:3),c=Math.cos(a),s=Math.sin(a);let k=h(i+20)<.5?1:-1;for(let d=5;d<9+(h(i+30)*3|0);d++){if(d%2)k=-k;const w=k*.9;o.push([Math.round(c*d-s*w),Math.round(s*d+c*w),d<7?3:2,0])}}return o}},
+      for(let i=0;i<(on?4:3);i++){if(!on&&h(i+9)<.25)continue;const a=(i+h(i))*6.283/(on?4:3),c=Math.cos(a),s=Math.sin(a);let k=h(i+20)<.5?1:-1;for(let d=4;d<7+(h(i+30)*3|0);d++){if(d%2)k=-k;const w=k*.9;o.push([Math.round(c*d-s*w),Math.round(s*d+c*w),d<6?3:2,0])}}return o}},
     spray:0,drift:0,rest:0,shard:1,beat:.67,
     strike:{every:.07,veins:3,fan:.34,grab:.6,jumps:3,leap:4,hold:.085},
     splash(s,f,cx,cy,R,u,box,C){/* a knot of light, then short crooked arcs crawling off it */
