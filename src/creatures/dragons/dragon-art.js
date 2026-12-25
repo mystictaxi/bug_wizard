@@ -3,7 +3,7 @@
 // kept (live-grid.js); its neck and tail are alive, moving like a snake's body (SNK.fps times a second).
 //   D is which dragon (green-dragon.js): SC its size, NECK, WINGS how long those are, TAIL its joints, ramp its colours.
 //   What it does: dragon-moves.js. How it fights: dragon-fight.js.
-const DRG={STEP:2/* its neck, tail and legs move on this many of SNK.fps's beats at a time: stepped, not smooth */,c:new Map(),b:new Map(),GY:.6/* how far down the screen a pixel toward you is: long as it is, it lies back into the view */,W:520,H:440,OX:260,OY:290/* its sheet: room for its wings thrown as high and as wide as they go, whichever way it faces, or their tips are cut off square */,HIGH:330/* art px up: out of sight */};
+const DRG={STEP:2/* its neck, tail and legs move on this many of SNK.fps's beats at a time: stepped, not smooth */,c:new Map(),b:new Map(),GY:.6/* how far down the screen a pixel toward you is: long as it is, it lies back into the view */,W:1040,H:880,OX:520,OY:580/* its sheet: room for its wings thrown as high and as wide as they go, whichever way it faces, or their tips are cut off square */,HIGH:660/* art px up: out of sight */};
 const DRG_WALK=[0,1,0,3];
 // ---- its parts, in its own space (x forward, y to its right, z up, art px before DRG.SC)
 const drgLerp=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f);
@@ -59,7 +59,7 @@ function drgScaled(P,D){const K=D.SC;for(const q of P)if(!q.pts){q.x*=K;q.y*=K;q
 /* how the neck is held side on, for each thing it does: [out from the chest, up], then its head: p how far it looks down, o how far its jaws are open; v how quickly it gets there, w how much it weaves */
 const DRG_NECK={idle:{l:[[0,0],[10,18],[17,37],[28,52],[43,55],[55,43]],p:.5,o:0,v:.2,w:1}/* up in an arch and down to him: with him at its feet its face must still be on the screen */,low:{l:[[0,0],[15,9],[31,6],[45,-7],[57,-20],[71,-25]],p:.12,o:0,v:.3,w:.9}/* along the ground */,
   wind:{l:[[0,0],[5,13],[17,17],[24,6],[30,-7],[38,-18]],p:.15,o:.8,v:.55,w:.2},far:{l:[[0,0],[20,13],[42,15],[61,7],[75,-5],[87,-17]],p:.3,o:.5,v:.8,w:0},near:{l:[[0,0],[13,10],[26,9],[36,0],[42,-12],[45,-22]],p:.4,o:.5,v:.8,w:0},
-  breath:{l:[[0,0],[5,17],[13,31],[26,36],[38,30],[46,18]],p:.45,o:.95,v:.3,w:.35}/* lifted, to pour its fire down in front of it: the only time in a fight its head leaves the ground */,roar:{l:[[0,0],[16,14],[20,32],[13,48],[14,62],[26,72]],p:-.45,o:.9,v:.3,w:.5},
+  breath:{l:[[0,0],[5,17],[13,31],[26,36],[38,30],[46,18]],p:.45,o:.95,v:.3,w:.35}/* lifted, to pour its fire down in front of it: the only time in a fight its head leaves the ground */,roar:{l:[[0,0],[6,14],[16,20],[27,15],[35,3],[42,-9]],p:-.1,o:1.2,v:.3,w:.5}/* arched, its open jaws out over him: held any higher they were off the top of the screen */,
   fly:{l:[[0,0],[20,4],[40,5],[60,4],[78,2],[94,0]],p:.1,o:.3,v:.25,w:.7},
   prowl:{l:[[0,0],[11,12],[24,11],[35,-1],[44,-14],[54,-21]],p:.2,o:.12,v:.22,w:1.1}/* how it stands for most of a fight: drawn back a little, its head down near the ground */,dive:{l:[[0,0],[16,4],[32,2],[47,-7],[58,-20],[65,-34]],p:.95,o:.95,v:.3,w:.35}/* flying low, its fire going down */,
   daze:{l:[[0,-8],[14,-20],[29,-28],[43,-30],[56,-30],[68,-30]],p:.04,o:.6,v:.45,w:0}/* knocked senseless: flat out on the ground, its jaw hanging */,
@@ -104,7 +104,7 @@ const DRG_G=lgNew(DRG.W,DRG.H,DRG.OX,DRG.OY,DRG.GY,5);
 function drgCap(m,n){while(m.size>n)m.delete(m.keys().next().value)}
 /* flat: pressed to the ground, for its shadow */
 function drgBare(D,v,b,flat){const pk=D.id+b.fr+b.wing+b.dead+(b.tl||0)+(b.tr||0),k=v+'|'+pk+(flat?'f':'');let q=DRG.b.get(k);if(q)return q;const C=DRG.pt||(DRG.pt=new Map());let P=C.get(pk);if(!P){P=drgBody(D,b.fr,b.wing,b.dead,b.tl,b.tr);drgCap(C,8);C.set(pk,P)}
-  lgClear(DRG_G);const X=lgLay(DRG_G,P,PM_ANG[v],flat);q=lgKeep(DRG_G,X);q.k=k;q.out=lgFinish(DRG_G,X);drgCap(DRG.b,36);DRG.b.set(k,q);return q}
+  lgClear(DRG_G);const X=lgLay(DRG_G,P,PM_ANG[v],flat);q=lgKeep(DRG_G,X);q.k=k;q.out=lgFinish(DRG_G,X);drgCap(DRG.b,20);DRG.b.set(k,q);return q}
 /* the left wing's skin is a material of its own, so the one that is hit can flash (L.hit: 1 the left, 2 the right) */
 const DRG_HIT='#f0c860',DRG_COLD='#6cb4ff',DRG_LW=(()=>{const T=new Uint8Array(256).map((v,i)=>i);for(const[a,b]of[['w','wl'],['v','vl']])for(let s=0;s<4;s++)T[lgCode(a,s)]=lgCode(b,s);return T})();
 /* frozen: the same drawing in ice. L.ice: 1 the left wing, 2 the right, 3 all of it (its head and neck are laid by themselves) */
@@ -136,7 +136,7 @@ function dragonLines(e){const N=e.N||dragonLimb(e,0);if(N.gv!==N.v||N.gh!==e.h){
 /* the facing it is drawn in, and its neck and tail for that: they point where they truly do, whichever of the eight its body is drawn at */
 function dragonView(e){const f=pmFacing(e.h),v=Math.abs(f),mir=f<0,w=(mir?Math.PI-PM_ANG[v]:PM_ANG[v])+pmYaw(),off=angW(e.h-w);return{v,mir,w,off,key:'|'+(e.N?e.N.v:0)+'|'+Math.round(w*50)+'|'+Math.round(off*50)}}
 /* so long a thing is lit by how near the light is to the nearest of it, not to its middle */
-function dragonLight(e){const x=e.x,y=e.y;let b=Math.hypot(P.x-x,P.y-y),q=null;for(const p of[dragonHead(e),dragonOut(e,30,0),dragonOut(e,-40,0)]){const l=Math.hypot(P.x-p[0],P.y-p[1]);if(l<b&&!isSolid(Math.floor(p[0]),Math.floor(p[1]))){b=l;q=p}}if(q){e.x=q[0];e.y=q[1]}try{return pmLight(e)}finally{e.x=x;e.y=y}}
+function dragonLight(e){const x=e.x,y=e.y;let b=Math.hypot(P.x-x,P.y-y),q=null;for(const p of[dragonHead(e),...dragonBody(e)]){const l=Math.hypot(P.x-p[0],P.y-p[1]);if(l<b&&!isSolid(Math.floor(p[0]),Math.floor(p[1]))){b=l;q=p}}if(q){e.x=q[0];e.y=q[1]}try{return pmLight(e)}finally{e.x=x;e.y=y}}
 function dragonArt(e){const V=dragonView(e),N=e.N||dragonLimb(e,0),L=dragonLight(e),h=t-e.wT[0]<.08?1:t-e.wT[1]<.08?2:0;const w=e.ice===0?1:e.ice===1?2:0;if(h){L.hit=V.mir?3-h:h;L.cold=e.cold}if(w)L.ice=V.mir?3-w:w;L.head=e.ice==='face';return drgArt(e.D,e.K||(e.K={}),V.v,V.mir,drgMir(dragonHeld(e),V.mir),drgLimbLines(e.D,N,V.off,V.w,V.mir?-1:1),V.key,L)}
 /* about to shake the ice off: it trembles, art px */
 const dragonShake=e=>(e.st==='ice'||e.st==='numb')&&e.k>e.D.ICE-.8||e.st==='wake'&&e.k<.5&&e.ice!=null?Math.floor(t*22)%2*2-1:0;
@@ -158,15 +158,23 @@ function drawDragonNear(e,N){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>draw
 /* over what has been hurt, and only that: a small bar over a wing, or over its head, once a blow has told on it, and under it (or by itself, till then) the icy one, how far it is frozen.
    Out cold, stars go round over its head */
 function dragonMarks(e){const D=e.D,S=dragonStage(e),fz=q=>e.ice===q?1:e.ch[q]/D.CHILL,put=(x,y,up,k,g,w)=>{if(k!=null||g>0)(draw.fbars||(draw.fbars=[])).push([X(x),Y(y)-up*Math.max(1,Math.round(TS/16)),k,w,x,y,g])},h=dragonHead(e);
-  if(S==='wings'){const V=DRG_WING[dragonHeld(e).wing],m=(a,b,w)=>[12,11,38][a]+(b-[12,11,38][a])*w;for(const s of[0,1])if(dragonWhole(e,s)){const c=[0,1,2].map(i=>m(i,([12,11,38][i]+V.w[i]+V.t[0][i])/3,D.WINGS)),[x,y]=dragonOut(e,c[0],c[1]*(s?1:-1));put(x,y,c[2]*D.SC+16,e.wg[s]>0?1-e.wg[s]/D.WING:null,fz(s),TS*2.6)}}
-  else if(S==='head')put(h[0],h[1],h[2]+34,e.dz>0?1-e.dz/D.DAZE/* the last of it, and it is stunned */:null,fz('face'),TS*2.6);
-  if(dragonPose(e).ko)dizzyQueue(h[0],h[1],h[2]+30,24,depthRow(e.x,e.y))}
-function dragonQueue(L,vis){for(const e of L){let on=0;for(const a of[0,-3,3,-6,6,-9,9])on=on||vis(e.x+a,e.y)||vis(e.x,e.y+a);const z=(e.z||0)/16;if(!on)continue;
-  if(z>0){const[,x,y,w,h]=dragonShade(e);draw.dq.push([depthRow(e.x,e.y)-.3,()=>drawDragonShade(e),e.x,e.y,[Math.max(x,w-x)/16+.4,y/16+.4,(h-y)/16+.4]]);if(e.z>=DRG.HIGH)continue/* out of sight up there */}else if(!SEEN(e.x,e.y,e))continue;
+  if(S==='wings'){const V=DRG_WING[dragonHeld(e).wing],m=(a,b,w)=>[12,11,38][a]+(b-[12,11,38][a])*w;for(const s of[0,1])if(dragonWhole(e,s)){const c=[0,1,2].map(i=>m(i,([12,11,38][i]+V.w[i]+V.t[0][i])/3,D.WINGS)),[x,y]=dragonOut(e,c[0],c[1]*(s?1:-1));put(x,y,c[2]*D.SC+16*drgK(D),e.wg[s]>0?1-e.wg[s]/D.WING:null,fz(s),TS*2.6)}}
+  else if(S==='head')put(h[0],h[1],h[2]+34*drgK(D),e.dz>0?1-e.dz/D.DAZE/* the last of it, and it is stunned */:null,fz('face'),TS*2.6);
+  if(dragonPose(e).ko)dizzyQueue(h[0],h[1],h[2]+30*drgK(D),24*drgK(D),depthRow(e.x,e.y))}
+/* tilted: the card a picture of it goes on. One card is drawn at one distance's size, so it stands level with him wherever he is along the length of it: all round him, where they touch, it is just as big
+   and just where the game takes it to be. No more of it is put on the card than the view can hold. B: how far the picture goes from the ground under its middle [left, right, up, down], art px. Gives a function that
+   queues one, (row, fn, box, {pb, huge ...}), and where he is from the card: in: level with some of it */
+function dragonCard(e,B){const a=tfYaw(),c=Math.cos(a),s=Math.sin(a),dx=P.x-e.x,dy=P.y-e.y,p=16*snakePress(P.x,P.y),n=dy*c-dx*s,ax=Math.round(clamp((dx*c+dy*s)*16,-B[0],B[1])),dn=Math.round(clamp(n*p,-B[2],B[3])),m=dn/p,x=e.x+c*ax/16-s*m,y=e.y+s*ax/16+c*m,
+    vw=cv.width/(TS*dpr)*.55+3,vh=cv.height/(TS*dpr)+3,px=v=>Math.ceil(v*16)/16/* whole art px, so all its cards land on the same pixels */;
+  return{in:Math.abs(n-m)<.1,fr:(B[3]-dn)/p+1.2,put(row,fn,b,o){draw.dq.push([row,()=>{const u=Math.max(1,Math.round(TS/16));ctx.save();ctx.translate(Math.round((X(x)-X(e.x))/u-ax)*u,Math.round((Y(y)-Y(e.y))/u-dn)*u);fn();ctx.restore()},x,y,
+    [px(Math.min(vw,Math.max(b[0]+ax,b[1]-ax)/16+.4)),px(Math.max(.4,Math.min(vh,(b[2]+dn)/16+.4))),px(Math.max(.4,Math.min(vh,(b[3]-dn)/16+.6))),o.pb],{...o,ex:e.x,ey:e.y}])}}}
+const drgBox=(A,z=0,k=1)=>{const m=f=>Math.max(...A.map(f))*k;return[m(a=>a[1]),m(a=>a[3]-a[1]),m(a=>a[2])+z,m(a=>a[4]-a[2])-z]};
+function dragonQueue(L,vis){for(const e of L){const K=drgK(e.D),T=tiltCards();let on=0;for(const a of[0,-3,3,-6,6,-9,9])on=on||vis(e.x+a*K,e.y)||vis(e.x,e.y+a*K);const z=e.z||0,row=depthRow(e.x,e.y),over=Math.max(row,depthRow(P.x,P.y))+.4,flat=(r,fn,b)=>draw.dq.push([r,fn,e.x,e.y,[Math.max(b[0],b[1])/16+.4,b[2]/16+.4,Math.max(.4,b[3]/16+.6)]]);if(!on)continue;
+  if(z>0){const S=dragonShade(e),b=drgBox([S],0,dragonSwell(e));if(T){const C=dragonCard(e,b);C.put(row-.3,()=>drawDragonShade(e),b,{pb:C.in?-.7:.01,huge:C.fr})}else flat(row-.3,()=>drawDragonShade(e),b);if(z>=DRG.HIGH)continue/* out of sight up there */}
+  else if(!SEEN(e.x,e.y,e)&&!(h=>SEEN(h[0],h[1],e))(dragonHead(e)))continue;
   if(!(z>0)&&e.st!=='die')dragonMarks(e);
   /* tilted, one picture at one depth can't stand both behind him and before him. So it goes in at the depth just behind him wherever he stands among its limbs, whole and always over the ground
-     and every plant (huge: how much nearer to us its nearest part is), and what is nearer than him is laid over him again exactly where it was (tilt-gl.js crd). Sizes in whole art px, so both land on the same pixels */
-  const A=dragonArt(e),px=v=>Math.ceil(v*16)/16,m=f=>Math.max(...A.map(f))/16,a=tiltCards()?tfYaw():0,ht=m(a=>a[2])+.4+z,hb=Math.max(.4,m(a=>a[4]-a[2])+.6-z),W2=m(a=>Math.max(a[1],a[3]-a[1]))+.4,
-    n=(P.y-e.y)*Math.cos(a)-(P.x-e.x)*Math.sin(a)/* so much nearer to us than its middle he is */,on1=Math.max(0,n+1.2),fr=Math.max(on1,hb/DRG.GY),row=Math.max(depthRow(e.x,e.y),depthRow(P.x,P.y))+.4,far=z>1.5?on1:Math.min(0,n-.7)||.01;
-  draw.dq.push([z>0?row:depthRow(e.x,e.y),()=>drawDragon(e),e.x,e.y,[px(W2),px(ht),px(hb),far],{huge:fr}]);
-  const N=z>0?null:dragonNear(e);if(N)draw.dq.push([row,()=>drawDragonNear(e,N),e.x,e.y,[px(Math.max(-N[1],N[1]+DRG_WIN.w)/16+.3),px(Math.max(.4,-N[2]/16+.3)),px(Math.max(.4,(N[2]+DRG_WIN.h)/16+.6)),fr],{huge:fr,near:1}])}}
+     and every plant (huge: how much nearer to us its nearest part is), and what is nearer than him is laid over him again exactly where it was (tilt-gl.js crd) */
+  const b=drgBox(dragonArt(e),Math.round(z)),N=z>0?null:dragonNear(e),nb=N&&[-N[1],N[1]+DRG_WIN.w,-N[2],N[2]+DRG_WIN.h];
+  if(!T){flat(z>0?over:row,()=>drawDragon(e),b);if(N)flat(over,()=>drawDragonNear(e,N),nb);continue}
+  const C=dragonCard(e,b);C.put(z>0?over:row,()=>drawDragon(e),b,{pb:z>1.5*16?C.fr:C.in?-.7:.01,huge:C.fr});if(N)C.put(over,()=>drawDragonNear(e,N),nb,{pb:C.fr,huge:C.fr,near:1})}}

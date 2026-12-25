@@ -13,7 +13,7 @@ function fxTick(dt){
    under every talk box and scene */
 function ambTick(dt){updMusic(dt);ambOut(dt);updDust(dt);if(gard)gardenTick(dt,1);bogRain(dt);gBonesTick(dt);cryptFlotTick(dt);fxTick(dt)}
 function talkTick(dt){pmNpcTick(dt);P.vx=P.vy=0;/* standing: nothing drifts or trails as if he were still walking */shake=Math.max(0,shake-dt);ambTick(dt)}
-function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers.length&&!WK.maps.tower||TWM&&!WK.maps.bog)){WK.tried=1;wkPrebuild()}/* the bog's tower: its inside built once, kept ready (world-keep.js) */zoomTick();if(typeof PMT!=='undefined'&&PMT.o){talkTick(dt);return}if(dfCine&&!CGM)dfCine=null;{const sc=BF&&BF.cine?bfCine:nestCine?nestCineTick:skCine?skCineTick:dfCine?dfCineTick:chCine?chCineTick:bwCine?bwCineTick:null;if(sc){ambTick(dt);sc(dt);return}}
+function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers.length&&!WK.maps.tower||TWM&&!WK.maps.bog)){WK.tried=1;wkPrebuild()}/* the bog's tower: its inside built once, kept ready (world-keep.js) */zoomTick();if(typeof PMT!=='undefined'&&PMT.o){talkTick(dt);return}if(dfCine&&!CGM)dfCine=null;{const sc=BF&&BF.cine?bfCine:nestCine?nestCineTick:skCine?skCineTick:dfCine?dfCineTick:chCine?chCineTick:bwCine?bwCineTick:dragonScene()?dragonCineTick:null;if(sc){ambTick(dt);sc(dt);return}}
   guardTick();/* what a blow the shield stopped did to him (player/shield.js) */dtrTick(dt);/* going through a door to another map */
   beatT+=dt;if(beatT>=BEAT){beatT-=BEAT;onBeat()}pulse=Math.max(0,pulse-dt*3);shake=Math.max(0,shake-dt);
 
