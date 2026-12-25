@@ -2496,7 +2496,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'10f5bb2b',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'83405a62',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -14156,9 +14156,9 @@ function pmLight(e){let L=worbLight(e.x,e.y,e);const dT=Math.hypot(LX-e.x,LY-e.y
   if(e.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:2};const sw=monSw(e)/* wears other colours (monster-edits.js) */;return sw?{...L,sw}:L}
 /* a flyer's shadow on the ground: its shape c (solid black) at x,y,w,h, seen through a dither that stands still while the shape slides past under it, so the pattern never crawls or changes. thick: darker, about to come
    down. Tilted, the card's own dither does it (tilt-gl.js, soft alpha); seen from above, the pattern is pinned to the floor */
-const PMS={c:null,p:[]};
-function pmShade(c,sw,sh,x,y,w,h,thick){const A=thick?.75:.5;ctx.save();ctx.imageSmoothingEnabled=false;if(TFL.card){ctx.globalAlpha=A;ctx.drawImage(c,0,0,sw,sh,x,y,w,h);ctx.restore();return}
-  const u=Math.max(1,Math.round(TS/16)),W1=Math.ceil(w/u)+1,H1=Math.ceil(h/u)+1,q=PMS.c||(PMS.c=document.createElement('canvas'));if(q.width<W1)q.width=W1;if(q.height<H1)q.height=H1;const g=q.getContext('2d'),px=Math.floor((x-X(0))/u),py=Math.floor((y-Y(0))/u);
+const FLYSH={c:null};
+function flyShade(c,sw,sh,x,y,w,h,thick){const A=thick?.75:.5;ctx.save();ctx.imageSmoothingEnabled=false;if(TFL.card){ctx.globalAlpha=A;ctx.drawImage(c,0,0,sw,sh,x,y,w,h);ctx.restore();return}
+  const u=Math.max(1,Math.round(TS/16)),W1=Math.ceil(w/u)+1,H1=Math.ceil(h/u)+1,q=FLYSH.c||(FLYSH.c=document.createElement('canvas'));if(q.width<W1)q.width=W1;if(q.height<H1)q.height=H1;const g=q.getContext('2d'),px=Math.floor((x-X(0))/u),py=Math.floor((y-Y(0))/u);
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.imageSmoothingEnabled=false;g.drawImage(c,0,0,sw,sh,0,0,Math.round(w/u),Math.round(h/u));g.globalCompositeOperation='destination-out';
   g.translate(-(px&3),-(py&3));g.fillStyle=bayPat(g,thick?12:8);g.fillRect(0,0,W1+4,H1+4);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';ctx.drawImage(q,0,0,W1,H1,Math.round(X(0))+px*u,Math.round(Y(0))+py*u,W1*u,H1*u);ctx.restore()}
 // PARTS DRAWN LIVE: the same rounded parts as pixel-model.js, for a big creature of which some is always moving (the dragon's neck and tail). What stands
@@ -14572,9 +14572,9 @@ function dfbScale(e,z){const h=(z==null?e.z:z)-dfbGround(e);return Math.max(.85,
 /* its shadow, while it's on the wing: flat on the mud (or the tower top) right under it, so you see where it is and where it's coming */
 const DFB_SH=new WeakMap();
 function drawDfbShadow(e){const u=Math.max(1,Math.round(TS/16)),f=pmFacing(e.h),v=Math.abs(f),mir=f<0,fr=Math.floor(t*14+(e.ph||0))%2,c=dfbArt(v,mir,fr,0,0,{base:1,rx:0,ry:0,warm:0});let s=DFB_SH.get(c);
-  const sq=.45;if(!s){/* flattened onto the ground: solid black, no outline (pmShade dithers it) */const h=Math.round(c.height*sq);s=document.createElement('canvas');s.width=c.width;s.height=h;const g=s.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,c.width,h);
+  const sq=.45;if(!s){/* flattened onto the ground: solid black, no outline (flyShade dithers it) */const h=Math.round(c.height*sq);s=document.createElement('canvas');s.width=c.width;s.height=h;const g=s.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,c.width,h);
     const id=g.getImageData(0,0,c.width,h),D=id.data;for(let y=0;y<h;y++)for(let x=0;x<c.width;x++){const p=(x+y*c.width)*4;if(D[p+3]>0){D[p]=D[p+1]=D[p+2]=0;D[p+3]=255}else D[p+3]=0}g.putImageData(id,0,0);DFB_SH.set(c,s)}
-  const gx=X(e.x),gy=Y(e.y)+u*4-dfbGround(e)*u,h=(e.z||0)-dfbGround(e),g=e.st==='rlock'?Math.min(1,e.k/DFA.RLOCK):e.st==='drop'?1:0,k=Math.max(.45+.5*g*g*(3-2*g),Math.min(1.1,1.12-(h-40)/420))/* the higher it is, the smaller its shadow; locked on over you it swells, as if already coming down */,kk=Math.round(u*k*4)/4;pmShade(s,s.width,s.height,Math.round(gx-220*kk),Math.round(gy-240*kk*sq),Math.round(s.width*kk),Math.round(s.height*kk))}
+  const gx=X(e.x),gy=Y(e.y)+u*4-dfbGround(e)*u,h=(e.z||0)-dfbGround(e),g=e.st==='rlock'?Math.min(1,e.k/DFA.RLOCK):e.st==='drop'?1:0,k=Math.max(.45+.5*g*g*(3-2*g),Math.min(1.1,1.12-(h-40)/420))/* the higher it is, the smaller its shadow; locked on over you it swells, as if already coming down */,kk=Math.round(u*k*4)/4;flyShade(s,s.width,s.height,Math.round(gx-220*kk),Math.round(gy-240*kk*sq),Math.round(s.width*kk),Math.round(s.height*kk))}
 
 // ---- the fight. It sits on the statue up top at first: from there it rakes you with low runs while you lay planks out to the tower, and
 // stabs its tail down at you and beats you toward the broken railing once you're up. Bomb the statue down and it can't sit there: it
@@ -16309,7 +16309,7 @@ function drawDragon(e){const u=Math.max(1,Math.round(TS/16));if(!fhTint.in&&flam
 function dragonShade(e){const V=dragonView(e),b=drgMir({...dragonPose(e),fr:8,dead:0},V.mir),D=e.D,B=drgBare(D,V.v,b,1),k=B.k+V.mir+V.key,K=e.S||(e.S={});if(K.k!==k){K.k=k;lgPut(DRG_G,B);const N=drgLimbLines(D,e.N||dragonLimb(e,0),V.off,V.w,V.mir?-1:1),A=lgLay(DRG_G,drgTail(D,N),PM_ANG[V.v],1),C=lgLay(DRG_G,drgNeck(D,N),PM_ANG[V.v],1);K.o=lgFinish(DRG_G,lgJoin(B.X,A,C),K.o);K.c=lgShade(K.o,V.mir,K.c)}
   const o=K.o;return[K.c,V.mir?o.w-1-(DRG.OX-o.x):DRG.OX-o.x,DRG.OY-o.y,o.w,o.h]}
 const dragonSwell=e=>{const S=DRS[e.st];return S.swell?S.swell(e,e.D):.62+.38*Math.max(0,1-(e.z||0)/DRG.HIGH)};
-function drawDragonShade(e){const u=Math.max(1,Math.round(TS/16)),[c,x,y,w,h]=dragonShade(e),k=Math.max(1,Math.round(u*dragonSwell(e)*4)/4);pmShade(c,w,h,Math.round(X(e.x)-x*k),Math.round(Y(e.y)-y*k),Math.round(w*k),Math.round(h*k),dragonSwell(e)>.76&&e.z>=DRG.HIGH||e.st==='slam')}
+function drawDragonShade(e){const u=Math.max(1,Math.round(TS/16)),[c,x,y,w,h]=dragonShade(e),k=Math.max(1,Math.round(u*dragonSwell(e)*4)/4);flyShade(c,w,h,Math.round(X(e.x)-x*k),Math.round(Y(e.y)-y*k),Math.round(w*k),Math.round(h*k),dragonSwell(e)>.76&&e.z>=DRG.HIGH||e.st==='slam')}
 /* he is among its limbs: those nearer to us than he is are drawn again over him, a window of them round him. [canvas, corner from its middle] or null */
 const DRG_WIN={w:104,h:112,up:84};
 function dragonNear(e){const K=e.K,dx=P.x-e.x,dy=P.y-e.y,a=tiltCards()?tfYaw():0,p=16*snakePress(P.x,P.y),x=Math.round((dx*Math.cos(a)+dy*Math.sin(a))*16),d=(dy*Math.cos(a)-dx*Math.sin(a))*p;if(!K||!K.o||Math.abs(x)>DRG.OX+DRG_WIN.w/2||Math.abs(d)>DRG.OY)return null;const Y=Math.round(d/DRG.GY)+3,y=Math.round(d);

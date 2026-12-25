@@ -144,7 +144,7 @@ function drawDragon(e){const u=Math.max(1,Math.round(TS/16));if(!fhTint.in&&flam
 function dragonShade(e){const V=dragonView(e),b=drgMir({...dragonPose(e),fr:8,dead:0},V.mir),D=e.D,B=drgBare(D,V.v,b,1),k=B.k+V.mir+V.key,K=e.S||(e.S={});if(K.k!==k){K.k=k;lgPut(DRG_G,B);const N=drgLimbLines(D,e.N||dragonLimb(e,0),V.off,V.w,V.mir?-1:1),A=lgLay(DRG_G,drgTail(D,N),PM_ANG[V.v],1),C=lgLay(DRG_G,drgNeck(D,N),PM_ANG[V.v],1);K.o=lgFinish(DRG_G,lgJoin(B.X,A,C),K.o);K.c=lgShade(K.o,V.mir,K.c)}
   const o=K.o;return[K.c,V.mir?o.w-1-(DRG.OX-o.x):DRG.OX-o.x,DRG.OY-o.y,o.w,o.h]}
 const dragonSwell=e=>{const S=DRS[e.st];return S.swell?S.swell(e,e.D):.62+.38*Math.max(0,1-(e.z||0)/DRG.HIGH)};
-function drawDragonShade(e){const u=Math.max(1,Math.round(TS/16)),[c,x,y,w,h]=dragonShade(e),k=Math.max(1,Math.round(u*dragonSwell(e)*4)/4);pmShade(c,w,h,Math.round(X(e.x)-x*k),Math.round(Y(e.y)-y*k),Math.round(w*k),Math.round(h*k),dragonSwell(e)>.76&&e.z>=DRG.HIGH||e.st==='slam')}
+function drawDragonShade(e){const u=Math.max(1,Math.round(TS/16)),[c,x,y,w,h]=dragonShade(e),k=Math.max(1,Math.round(u*dragonSwell(e)*4)/4);flyShade(c,w,h,Math.round(X(e.x)-x*k),Math.round(Y(e.y)-y*k),Math.round(w*k),Math.round(h*k),dragonSwell(e)>.76&&e.z>=DRG.HIGH||e.st==='slam')}
 /* he is among its limbs: those nearer to us than he is are drawn again over him, a window of them round him. [canvas, corner from its middle] or null */
 const DRG_WIN={w:104,h:112,up:84};
 function dragonNear(e){const K=e.K,dx=P.x-e.x,dy=P.y-e.y,a=tiltCards()?tfYaw():0,p=16*snakePress(P.x,P.y),x=Math.round((dx*Math.cos(a)+dy*Math.sin(a))*16),d=(dy*Math.cos(a)-dx*Math.sin(a))*p;if(!K||!K.o||Math.abs(x)>DRG.OX+DRG_WIN.w/2||Math.abs(d)>DRG.OY)return null;const Y=Math.round(d/DRG.GY)+3,y=Math.round(d);
