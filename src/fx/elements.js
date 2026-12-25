@@ -4,8 +4,9 @@
 //   pal    its four flat colours, dark to light (src/render/crt-shader.js leaves them as drawn: they go in FJ_FP too)
 //   hit    the colour a creature turns while it is held on it;  sheen: every so many art pixels a pale glint across it (0 = it flickers, as fire does)
 //   snd    [pitch, loudness] of the stream's noise, the fire's being [760, 1]
-//   drop   how high over the floor its shot ends (tiles): it falls to there, where fire rises
-//   drift  how its loose cloud moves: fire's climbs at 1, below nothing sinks and spreads on the floor;  rest: how long that lies there (s)
+//   (every element's shot flies dead level, straight out from the torch's flame: magic, it has no weight. Only fire lifts as it goes)
+//   spray  how far it opens up and down on the way (tiles a second)
+//   drift  how its loose cloud moves: fire's climbs at 1, 0 hangs where it is;  rest: how long the shot's end takes to thin out (s)
 //   shard  how much of the shot is solid pieces, len: how long they are (art pixels)
 //   thr    how thick its cloud must be for each colour step, heat(v,x,y,ns): the grain that cuts it (v: how much is there; x,y in screen pixels fixed to the ground)
 //   splash where it strikes a big body
@@ -13,8 +14,8 @@
 //   strike no stream but bolts (elStrike): every: seconds between two, jumps: how many more creatures one leaps to, leap: how far (tiles), hold: how long one stays drawn (s)
 //   beat   how much of what plain fire does it does straight ahead (1 if not said)
 const ELEM={
-  /* frost: a blast of ice needles in a cold powder that sinks and rolls out along the floor; what it strikes throws splinters */
-  cold:{pal:[[20,80,160],[40,112,240],[80,164,255],[224,240,255]],hit:[88,160,255],sheen:9,rim:['#50a4ff','#26527f'],chip:[3,2,1],snd:[2700,.55],drop:.4,drift:-.4,rest:.26,shard:.3,len:[5,9],
+  /* frost: a blast of ice needles and cold powder shot straight out; what it strikes throws splinters */
+  cold:{pal:[[20,80,160],[40,112,240],[80,164,255],[224,240,255]],hit:[88,160,255],sheen:9,rim:['#50a4ff','#26527f'],chip:[3,2,1],snd:[2700,.55],spray:.45,drift:0,rest:.12,shard:.3,len:[5,9],
     thr:[.1,.34,.52,.76,2,2],
     heat(v,x,y,ns){const c=Math.cos(P.aim),s=Math.sin(P.aim),u=x*c+y*s,w=y*c-x*s/* long streaks down the shot */;return v*(.2+1.15*(fjN(u*ns*.35-t*3,w*ns*1.7)*.65+fjN(x*ns*2.6,y*ns*2.6)*.35))},
     splash(s,f,cx,cy,R,u,box,C){/* a star of splinters flying apart, then dropping */
@@ -22,7 +23,7 @@ const ELEM={
       for(let i=0;i<9;i++){const a=s.sd+i*.698+Math.sin(s.sd+i*5.1)*.25,ca=Math.cos(a),sa=Math.sin(a),d=(2+f*9)*R*(.65+.35*Math.abs(Math.sin(s.sd*3+i))),n=Math.max(1,Math.round((1-f)*4*R/u));
         for(let k=0;k<n;k++)box(cx+ca*(d+k*u),cy+sa*(d+k*u)*.8+f*f*6*R,u/2,k===n-1&&f<.7?C[0]:k?C[1]:C[2])}}},
   /* lightning: jagged bolts crack from the torch to the first thing in their way and leap on from it to whatever is near, violet sparks where they land */
-  bolt:{pal:[[132,72,224],[232,180,32],[255,232,120],[255,252,232]],hit:[255,232,120],sheen:0,rim:['#e8c458','#7c6426'],chip:[3,0,0],snd:[3600,.3],drop:.45,drift:-1,rest:0,shard:1,beat:.67,
+  bolt:{pal:[[132,72,224],[232,180,32],[255,232,120],[255,252,232]],hit:[255,232,120],sheen:0,rim:['#e8c458','#7c6426'],chip:[3,0,0],snd:[3600,.3],spray:0,drift:0,rest:0,shard:1,beat:.67,
     strike:{every:.07,jumps:3,leap:2.8,hold:.085},
     splash(s,f,cx,cy,R,u,box,C){/* a knot of light, then short crooked arcs crawling off it */
       if(f<.45){box(cx,cy,(f<.2?2.6:1.6)*R,C[1]);box(cx,cy,(f<.2?1.4:.8)*R,C[0])}
@@ -49,7 +50,7 @@ let elHits=[];
 function elStrike(el,a,dirs,R){const Z=ELEM[el].strike,F=elFoes(),seen=new Set()/* one leap to each, however many streams he has */;let far=null;
   for(const o of dirs){const an=P.aim+o+rnd(-.05,.05),ca=Math.cos(an),sa=Math.sin(an),back=Math.cos(o)<0;let x=a[0],y=a[1],hit=null;
     for(let d=.2;d<=R&&!hit;d+=.15){const nx=a[0]+ca*d,ny=P.y+(a[1]-P.y)*(1-d/R)+sa*d;let m=.55;for(const f of F){const q=Math.hypot(f[0]-nx,f[1]-ny);if(q<m){m=q;hit=f}}if(isSolid(Math.floor(nx),Math.floor(ny))&&!hit)break;x=nx;y=ny}
-    const e=hit?[hit[0],hit[1],.5]:[x,y,.4];elJag(a,e,el,2,back);elChips(el,e[0],e[1],e[2],0,0,1);if(!far||Math.hypot(e[0]-P.x,e[1]-P.y)>Math.hypot(far.x-P.x,far.y-P.y))far={x:e[0],y:e[1],h:e[2]};
+    const e=hit?[hit[0],hit[1],.5]:[x,y,a[2]];elJag(a,e,el,2,back);elChips(el,e[0],e[1],e[2],0,0,1);if(!far||Math.hypot(e[0]-P.x,e[1]-P.y)>Math.hypot(far.x-P.x,far.y-P.y))far={x:e[0],y:e[1],h:e[2]};
     if(Math.random()<.5){/* a dead end off the side of it */const u=rnd(.35,.8),b=an+(Math.random()<.5?-1:1)*rnd(.5,1),l=rnd(.4,.8),q=[a[0]+(e[0]-a[0])*u,a[1]+(e[1]-a[1])*u,a[2]+(e[2]-a[2])*u];elJag(q,[q[0]+Math.cos(b)*l,q[1]+Math.sin(b)*l,q[2]],el,0,back)}
     if(hit)seen.add(hit[2]);for(let n=0,at=hit;at&&n<Z.jumps;n++){let to=null,bd=Z.leap;for(const f of F){if(seen.has(f[2]))continue;const d=Math.hypot(f[0]-at[0],f[1]-at[1]);if(d<bd&&losClear(at[0],at[1],f[0],f[1])){bd=d;to=f}}if(!to)break;
       seen.add(to[2]);elJag([at[0],at[1],.5],[to[0],to[1],.5],el,1,false);elChips(el,to[0],to[1],.5,0,0,1);elHits.push({x:to[0],y:to[1],vx:(to[0]-at[0])*.01,vy:(to[1]-at[1])*.01,life:.001,d:1,el});at=to}}
