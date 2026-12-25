@@ -113,19 +113,21 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   FJ.bb=[x0,y0,bw,bh]}
 // the torch on the end of the flamethrower burns with the stream's own look: a small heat field of rising blobs, the same scrolling noise,
 // ordered dither and palette (no darkest step), at the stream's pixel size. base = the top of the wrapping, in screen px.
-/* Worb's torch fire: the stream's own fire, small. Heat from a bed on the ball and blobs rising off it, eaten by the same upward-scrolling noise and
+/* Worb's torch fire: the stream's own fire, small. Heat from a bed all round the crystal ball and blobs rising off it, eaten by the same upward-scrolling noise and
    stepped on the same thresholds into the same colours, worked out once per art pixel. The tip leans with his walk and the wind. */
 const WZF_W=13,WZF_H=17;
-function wizFlameHeat(tm,lean,H){const cx=WZF_W/2,cy=WZF_H-3;H.fill(0);
+function wizFlameHeat(tm,lean,H){const cx=WZF_W/2,cy=WZF_H-4;H.fill(0);
   const st=(x,y,r,v)=>{for(let yy=Math.max(0,Math.floor(y-r));yy<=Math.min(WZF_H-1,Math.ceil(y+r));yy++)for(let xx=Math.max(0,Math.floor(x-r));xx<=Math.min(WZF_W-1,Math.ceil(x+r));xx++){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r*r)H[yy*WZF_W+xx]+=v*(1-d2/(r*r))}};
-  st(cx,cy,2.9,1.25);for(let k=0;k<7;k++){const p=(tm*1.7+k/7)%1;st(cx+(fjN(k*7.3,tm*2.4)-.5)*3*p+lean*p*p*2,cy-p*10,2.3*(1-p)+.8,.95*(1-p*.55))}
+  for(const[a,b]of[[-3,-1],[3,-1],[-2,1],[2,1],[0,-3]])st(cx+a,cy+b,2.4,1)/* all round the ball */;for(let k=0;k<8;k++){const p=(tm*1.7+k/8)%1;st(cx+(k%3-1)*2.4*(1-p)+(fjN(k*7.3,tm*2.4)-.5)*3*p+lean*p*p*2,cy-2-p*9,2.3*(1-p)+.8,.95*(1-p*.55))}
   for(let y=0;y<WZF_H;y++)for(let x=0;x<WZF_W;x++){const i=y*WZF_W+x,v=H[i];if(v<=.01)continue;const ny=y+tm*30,n=fjN(x*.3,ny*.3)*.65+fjN(x*.69+9,(y+tm*42)*.69)*.35;H[i]=1-Math.exp(-v*(.5+n)*1.08)}return H}
-/* the head of his staff, on the top of its shaft at bx, by: this flame with the fire core, else that core's crystal ball (staff-orb.js). o.s: drawn at another size (the pause page) */
-function wizFlame(bx,by,lean,o){const sz=o&&o.s||1,orb=elOn();if(orb){staffOrb(orb,bx,by,Math.max(1/dpr,Math.round(TS*sz/16*dpr)/dpr));return}wizTorch(bx,by,lean,sz)}
-function wizTorch(bx,by,lean,sz){const g=TS*dpr/16*sz,o=wizFlame.o||(wizFlame.o={c:document.createElement('canvas'),H:new Float32Array(WZF_W*WZF_H)}),c=o.c;if(c.width!==WZF_W){c.width=WZF_W;c.height=WZF_H}
-  const on=FJ.on>0,H=wizFlameHeat(t,on?lean*.4+Math.cos(P.aim)*1.3:lean/* casting, it leans into the shot that leaves it */,o.H),x=c.getContext('2d'),img=x.createImageData(WZF_W,WZF_H),d=img.data,pal=FJ_PAL;
-  for(let i=0;i<H.length;i++){let ci=-1;for(let q=1;q<6;q++)if(H[i]>=FJ_THR[q])ci=q;if(ci<0)continue;const cc=pal[ci];d[i*4]=cc[0];d[i*4+1]=cc[1];d[i*4+2]=cc[2];d[i*4+3]=255}
-  x.putImageData(img,0,0);const x0=Math.round(bx*dpr-WZF_W/2*g),y0=Math.round(by*dpr-(WZF_H-2)*g);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,x0/dpr,y0/dpr,WZF_W*g/dpr,WZF_H*g/dpr);ctx.restore()}
+/* the head of his staff, on the top of its shaft at bx, by: a crystal ball in its core's colours (staff-orb.js); with the fire core the ball is on fire. o.s: drawn at another size (the pause page) */
+function wizFlame(bx,by,lean,o){const sz=o&&o.s||1,orb=elOn();if(orb){staffOrb(orb,bx,by,Math.max(1/dpr,Math.round(TS*sz/16*dpr)/dpr));return}
+  const g=TS*dpr/16*sz,q=wizFlame.o||(wizFlame.o={c:[0,1].map(()=>{const c=document.createElement('canvas');c.width=WZF_W;c.height=WZF_H;return c}),H:new Float32Array(WZF_W*WZF_H)});
+  const on=FJ.on>0,H=wizFlameHeat(t,on?lean*.4+Math.cos(P.aim)*1.3:lean/* casting, it leans into the shot that leaves it */,q.H),I=q.c.map(c=>c.getContext('2d').createImageData(WZF_W,WZF_H)),mx=WZF_W/2,my=WZF_H-4/* the ball's middle in the flame's box */;
+  /* two layers: all of it behind the ball, and what licks up round the ball's rim again in front, so the crystal shows inside its fire */
+  for(let i=0;i<H.length;i++){let ci=-1;for(let k=1;k<6;k++)if(H[i]>=FJ_THR[k])ci=k;if(ci<0)continue;const x=i%WZF_W+.5,y=(i/WZF_W|0)+.5,d=Math.hypot(x-mx,y-my),cc=FJ_PAL[ci];for(const n of d>ORB_R-.45&&y<my+2?[0,1]:[0]){const D=I[n].data;D[i*4]=cc[0];D[i*4+1]=cc[1];D[i*4+2]=cc[2];D[i*4+3]=255}}
+  const u=g/dpr,X0=Math.round(bx/u)*u,Y0=Math.round(by/u)*u-u,lay=n=>{q.c[n].getContext('2d').putImageData(I[n],0,0);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(q.c[n],X0-mx*u-u/2,Y0-my*u,WZF_W*u,WZF_H*u);ctx.restore()};
+  lay(0);staffBall('fire',X0,Y0,u);nesKeep(()=>lay(1))}
 function torchFire(bx,by,lean,o){const gp=TS*dpr/16*(o&&o.s||1),Wd=Math.ceil(16*gp),Hd=Math.ceil(24*gp),cc=torchFire.cs||(torchFire.cs={}),ce=cc[Wd+'x'+Hd]||(cc[Wd+'x'+Hd]={c:document.createElement('canvas'),H:new Float32Array(Wd*Hd)}),c=ce.c;if(c.width!==Wd||c.height!==Hd){c.width=Wd;c.height=Hd}/* one canvas per size: the pilot light and the cressets */
   const H=ce.H,ok=o?o.k:0;H.fill(0);const ox=Math.round(bx*dpr-Wd/2),oy=Math.round(by*dpr-Hd+3*gp),cx=Wd/2,cy=Hd-3*gp;
   const st=(x,y,r,v)=>{r*=gp;const r2=r*r,a0=Math.max(0,Math.floor(x-r)),a1=Math.min(Wd-1,Math.ceil(x+r)),b0=Math.max(0,Math.floor(y-r)),b1=Math.min(Hd-1,Math.ceil(y+r));for(let yy=b0;yy<=b1;yy++)for(let xx=a0;xx<=a1;xx++){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r2)H[yy*Wd+xx]+=v*(1-d2/r2)}};

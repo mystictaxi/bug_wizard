@@ -1,5 +1,5 @@
 // ELEMENTS: what a core stone makes of his magic. The staff holds one core, and the core names its element (GEAR_IT's el, src/player/gear.js); the fire core has none: plain fire
-// (flame-stream.js). The staff's head never goes out, and the attack comes out of it: a flame for fire, a glowing crystal ball for the rest (staff-orb.js); from there each element has its own shot, its own burst where it lands and its own sound,
+// (flame-stream.js). The staff's head never goes out, and the attack comes out of it: a glowing crystal ball in its colours, on fire for fire (staff-orb.js); from there each element has its own shot, its own burst where it lands and its own sound,
 // never fire in another colour. Everything his magic throws carries its element (c on what is drawn, el on the jets that hit), so all of it is looked up here. A new element is one entry:
 //   pal    its four flat colours, dark to light (src/render/crt-shader.js leaves them as drawn: they go in FJ_FP too)
 //   hit    the colour a creature turns while it is held on it;  sheen: every so many art pixels a pale glint across it (0 = it flickers, as fire does)

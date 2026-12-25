@@ -1,6 +1,6 @@
 // ---- gear slots, the torch's stone sockets and the bag (design bible: Gear slots and sockets). Three gear slots: his right hand (the sword or the shield), his left
 // (the magic staff or the shield) and one ring. The rings never change how he looks; the fire rings burn with or without the torch. What isn't worn waits in the bag. The staff holds one core stone, which sets the element of all his magic (fire, frost or lightning):
-// cores are swapped, the slot is never empty, and with the fire core the staff is a torch. Rune stones sit in its sockets and shape the shot, whatever the core; they stack: two sockets to start,
+// cores are swapped, the slot is never empty, and with the fire core the staff's crystal ball is on fire. Rune stones sit in its sockets and shape the shot, whatever the core; they stack: two sockets to start,
 // one more for each boss, six at most. Core and stones work only while the staff is worn (its id is still 'torch'). All of it is changed anywhere from the pause menu, on a page over
 // the view (gearPage). One rule for every box: confirm lifts what's in it, confirm on another box puts it there (or swaps the two), confirm
 // again on the same box takes it off, or puts it on in its own slot (what was there goes to the bag); with the mouse or a finger, dragging does it too. Boxes: g0-g2 worn (GEAR_SLOT), c0 the core, s0-s5 the staff's sockets, b0- the bag.
@@ -31,8 +31,9 @@ Object.assign(ICO,{
   torch:{p:{k:'#14100c',o:'#d06a50',y:'#ffd27a',s:'#7c7c84',S:'#4a4a52'},g:['....kk.....','...kok.....','...kook.k..','..kooyokok.','..koyyyook.','..koyyyok..','...kooook..','....kssk...','....ksSk...','....ksSk...','....kkkk...']},
   shield:{p:{k:'#14100c',s:'#9aa6b8',d:'#5c6478',g:'#b89a52'},g:['kkkkkkkkkkk','ksssskddddk','kssssgddddk','ksssgggdddk','kssssgddddk','ksssskddddk','.kssskdddk.','.kssskdddk.','..ksskddk..','...kskdk...','....kkk....']},
   bark:gearRing('#a07a58','#4a3222'),veil:gearRing('#8cc850','#3c6a24'),ember:gearRing('#ffe41a','#e07010'),cinder:gearRing('#c83cff','#6a1a98'),wave:gearRing('#1aa8ff','#1450a0')});
-/* the staff's picture with another core than fire: the ball in that core's colours */
-for(const id in GEAR_IT){const e=ELEM[GEAR_IT[id].el];if(e)ICO['staff_'+id]={p:{k:'#14100c',s:'#7c7c84',S:'#4a4a52',a:e.orb.c[0],b:e.orb.c[1],c:e.orb.c[2],d:e.orb.c[3]},g:['...kkkkk...','..kbccbak..','.kbdccbbak.','.kcdddcbak.','.kccddcbak.','.kbcccbbak.','..kabbbak..','...kkkkk...','....ksSk...','....ksSk...','....kkkk...']}}
+/* the staff's picture: the ball in its core's colours, on fire with the fire core */
+for(const id in GEAR_IT)if(GEAR_IT[id].k==='c'){const c=orbCols(GEAR_IT[id].el||'fire'),B=['....kkkk...','...kbccbk..','..kbdccbak.','..kcddcbak.','..kbccbbak.','...kabbak..','....kkkk...'];
+  ICO['staff_'+id]={p:{k:'#14100c',s:'#7c7c84',S:'#4a4a52',a:c[0],b:c[1],c:c[2],d:c[3],o:'#d06a50',y:'#ffd27a'},g:id==='fire'?['.....k.....','..k.kok.k..','.kokoyokok.','.koykkkyok.','.kykccbkyk.','.kokdcbkok.','.kokbbakok.','..kokkkok..','...kksSkk..','....ksSk...','....kkkk...']:[...B,'....ksSk...','....ksSk...','....ksSk...','....kkkk...']}}
 /* the start: sword and staff on, the fire core in it, the ring slot free */
 function gearReset(){GEAR.worn=['sword','torch',null];GEAR.core=['fire'];GEAR.stones=Array(GEAR_SOCK).fill(null);GEAR.bag=Array(GEAR_BAG).fill(null);GEAR.sock=2;GEAR.lift=null;if(/(^|[#&])gear\b/.test(location.hash))gearKit()}
 function gearHas(id){return GEAR.worn.includes(id)||GEAR.core.includes(id)||GEAR.stones.includes(id)||GEAR.bag.includes(id)}
