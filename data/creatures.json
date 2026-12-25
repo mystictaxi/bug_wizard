@@ -153,6 +153,8 @@
   "SWOOP": 62,
   "_SWOOP": "art px up on its fire run: low enough to see its head",
   "SEEK": 9.5,
+  "DROP": 8,
+  "_DROP": "tiles from its middle to him as it comes down: its head and neck land on him",
   "LOCK": 0.65,
   "SLAM": 0.22,
   "STOMP": 2.6,
