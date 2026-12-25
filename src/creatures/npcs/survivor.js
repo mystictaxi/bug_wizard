@@ -8,7 +8,7 @@ const SURV={g:{"F":[".....KKKKKKKK.....","...KKhhhhhhhhKK...","..KhhhhhhhhhhhhK.
 function survArt(v,base,rx,ry,warm){const k=v+'|'+base+'|'+rx+'|'+ry+'|'+warm;let cv=SURV.c.get(k);if(cv)return cv;const G=SURV.g[v],H=G.length,W2=G[0].length,at=(x,y)=>x<0||y<0||x>=W2||y>=H?'.':G[y][x];
   cv=document.createElement('canvas');cv.width=W2;cv.height=H;const g=cv.getContext('2d');
   for(let y=0;y<H;y++)for(let x=0;x<W2;x++){const ch=G[y][x];if(ch==='.')continue;let c;
-    if(ch==='K'){c='#000000';if(base>-9&&(rx||ry)&&y<H-3&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?'#d06a50':'#806bb8'/* the rim toward the light */}
+    if(ch==='K'){c='#000000';if(base>-9&&(rx||ry)&&y<H-3&&at(x+rx,y+ry)==='.'&&at(x-rx,y-ry)!=='.')c=warm?rimInk(warm):'#806bb8'/* the rim toward the light */}
     else{const[rp,st]=SURV.key[ch];let s=st+base;if(rx&&(x-SURV.cx)*rx<-3)s-=1;/* the side away from the light */c=s<0?'#000000':SURV.ramp[rp][Math.min(3,s)]}
     g.fillStyle=c;g.fillRect(x,y,1,1)}
   SURV.c.set(k,cv);return cv}

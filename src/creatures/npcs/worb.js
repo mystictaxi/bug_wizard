@@ -45,9 +45,9 @@ function worbLight(ox,oy,S){let vx=0,vy=0,I=0,wr=0;for(const l of lastLs){if(l[3
   if(S){/* steadied (owner: "Worb flickers"): the flames flutter, so what reaches him is eased over time and each step only changes once it is clearly past its line, else his whole sprite and its rim would jump between steps every frame */
     const k=S.wl?.12:1,w=S.wl||(S.wl={I,vx,vy,wr,base:0,warm:0,rx:0,ry:0});w.I+=(I-w.I)*k;w.vx+=(vx-w.vx)*k;w.vy+=(vy-w.vy)*k;w.wr+=(wr-w.wr)*k;I=w.I;vx=w.vx;vy=w.vy;wr=w.wr;
     const T=[.45,.22,.08],B=[0,-1,-2,-9],h=.03;let b=I>T[0]?0:I>T[1]?-1:I>T[2]?-2:-9;const bi=B.indexOf(w.base),ni=B.indexOf(b);if(ni>bi&&bi<3&&I>T[bi]-h)b=w.base;else if(ni<bi&&I<T[ni]+h)b=w.base;w.base=b;
-    w.warm=wr>(w.warm?25:55)*I?1:0;const m=Math.hypot(vx,vy),coh=I?m/I:0,ax=(c,ok)=>ok?Math.sign(c):0;
+    w.warm=wr>(w.warm?25:55)*I?rimHeat():0;const m=Math.hypot(vx,vy),coh=I?m/I:0,ax=(c,ok)=>ok?Math.sign(c):0;
     w.rx=ax(vx,b>-9&&coh>.25&&Math.abs(vx/m)>(w.rx?.3:.45));w.ry=ax(vy,b>-9&&coh>.25&&Math.abs(vy/m)>(w.ry?.3:.45));return{base:b,rx:w.rx,ry:w.ry,warm:w.warm}}
-  const base=I>.45?0:I>.22?-1:I>.08?-2:-9,m=Math.hypot(vx,vy),coh=I?m/I:0;return{base,rx:base>-9&&coh>.3&&Math.abs(vx/m)>.38?Math.sign(vx):0,ry:base>-9&&coh>.3&&Math.abs(vy/m)>.38?Math.sign(vy):0,warm:wr>40*I?1:0}}
+  const base=I>.45?0:I>.22?-1:I>.08?-2:-9,m=Math.hypot(vx,vy),coh=I?m/I:0;return{base,rx:base>-9&&coh>.3&&Math.abs(vx/m)>.38?Math.sign(vx):0,ry:base>-9&&coh>.3&&Math.abs(vy/m)>.38?Math.sign(vy):0,warm:wr>40*I?rimHeat():0}}
 /* one view of him (0 front, 1 back, 2 side facing right; mir: the side view turned to face left), feet on the floor line fy, centred on px */
 function worbBlit(vi,mir,px,fy,L,A){const u=Math.max(1,Math.round(TS/16)),V=WORB.v[vi],H=V.g.length,cv=worbArt(L.base,mir?-L.rx:L.rx,L.ry,L.warm,vi,A&&A.fr!=null?A.fr:-1),W2=cv.width,x0=px-V.cx*u,y0=fy-(H-(V.dr||0))*u;/* dr: rows of robe that drag on the floor toward us, below his feet (the back view) */
   ctx.save();ctx.imageSmoothingEnabled=false;if(mir){ctx.translate(px*2,0);ctx.scale(-1,1)}

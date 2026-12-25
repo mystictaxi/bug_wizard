@@ -228,7 +228,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/draw-world.js` | 114 | drawSolids, drawRims, drawDoorways, drawClosets, drawWallFront, furnStands, furnDark, furnRim |
 | `render/draw-creatures.js` | 65 | drawDrops, drawManaBottle, drawCents, drawSpiders, drawFoes, drawNests, crack |
 | `ui/hud-draw.js` | 34 | bossBarBox, drawFoeBars, drawBossBars, drawHud |
-| `render/light-model.js` | 80 | visPoly, isWall, UNLIT, FLAME_G, flameInk, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
+| `render/light-model.js` | 82 | visPoly, isWall, UNLIT, FLAME_G, flameInk, rimHeat, propTone, toneOver, lightVec, RIMB, wallLight, shadeWall, shadeWallG, warmAt, shadeAt, behind |
 | `props/loot-crate.js` | 16 | drawLootCrate |
 | `props/lit-piece.js` | 22 | litPiece |
 | `zones/nest-bar.js` | 4 | nestBar |

@@ -37,7 +37,7 @@ function pmRamp(R){let q=PM_RAMPS.get(R);if(!q){q={};for(const m in R)q[m]=R[m].
 function pmLit(G,ramp0,base,rx,ry,warm,cx,keep,dith,mir){const ramp=pmRamp(ramp0),rimOn=pmBlackBody(G,ramp);let band=0,off=4,blk=SHB.on;if(cx&&typeof cx==='object'){if(cx.col)blk=0;band=cx.band||0;off=cx.off||4;cx=cx.c}const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W];
   for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const m=G.M[x+y*G.W];if(!m)continue;let col;
     if(keep&&keep[m])col=keep[m];
-    else if(m==='K'){col='#000000';if(rimOn&&base>-9&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=warm?'#d06a50':'#806bb8'}
+    else if(m==='K'){col='#000000';if(rimOn&&base>-9&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=warm?rimInk(warm):'#806bb8'}
     else{const R=ramp[m];if(!R)continue;if(dith&&dith[m]&&(x+y)%2){if(dith[m]===2)continue/* see-through: the ground shows between */;col='#000000'}else{let s=G.S[x+y*G.W]+base;const away=rx&&(x-cx)*rx<-off-(band?band*(PM_BAY[(x&3)+(y&3)*4]+.5)/16:0);if(away)s-=1;col=blk&&(away||G.S[x+y*G.W]<2)?'#000000'/* shading.js */:s<0?R[0]:R[Math.min(3,s)]}}
     if(warm===2&&col!=='#000000')col='#ff3a3a'/* the hit: the whole body flashes red, outline stays black (warm 2 = hurt, part of every cache key) */;g.fillStyle=col;g.fillRect(mir?G.W-1-x:x,y,1,1)}
   return c}
@@ -48,7 +48,7 @@ function pmFacing(h){h-=pmYaw();const k=((Math.round(h/(Math.PI/4))%8)+8)%8;retu
 const PM_ANG=[Math.PI/2,Math.PI/4,0,-Math.PI/4,-Math.PI/2];
 /* the light on a creature, as the ghouls take it: your torch reaches it a good way out when nothing stands between */
 function pmLight(e){let L=worbLight(e.x,e.y,e);const dT=Math.hypot(LX-e.x,LY-e.y),tc=sightClr(P.x,P.y,e.x,e.y)?Math.max(0,1-dT/9.5)*.5:0,I=Math.max(e.wl?e.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
-  if(b!==L.base){const tw=tc>=(e.wl?e.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-e.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-e.y)):L.ry,warm:tw?1:L.warm}}
+  if(b!==L.base){const tw=tc>=(e.wl?e.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-e.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-e.y)):L.ry,warm:tw?rimHeat():L.warm}}
   if(e.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:2};const sw=monSw(e)/* wears other colours (monster-edits.js) */;return sw?{...L,sw}:L}
 /* a flyer's shadow on the ground: its shape c (solid black) at x,y,w,h, seen through a dither that stands still while the shape slides past under it, so the pattern never crawls or changes. thick: darker, about to come
    down. Tilted, the card's own dither does it (tilt-gl.js, soft alpha); seen from above, the pattern is pinned to the floor */

@@ -26,7 +26,7 @@ function wizLit(G,L,back,K){const c=document.createElement('canvas');c.width=G.W
     else if(m==='K'){col='#000000';/* black stays black; only a rim sits on the outline, toward a light with open air beyond, and never along his feet */
       const rx=d?(Math.abs(dx)>d*.38?Math.sign(dx):0):0,ry=d?(Math.abs(dy)>d*.38?Math.sign(dy):0):0;
       if(y<feet){if(back&&(b||NT)&&(!at(x-1,y)||!at(x+1,y)||!at(x,y-1)))col=RIM/* from behind: his torch rims the whole silhouette */;
-        else if(b&&d<16&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=RIM;else if(L.base>-9&&(L.rx||L.ry)&&ry>=0&&!at(x+L.rx,y+L.ry)&&at(x-L.rx,y-L.ry))col=NT?RIM:L.warm?'#d06a50':'#806bb8'}
+        else if(b&&d<16&&(rx||ry)&&!at(x+rx,y+ry)&&at(x-rx,y-ry))col=RIM;else if(L.base>-9&&(L.rx||L.ry)&&ry>=0&&!at(x+L.rx,y+L.ry)&&at(x-L.rx,y-L.ry))col=NT?RIM:L.warm?rimInk(L.warm):'#806bb8'}
       if(back&&col==='#000000'&&y>=WZ_FOOT-WZ_HEMB&&(!at(x-1,y)||!at(x+1,y)||!at(x,y+1)||!at(x,y-1)))col='#121a50'/* from behind, under the torch's rim: the cloak's foot and his boots outlined in the forest centipede's dark blue */}
     else{const R=RMP[m];if(!R)continue;const v=d*(G.shine||1)+(PM_BAY[(x&3)+(y&3)*4]/16-.5)*4,tb=!b?-9:v<7?1:v<19?0:v<30?-1:-2;
       let rb=L.base;if(rb>-9&&L.rx&&(x-OX)*L.rx+(K?(PM_BAY[(x&3)+(y&3)*4]/16-.5)*4:0)<-4)rb-=1;const s=G.S[x+y*G.W]+Math.max(tb,rb);col=K&&rb<=-9?'#000000'/* no light reaches him */:back&&!wizNear(x,y,back)?wizPackRim(m,x,y,at,b,dx,d)/* from behind he is a black silhouette */:s<0?R[0]:R[Math.min(3,s)]}
@@ -35,8 +35,8 @@ function wizLit(G,L,back,K){const c=document.createElement('canvas');c.width=G.W
 /* back: 0 facing us, 1 straight from behind (all silhouette), -1/2 the back diagonals NW/NE: the side he's turned toward keeps its colour, fading into the silhouette across his back (dithered) */
 function wizNear(x,y,back){if(back===1||!back)return false;const s=back===2?1:-1,v=(x-WZ_OX)*s+(PM_BAY[(x&3)+(y&3)*4]/16-.5)*6;return v>3}
 /* from behind: the torch beside him catches the pack's near edge and its top lip a little, fading with distance (as the old tank did) */
-function wizPackRim(m,x,y,at,b,dx,d){if(m!=='L'||!b)return'#000000';const near=dx&&at(x+Math.sign(dx),y)!=='L',top=at(x,y-1)!=='L';if(!near&&!top)return'#000000';const k=(near?1:.6)*(1-d/24);return k>.55?'#d06a50':k>.25?'#7a3426':'#000000'}
-function wizArt(d8,col,L){const k=(WZ_NOTORCH()?'b|':'')+d8+'|'+col+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm;let c=WZ.c.get(k);if(c)return c;const G=wizGrid(d8,col);if(!G)return null;if(WZ.c.size>400)WZ.c.clear();c=wizLit(G,L,d8===6?1:d8===5?-1:d8===7?2:0);WZ.c.set(k,c);return c}
+function wizPackRim(m,x,y,at,b,dx,d){if(m!=='L'||!b)return'#000000';const near=dx&&at(x+Math.sign(dx),y)!=='L',top=at(x,y-1)!=='L';if(!near&&!top)return'#000000';const k=(near?1:.6)*(1-d/24);const c3=coldOn();return k>.55?(c3?'#50a4ff':'#d06a50'):k>.25?(c3?'#26527f':'#7a3426'):'#000000'}
+function wizArt(d8,col,L){const k=(WZ_NOTORCH()?'b|':'')+d8+'|'+col+'|'+L.base+'|'+L.rx+'|'+L.ry+'|'+L.warm+(coldOn()?'c':'');let c=WZ.c.get(k);if(c)return c;const G=wizGrid(d8,col);if(!G)return null;if(WZ.c.size>400)WZ.c.clear();c=wizLit(G,L,d8===6?1:d8===5?-1:d8===7?2:0);WZ.c.set(k,c);return c}
 /* hurt: every pixel to a red of its own brightness, black kept, as the player flashes */
 function wizRed(c){const r=document.createElement('canvas');r.width=c.width;r.height=c.height;const g=r.getContext('2d');g.drawImage(c,0,0);const id=g.getImageData(0,0,r.width,r.height),D=id.data,RS=[[136,20,0],[216,40,0],[248,120,88]];
   for(let i=0;i<D.length;i+=4){if(!D[i+3])continue;const l=D[i]*.3+D[i+1]*.59+D[i+2]*.11;if(l<28)continue;const q=RS[l<70?0:l<140?1:2];D[i]=q[0];D[i+1]=q[1];D[i+2]=q[2]}g.putImageData(id,0,0);return r}
