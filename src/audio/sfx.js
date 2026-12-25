@@ -88,7 +88,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'thud':tone(70,.25,'sine',.5,38);noise(.2,420,'lowpass',.35);break;
     case'drum':tone(62,.32,'sine',.55,34);noise(.12,260,'lowpass',.4);break;
     case'drum2':tone(58,.2,'sine',.32,36);noise(.08,220,'lowpass',.22);break;
-    case'zap':/* a bolt of the lightning stone: a dry snap over a short buzz */noise(.035,rnd(3000,5200),'highpass',.13,.8);noise(.07,rnd(1500,2600),'bandpass',.12,2.5,500);tone(rnd(105,150),.06,'sawtooth',.035,60);break;
+    case'zap':/* a bolt of the lightning core: a dry snap over a short buzz */noise(.035,rnd(3000,5200),'highpass',.13,.8);noise(.07,rnd(1500,2600),'bandpass',.12,2.5,500);tone(rnd(105,150),.06,'sawtooth',.035,60);break;
     case'tick':noise(.04,5200,'highpass',.12);tone(1400,.03,'square',.03);break;
     /* the crypt's great head: a huge dead throat, and the wet weight of it */
     case'hwake':gvox(48,38,2.4,.8,[300,560],[420,760],.6);noise(1.8,260,'lowpass',.5,.8,70);tone(38,2,'sine',.45,26);break;

@@ -25,7 +25,7 @@ function invKeys(){const k=[];if(P.key)k.push(['key','a heavy key','key']);retur
 const WEAP_DIM='#2e3a78',WEAP_GOLD='#c9a85a';
 function invWeap(c,id,x,y,s,px,held){if(held){c.fillStyle='#000';c.fillRect(x-1,y-1,s+2,s+2);c.fillStyle=WEAP_GOLD;c.fillRect(x,y,s,3);c.fillRect(x,y+s-3,s,3);c.fillRect(x,y,3,s);c.fillRect(x+s-3,y,3,s)}invIcon(c,id,x+3,y+3,px,1,held?null:WEAP_DIM)}
 function invWeapons(c,x,y){const px=5,s=11*px+6;if(BOTH()){/* the three gear slots, as worn (changed on the pause page: src/player/gear.js) */for(let i=0;i<3;i++)gearBox(c,x+i*50,y,48,4,GEAR.worn[i]);return y+60}const sw=SWD();
-  [['flame',BOTH()?'torch':'flamethrower',FLM()],['sword','sword',sw]].forEach(([id,nm,held],i)=>{const bx=x+i*(s+8);invWeap(c,id,bx,y,s,px,held);
+  [['flame',BOTH()?'magic staff':'flamethrower',FLM()],['sword','sword',sw]].forEach(([id,nm,held],i)=>{const bx=x+i*(s+8);invWeap(c,id,bx,y,s,px,held);
     invReg(id,nm,bx,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was})});return y+s+12}
 /* the right panel under the map: gear, a gap, key items; four to a row */
 function invRight(c,x,y){/* the item grid: nine boxes, three by three; tonics first (confirm on one drinks it), then the key items */
@@ -35,7 +35,7 @@ function invRight(c,x,y){/* the item grid: nine boxes, three by three; tonics fi
 /* the left panel's worn gear (boots, the better mask), in a row under the candles */
 function invGearLeft(c,x,y){const g=invGear();if(!g.length)return y;const px=4,s=11*px+6;g.forEach(([id,nm,ic],i)=>{const bx=x+i*(s+8);invIcon(c,ic,bx+3,y+3,px);invReg(id,nm,bx,y,s,s,null)});return y+s+8}
 /* the phone: while paused, every icon in a row in the strip under the view (the status bars stay in the strip above) */
-function invPhone(c){if(!INV.on)return;const px=3,s=11*px+6,y=VIEW.y+VIEW.s+HUD_GAP+4,sw=SWD(),list=[['flame',BOTH()?'torch':'flamethrower',FLM()],['sword','sword',sw]];let x=VIEW.x+10;
+function invPhone(c){if(!INV.on)return;const px=3,s=11*px+6,y=VIEW.y+VIEW.s+HUD_GAP+4,sw=SWD(),list=[['flame',BOTH()?'magic staff':'flamethrower',FLM()],['sword','sword',sw]];let x=VIEW.x+10;
   c.fillStyle='#0c0a0a';c.fillRect(0,VIEW.y+VIEW.s,VW,VH-VIEW.y-VIEW.s);
   if(!BOTH())/* the wizard's gear is on the pause page */for(const[id,nm,held]of list){invWeap(c,id,x,y,s,px,held);invReg(id,nm,x,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was});x+=s+8}
   if(cndOn()){/* the magic candles: confirm on one sets it down, on the burning one takes it up */cndPanel(c,x+6,y);x=cndPanel.x+6}

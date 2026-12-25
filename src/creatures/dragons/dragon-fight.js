@@ -51,7 +51,7 @@ function dragonBars(e){return e.st==='stun'?[{f:e.hp/e.max,n:DRAGONS[e.kind].nam
 function dragonShatter(e){if(e.ice==null)return;const p=e.ice==='face'?[-8,4,16].map(f=>dragonHead(e,f)):[30,60,90,120].map(y=>dragonOut(e,y<100?14:0,y*(e.ice?1:-1)));for(const[x,y]of p){burst(x,y,8,'#a4d0fc',5);burst(x,y,5,'#6cb4ff',4)}sfx('crack');e.ice=null}
 /* frost it has been spared for a while melts off it again */
 function dragonThaw(e,dt){for(const k in e.ch)e.ch[k]=Math.max(0,e.ch[k]-e.D.MELT*dt)}
-/* q: where the blow landed: which wing, or 'face'. el: 'cold' for the frost stone's flame (its fire never gets this far: foe.immune), which comes in many small bits
+/* q: where the blow landed: which wing, or 'face'. el: 'cold' for the frost core's magic (its fire never gets this far: foe.immune), which comes in many small bits
    at once: together they count a few times a second */
 function hurtDragon(e,d,q,el){if(e.st==='die')return;const S=dragonStage(e),D=e.D,cold=el==='cold';if(cold){if(t-e.lT<D.WGAP)return;e.lT=t;d=D.TAP*(q==='face'?D.FACE:1)}
   if(S==='life')e.hp-=d;else{if(!cold)e.hp=Math.max(1,e.hp-d*D.HIDE)/* its hide turns nearly all of it, and never lets it die of scratches */;

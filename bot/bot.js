@@ -230,29 +230,30 @@ function engage(T,R=9,why,way){const P=E.P,fr=atkR();if(way){for(const q of T)in
   st.mode='fight-hold';const r=tg.reach;if(td<r-.9)st.band='out';else if(st.band==='out'&&td>r-.4)st.band=null;else if(td>r+.3)st.band='in';else if(st.band==='in'&&td<r-.3)st.band=null;/* just inside its reach, so it winds up now (and is sidestepped) rather than following us about */
   if(st.band==='out'){vx=P.x-tg.x;vy=P.y-tg.y}else if(st.band==='in'){const g=goTo(tg.x,tg.y,r-.4);vx=g[0];vy=g[1]}else aimAt(tg.ax??tg.x,tg.ay??tg.y);push();return(vx||vy)?steer(vx,vy):[0,0]}
 // ---- his gear (src/player/gear.js), the same on every map: whatever he owns is put where it does most good for what is in front of him, as a player would from
-// the pause page. The torch's sockets first take the stone the fight can't be won without (frost, for anything fire does nothing to), then the shapes that suit it;
-// an element stone comes out again once what it was for is gone, since only plain fire lights things (no torches, doors or webs)
+// the pause page. The staff's core is the one the fight can't be won without (frost, for anything fire does nothing to), lightning for a crowd, and fire again
+// once that is over, since only fire lights things (no torches, doors or webs); its sockets take the shapes that suit the fight
 const GEAR_HOLD=2.5/* s between two changes, so nothing flickers */;
 function gearWant(T){const P=E.P,near=(q,r)=>D(q.x,q.y,P.x,P.y)-(q.body||0)<r,im=st.fImm||(st.fImm=E.ev('e=>{const p=e&&e.kind&&kindP(e.kind);return!!(p&&p.foe&&foeImm(e,"fire"))}'));
   for(const q of T)if(im(q.ref)){st.coldT=E.t;st.coldFor=q.kind||'something fire does nothing to'}const cold=E.t-(st.coldT??-99)<8;
   let crowd=0,small=0,big=0,behind=false;const a=P.aim||0;for(const q of T){if(near(q,4.5)){crowd++;if(q.big||q.w>=3)big++;else small++}if(near(q,3)&&(q.x-P.x)*Math.cos(a)+(q.y-P.y)*Math.sin(a)<-.5)behind=true}
   /* the stones, the most wanted first: reach always helps, the V for a crowd, the twin face when something has got behind him */
-  const stones=[...(cold?['frost']:crowd>=3?['lightning']/* it leaps through a crowd */:[]),...(crowd>=4?behind?['twin','antler','spear']:['antler','spear','twin']:behind?['spear','twin','antler']:['spear','antler','twin'])];
+  const core=cold?'frost':crowd>=3?'lightning'/* it leaps through a crowd */:'fire',stones=crowd>=4?behind?['twin','antler','spear']:['antler','spear','twin']:behind?['spear','twin','antler']:['spear','antler','twin'];
   /* the ring: waves throw a crowd back, a fire trail for big slow things that follow him, embers for the rest; bark for what no fire hurts */
   const ring=cold?['bark','ember']:crowd>=5?['wave','ember','cinder']:big>=2?['cinder','ember','wave']:['ember','wave','cinder'];
   /* badly hurt, the tank dry and only small things on him: the shield in place of the sword till the fire is back */
   const dry=P.manaDry||P.manaLock>0||P.mana<4,guard=!cold&&!big&&small>0&&P.hp<P.max*.45&&(dry||st.guard&&P.mana<E.ev('MANA.max')*.6);st.guard=guard;
-  return{stones,ring,hand:guard?['shield','sword']:['sword','shield']}}
-function gearTick(T){if(!E.ev('BOTH()'))return;const G=st.gear||(st.gear=E.ev('({G:GEAR,swap:gearSwap,fits:gearFits,it:GEAR_IT})')),W=gearWant(T),g=G.G,own=id=>g.worn.includes(id)||g.stones.includes(id)||g.bag.includes(id);
+  return{core,stones,ring,hand:guard?['shield','sword']:['sword','shield']}}
+function gearTick(T){if(!E.ev('BOTH()'))return;const G=st.gear||(st.gear=E.ev('({G:GEAR,swap:gearSwap,fits:gearFits,it:GEAR_IT})')),W=gearWant(T),g=G.G,own=id=>g.worn.includes(id)||g.core.includes(id)||g.stones.includes(id)||g.bag.includes(id);
   if(E.ev('SHDH()')===0)E.ev(`swHeld=${!!(st.guard&&(E.P.manaDry||E.P.mana<4))}`);else if(st.wasSh)E.ev('swHeld=false');st.wasSh=E.ev('SHDH()')===0;/* behind it while there is no fire */if(st.wasSh&&st.guard){let b=null,bd=5;for(const q of T){const d=D(q.x,q.y,E.P.x,E.P.y);if(d<bd){bd=d;b=q}}if(b)aimAt(b.x,b.y)}
-  const urgent=W.stones[0]==='frost'&&own('frost')&&!g.stones.includes('frost')||W.hand[0]==='shield'&&!g.worn.includes('shield')&&own('shield');if(!urgent&&E.t-(st.gearT??-9)<GEAR_HOLD||E.P.swordT>0)return;
-  const free=()=>g.bag.indexOf(null),said=[],put=(id,to)=>{const i=g.bag.indexOf(id);if(i>=0&&G.swap('b'+i,to)){said.push(G.it[id].nm);return true}return false};
+  const urgent=W.core==='frost'&&own('frost')&&g.core[0]!=='frost'||W.hand[0]==='shield'&&!g.worn.includes('shield')&&own('shield');if(!urgent&&E.t-(st.gearT??-9)<GEAR_HOLD||E.P.swordT>0)return;
+  const said=[],put=(id,to)=>{const i=g.bag.indexOf(id);if(i>=0&&G.swap('b'+i,to)){said.push(G.it[id].nm);return true}return false};
   if(!g.worn.includes('torch'))put('torch','g1');
+  if(own(W.core)&&g.core[0]!==W.core)put(W.core,'c0');
   {const id=W.hand.find(own);if(id&&g.worn[0]!==id&&!g.worn.includes(id))put(id,'g0')}
   {const id=W.ring.find(own);if(id&&g.worn[2]!==id)put(id,'g2')}
-  const want=W.stones.filter(own).slice(0,g.sock);for(let i=0;i<g.sock;i++){const s=g.stones[i];if(s&&!want.includes(s)){const id=want.find(w=>!g.stones.includes(w));if(id)put(id,'s'+i);else if(G.it[s].el&&free()>=0){G.swap('s'+i,'b'+free());said.push(G.it[s].nm+' out')}}}
+  const want=W.stones.filter(own).slice(0,g.sock);for(let i=0;i<g.sock;i++){const s=g.stones[i];if(s&&!want.includes(s)){const id=want.find(w=>!g.stones.includes(w));if(id)put(id,'s'+i)}}
   for(const id of want)if(!g.stones.includes(id)){const i=g.stones.findIndex((s,i)=>!s&&i<g.sock);if(i>=0)put(id,'s'+i)}
-  if(said.length){st.gearT=E.t;log(`gear: ${said.join(', ')}${W.stones[0]==='frost'?' (for the '+st.coldFor+')':''}`)}}
+  if(said.length){st.gearT=E.t;log(`gear: ${said.join(', ')}${W.core==='frost'?' (for the '+st.coldFor+')':''}`)}}
 const frostIn=()=>E.ev('coldOn()'),bladeIn=()=>E.ev('gearOn("sword")');
 // ---- a dragon (src/creatures/dragons/). It is beaten in order, and so does he: stand off its shoulder, out of reach of its jaws, till it sweeps its wings; step out ahead of
 // them; hold the frost on the wing while it lies spread, and again, till it is ice; break the ice with the sword; the same for the other wing; then the frost on its face
@@ -306,7 +307,7 @@ function dragonStep(T){const P=E.P;let q=null,bd=1e9;for(const o of T)if(o.kind=
   /* kept in mind while it is out of sight a moment */let e=q?q.ref:null;if(e){st.drg=e;st.drgT=E.t}else if(st.drg&&E.t-st.drgT<(st.drg.high?20:6)/* gone up: it will be back */&&st.drg.st!=='die'&&!st.drg.gone)e=st.drg;if(e)st.coldT=E.t;if(!e){st.drg=null;return null}
   const F=drgF(),Dn=e.D,K=F.K(Dn),s=e.st;st.drgB=e.air?[]:F.body(e);const R=drgRisk(e),stage=F.stage(e),fr=E.flameR(),say=m=>{if(st.drgM!==m){st.drgM=m;log('dragon: '+m)}};
   /* nothing in the bag that can hurt it: keep well away, and go on with everything else when it is far off */
-  if(!frostIn()||!bladeIn()){if(!e.air&&D(e.x,e.y,P.x,P.y)>Dn.FAR+4)return null;say('no frost stone and sword to fight it with: keeping away');st.mode='dragon-away';const a=Math.atan2(P.y-e.y,P.x-e.x),g=BR.goV&&E.t-BR.goT<2?BR.goV:[Math.cos(a),Math.sin(a)];return drgMove(R,T,P.x+g[0]*4+Math.cos(a)*3,P.y+g[1]*4+Math.sin(a)*3,.6)}
+  if(!frostIn()||!bladeIn()){if(!e.air&&D(e.x,e.y,P.x,P.y)>Dn.FAR+4)return null;say('no frost core and sword to fight it with: keeping away');st.mode='dragon-away';const a=Math.atan2(P.y-e.y,P.x-e.x),g=BR.goV&&E.t-BR.goT<2?BR.goV:[Math.cos(a),Math.sin(a)];return drgMove(R,T,P.x+g[0]*4+Math.cos(a)*3,P.y+g[1]*4+Math.sin(a)*3,.6)}
   const faceAt=()=>{const w=F.face(e);if(w)return w;const h=F.head(e);return[h[0],h[1]-h[2]/32,.95*K]},[ax,ay]=drgAt(e,P.x,P.y),closest=L=>{let b=null,d0=1e9;for(const c of L||[]){const d=D(c[0],c[1],P.x,P.y)-c[2];if(d<d0){d0=d;b=c}}return b&&[...b,d0]};
   if(e.air){/* only its shadow: off its line, out from under it, and round to its shoulder as it comes down */st.mode='dragon-air';let gx,gy;const h=E.ev('[W/2,H/2]');
     if(s==='lock'||s==='slam'||s==='seek'&&e.tg&&e.ov>.05){const o={x:e.tg[0],y:e.tg[1],h:e.tg[2]},b=drgAt(o,P.x,P.y)[1];[gx,gy]=drgPt(o,2.2*K,(b<0?-1:1)*Dn.SPAN*.84)}

@@ -158,8 +158,9 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/sconces-decor-art.js` | 34 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
 | `levels/l1-build.js` | 176 | genL1, genL10, l1Spores, l1Tick |
 | `world/stairs-rails.js` | 40 | FLIGHT_RISE, l1Lift, l1Lift0, drawRail, drawRail0, drawL1Flights |
-| `fx/elements.js` | 68 | ELEM, elOn, EL_KEYS, elChips, elFoes, elJag, elFork, elHits, elStrike |
-| `fx/flame-stream.js` | 140 | FJ, FIRE4, fjHash, fjN, fanOut, fjLane, flameBeat, nozCarry, fjReset, fjStep, FJ_ME, fjRender, WZF_W, wizFlameHeat, wizFlame, torchFire, fjDraw, FJ_CARD |
+| `fx/elements.js` | 75 | ELEM, elOn, EL_KEYS, elChips, elFoes, elJag, elFork, elHits, elStrike |
+| `fx/flame-stream.js` | 142 | FJ, FIRE4, fjHash, fjN, fanOut, fjLane, flameBeat, nozCarry, fjReset, fjStep, FJ_ME, fjRender, WZF_W, wizFlameHeat, wizFlame, wizTorch, torchFire, fjDraw, FJ_CARD |
+| `fx/staff-orb.js` | 12 | ORB_R, orbImg, staffOrb |
 | `fx/kill-pop.js` | 9 | KPOP, killPop, foeKillCheck |
 | `fx/flame-hit.js` | 21 | FH_HOLD, flameLit, fhInk, fhKeep, fhTint |
 | `fx/flame-splash.js` | 19 | FLS, flSplash, flSplashQueue, drawFlSplash, flSplashOne |
@@ -173,11 +174,11 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/small-bugs-spawn.js` | 32 | waveKind, specialKind, pickMix, mBody, bugStat, spreadSpawn, spawnSmall, addSplat, splatter, milliBody |
 | `debug/fps-meter.js` | 13 | PFM, pfm, pfmBox, pfmShow |
 | `debug/perf-report.js` | 24 | PR, prState, prSecond, prSend, prDb |
-| `debug/bot-hook.js` | 964 | st, log, D, DRG_OPEN, stepOK, field, bfs, BFS_TOX, bogW, footLine, BW_D, bwStep, boardPt, BOG_MUD, bfsTox, goTo, reach, pd, swd, canHit, pathLen, threats, bugs, HGAS, sporeAt, flameClear, walkable, wallGap, steer, fight, nestFight, nestBox, isNest, nestApproach, gasOut, dodge, aimAt, burnNear, folkInLine, bombRule, pickWeapon, INWAY_BOSS, inWay, engage, GEAR_HOLD, gearWant, gearTick, frostIn, DRB, drgF, drgAt, segD, drgRisk, drgFree, drgAng, drgRound, drgMove, drgFlame, drgSwing, dragonStep, drgHem, drgOut, drgFar, DRG_FACE, drgStill, home, survive, coverReach, bombCover, bossReady, footStep, bushSpot, bushDo, ears, cueStep, bellStep, wallStep, headStep, doorStep, crumStep, hordeMask, kmap, look, slitStep, towerStep, vis, sawT, kd, spot, known, hallFound, frontier, exploreStep, patrolStep, rainbowStep, pickStep, CNDB, cndBoss, cndStep, BR, brainMap, BR_BLK, brPlaces, BR_HIDE, brAt, brHidden, brRim, brPiece, brOpen, brLeft, brHold, holdTick, brTick, brCands, BR_EXIT, brSpot, brUrgent, BR_WAIT, brStill, brChoose, brName, brSet, brFolk, brTalk, brEscort, brDo, chestStep, brMeet, brPass, brStep, want0, sealOpen, sealStand, pathLen, explore |
+| `debug/bot-hook.js` | 965 | st, log, D, DRG_OPEN, stepOK, field, bfs, BFS_TOX, bogW, footLine, BW_D, bwStep, boardPt, BOG_MUD, bfsTox, goTo, reach, pd, swd, canHit, pathLen, threats, bugs, HGAS, sporeAt, flameClear, walkable, wallGap, steer, fight, nestFight, nestBox, isNest, nestApproach, gasOut, dodge, aimAt, burnNear, folkInLine, bombRule, pickWeapon, INWAY_BOSS, inWay, engage, GEAR_HOLD, gearWant, gearTick, frostIn, DRB, drgF, drgAt, segD, drgRisk, drgFree, drgAng, drgRound, drgMove, drgFlame, drgSwing, dragonStep, drgHem, drgOut, drgFar, DRG_FACE, drgStill, home, survive, coverReach, bombCover, bossReady, footStep, bushSpot, bushDo, ears, cueStep, bellStep, wallStep, headStep, doorStep, crumStep, hordeMask, kmap, look, slitStep, towerStep, vis, sawT, kd, spot, known, hallFound, frontier, exploreStep, patrolStep, rainbowStep, pickStep, CNDB, cndBoss, cndStep, BR, brainMap, BR_BLK, brPlaces, BR_HIDE, brAt, brHidden, brRim, brPiece, brOpen, brLeft, brHold, holdTick, brTick, brCands, BR_EXIT, brSpot, brUrgent, BR_WAIT, brStill, brChoose, brName, brSet, brFolk, brTalk, brEscort, brDo, chestStep, brMeet, brPass, brStep, want0, sealOpen, sealStand, pathLen, explore |
 | `debug/dbg-helpers.js` | 1 | — |
 | `debug/inspect.js` | 137 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, INSP_PICK, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
 | `debug/wall-debug.js` | 33 | WALLDBG, wallDbgDraw |
-| `combat/streak-mods-pickups.js` | 114 | smash, KS, MODS, stkAt, MOD, layBoost, modGive, boostTick, stkFight, stkReset, stkKill, SP, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, LITP, litPick, drawTopUp, drawOrb, boostHud |
+| `combat/streak-mods-pickups.js` | 115 | smash, KS, MODS, stkAt, MOD, layBoost, modGive, boostTick, stkFight, stkReset, stkKill, SP, spreeTick, stkOffer, SPREE_SC, spreeHud, stkTick, modTick, modDraw, modDrift, MODICON, LITP, litPick, drawTopUp, drawOrb, boostHud |
 | `combat/mana.js` | 27 | MANA, survOn, manaOn, manaBurn, manaTick, manaKillDrop, manaFloor, manaFloor0, manaCans |
 | `creatures/small-bugs-kill.js` | 13 | MDIE, mDieVis, killMite, curl |
 | `combat/damage.js` | 31 | spawnBoss, bossCount, hurtBeetle, hurtCent, hurtFoe, chipT, hurtPlayer, HITK, hitNear, hitKnock |
@@ -223,7 +224,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/floor-cache.js` | 62 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, FLC_CH, floorChunk, floorCached |
 | `ui/nes-hud.js` | 18 | NESF, nesText, nesStatus, HUD_COLW |
 | `ui/inv-panel.js` | 85 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invGearLeft, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invAt, invPress, invDrag, invDrop, invHit, invMenuN, toggleFS, hudCorner |
-| `player/gear.js` | 84 | GEAR, roomDark, GEAR_SLOT, GEAR_IT, gearRing, gearReset, gearHas, gearGive, gearKit, gearStart, gearOn, gearMod, gearList, gearShut, gearSwap, gearFree, gearAct, gearUp, GEAR_ST, gearIcon, gearBox, gearPage, gearWorb |
+| `player/gear.js` | 88 | GEAR, roomDark, GEAR_SLOT, GEAR_IT, gearRing, gearReset, gearHas, gearGive, gearKit, gearStart, gearOn, gearMod, gearList, gearShut, gearSwap, gearFree, gearAct, gearUp, GEAR_ST, gearIcon, gearBox, gearPage, gearWorb |
 | `render/draw.js` | 284 | drawPickOrb, MMC, mmWin, mmCol, draw, drawPart, tfSkipPart |
 | `render/draw-player.js` | 257 | WIZ_SHORT, HERO, heroSet, plWade, plFacing, drawPlayerLit, wd |
 | `fx/bomb-blast.js` | 8 | drawBoom |

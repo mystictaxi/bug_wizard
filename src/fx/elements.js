@@ -1,5 +1,5 @@
-// ELEMENTS: what an element stone makes of his magic. A stone names its element (GEAR_IT's el, src/player/gear.js); with none in the torch it is plain fire (flame-stream.js).
-// The torch's own flame always burns, in the element's colours, and the attack comes out of it; from there each element has its own shot, its own burst where it lands and its own sound,
+// ELEMENTS: what a core stone makes of his magic. The staff holds one core, and the core names its element (GEAR_IT's el, src/player/gear.js); the fire core has none: plain fire
+// (flame-stream.js). The staff's head never goes out, and the attack comes out of it: a flame for fire, a glowing crystal ball for the rest (staff-orb.js); from there each element has its own shot, its own burst where it lands and its own sound,
 // never fire in another colour. Everything his magic throws carries its element (c on what is drawn, el on the jets that hit), so all of it is looked up here. A new element is one entry:
 //   pal    its four flat colours, dark to light (src/render/crt-shader.js leaves them as drawn: they go in FJ_FP too)
 //   hit    the colour a creature turns while it is held on it;  sheen: every so many art pixels a pale glint across it (0 = it flickers, as fire does)
@@ -11,11 +11,15 @@
 //   thr    how thick its cloud must be for each colour step, heat(v,x,y,ns): the grain that cuts it (v: how much is there; x,y in screen pixels fixed to the ground)
 //   splash where it strikes a big body
 //   rim    [bright, dim] the torch's rim on him and on the creatures near it;  chip: which of the four a splinter or spark goes through as it dies
+//   orb    the crystal ball: c its four colours, dark to light; bits(casting): what plays round it now, [x, y, which colour, behind it?] in art pixels off its middle
 //   strike no stream but bolts (elStrike): every: seconds between two bursts, veins: thin bolts in each, fan: how far they spread (radians), grab: how far to either side of his aim it finds a creature by itself (radians), jumps: how many more one leaps to, leap: how far (tiles, edge to edge), hold: how long one stays drawn (s), each its own while either side of it
 //   beat   how much of what plain fire does it does straight ahead (1 if not said)
 const ELEM={
   /* frost: a blast of ice needles and cold powder shot straight out; what it strikes throws splinters */
-  cold:{pal:[[20,80,160],[40,112,240],[80,164,255],[224,240,255]],hit:[88,160,255],sheen:9,rim:['#50a4ff','#26527f'],chip:[3,2,1],snd:[2700,.55],spray:.45,drift:0,rest:.12,shard:.3,len:[5,9],
+  cold:{pal:[[20,80,160],[40,112,240],[80,164,255],[224,240,255]],hit:[88,160,255],sheen:9,rim:['#50a4ff','#26527f'],chip:[3,2,1],snd:[2700,.55],
+    orb:{c:['#1450a0','#2870f0','#50a4ff','#e0f0ff'],bits(on){/* ice crystals going slowly round it, passing behind */const o=[];for(let i=0;i<4;i++){const a=t*(on?2.6:1.1)+i*1.571,x=Math.round(Math.cos(a)*7),y=Math.round(Math.sin(a)*3.4+(i%2?-2:1)),b=Math.sin(a)<0;
+      o.push([x,y,3,b],[x,y-1,2,b],[x,y+1,2,b]);if(i%2)o.push([x-1,y,2,b],[x+1,y,2,b]);else o.push([x,y-2,2,b])}return o}},
+    spray:.45,drift:0,rest:.12,shard:.3,len:[5,9],
     thr:[.1,.34,.52,.76,2,2],
     heat(v,x,y,ns){const c=Math.cos(P.aim),s=Math.sin(P.aim),u=x*c+y*s,w=y*c-x*s/* long streaks down the shot */;return v*(.2+1.15*(fjN(u*ns*.35-t*3,w*ns*1.7)*.65+fjN(x*ns*2.6,y*ns*2.6)*.35))},
     splash(s,f,cx,cy,R,u,box,C){/* a star of splinters flying apart, then dropping */
@@ -23,15 +27,18 @@ const ELEM={
       for(let i=0;i<9;i++){const a=s.sd+i*.698+Math.sin(s.sd+i*5.1)*.25,ca=Math.cos(a),sa=Math.sin(a),d=(2+f*9)*R*(.65+.35*Math.abs(Math.sin(s.sd*3+i))),n=Math.max(1,Math.round((1-f)*4*R/u));
         for(let k=0;k<n;k++)box(cx+ca*(d+k*u),cy+sa*(d+k*u)*.8+f*f*6*R,u/2,k===n-1&&f<.7?C[0]:k?C[1]:C[2])}}},
   /* lightning: jagged bolts crack from the torch to the first thing in their way and leap on from it to whatever is near, violet sparks where they land */
-  bolt:{pal:[[132,72,224],[232,180,32],[255,232,120],[255,252,232]],hit:[255,232,120],sheen:0,rim:['#e8c458','#7c6426'],chip:[3,0,0],snd:[3600,.3],spray:0,drift:0,rest:0,shard:1,beat:.67,
+  bolt:{pal:[[132,72,224],[232,180,32],[255,232,120],[255,252,232]],hit:[255,232,120],sheen:0,rim:['#e8c458','#7c6426'],chip:[3,0,0],snd:[3600,.3],
+    orb:{c:['#a86410','#e8b420','#ffe878','#fffce8'],bits(on){/* little crooked bolts jumping off it, each in a new place every few frames */const o=[],n=Math.floor(t*(on?16:9)),h=k=>{const v=Math.sin(n*12.9+k*78.2)*43758.5;return v-Math.floor(v)};
+      for(let i=0;i<(on?4:3);i++){if(!on&&h(i+9)<.25)continue;const a=(i+h(i))*6.283/(on?4:3),c=Math.cos(a),s=Math.sin(a);let k=h(i+20)<.5?1:-1;for(let d=5;d<9+(h(i+30)*3|0);d++){if(d%2)k=-k;const w=k*.9;o.push([Math.round(c*d-s*w),Math.round(s*d+c*w),d<7?3:2,0])}}return o}},
+    spray:0,drift:0,rest:0,shard:1,beat:.67,
     strike:{every:.07,veins:3,fan:.34,grab:.6,jumps:3,leap:4,hold:.085},
     splash(s,f,cx,cy,R,u,box,C){/* a knot of light, then short crooked arcs crawling off it */
       if(f<.45){box(cx,cy,(f<.2?2.6:1.6)*R,C[1]);box(cx,cy,(f<.2?1.4:.8)*R,C[0])}
       for(let i=0;i<5;i++){let a=s.sd+i*1.257,x=cx+Math.cos(a)*2*R,y=cy+Math.sin(a)*2*R;const n=Math.round((2+f*5)*R/u);
         for(let k=0;k<n;k++){a+=Math.sin(s.sd*7+i*3.3+k*2.1+Math.floor(f*4)*1.7)*.8;x+=Math.cos(a)*u;y+=Math.sin(a)*u;if(k>=n*(f-.35))box(x,y,u/2,f>.6?C[3]:k%3?C[1]:C[0])}}}}};
 for(const k in ELEM)ELEM[k].hex=ELEM[k].pal.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''));
-/* the element of the stone in his torch, or null: plain fire. Two in at once: the first socket's */
-const elOn=()=>{if(!BOTH()||!gearOn('torch'))return null;for(const s of GEAR.stones)if(s&&GEAR_IT[s].el)return GEAR_IT[s].el;return null},coldOn=()=>elOn()==='cold';
+/* the element of the core in his staff, or null: plain fire */
+const elOn=()=>BOTH()&&gearOn('torch')&&GEAR_IT[GEAR.core[0]].el||null,coldOn=()=>elOn()==='cold';
 const EL_KEYS=Object.keys(ELEM);
 /* loose splinters knocked off at x,y,h (tiles), flying roughly along vx,vy; they drop and skip on the floor */
 function elChips(c,x,y,h,vx,vy,n){for(let i=0;i<n;i++)FJ.sp.push({c,x,y,h,vx:vx+rnd(-1.6,1.6),vy:vy+rnd(-1,1),vh:rnd(.6,2.6),age:0,life:rnd(.25,.5),nb:1})}

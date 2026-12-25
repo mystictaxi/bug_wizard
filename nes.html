@@ -385,7 +385,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'thud':tone(70,.25,'sine',.5,38);noise(.2,420,'lowpass',.35);break;
     case'drum':tone(62,.32,'sine',.55,34);noise(.12,260,'lowpass',.4);break;
     case'drum2':tone(58,.2,'sine',.32,36);noise(.08,220,'lowpass',.22);break;
-    case'zap':/* a bolt of the lightning stone: a dry snap over a short buzz */noise(.035,rnd(3000,5200),'highpass',.13,.8);noise(.07,rnd(1500,2600),'bandpass',.12,2.5,500);tone(rnd(105,150),.06,'sawtooth',.035,60);break;
+    case'zap':/* a bolt of the lightning core: a dry snap over a short buzz */noise(.035,rnd(3000,5200),'highpass',.13,.8);noise(.07,rnd(1500,2600),'bandpass',.12,2.5,500);tone(rnd(105,150),.06,'sawtooth',.035,60);break;
     case'tick':noise(.04,5200,'highpass',.12);tone(1400,.03,'square',.03);break;
     /* the crypt's great head: a huge dead throat, and the wet weight of it */
     case'hwake':gvox(48,38,2.4,.8,[300,560],[420,760],.6);noise(1.8,260,'lowpass',.5,.8,70);tone(38,2,'sine',.45,26);break;
@@ -2074,8 +2074,8 @@ function drawL1Flights(vis){// the upper flights climb away from the landing ove
     for(let q=0;q<n;q++){const f=q/(n-1),fade=Math.max(0,(f-.3)/.7);if(fade<=0)continue;const xa=XA(q),sx=Math.round(X(xa)),sw=Math.round(X(xa+.5))-sx,e=E(q);ctx.fillStyle=`rgba(0,0,3,${Math.min(1,fade*1.15).toFixed(3)})`;ctx.fillRect(sx,Math.round(Y(y)-e*TS-TS*1.5),sw+1,Math.round(yb-Y(y)+e*TS+TS*1.5))}
     // spores hang over the upper part of the flight: the same sickly grey-green as the mist on the floors
     ctx.save();for(let q=0;q<8;q++){const ph=t*.3+q*2.1,fq=.35+((q*.37)%1)*.55,px=west?base-fq*w:base+fq*w,e=Math.abs(px-base)*FLIGHT_RISE,py=y+((q*.61)%1)*h+Math.cos(ph*.7)*.3,rr=TS*(1.3+.5*Math.sin(q*1.3+t*.4)),cx=X(px+Math.sin(ph)*.4),cy=Y(py)-e*TS,g=ctx.createRadialGradient(cx,cy,0,cx,cy,rr);g.addColorStop(0,'rgba(98,118,84,.2)');g.addColorStop(1,'rgba(98,118,84,0)');ctx.fillStyle=g;ctx.fillRect(cx-rr,cy-rr,rr*2,rr*2)}ctx.restore()}}
-// ELEMENTS: what an element stone makes of his magic. A stone names its element (GEAR_IT's el, src/player/gear.js); with none in the torch it is plain fire (flame-stream.js).
-// The torch's own flame always burns, in the element's colours, and the attack comes out of it; from there each element has its own shot, its own burst where it lands and its own sound,
+// ELEMENTS: what a core stone makes of his magic. The staff holds one core, and the core names its element (GEAR_IT's el, src/player/gear.js); the fire core has none: plain fire
+// (flame-stream.js). The staff's head never goes out, and the attack comes out of it: a flame for fire, a glowing crystal ball for the rest (staff-orb.js); from there each element has its own shot, its own burst where it lands and its own sound,
 // never fire in another colour. Everything his magic throws carries its element (c on what is drawn, el on the jets that hit), so all of it is looked up here. A new element is one entry:
 //   pal    its four flat colours, dark to light (src/render/crt-shader.js leaves them as drawn: they go in FJ_FP too)
 //   hit    the colour a creature turns while it is held on it;  sheen: every so many art pixels a pale glint across it (0 = it flickers, as fire does)
@@ -2087,11 +2087,15 @@ function drawL1Flights(vis){// the upper flights climb away from the landing ove
 //   thr    how thick its cloud must be for each colour step, heat(v,x,y,ns): the grain that cuts it (v: how much is there; x,y in screen pixels fixed to the ground)
 //   splash where it strikes a big body
 //   rim    [bright, dim] the torch's rim on him and on the creatures near it;  chip: which of the four a splinter or spark goes through as it dies
+//   orb    the crystal ball: c its four colours, dark to light; bits(casting): what plays round it now, [x, y, which colour, behind it?] in art pixels off its middle
 //   strike no stream but bolts (elStrike): every: seconds between two bursts, veins: thin bolts in each, fan: how far they spread (radians), grab: how far to either side of his aim it finds a creature by itself (radians), jumps: how many more one leaps to, leap: how far (tiles, edge to edge), hold: how long one stays drawn (s), each its own while either side of it
 //   beat   how much of what plain fire does it does straight ahead (1 if not said)
 const ELEM={
   /* frost: a blast of ice needles and cold powder shot straight out; what it strikes throws splinters */
-  cold:{pal:[[20,80,160],[40,112,240],[80,164,255],[224,240,255]],hit:[88,160,255],sheen:9,rim:['#50a4ff','#26527f'],chip:[3,2,1],snd:[2700,.55],spray:.45,drift:0,rest:.12,shard:.3,len:[5,9],
+  cold:{pal:[[20,80,160],[40,112,240],[80,164,255],[224,240,255]],hit:[88,160,255],sheen:9,rim:['#50a4ff','#26527f'],chip:[3,2,1],snd:[2700,.55],
+    orb:{c:['#1450a0','#2870f0','#50a4ff','#e0f0ff'],bits(on){/* ice crystals going slowly round it, passing behind */const o=[];for(let i=0;i<4;i++){const a=t*(on?2.6:1.1)+i*1.571,x=Math.round(Math.cos(a)*7),y=Math.round(Math.sin(a)*3.4+(i%2?-2:1)),b=Math.sin(a)<0;
+      o.push([x,y,3,b],[x,y-1,2,b],[x,y+1,2,b]);if(i%2)o.push([x-1,y,2,b],[x+1,y,2,b]);else o.push([x,y-2,2,b])}return o}},
+    spray:.45,drift:0,rest:.12,shard:.3,len:[5,9],
     thr:[.1,.34,.52,.76,2,2],
     heat(v,x,y,ns){const c=Math.cos(P.aim),s=Math.sin(P.aim),u=x*c+y*s,w=y*c-x*s/* long streaks down the shot */;return v*(.2+1.15*(fjN(u*ns*.35-t*3,w*ns*1.7)*.65+fjN(x*ns*2.6,y*ns*2.6)*.35))},
     splash(s,f,cx,cy,R,u,box,C){/* a star of splinters flying apart, then dropping */
@@ -2099,15 +2103,18 @@ const ELEM={
       for(let i=0;i<9;i++){const a=s.sd+i*.698+Math.sin(s.sd+i*5.1)*.25,ca=Math.cos(a),sa=Math.sin(a),d=(2+f*9)*R*(.65+.35*Math.abs(Math.sin(s.sd*3+i))),n=Math.max(1,Math.round((1-f)*4*R/u));
         for(let k=0;k<n;k++)box(cx+ca*(d+k*u),cy+sa*(d+k*u)*.8+f*f*6*R,u/2,k===n-1&&f<.7?C[0]:k?C[1]:C[2])}}},
   /* lightning: jagged bolts crack from the torch to the first thing in their way and leap on from it to whatever is near, violet sparks where they land */
-  bolt:{pal:[[132,72,224],[232,180,32],[255,232,120],[255,252,232]],hit:[255,232,120],sheen:0,rim:['#e8c458','#7c6426'],chip:[3,0,0],snd:[3600,.3],spray:0,drift:0,rest:0,shard:1,beat:.67,
+  bolt:{pal:[[132,72,224],[232,180,32],[255,232,120],[255,252,232]],hit:[255,232,120],sheen:0,rim:['#e8c458','#7c6426'],chip:[3,0,0],snd:[3600,.3],
+    orb:{c:['#a86410','#e8b420','#ffe878','#fffce8'],bits(on){/* little crooked bolts jumping off it, each in a new place every few frames */const o=[],n=Math.floor(t*(on?16:9)),h=k=>{const v=Math.sin(n*12.9+k*78.2)*43758.5;return v-Math.floor(v)};
+      for(let i=0;i<(on?4:3);i++){if(!on&&h(i+9)<.25)continue;const a=(i+h(i))*6.283/(on?4:3),c=Math.cos(a),s=Math.sin(a);let k=h(i+20)<.5?1:-1;for(let d=5;d<9+(h(i+30)*3|0);d++){if(d%2)k=-k;const w=k*.9;o.push([Math.round(c*d-s*w),Math.round(s*d+c*w),d<7?3:2,0])}}return o}},
+    spray:0,drift:0,rest:0,shard:1,beat:.67,
     strike:{every:.07,veins:3,fan:.34,grab:.6,jumps:3,leap:4,hold:.085},
     splash(s,f,cx,cy,R,u,box,C){/* a knot of light, then short crooked arcs crawling off it */
       if(f<.45){box(cx,cy,(f<.2?2.6:1.6)*R,C[1]);box(cx,cy,(f<.2?1.4:.8)*R,C[0])}
       for(let i=0;i<5;i++){let a=s.sd+i*1.257,x=cx+Math.cos(a)*2*R,y=cy+Math.sin(a)*2*R;const n=Math.round((2+f*5)*R/u);
         for(let k=0;k<n;k++){a+=Math.sin(s.sd*7+i*3.3+k*2.1+Math.floor(f*4)*1.7)*.8;x+=Math.cos(a)*u;y+=Math.sin(a)*u;if(k>=n*(f-.35))box(x,y,u/2,f>.6?C[3]:k%3?C[1]:C[0])}}}}};
 for(const k in ELEM)ELEM[k].hex=ELEM[k].pal.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''));
-/* the element of the stone in his torch, or null: plain fire. Two in at once: the first socket's */
-const elOn=()=>{if(!BOTH()||!gearOn('torch'))return null;for(const s of GEAR.stones)if(s&&GEAR_IT[s].el)return GEAR_IT[s].el;return null},coldOn=()=>elOn()==='cold';
+/* the element of the core in his staff, or null: plain fire */
+const elOn=()=>BOTH()&&gearOn('torch')&&GEAR_IT[GEAR.core[0]].el||null,coldOn=()=>elOn()==='cold';
 const EL_KEYS=Object.keys(ELEM);
 /* loose splinters knocked off at x,y,h (tiles), flying roughly along vx,vy; they drop and skip on the floor */
 function elChips(c,x,y,h,vx,vy,n){for(let i=0;i<n;i++)FJ.sp.push({c,x,y,h,vx:vx+rnd(-1.6,1.6),vy:vy+rnd(-1,1),vh:rnd(.6,2.6),age:0,life:rnd(.25,.5),nb:1})}
@@ -2264,8 +2271,10 @@ function wizFlameHeat(tm,lean,H){const cx=WZF_W/2,cy=WZF_H-3;H.fill(0);
   const st=(x,y,r,v)=>{for(let yy=Math.max(0,Math.floor(y-r));yy<=Math.min(WZF_H-1,Math.ceil(y+r));yy++)for(let xx=Math.max(0,Math.floor(x-r));xx<=Math.min(WZF_W-1,Math.ceil(x+r));xx++){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r*r)H[yy*WZF_W+xx]+=v*(1-d2/(r*r))}};
   st(cx,cy,2.9,1.25);for(let k=0;k<7;k++){const p=(tm*1.7+k/7)%1;st(cx+(fjN(k*7.3,tm*2.4)-.5)*3*p+lean*p*p*2,cy-p*10,2.3*(1-p)+.8,.95*(1-p*.55))}
   for(let y=0;y<WZF_H;y++)for(let x=0;x<WZF_W;x++){const i=y*WZF_W+x,v=H[i];if(v<=.01)continue;const ny=y+tm*30,n=fjN(x*.3,ny*.3)*.65+fjN(x*.69+9,(y+tm*42)*.69)*.35;H[i]=1-Math.exp(-v*(.5+n)*1.08)}return H}
-function wizFlame(bx,by,lean){const g=TS*dpr/16,o=wizFlame.o||(wizFlame.o={c:document.createElement('canvas'),H:new Float32Array(WZF_W*WZF_H)}),c=o.c;if(c.width!==WZF_W){c.width=WZF_W;c.height=WZF_H}
-  const on=FJ.on>0,H=wizFlameHeat(t,on?lean*.4+Math.cos(P.aim)*1.3:lean/* casting, it leans into the shot that leaves it */,o.H),x=c.getContext('2d'),img=x.createImageData(WZF_W,WZF_H),d=img.data,el=elOn(),pal=el?elPal(el):FJ_PAL;
+/* the head of his staff, on the top of its shaft at bx, by: this flame with the fire core, else that core's crystal ball (staff-orb.js). o.s: drawn at another size (the pause page) */
+function wizFlame(bx,by,lean,o){const sz=o&&o.s||1,orb=elOn();if(orb){staffOrb(orb,bx,by,Math.max(1/dpr,Math.round(TS*sz/16*dpr)/dpr));return}wizTorch(bx,by,lean,sz)}
+function wizTorch(bx,by,lean,sz){const g=TS*dpr/16*sz,o=wizFlame.o||(wizFlame.o={c:document.createElement('canvas'),H:new Float32Array(WZF_W*WZF_H)}),c=o.c;if(c.width!==WZF_W){c.width=WZF_W;c.height=WZF_H}
+  const on=FJ.on>0,H=wizFlameHeat(t,on?lean*.4+Math.cos(P.aim)*1.3:lean/* casting, it leans into the shot that leaves it */,o.H),x=c.getContext('2d'),img=x.createImageData(WZF_W,WZF_H),d=img.data,pal=FJ_PAL;
   for(let i=0;i<H.length;i++){let ci=-1;for(let q=1;q<6;q++)if(H[i]>=FJ_THR[q])ci=q;if(ci<0)continue;const cc=pal[ci];d[i*4]=cc[0];d[i*4+1]=cc[1];d[i*4+2]=cc[2];d[i*4+3]=255}
   x.putImageData(img,0,0);const x0=Math.round(bx*dpr-WZF_W/2*g),y0=Math.round(by*dpr-(WZF_H-2)*g);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(c,x0/dpr,y0/dpr,WZF_W*g/dpr,WZF_H*g/dpr);ctx.restore()}
 function torchFire(bx,by,lean,o){const gp=TS*dpr/16*(o&&o.s||1),Wd=Math.ceil(16*gp),Hd=Math.ceil(24*gp),cc=torchFire.cs||(torchFire.cs={}),ce=cc[Wd+'x'+Hd]||(cc[Wd+'x'+Hd]={c:document.createElement('canvas'),H:new Float32Array(Wd*Hd)}),c=ce.c;if(c.width!==Wd||c.height!==Hd){c.width=Wd;c.height=Hd}/* one canvas per size: the pilot light and the cressets */
@@ -2282,6 +2291,18 @@ function fjDraw(row){if(FJ.empty)return;fjRender();if(!FJ.bb)return;const[x0,y0,
 // queue the stream into the depth pass: one entry per row and column, each laying that row's layer within its column (no overlaps, so smoke isn't doubled)
 const FJ_CARD=[.6,3.5,1.5,1]/* tilted view: one column's card, half a tile each side, 3.5 up, 1.5 down, its depth a tile nearer the camera (the stream lies low over the ground: grass at its own foot no longer covers it) */,FJ_CARDF=[.6,6,2.2,1]/* a creature's, poured from high up */;function fjQueue(){if(FJ.empty)return;fjRender();if(!FJ.bb)return;const q=draw.dq,[x0,y0,bw,bh]=FJ.bb,card=FJ.P.some(p=>p.foe)?FJ_CARDF:FJ_CARD;
   for(const o of FJ.rows){if(o.r<0)continue;for(let c=o.c0;c<=o.c1;c++)q.push([skullFlameRow(o.r,c),()=>{ctx.beginPath();{const xa=Math.round(X(c)*dpr)/dpr;ctx.rect(xa,-1e5,Math.round(X(c+1)*dpr)/dpr-xa,2e5)}/* whole device pixels: a soft clip edge left a seam down the flame at every tile line */ctx.clip();ctx.imageSmoothingEnabled=false;ctx.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr)},c+.5,o.r+.5,card])}}
+// THE STAFF'S HEAD. What he carries is a short staff that holds one core stone (GEAR.core, src/player/gear.js). With the fire core it is a torch: the flame on its end (wizFlame,
+// flame-stream.js). With any other core a crystal ball sits there, glowing from inside in that core's colours, with the element's own bits round it (ELEM's orb.bits). His shots leave
+// from its middle, as they leave the flame.
+const ORB_R=4/* art px; one more is its black outline */,ORB_IMG={};
+/* the ball in one of four beats of its glow: brightest in the middle, darker toward the rim, a glint up on its left */
+function orbImg(el,k){const id=el+k;if(ORB_IMG[id])return ORB_IMG[id];const S=ORB_R*2+2,c=document.createElement('canvas'),g=c.getContext('2d'),q=ELEM[el].orb.c,m=S/2;c.width=c.height=S;
+  const put=(x,y,h)=>{g.fillStyle=h;g.fillRect(x,y,1,1)};for(let y=0;y<S;y++)for(let x=0;x<S;x++){const d=Math.hypot(x+.5-m,y+.5-m);if(d>ORB_R+1.05)continue;if(d>ORB_R+.05){put(x,y,'#000000');continue}
+    const e=Math.hypot(x+.5-m-.3,y+.5-m-.5)-k*.35;put(x,y,q[e<1.1?3:e<2.3?2:e<3.4?1:0])}
+  put(m-3,m-2,q[3]);put(m-2,m-3,q[3]);return ORB_IMG[id]=c}
+/* on the staff's end: bx, by the top of its shaft (screen px), u one art pixel */
+function staffOrb(el,bx,by,u){const E=ELEM[el].orb,on=FJ.on>0,k=on?3:Math.round(1+Math.sin(t*3.2)),S=ORB_R*2+2,x=Math.round(bx/u)*u,y=Math.round(by/u)*u-u,L=E.bits(on),R=L=>{for(const[a,b,c]of L){ctx.fillStyle=E.c[c];ctx.fillRect(x+a*u,y+b*u,u,u)}};
+  nesKeep(()=>{ctx.save();ctx.imageSmoothingEnabled=false;R(L.filter(q=>q[3]));ctx.drawImage(orbImg(el,k),x-S/2*u,y-S/2*u,S*u,S*u);R(L.filter(q=>!q[3]));ctx.restore()})}
 /* the kill: every creature's death gets the same short, classic cue on top of its own splat or collapse.
    A beat of hit-stop, a sharp falling blip, and a star of hot sparks thrown out in the eight facings
    (flat FIRE4 pixels that cool a step at a time, drawn by the parts pass). Big ones stop longer and shake.
@@ -2605,7 +2626,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'a8ac415c',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'6915211b',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -2843,29 +2864,30 @@ function engage(T,R=9,why,way){const P=E.P,fr=atkR();if(way){for(const q of T)in
   st.mode='fight-hold';const r=tg.reach;if(td<r-.9)st.band='out';else if(st.band==='out'&&td>r-.4)st.band=null;else if(td>r+.3)st.band='in';else if(st.band==='in'&&td<r-.3)st.band=null;/* just inside its reach, so it winds up now (and is sidestepped) rather than following us about */
   if(st.band==='out'){vx=P.x-tg.x;vy=P.y-tg.y}else if(st.band==='in'){const g=goTo(tg.x,tg.y,r-.4);vx=g[0];vy=g[1]}else aimAt(tg.ax??tg.x,tg.ay??tg.y);push();return(vx||vy)?steer(vx,vy):[0,0]}
 // ---- his gear (src/player/gear.js), the same on every map: whatever he owns is put where it does most good for what is in front of him, as a player would from
-// the pause page. The torch's sockets first take the stone the fight can't be won without (frost, for anything fire does nothing to), then the shapes that suit it;
-// an element stone comes out again once what it was for is gone, since only plain fire lights things (no torches, doors or webs)
+// the pause page. The staff's core is the one the fight can't be won without (frost, for anything fire does nothing to), lightning for a crowd, and fire again
+// once that is over, since only fire lights things (no torches, doors or webs); its sockets take the shapes that suit the fight
 const GEAR_HOLD=2.5/* s between two changes, so nothing flickers */;
 function gearWant(T){const P=E.P,near=(q,r)=>D(q.x,q.y,P.x,P.y)-(q.body||0)<r,im=st.fImm||(st.fImm=E.ev('e=>{const p=e&&e.kind&&kindP(e.kind);return!!(p&&p.foe&&foeImm(e,"fire"))}'));
   for(const q of T)if(im(q.ref)){st.coldT=E.t;st.coldFor=q.kind||'something fire does nothing to'}const cold=E.t-(st.coldT??-99)<8;
   let crowd=0,small=0,big=0,behind=false;const a=P.aim||0;for(const q of T){if(near(q,4.5)){crowd++;if(q.big||q.w>=3)big++;else small++}if(near(q,3)&&(q.x-P.x)*Math.cos(a)+(q.y-P.y)*Math.sin(a)<-.5)behind=true}
   /* the stones, the most wanted first: reach always helps, the V for a crowd, the twin face when something has got behind him */
-  const stones=[...(cold?['frost']:crowd>=3?['lightning']/* it leaps through a crowd */:[]),...(crowd>=4?behind?['twin','antler','spear']:['antler','spear','twin']:behind?['spear','twin','antler']:['spear','antler','twin'])];
+  const core=cold?'frost':crowd>=3?'lightning'/* it leaps through a crowd */:'fire',stones=crowd>=4?behind?['twin','antler','spear']:['antler','spear','twin']:behind?['spear','twin','antler']:['spear','antler','twin'];
   /* the ring: waves throw a crowd back, a fire trail for big slow things that follow him, embers for the rest; bark for what no fire hurts */
   const ring=cold?['bark','ember']:crowd>=5?['wave','ember','cinder']:big>=2?['cinder','ember','wave']:['ember','wave','cinder'];
   /* badly hurt, the tank dry and only small things on him: the shield in place of the sword till the fire is back */
   const dry=P.manaDry||P.manaLock>0||P.mana<4,guard=!cold&&!big&&small>0&&P.hp<P.max*.45&&(dry||st.guard&&P.mana<E.ev('MANA.max')*.6);st.guard=guard;
-  return{stones,ring,hand:guard?['shield','sword']:['sword','shield']}}
-function gearTick(T){if(!E.ev('BOTH()'))return;const G=st.gear||(st.gear=E.ev('({G:GEAR,swap:gearSwap,fits:gearFits,it:GEAR_IT})')),W=gearWant(T),g=G.G,own=id=>g.worn.includes(id)||g.stones.includes(id)||g.bag.includes(id);
+  return{core,stones,ring,hand:guard?['shield','sword']:['sword','shield']}}
+function gearTick(T){if(!E.ev('BOTH()'))return;const G=st.gear||(st.gear=E.ev('({G:GEAR,swap:gearSwap,fits:gearFits,it:GEAR_IT})')),W=gearWant(T),g=G.G,own=id=>g.worn.includes(id)||g.core.includes(id)||g.stones.includes(id)||g.bag.includes(id);
   if(E.ev('SHDH()')===0)E.ev(`swHeld=${!!(st.guard&&(E.P.manaDry||E.P.mana<4))}`);else if(st.wasSh)E.ev('swHeld=false');st.wasSh=E.ev('SHDH()')===0;/* behind it while there is no fire */if(st.wasSh&&st.guard){let b=null,bd=5;for(const q of T){const d=D(q.x,q.y,E.P.x,E.P.y);if(d<bd){bd=d;b=q}}if(b)aimAt(b.x,b.y)}
-  const urgent=W.stones[0]==='frost'&&own('frost')&&!g.stones.includes('frost')||W.hand[0]==='shield'&&!g.worn.includes('shield')&&own('shield');if(!urgent&&E.t-(st.gearT??-9)<GEAR_HOLD||E.P.swordT>0)return;
-  const free=()=>g.bag.indexOf(null),said=[],put=(id,to)=>{const i=g.bag.indexOf(id);if(i>=0&&G.swap('b'+i,to)){said.push(G.it[id].nm);return true}return false};
+  const urgent=W.core==='frost'&&own('frost')&&g.core[0]!=='frost'||W.hand[0]==='shield'&&!g.worn.includes('shield')&&own('shield');if(!urgent&&E.t-(st.gearT??-9)<GEAR_HOLD||E.P.swordT>0)return;
+  const said=[],put=(id,to)=>{const i=g.bag.indexOf(id);if(i>=0&&G.swap('b'+i,to)){said.push(G.it[id].nm);return true}return false};
   if(!g.worn.includes('torch'))put('torch','g1');
+  if(own(W.core)&&g.core[0]!==W.core)put(W.core,'c0');
   {const id=W.hand.find(own);if(id&&g.worn[0]!==id&&!g.worn.includes(id))put(id,'g0')}
   {const id=W.ring.find(own);if(id&&g.worn[2]!==id)put(id,'g2')}
-  const want=W.stones.filter(own).slice(0,g.sock);for(let i=0;i<g.sock;i++){const s=g.stones[i];if(s&&!want.includes(s)){const id=want.find(w=>!g.stones.includes(w));if(id)put(id,'s'+i);else if(G.it[s].el&&free()>=0){G.swap('s'+i,'b'+free());said.push(G.it[s].nm+' out')}}}
+  const want=W.stones.filter(own).slice(0,g.sock);for(let i=0;i<g.sock;i++){const s=g.stones[i];if(s&&!want.includes(s)){const id=want.find(w=>!g.stones.includes(w));if(id)put(id,'s'+i)}}
   for(const id of want)if(!g.stones.includes(id)){const i=g.stones.findIndex((s,i)=>!s&&i<g.sock);if(i>=0)put(id,'s'+i)}
-  if(said.length){st.gearT=E.t;log(`gear: ${said.join(', ')}${W.stones[0]==='frost'?' (for the '+st.coldFor+')':''}`)}}
+  if(said.length){st.gearT=E.t;log(`gear: ${said.join(', ')}${W.core==='frost'?' (for the '+st.coldFor+')':''}`)}}
 const frostIn=()=>E.ev('coldOn()'),bladeIn=()=>E.ev('gearOn("sword")');
 // ---- a dragon (src/creatures/dragons/). It is beaten in order, and so does he: stand off its shoulder, out of reach of its jaws, till it sweeps its wings; step out ahead of
 // them; hold the frost on the wing while it lies spread, and again, till it is ice; break the ice with the sword; the same for the other wing; then the frost on its face
@@ -2919,7 +2941,7 @@ function dragonStep(T){const P=E.P;let q=null,bd=1e9;for(const o of T)if(o.kind=
   /* kept in mind while it is out of sight a moment */let e=q?q.ref:null;if(e){st.drg=e;st.drgT=E.t}else if(st.drg&&E.t-st.drgT<(st.drg.high?20:6)/* gone up: it will be back */&&st.drg.st!=='die'&&!st.drg.gone)e=st.drg;if(e)st.coldT=E.t;if(!e){st.drg=null;return null}
   const F=drgF(),Dn=e.D,K=F.K(Dn),s=e.st;st.drgB=e.air?[]:F.body(e);const R=drgRisk(e),stage=F.stage(e),fr=E.flameR(),say=m=>{if(st.drgM!==m){st.drgM=m;log('dragon: '+m)}};
   /* nothing in the bag that can hurt it: keep well away, and go on with everything else when it is far off */
-  if(!frostIn()||!bladeIn()){if(!e.air&&D(e.x,e.y,P.x,P.y)>Dn.FAR+4)return null;say('no frost stone and sword to fight it with: keeping away');st.mode='dragon-away';const a=Math.atan2(P.y-e.y,P.x-e.x),g=BR.goV&&E.t-BR.goT<2?BR.goV:[Math.cos(a),Math.sin(a)];return drgMove(R,T,P.x+g[0]*4+Math.cos(a)*3,P.y+g[1]*4+Math.sin(a)*3,.6)}
+  if(!frostIn()||!bladeIn()){if(!e.air&&D(e.x,e.y,P.x,P.y)>Dn.FAR+4)return null;say('no frost core and sword to fight it with: keeping away');st.mode='dragon-away';const a=Math.atan2(P.y-e.y,P.x-e.x),g=BR.goV&&E.t-BR.goT<2?BR.goV:[Math.cos(a),Math.sin(a)];return drgMove(R,T,P.x+g[0]*4+Math.cos(a)*3,P.y+g[1]*4+Math.sin(a)*3,.6)}
   const faceAt=()=>{const w=F.face(e);if(w)return w;const h=F.head(e);return[h[0],h[1]-h[2]/32,.95*K]},[ax,ay]=drgAt(e,P.x,P.y),closest=L=>{let b=null,d0=1e9;for(const c of L||[]){const d=D(c[0],c[1],P.x,P.y)-c[2];if(d<d0){d0=d;b=c}}return b&&[...b,d0]};
   if(e.air){/* only its shadow: off its line, out from under it, and round to its shoulder as it comes down */st.mode='dragon-air';let gx,gy;const h=E.ev('[W/2,H/2]');
     if(s==='lock'||s==='slam'||s==='seek'&&e.tg&&e.ov>.05){const o={x:e.tg[0],y:e.tg[1],h:e.tg[2]},b=drgAt(o,P.x,P.y)[1];[gx,gy]=drgPt(o,2.2*K,(b<0?-1:1)*Dn.SPAN*.84)}
@@ -3814,6 +3836,7 @@ const MODICON={hp:['.......','.##.##.','#######','#######','.#####.','..###..','
   wave:['..###..','.#...#.','#..#..#','#.#.#.#','#..#..#','.#...#.','..###..'],
   trail:['......#','.....##','...#.#.','..##...','.#.....','##.....','#......'],
   bolt:['....##.','...##..','..##...','.#####.','...##..','..##...','..#....'],
+  burn:['...#...','..##...','..##.#.','.####.#','.######','.#####.','..###..'],
   cold:['...#...','.#.#.#.','..###..','#######','..###..','.#.#.#.','...#...']};
 /* nes: drawn again into the keep mask, so the palette pass leaves it as drawn (owner, Dec 7: upgrades keep their colours) */function nesKeep(fn){fn();if(!CMK)return;const sv=ctx,T=ctx.getTransform();ctx=CMK.g;ctx.save();ctx.setTransform(T);ctx.globalAlpha=1;ctx.imageSmoothingEnabled=false;try{fn()}finally{ctx.restore();ctx=sv}CMK.any=1}
 /* upgrades are round orbs with an icon; top-ups (health, armor, bombs) are drawn as the thing itself (drawTopUp) */function drawMod(d){if(!drawMod.k){drawMod.k=1;try{nesKeep(()=>drawMod(d))}finally{drawMod.k=0}return}if(MODS[d.mod])drawOrb(d.x,d.y,d.mod,Math.min(1,d.rise||0),d.ph);else drawTopUp(d.x,d.y,d.mod,Math.min(1,d.rise||0),d.ph)}
@@ -6584,7 +6607,7 @@ function invKeys(){const k=[];if(P.key)k.push(['key','a heavy key','key']);retur
 const WEAP_DIM='#2e3a78',WEAP_GOLD='#c9a85a';
 function invWeap(c,id,x,y,s,px,held){if(held){c.fillStyle='#000';c.fillRect(x-1,y-1,s+2,s+2);c.fillStyle=WEAP_GOLD;c.fillRect(x,y,s,3);c.fillRect(x,y+s-3,s,3);c.fillRect(x,y,3,s);c.fillRect(x+s-3,y,3,s)}invIcon(c,id,x+3,y+3,px,1,held?null:WEAP_DIM)}
 function invWeapons(c,x,y){const px=5,s=11*px+6;if(BOTH()){/* the three gear slots, as worn (changed on the pause page: src/player/gear.js) */for(let i=0;i<3;i++)gearBox(c,x+i*50,y,48,4,GEAR.worn[i]);return y+60}const sw=SWD();
-  [['flame',BOTH()?'torch':'flamethrower',FLM()],['sword','sword',sw]].forEach(([id,nm,held],i)=>{const bx=x+i*(s+8);invWeap(c,id,bx,y,s,px,held);
+  [['flame',BOTH()?'magic staff':'flamethrower',FLM()],['sword','sword',sw]].forEach(([id,nm,held],i)=>{const bx=x+i*(s+8);invWeap(c,id,bx,y,s,px,held);
     invReg(id,nm,bx,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was})});return y+s+12}
 /* the right panel under the map: gear, a gap, key items; four to a row */
 function invRight(c,x,y){/* the item grid: nine boxes, three by three; tonics first (confirm on one drinks it), then the key items */
@@ -6594,7 +6617,7 @@ function invRight(c,x,y){/* the item grid: nine boxes, three by three; tonics fi
 /* the left panel's worn gear (boots, the better mask), in a row under the candles */
 function invGearLeft(c,x,y){const g=invGear();if(!g.length)return y;const px=4,s=11*px+6;g.forEach(([id,nm,ic],i)=>{const bx=x+i*(s+8);invIcon(c,ic,bx+3,y+3,px);invReg(id,nm,bx,y,s,s,null)});return y+s+8}
 /* the phone: while paused, every icon in a row in the strip under the view (the status bars stay in the strip above) */
-function invPhone(c){if(!INV.on)return;const px=3,s=11*px+6,y=VIEW.y+VIEW.s+HUD_GAP+4,sw=SWD(),list=[['flame',BOTH()?'torch':'flamethrower',FLM()],['sword','sword',sw]];let x=VIEW.x+10;
+function invPhone(c){if(!INV.on)return;const px=3,s=11*px+6,y=VIEW.y+VIEW.s+HUD_GAP+4,sw=SWD(),list=[['flame',BOTH()?'magic staff':'flamethrower',FLM()],['sword','sword',sw]];let x=VIEW.x+10;
   c.fillStyle='#0c0a0a';c.fillRect(0,VIEW.y+VIEW.s,VW,VH-VIEW.y-VIEW.s);
   if(!BOTH())/* the wizard's gear is on the pause page */for(const[id,nm,held]of list){invWeap(c,id,x,y,s,px,held);invReg(id,nm,x,y,s,s,held?null:()=>{const was=state;state='play';swapWeapon();state=was});x+=s+8}
   if(cndOn()){/* the magic candles: confirm on one sets it down, on the burning one takes it up */cndPanel(c,x+6,y);x=cndPanel.x+6}
@@ -6643,39 +6666,43 @@ function hudCorner(side,hy){const U=side?2:1.5,c=ctx,lk=RETRO.nes?(RETRO.m?'nes+
 /* the mouse: a chunky gloved hand drawn into the game frame (so the CRT pass takes it too), pointing the way he faces in play (8 ways: up and
    up-right drawn, the rest turned a quarter at a time); paused, a pale glove pointing up. The system cursor is hidden over the game (page.html) */
 // ---- gear slots, the torch's stone sockets and the bag (design bible: Gear slots and sockets). Three gear slots: his right hand (the sword or the shield), his left
-// (the magic torch or the shield) and one ring. The rings never change how he looks; the fire rings burn with or without the torch. What isn't worn waits in the bag. Rune stones sit in the sockets of the torch itself: two to start,
-// one more for each boss, six at most; they work only while the torch is worn. All of it is changed anywhere from the pause menu, on a page over
+// (the magic staff or the shield) and one ring. The rings never change how he looks; the fire rings burn with or without the torch. What isn't worn waits in the bag. The staff holds one core stone, which sets the element of all his magic (fire, frost or lightning):
+// cores are swapped, the slot is never empty, and with the fire core the staff is a torch. Rune stones sit in its sockets and shape the shot, whatever the core; they stack: two sockets to start,
+// one more for each boss, six at most. Core and stones work only while the staff is worn (its id is still 'torch'). All of it is changed anywhere from the pause menu, on a page over
 // the view (gearPage). One rule for every box: confirm lifts what's in it, confirm on another box puts it there (or swaps the two), confirm
-// again on the same box takes it off, or puts it on in its own slot (what was there goes to the bag); with the mouse or a finger, dragging does it too. Boxes: g0-g2 worn (GEAR_SLOT), s0-s5 the torch's sockets, b0- the bag.
-const GEAR={worn:[],stones:[],bag:[],sock:2,lift:null,say:''},GEAR_SOCK=6,GEAR_BAG=18,GEAR_DARK=.3/* the torch's reach without the torch: just enough to see your own feet */;
+// again on the same box takes it off, or puts it on in its own slot (what was there goes to the bag); with the mouse or a finger, dragging does it too. Boxes: g0-g2 worn (GEAR_SLOT), c0 the core, s0-s5 the staff's sockets, b0- the bag.
+const GEAR={worn:[],core:['fire'],stones:[],bag:[],sock:2,lift:null,say:''},GEAR_SOCK=6,GEAR_BAG=18,GEAR_DARK=.3/* the torch's reach without the torch: just enough to see your own feet */;
 /* the torch put away somewhere with no light of its own (a well-lit room has, room-light.js): the dark closes in */
 function roomDark(){return!gearOn('torch')&&roomLitAt(P.x,P.y)<0}
 /* the slots as he faces us, his right hand first: name, short name for a phone, what it takes */
-const GEAR_SLOT=[['right hand','right','holds the sword or a shield'],['left hand','left','holds the torch or a shield'],['ring','ring','wears one ring']];
-/* k: what sort of box it goes in; at: which gear slot; mod: the fire shape a stone or ring gives (MODS), also its colour and its mark; el: the element a stone turns his magic to (ELEM, src/fx/elements.js) */
+const GEAR_SLOT=[['right hand','right','holds the sword or a shield'],['left hand','left','holds the staff or a shield'],['ring','ring','wears one ring'],['core','core','sets what your magic is']];
+/* k: what sort of box it goes in; at: which gear slot; mod: the shape of shot a stone or ring gives (MODS), also its colour and its mark; el: a core's element (ELEM, src/fx/elements.js), none for plain fire, mark and col its picture's */
 const GEAR_IT={
   sword:{k:'g',at:0,nm:'sword',d:'cuts what comes close'},
-  torch:{k:'g',at:1,nm:'magic torch',d:'light, and fire from its stones'},
+  torch:{k:'g',at:1,nm:'magic staff',d:'light, and magic from its core'},
   shield:{k:'g',at:1,also:0/* either hand; each hand keeps its own button */,nm:'shield',get d(){return'hold '+(GEAR.worn[0]==='shield'?'left':'right')+'-click to block in front'}},
   bark:{k:'g',at:2,nm:'bark ring',d:'more life, harder to knock back'},
   veil:{k:'g',at:2,nm:'veil ring',d:'lets you through poison mist'},
   ember:{k:'g',at:2,nm:'ember ring',d:'embers circle you and burn',mod:'orbit'},
   cinder:{k:'g',at:2,nm:'cinder-trail ring',d:'you leave fire where you walk',mod:'trail'},
   wave:{k:'g',at:2,nm:'flame-wave ring',d:'rings of fire roll out from you',mod:'wave'},
-  antler:{k:'s',nm:'antler stone',d:'the fire branches in a V',mod:'fork'},
-  twin:{k:'s',nm:'twin-face stone',d:'also fires behind you',mod:'back'},
-  spear:{k:'s',nm:'spear stone',d:'the fire reaches further',mod:'reach'},
-  frost:{k:'s',nm:'frost stone',d:'ice instead of fire: it freezes, and lights nothing',mod:'cold',el:'cold',col:'#6cb4ff'},
-  lightning:{k:'s',nm:'lightning stone',d:'bolts that leap from foe to foe, and light nothing',mod:'bolt',el:'bolt',col:'#ffe878'}};
+  antler:{k:'s',nm:'antler stone',d:'the shot branches in a V',mod:'fork'},
+  twin:{k:'s',nm:'twin-face stone',d:'also shoots behind you',mod:'back'},
+  spear:{k:'s',nm:'spear stone',d:'the shot reaches further',mod:'reach'},
+  fire:{k:'c',nm:'fire core',d:'flame: it burns and lights things',mark:'burn',col:'#f0702c'},
+  frost:{k:'c',nm:'frost core',d:'ice: it freezes, and lights nothing',mark:'cold',el:'cold',col:'#6cb4ff'},
+  lightning:{k:'c',nm:'lightning core',d:'bolts that leap from foe to foe',mark:'bolt',el:'bolt',col:'#ffe878'}};
 /* a ring's picture: one gold band, its stone in the ring's own colour (light, dark) */
 const gearRing=(c,C)=>({p:{k:'#14100c',g:'#b89a52',G:'#7a5c2a',c,C},g:['...kkkkk...','..kccccCk..','..kcccCCk..','...kcCCk...','..kkkkkkk..','.kggk.kgGk.','kggk...kgGk','kggk...kgGk','kgggk.kgGGk','.kggggGGGk.','..kkkkkkk..']});
 Object.assign(ICO,{
   torch:{p:{k:'#14100c',o:'#d06a50',y:'#ffd27a',s:'#7c7c84',S:'#4a4a52'},g:['....kk.....','...kok.....','...kook.k..','..kooyokok.','..koyyyook.','..koyyyok..','...kooook..','....kssk...','....ksSk...','....ksSk...','....kkkk...']},
   shield:{p:{k:'#14100c',s:'#9aa6b8',d:'#5c6478',g:'#b89a52'},g:['kkkkkkkkkkk','ksssskddddk','kssssgddddk','ksssgggdddk','kssssgddddk','ksssskddddk','.kssskdddk.','.kssskdddk.','..ksskddk..','...kskdk...','....kkk....']},
   bark:gearRing('#a07a58','#4a3222'),veil:gearRing('#8cc850','#3c6a24'),ember:gearRing('#ffe41a','#e07010'),cinder:gearRing('#c83cff','#6a1a98'),wave:gearRing('#1aa8ff','#1450a0')});
-/* the start: sword and torch on, one slot free */
-function gearReset(){GEAR.worn=['sword','torch',null];GEAR.stones=Array(GEAR_SOCK).fill(null);GEAR.bag=Array(GEAR_BAG).fill(null);GEAR.sock=2;GEAR.lift=null;if(/(^|[#&])gear\b/.test(location.hash))gearKit()}
-function gearHas(id){return GEAR.worn.includes(id)||GEAR.stones.includes(id)||GEAR.bag.includes(id)}
+/* the staff's picture with another core than fire: the ball in that core's colours */
+for(const id in GEAR_IT){const e=ELEM[GEAR_IT[id].el];if(e)ICO['staff_'+id]={p:{k:'#14100c',s:'#7c7c84',S:'#4a4a52',a:e.orb.c[0],b:e.orb.c[1],c:e.orb.c[2],d:e.orb.c[3]},g:['...kkkkk...','..kbccbak..','.kbdccbbak.','.kcdddcbak.','.kccddcbak.','.kbcccbbak.','..kabbbak..','...kkkkk...','....ksSk...','....ksSk...','....kkkk...']}}
+/* the start: sword and staff on, the fire core in it, the ring slot free */
+function gearReset(){GEAR.worn=['sword','torch',null];GEAR.core=['fire'];GEAR.stones=Array(GEAR_SOCK).fill(null);GEAR.bag=Array(GEAR_BAG).fill(null);GEAR.sock=2;GEAR.lift=null;if(/(^|[#&])gear\b/.test(location.hash))gearKit()}
+function gearHas(id){return GEAR.worn.includes(id)||GEAR.core.includes(id)||GEAR.stones.includes(id)||GEAR.bag.includes(id)}
 function gearGive(id){if(gearHas(id))return;const i=GEAR.bag.indexOf(null);if(i>=0)GEAR.bag[i]=id}
 /* everything there is, in the bag, and every socket open, to test with: #gear, the upgrade room, or a map whose settings in the editor say so (paint.gear) */
 function gearKit(){for(const id in GEAR_IT)gearGive(id);GEAR.sock=GEAR_SOCK}
@@ -6685,45 +6712,45 @@ gearReset();
 function gearOn(id){return!BOTH()||GEAR.worn.includes(id)}
 /* the levels a socketed stone (while the torch is worn) or the ring he wears adds to a fire shape (MOD) */
 function gearMod(k){const has=s=>s&&GEAR_IT[s].mod===k;return BOTH()&&(GEAR.worn.some(has)||gearOn('torch')&&GEAR.stones.some(has))?1:0}
-const gearList=c=>c[0]==='g'?GEAR.worn:c[0]==='s'?GEAR.stones:GEAR.bag,gearAt=c=>gearList(c)[+c.slice(1)];
-const gearShut=c=>c[0]==='s'&&+c.slice(1)>=GEAR.sock,gearFits=(id,c)=>!gearShut(c)&&(!id||c[0]==='b'||GEAR_IT[id].k===c[0]&&(c[0]!=='g'||GEAR_IT[id].at===+c.slice(1)||GEAR_IT[id].also===+c.slice(1)));
+const gearList=c=>c[0]==='g'?GEAR.worn:c[0]==='s'?GEAR.stones:c[0]==='c'?GEAR.core:GEAR.bag,gearAt=c=>gearList(c)[+c.slice(1)];
+const gearShut=c=>c[0]==='s'&&+c.slice(1)>=GEAR.sock,gearFits=(id,c)=>!gearShut(c)&&(!id?c[0]!=='c'/* never without a core */:c[0]==='b'||GEAR_IT[id].k===c[0]&&(c[0]!=='g'||GEAR_IT[id].at===+c.slice(1)||GEAR_IT[id].also===+c.slice(1)));
 function gearSwap(a,b){const A=gearAt(a),B=gearAt(b);if(!gearFits(A,b))return false;let back=B;if(!gearFits(B,a)){/* hand to hand, and what was there can't cross over: it goes in the bag */const i=GEAR.bag.indexOf(null);if(a[0]!=='g'||b[0]!=='g'||i<0)return false;GEAR.bag[i]=B;back=null}gearList(a)[+a.slice(1)]=back;gearList(b)[+b.slice(1)]=A;
-  if(!gearOn('torch')){jets.length=0;FJ.on=0}if(!gearOn('sword')){P.swordT=0;P.swPend=null}updBtns();return true}
+  if(!gearOn('torch')||a[0]==='c'||b[0]==='c'){jets.length=0;FJ.on=0}if(!gearOn('sword')){P.swordT=0;P.swPend=null}updBtns();return true}
 /* where an item goes when it's confirmed twice: off into the bag's first free box; on from it, gear to its own slot (swapping), a stone to the first free socket */
-function gearFree(c){const id=gearAt(c);if(c[0]==='b'&&GEAR_IT[id].k==='g'){const I=GEAR_IT[id];return'g'+(I.also!=null&&GEAR.worn[I.at]&&!GEAR.worn[I.also]?I.also:I.at)}const to=c[0]==='b'?GEAR_IT[id].k:'b',L=gearList(to+'0');for(let i=0;i<L.length;i++)if(!L[i]&&gearFits(id,to+i))return to+i;return null}
+function gearFree(c){const id=gearAt(c);if(c[0]==='c')return null;if(c[0]==='b'&&GEAR_IT[id].k==='c')return'c0';if(c[0]==='b'&&GEAR_IT[id].k==='g'){const I=GEAR_IT[id];return'g'+(I.also!=null&&GEAR.worn[I.at]&&!GEAR.worn[I.also]?I.also:I.at)}const to=c[0]==='b'?GEAR_IT[id].k:'b',L=gearList(to+'0');for(let i=0;i<L.length;i++)if(!L[i]&&gearFits(id,to+i))return to+i;return null}
 function gearAct(c){const G=GEAR,id=gearAt(c);G.say='';
   if(!G.lift){if(id){G.lift=c;sfx('tick')}return}
   const from=G.lift,it=GEAR_IT[gearAt(from)];
-  if(from===c){const to=gearFree(c);G.lift=null;if(to&&gearSwap(c,to))sfx('pickup');else G.say=c[0]==='b'?'no free socket: pick one to swap':'the bag is full';return}
+  if(from===c){const to=gearFree(c);G.lift=null;if(to&&gearSwap(c,to))sfx('pickup');else G.say=c[0]==='c'?'swap it for another core':c[0]==='b'?'no free socket: pick one to swap':'the bag is full';return}
   if(gearSwap(from,c)){G.lift=null;sfx('pickup');return}
-  if(gearShut(c))G.say='beat a boss to open it';else if(gearFits(gearAt(from),c)){G.lift=c;sfx('tick')}/* it fits, but what's there can't go back where it came from: lift that instead */else G.say=it.k==='s'?'stones go in the torch':'that goes '+(it.also!=null?'in either hand':it.at===2?'in the ring slot':'in his '+GEAR_SLOT[it.at][0])}
+  if(from[0]==='c'&&!gearAt(c))G.say='swap it for another core';else if(gearShut(c))G.say='beat a boss to open it';else if(gearFits(gearAt(from),c)){G.lift=c;sfx('tick')}/* it fits, but what's there can't go back where it came from: lift that instead */else G.say=it.k==='s'?'rune stones go in the sockets':it.k==='c'?'that goes in the core slot':'that goes '+(it.also!=null?'in either hand':it.at===2?'in the ring slot':'in his '+GEAR_SLOT[it.at][0])}
 /* is the page up: paused, with the wizard in play */
 function gearUp(){return!!INV.on&&VIEW.on&&BOTH()}
 /* a stone's picture: a round stone in its shape's colour, with that shape's own mark on it in black (one that changes no shape brings its own colour, col) */
 const GEAR_ST=['..kkkkkkk..','.kcccccccc.','kcccccccccc','kcccccccccc','kcccccccccc','kcccccccccc','kcccccccccc','kcccccccccc','kcccccccccc','.kcccccccc.','..kkkkkkk..'];
-function gearIcon(c,id,x,y,px,dim){const it=GEAR_IT[id],m=it.mod;if(it.k!=='s'){invIcon(c,id,x,y,px,1,dim?WEAP_DIM:null);return}
+function gearIcon(c,id,x,y,px,dim){const it=GEAR_IT[id],m=it.mark||it.mod;if(it.k==='g'){invIcon(c,id==='torch'&&ICO['staff_'+GEAR.core[0]]?'staff_'+GEAR.core[0]:id,x,y,px,1,dim?WEAP_DIM:null);return}
   const R=(i,j,w,h,col)=>{c.fillStyle=col;c.fillRect(x+i*px,y+j*px,w*px,h*px)},col=dim?WEAP_DIM:it.col||MODS[m][1];
-  R(2,0,7,11,'#14100c');R(1,1,9,9,'#14100c');R(0,2,11,7,'#14100c');R(2,1,7,9,col);R(1,2,9,7,col);
+  if(it.k==='c'){/* a core: a cut gem, six-sided, so it never looks like a rune stone */R(4,0,3,11,'#14100c');R(2,1,7,9,'#14100c');R(0,2,11,7,'#14100c');R(4,1,3,9,col);R(2,2,7,7,col);R(1,3,9,5,col)}else{R(2,0,7,11,'#14100c');R(1,1,9,9,'#14100c');R(0,2,11,7,'#14100c');R(2,1,7,9,col);R(1,2,9,7,col)}
   MODICON[m].forEach((r,j)=>{for(let i=0;i<7;i++)if(r[i]==='#')R(2+i,2+j,1,1,'#000')})}
 /* one box, s wide: black in a dark blue rim like the item grid's, gold while what's in it is lifted, brighter blue where the lifted thing can go; a shut socket is a stub of rim at each corner */
 function gearBox(c,x,y,s,px,id,o={}){const b=Math.max(2,px>>1),rim=o.lift?WEAP_GOLD:o.ok?'#4a5cb8':'#1b2050';c.fillStyle='#000';c.fillRect(x,y,s,s);c.fillStyle=rim;
   if(o.shut){const q=px*3;for(const[i,j]of[[0,0],[1,0],[0,1],[1,1]]){c.fillRect(x+i*(s-q),y+j*(s-b),q,b);c.fillRect(x+i*(s-b),y+j*(s-q),b,q)}return}
   c.fillRect(x,y,s,b);c.fillRect(x,y+s-b,s,b);c.fillRect(x,y,b,s);c.fillRect(x+s-b,y,b,s);
   if(id)gearIcon(c,id,x+((s-11*px)>>1),y+((s-11*px)>>1),px,o.dim)}
-/* the page: Worb as he stands now, his three slots, the torch's sockets, the bag, and at the foot what the cursor is on. Measured in q, the size of an icon's pixel */
+/* the page: Worb as he stands now, his three slots and the staff's core, its sockets, the bag, and at the foot what the cursor is on. Measured in q, the size of an icon's pixel */
 function gearPage(c,hdx){if(!gearUp())return;const q=Math.max(1,Math.min(4,Math.floor(Math.min((VIEW.w-4)/171,(VIEW.h-4)/130)))),S=15*q,G=18*q,W0=159*q,PH=PHN(),U=PH?1.5:2,pad=6*q,w=W0+2*pad,h=130*q;
   const x=Math.round(VIEW.x-hdx+(VIEW.w-w)/2)+pad,y=Math.round(VIEW.y+(VIEW.h-h)/2)+pad,rx=x+54*q,lab=(s,lx,ly,col)=>tBig(c,s,lx,ly,U,col||'#c9b8a0','#000');
   c.fillStyle='#1b2050';c.fillRect(x-pad-q,y-pad-q,w+2*q,h+2*q);c.fillStyle='#000';c.fillRect(x-pad,y-pad,w,h);
   const held=GEAR.lift&&gearAt(GEAR.lift),box=(id,bx,by,o)=>{const it=gearAt(id),I=it&&GEAR_IT[it],shut=gearShut(id);gearBox(c,bx,by,S,q,it,{lift:GEAR.lift===id,ok:held&&id[0]!=='b'&&gearFits(held,id),shut,...o});
-    invReg(id,I?I.nm+'\n'+I.d:shut?'sealed socket\nbeat a boss to open it':id[0]==='g'?GEAR_SLOT[id[1]][0]+'\n'+GEAR_SLOT[id[1]][2]:id[0]==='s'?'empty socket\nholds a rune stone':'empty',bx,by,S,S,()=>gearAct(id))};
+    invReg(id,I?I.nm+'\n'+I.d:shut?'sealed socket\nbeat a boss to open it':id[0]==='g'||id[0]==='c'?GEAR_SLOT[id[0]==='c'?3:id[1]][0]+'\n'+GEAR_SLOT[id[0]==='c'?3:id[1]][2]:id[0]==='s'?'empty socket\nholds a rune stone':'empty',bx,by,S,S,()=>gearAct(id))};
   /* Worb */c.fillStyle='#1b2050';c.fillRect(x,y,48*q,52*q);c.fillStyle='#0b0d1c';c.fillRect(x+q,y+q,46*q,50*q);gearWorb(c,x+24*q,y+44*q,q);
-  const lit=gearOn('torch');for(let i=0;i<3;i++){tBig(c,GEAR_SLOT[i][PH?1:0],rx+i*35*q,y,1.5,'#c9b8a0','#000');box('g'+i,rx+i*35*q,y+8*q)}
-  lab(lit?'torch stones':'torch is off',rx,y+29*q,lit?null:'#8a7d70');for(let i=0;i<GEAR_SOCK;i++)box('s'+i,rx+i*G,y+37*q,{dim:!lit});
+  const lit=gearOn('torch');for(let i=0;i<4;i++){const bx=rx+i*30*q,L=GEAR_SLOT[i],s=PH||tBigW(L[0],1.5)>28*q?L[1]:L[0];tBig(c,s,bx,y,1.5,'#c9b8a0','#000');box(i<3?'g'+i:'c0',bx,y+8*q,i<3?{}:{dim:!lit})}
+  lab(lit?'rune stones':'staff is off',rx,y+29*q,lit?null:'#8a7d70');for(let i=0;i<GEAR_SOCK;i++)box('s'+i,rx+i*G,y+37*q,{dim:!lit});
   lab('bag',x,y+58*q);for(let i=0;i<GEAR_BAG;i++)box('b'+i,x+(i%9)*G,y+66*q+Math.floor(i/9)*G);
   /* dragged: it goes along with the pointer */if(INV.dn&&INV.dn.on&&held)gearIcon(c,held,Math.round(INV.pt[0]-5.5*q),Math.round(INV.pt[1]-5.5*q),q);
   /* the foot */const nm=invName(),[m,sub='']=(nm||'').split('\n'),L=GEAR.lift&&GEAR_IT[gearAt(GEAR.lift)],foot=GEAR.say||(L?(GEAR.lift===INV.sel?'again: '+(GEAR.lift[0]==='b'?'put it on':'take it off')+', or pick a box':'place the '+L.nm+' here'):sub);
   const fit=(s,u)=>{while(u>1&&tBigW(s,u)>W0)u-=.5;return u};if(m)tBig(c,m,x,y+104*q,fit(m,U+(PH?0:1)),EVT_COL,'#000');if(foot)tBig(c,foot,x,y+112*q,fit(foot,U),GEAR.say?'#ffc070':'#c4c0f0','#000')}
-/* Worb on the page: facing us, lit by his own torch, in what he has on. x, y: between his soles; u: one art pixel */
+/* Worb on the page: facing us, lit by his own staff, in what he has on. x, y: between his soles; u: one art pixel */
 function gearWorb(c,x,y,u){const sw=gearOn('sword'),G=wizGrid(2,sw?'sword':'idle'),a=G&&wizArt(2,sw?'sword':'idle',{base:0,rx:0,ry:0,warm:0});if(!a)return;const sv=ctx,km=CMK,b=wizBall(G),ox=x-WZ_OX*u,oy=y-WZ_FOOT*u;ctx=c;CMK=null/* on the HUD: no marks in the world's keep mask */;
   try{c.imageSmoothingEnabled=false;c.drawImage(a,ox,oy,WZ_W*u,WZ_H*u);if(SHIELDON())c.drawImage(shieldCell(2,0,{base:0,rx:0,ry:0,warm:0},b),ox,oy,WZ_W*u,WZ_H*u);if(b)wizFlame(ox+b[0]*u,oy+b[2]*u,0,{s:u*16/TS});if(sw){const r=WZ_RS[2];wizRestSword(x+r[0]*u,y+r[1]*u,r[2],u)}}finally{ctx=sv;CMK=km}}
 /* a boost orb or a top-up on the floor */
@@ -10772,7 +10799,7 @@ function pmChestTick(dt){for(const c of G_CH){if(furn[c.ks[0]]!==FT.CHEST)contin
   if(Math.hypot(dx,dy)<.62&&Math.hypot(P.inx||0,P.iny||0)>.3){c.t+=dt;if(c.t>.35){for(const k of c.ks)furn[k]=FT.CHESTO;sfx('crack');shake=Math.max(shake,.12);for(const d of drops)if(d.hid&&d.hid.some(k=>c.ks.includes(k))){d.hid=null;d.rise=0;const cx=c.x+1,cy=c.y+.5,ax=P.x-cx,ay=P.y-cy,l=Math.hypot(ax,ay)||1;d.x=cx+ax/l*1.1;d.y=cy+ay/l*1.1}}}else c.t=Math.max(0,c.t-dt*2)}}
 // a gear pickup: taken into the bag (or straight on, in a free slot) with its name
 function pmGearTake(d){if(Math.hypot(d.x-P.x,d.y-P.y)>.7)return;d.life=0;if(!gearHas(d.gear))gearGive(d.gear);sfx('pickup');burst(d.x,d.y-.5,10,'#c9a14a',3);const g=GEAR_IT[d.gear];showBanner(g.nm.toUpperCase(),g.d,'#e8c870')}
-function pmGearDraw(d){if(!ICO[d.gear]&&!ICO[GEAR_IT[d.gear].mod])return;litPick(d.x,d.y,()=>{const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(d.x)),y=Math.round(Y(d.y)+Math.sin(t*4+d.x)*2);invIcon(ctx,ICO[d.gear]?d.gear:GEAR_IT[d.gear].mod,x-6*u,y-8*u,u)},0)}
+function pmGearDraw(d){litPick(d.x,d.y,()=>{const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(d.x)),y=Math.round(Y(d.y)+Math.sin(t*4+d.x)*2);gearIcon(ctx,d.gear,x-6*u,y-8*u,u)},0)}
 // characters: the editor's people stand where they were put (npcs[]), turned to you as you come; their lines in turn while you're near
 function pmNpcsPlace(){const P=pmPlay();if(!P)return;for(const q of P.npcs||[])npcs.push({kind:'worb',x:q.x,y:q.y,pm:q,li:0,sayT:0,say:''})}
 /* Gage: a character speaks only when he presses Action beside it (act.js shows a talk icon over its head), in a box under him, classic RPG style:
@@ -10812,7 +10839,7 @@ function pmDangerGas(){const A=INM?pmUnrle(L1.paint.L&&L1.paint.L.dz||'',N):gard
 const pmVeil=()=>GEAR.worn.includes('veil');
 // going through: the next map, by its name (a handed-in map, or one in the editor's store), at its arrival spot; he keeps his life, oil, bombs and gear
 function pmFindMap(name){const m=(typeof PLAYMAPS!=='undefined'?PLAYMAPS:[]).find(d=>d.name===name);if(m)return Promise.resolve(JSON.parse(JSON.stringify(m)));if(typeof edsAll!=='function')return Promise.resolve(null);return edsAll().then(L=>{const d=L.find(d=>d.name===name);return d?JSON.parse(JSON.stringify(d)):null}).catch(()=>null)}
-function pmGoMap(name,at){if(pmGoMap.busy)return;pmGoMap.busy=1;const keep={hp:P.hp,mana:P.mana,charges,kits:P.kits,tired:P.tired,G:JSON.parse(JSON.stringify({worn:GEAR.worn,stones:GEAR.stones,bag:GEAR.bag,sock:GEAR.sock}))};sfx('whoosh');
+function pmGoMap(name,at){if(pmGoMap.busy)return;pmGoMap.busy=1;const keep={hp:P.hp,mana:P.mana,charges,kits:P.kits,tired:P.tired,G:JSON.parse(JSON.stringify({worn:GEAR.worn,core:GEAR.core,stones:GEAR.stones,bag:GEAR.bag,sock:GEAR.sock}))};sfx('whoosh');
   pmFindMap(name).then(d=>{pmGoMap.busy=0;if(!d){showBanner('NO MAP CALLED',name,'#c9a0a0');return}const E=d.paint&&d.paint.play&&(d.paint.play.ev||[]).find(v=>v.k==='entry'&&v.name===at);if(E){d.start=[E.x,E.y];d.paint.play.face=E.face??2}
     playPainted(d);P.hp=keep.hp;P.mana=keep.mana;charges=keep.charges;P.kits=keep.kits;P.tired=keep.tired;Object.assign(GEAR,keep.G);updBtns&&updBtns()})}
 // at the map's build (reset) and again after a death (death-reset): his facing, the nests, the things, the people, the mist
@@ -14488,9 +14515,9 @@ function wizGrid(d8,col){if(/^pipe/.test(col))return pipeGrid(col);if(WZ_NOTORCH
 /* the torch's ball in a frame: the middle of its orange pixels and its top row (cell px), or null */
 function wizBall(G){if(G.ball!==undefined)return G.ball;let n=0,x=0,y=0,t=1e9;for(let i=0;i<G.M.length;i++)if(G.M[i]==='O'){n++;x+=i%G.W;y+=i/G.W|0;t=Math.min(t,i/G.W|0)}return G.ball=n?[x/n+.5,y/n+.5,t]:null}
 /* lit by the torch at the ball (a point light: steps by distance, dithered between them) and the room (L, as worbLight gives it). K: another character lit the same way, by the room alone: {ramp, keep, ox his middle, foot the row under his soles} */
-function wizLit(G,L,back,K){const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),RMP=K?K.ramp:WZ_RAMP,KEEP=K?K.keep:WZ_KEEP,OX=K?K.ox:WZ_OX,FOOT=K?K.foot:WZ_FOOT,NT=!K&&WZ_NOTORCH(),RIM=NT?'#121a50'/* no torch: the rim is the cloak's dark blue, enough to see him by */:'#d06a50',at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W],b=K?null:wizBall(G),feet=FOOT-2/* the boots: never rimmed; the hem's tatters above them are */;
+function wizLit(G,L,back,K){const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),RMP=K?K.ramp:WZ_RAMP,KEEP=K?K.keep:WZ_KEEP,OX=K?K.ox:WZ_OX,FOOT=K?K.foot:WZ_FOOT,NT=!K&&WZ_NOTORCH(),EL=K?null:ELEM[elOn()],RIM=NT?'#121a50'/* no torch: the rim is the cloak's dark blue, enough to see him by */:EL?EL.rim[0]:'#d06a50',at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W],b=K?null:wizBall(G),feet=FOOT-2/* the boots: never rimmed; the hem's tatters above them are */;
   for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const m=G.M[x+y*G.W];if(!m)continue;let col;const dx=b?b[0]-x-.5:0,dy=b?b[1]-y-.5:0,d=b?Math.hypot(dx,dy):99;
-    if(KEEP[m])col=KEEP[m];
+    if(KEEP[m])col=EL&&m==='O'?EL.orb.c[1]/* another core's crystal ball, not a flame's coal */:KEEP[m];
     else if(m==='K'){col='#000000';/* black stays black; only a rim sits on the outline, toward a light with open air beyond, and never along his feet */
       const rx=d?(Math.abs(dx)>d*.38?Math.sign(dx):0):0,ry=d?(Math.abs(dy)>d*.38?Math.sign(dy):0):0;
       if(y<feet){if(back&&(b||NT)&&(!at(x-1,y)||!at(x+1,y)||!at(x,y-1)))col=RIM/* from behind: his torch rims the whole silhouette */;
@@ -16747,7 +16774,7 @@ function dragonBars(e){return e.st==='stun'?[{f:e.hp/e.max,n:DRAGONS[e.kind].nam
 function dragonShatter(e){if(e.ice==null)return;const p=e.ice==='face'?[-8,4,16].map(f=>dragonHead(e,f)):[30,60,90,120].map(y=>dragonOut(e,y<100?14:0,y*(e.ice?1:-1)));for(const[x,y]of p){burst(x,y,8,'#a4d0fc',5);burst(x,y,5,'#6cb4ff',4)}sfx('crack');e.ice=null}
 /* frost it has been spared for a while melts off it again */
 function dragonThaw(e,dt){for(const k in e.ch)e.ch[k]=Math.max(0,e.ch[k]-e.D.MELT*dt)}
-/* q: where the blow landed: which wing, or 'face'. el: 'cold' for the frost stone's flame (its fire never gets this far: foe.immune), which comes in many small bits
+/* q: where the blow landed: which wing, or 'face'. el: 'cold' for the frost core's magic (its fire never gets this far: foe.immune), which comes in many small bits
    at once: together they count a few times a second */
 function hurtDragon(e,d,q,el){if(e.st==='die')return;const S=dragonStage(e),D=e.D,cold=el==='cold';if(cold){if(t-e.lT<D.WGAP)return;e.lT=t;d=D.TAP*(q==='face'?D.FACE:1)}
   if(S==='life')e.hp-=d;else{if(!cold)e.hp=Math.max(1,e.hp-d*D.HIDE)/* its hide turns nearly all of it, and never lets it die of scratches */;
@@ -16821,7 +16848,7 @@ piece('dragon',dragonKind('dragon',{name:'Green dragon',stats:CR.dragon,
   HOLD:'prowl'/* how it carries its neck between moves (DRG_NECK) */,NECK:1,WINGS:1.12,TAIL:14/* joints */,
   ramp:{b:['#0a0a14','#1c4124','#336b37','#336b37']/* its hide, dark green */,g:['#0a0a14','#0a0a14','#1c4124','#1c4124']/* and where it turns from the light */,y:['#0a0a14','#7c533e','#b89a52','#b89a52'],o:['#0a0a14','#3f263f','#7c533e','#7c533e']/* belly plates, and the seams between */,
   w:['#0a0a14','#7c533e','#d06a50','#d06a50'],v:['#0a0a14','#3f263f','#7c533e','#7c533e']/* the wings' skin, and its folds */,z:LIMB_CLAW,s:['#0a0a14','#5a1841','#be3030','#be3030']/* spines */,r:['#0a0a14','#3a0a14','#761626','#761626']/* its mouth */}},{label:'Green dragon',
-  bestiary:{after:'sala',name:'Green dragon',blurb:'Three times your height with its head up, and longer than the room is wide.',notes:['Its neck follows you by itself, whatever its body is doing','Its hide turns nearly every blow. First break both its wings, then stun its head: only while it lies stunned can you do it real harm','Neither fire nor lightning does anything to it. Put the frost stone in your torch','With its wings broken, freeze its face while its head is down after a strike, then beat on it','Between its great attacks it bites, up to three times over, springs at you head first and spits small blasts of fire','It rears back, its jaws alight, before it breathes: the fire swings round the front of it in a half circle','It hardly ever turns: go round the side of it and its wings sweep out, very wide, and hurt and throw you, get behind it and the tail comes round','Get clear as the wings sweep and they lie spread a moment: freeze one, and break it before the ice is shaken off. With both in ribbons it can never fly again','In under its chest it slashes with its front claws','Gone up out of sight, it is a shadow on the ground: when that lines up, get off its line: it breathes a long flame down along it, or spits fans of fireballs; when it darkens, get out from under it']},}));
+  bestiary:{after:'sala',name:'Green dragon',blurb:'Three times your height with its head up, and longer than the room is wide.',notes:['Its neck follows you by itself, whatever its body is doing','Its hide turns nearly every blow. First break both its wings, then stun its head: only while it lies stunned can you do it real harm','Neither fire nor lightning does anything to it. Put the frost core in your staff','With its wings broken, freeze its face while its head is down after a strike, then beat on it','Between its great attacks it bites, up to three times over, springs at you head first and spits small blasts of fire','It rears back, its jaws alight, before it breathes: the fire swings round the front of it in a half circle','It hardly ever turns: go round the side of it and its wings sweep out, very wide, and hurt and throw you, get behind it and the tail comes round','Get clear as the wings sweep and they lie spread a moment: freeze one, and break it before the ice is shaken off. With both in ribbons it can never fly again','In under its chest it slashes with its front claws','Gone up out of sight, it is a shadow on the ground: when that lines up, get off its line: it breathes a long flame down along it, or spits fans of fireballs; when it darkens, get out from under it']},}));
 // HOW A BOSS FIGHT OPENS, the one way on every map: control is taken from him (black bars: render/cine-light.js), he walks by himself onto a mark, turns to the
 // north and stands, and the boss makes its entrance before him: a dragon lands a couple of tiles off and roars (creatures/dragons/dragon-fight.js). Then he has
 // control again and it attacks. Everything else in play holds still meanwhile (update.js).
@@ -18728,9 +18755,9 @@ function studioSubject(){const S=STUDIO,x=S.cx,y=S.cy;if(studioIsScene())return 
 function studioAsP(s){return s==='player'||s==='pigplayer'||!!(studioP(s)&&studioP(s).asPlayer)}
 function studioPre(dt){const S=STUDIO;S.dt=dt;if(S.subj==='sconce')for(const s of scons())s.lit=S.anim!=='cold';nextCrate=1e9;if(studioIsScene()){mites.length=0;beetles.length=0;cents.length=0;foes.length=0;folk.length=0}if(S.spin&&!S.pause)S.ang=(S.ang+dt*45)%360;P.hp=P.max=999;P.inv=0;P.mana=MANA.max;P.armor=P.amax;evT=1e9;introT=0;
   const fire=studioAsP(S.subj)&&/^fire/.test(S.anim),block=/block/.test(S.anim);burnHeld=fire||block;window.BOTAIM=fire||block?S.ang*Math.PI/180:null;
-  if(studioAsP(S.subj)){/* 'fire frost': casting with that stone in the torch */const st=(/^fire (\w+)/.exec(S.anim)||[])[1]||null;if(GEAR.stones[0]!==st)GEAR.stones[0]=st;const sw=/^sw/.test(S.anim);P.weapon=sw?'sword':'flame';/* the sword out (Dec 11): idle, walking, or a swing every 0.7 s, forehand and backhand by turns */if(S.anim==='swing'&&!S.pause){S.swT=(S.swT||0)+dt;if(S.swT>=.85){S.swT=0;P.swordT=SW_DUR;P.swDur=SW_DUR;P.swA=S.ang*Math.PI/180;P.swId++}}else if(S.anim!=='swing')P.swordT=0}}
+  if(studioAsP(S.subj)){/* 'fire frost': casting with that core in the staff; idle and walk the same */GEAR.core[0]=(/^(?:fire|idle|walk) (\w+)/.exec(S.anim)||[])[1]||'fire';const sw=/^sw/.test(S.anim);P.weapon=sw?'sword':'flame';/* the sword out (Dec 11): idle, walking, or a swing every 0.7 s, forehand and backhand by turns */if(S.anim==='swing'&&!S.pause){S.swT=(S.swT||0)+dt;if(S.swT>=.85){S.swT=0;P.swordT=SW_DUR;P.swDur=SW_DUR;P.swA=S.ang*Math.PI/180;P.swId++}}else if(S.anim!=='swing')P.swordT=0}}
 function studioPin(){const S=STUDIO,a=S.ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),e=S.ent;shake=0;if(salt)salt.life=0;
-  if(studioAsP(S.subj)){P.x=S.cx;P.y=S.cy;/* the death and the wake: loop the kneel and the pile*/P.dieA=S.anim==='die'?((t*.6)%1)*2.2:null;const walk=S.anim==='walk'||S.anim==='swordwalk'||S.anim==='blockwalk';P.vx=walk?ca*3:0;P.vy=walk?sa*3:0;P.aim=a;P.d8=((Math.round(a/(Math.PI/4))%8)+8)%8;P.face=[3,0,0,0,2,1,1,1][P.d8]}
+  if(studioAsP(S.subj)){P.x=S.cx;P.y=S.cy;/* the death and the wake: loop the kneel and the pile*/P.dieA=S.anim==='die'?((t*.6)%1)*2.2:null;const walk=/^walk/.test(S.anim)||S.anim==='swordwalk'||S.anim==='blockwalk';P.vx=walk?ca*3:0;P.vy=walk?sa*3:0;P.aim=a;P.d8=((Math.round(a/(Math.PI/4))%8)+8)%8;P.face=[3,0,0,0,2,1,1,1][P.d8]}
   else{const C=studioC(),dd=studioIsScene()?2.4:studioP(S.subj)&&studioP(S.subj).dd!=null?studioP(S.subj).dd:S.subj==='skull_chain'||S.subj==='ghoul'||S.subj==='dfly'||S.subj in SMALLK?3.4:S.subj==='sala'?4.2:S.subj==='roll'?3:S.subj==='beetle_mount'?3.6/* enemies are reviewed with the player beside them (owner, Dec 11) */:14;P.x=C[0]+ca*dd;P.y=C[1]+sa*dd;P.vx=P.vy=0;// the player stands far off at the angle: creatures turn and walk toward him
     if(e){if(e.hp!==undefined&&e.hp<1)e.hp=1;
       if(studioP(S.subj)&&studioP(S.subj).pin)studioP(S.subj).pin(e,ca,sa);else if(S.subj==='survivor'){e.x=S.cx;e.y=S.cy;e.state=S.anim==='hide'?'hiding':'follow';e.face=a;const w=S.anim==='walk';e.mvT=w?1:0;if(!S.pause)e.walk=w?(e.walk||0)+S.dt*6:0;e.vx=e.vy=0;e.inv=0;e.hp=10}
@@ -18758,7 +18785,7 @@ function studioInit(){const S=STUDIO;document.body.classList.add('studio');
   @media (max-width:700px){#studioUI{left:6px;right:6px;top:auto;bottom:6px;width:auto;max-height:40vh;font-size:11px;padding:6px 8px}#studioUI h3{margin:6px 0 2px}#studioUI label{margin:1px 0}#studioUI label>span{width:58px}#studioUI .row{margin:2px 0}#studioUI select,#studioUI button{padding:2px 5px}}`;document.head.appendChild(st);
   const ui=document.createElement('div');ui.id='studioUI';document.body.appendChild(ui);
   const opts=Object.entries(STUDIO_SUBJECTS).map(([k,v])=>[k,v[0]]).sort((a,b)=>{const n=s=>s[1].replace(/^The /,'');return n(a).localeCompare(n(b),undefined,{sensitivity:'base'})});/* the picker in A-Z order by label (a leading "The" ignored) */if(!STUDIO_SUBJECTS[S.subj])S.subj='player';
-  const animsFor=k=>studioP(k)&&studioP(k).anims?studioP(k).anims:studioAsP(k)?[['idle','Idle'],['walk','Walk'],['fire','Fire'],...Object.keys(GEAR_IT).filter(s=>GEAR_IT[s].el).map(s=>['fire '+s,'Casting, '+GEAR_IT[s].nm]),['sword','Sword out'],['swordwalk','Sword out, walking'],['swing','Sword swing'],['die','Dying (knees, pile)']]:k==='survivor'?[['idle','Idle'],['walk','Walk'],['hide','Hide']]:k==='worb'?[['idle','Idle']]:k==='skull_chain'?[['idle','Turning, snapping'],['face','Facing you, snapping'],['tongue','Tongue lash at you']]:k==='dfly'?[['idle','Hovering'],['bite','Hang and dive to bite'],['die','Shot down']]:k==='roll'?[['idle','Staring (eye open)'],['shut','Eye shut'],['walk','Rolling']]:k==='sala'?[['idle','Idle'],['walk','Crawl'],['bite','Rear and bite'],['whip','Tail whip'],['rise','Rise from the pool']]:k==='ghoul'?[['idle','Idle'],['walk','Walk'],['rise','Rise from the water'],['grab','Lunge and grab'],['bite','Holding you, biting'],['die','Dying (sinks back)']]:k==='sconce'?[['lit','Lit'],['cold','Cold']]:k==='sarcophagus'?[['sealed','Sealed'],['shoved','Lid shoved aside'],['broken','Lid broken']]:k==='chest'?[['sealed','Sealed'],['open','Opened']]:k==='pubjoryn'?[['idle','Idle (pipe)'],['guard','Guard'],['strike','Strike'],['mask1','Masking up'],['masked','Masked']]:k==='pubslump'?[['idle','Unmasked'],['masked','Masked']]:k==='publocal'?[['stand','Stand'],['walk','Walk'],['windup','Wind-up (tell)'],['strike','Strike'],['kneel','Kneel (disarmed)'],['dead','Dead']]:k==='pubdrinker'?[['a','First'],['b','Second']]:k in PROPK?[['idle','Still']]:[['walk','Walk'],['idle','Still']];
+  const animsFor=k=>studioP(k)&&studioP(k).anims?studioP(k).anims:studioAsP(k)?[['idle','Idle'],['walk','Walk'],['fire','Casting, fire core'],...Object.keys(GEAR_IT).filter(s=>GEAR_IT[s].el).flatMap(s=>[['idle '+s,'Idle, '+GEAR_IT[s].nm],['walk '+s,'Walk, '+GEAR_IT[s].nm],['fire '+s,'Casting, '+GEAR_IT[s].nm]]),['sword','Sword out'],['swordwalk','Sword out, walking'],['swing','Sword swing'],['die','Dying (knees, pile)']]:k==='survivor'?[['idle','Idle'],['walk','Walk'],['hide','Hide']]:k==='worb'?[['idle','Idle']]:k==='skull_chain'?[['idle','Turning, snapping'],['face','Facing you, snapping'],['tongue','Tongue lash at you']]:k==='dfly'?[['idle','Hovering'],['bite','Hang and dive to bite'],['die','Shot down']]:k==='roll'?[['idle','Staring (eye open)'],['shut','Eye shut'],['walk','Rolling']]:k==='sala'?[['idle','Idle'],['walk','Crawl'],['bite','Rear and bite'],['whip','Tail whip'],['rise','Rise from the pool']]:k==='ghoul'?[['idle','Idle'],['walk','Walk'],['rise','Rise from the water'],['grab','Lunge and grab'],['bite','Holding you, biting'],['die','Dying (sinks back)']]:k==='sconce'?[['lit','Lit'],['cold','Cold']]:k==='sarcophagus'?[['sealed','Sealed'],['shoved','Lid shoved aside'],['broken','Lid broken']]:k==='chest'?[['sealed','Sealed'],['open','Opened']]:k==='pubjoryn'?[['idle','Idle (pipe)'],['guard','Guard'],['strike','Strike'],['mask1','Masking up'],['masked','Masked']]:k==='pubslump'?[['idle','Unmasked'],['masked','Masked']]:k==='publocal'?[['stand','Stand'],['walk','Walk'],['windup','Wind-up (tell)'],['strike','Strike'],['kneel','Kneel (disarmed)'],['dead','Dead']]:k==='pubdrinker'?[['a','First'],['b','Second']]:k in PROPK?[['idle','Still']]:[['walk','Walk'],['idle','Still']];
   const sel=(o,cur)=>o.map(([v,l])=>`<option value="${v}"${v===cur?' selected':''}>${l}</option>`).join('');
   const rng=(id,lab,min,max,step,v)=>`<label><span>${lab}</span><input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"><b class="val" id="${id}V"></b></label>`;
   const light=(n,L,lab)=>`<h3>${lab}</h3><label><span>On</span><input type="checkbox" id="${n}On"${L.on?' checked':''}><input type="color" id="${n}Col" value="${L.col}"></label>${rng(n+'Ang','Direction',0,359,1,L.ang)}${rng(n+'Dist','Distance',.5,8,.1,L.dist)}${rng(n+'R','Reach',1,14,.5,L.r)}${rng(n+'I','Strength',0,1,.05,L.i)}`;
@@ -19141,7 +19168,7 @@ ED_PANELS.map={title:'Map settings',html(){const d=ED.doc,p=d.paint,mi=p.mist||{
   <label>Size (tiles)<span class="row"><input id="edSW" type="number" min="16" max="400" value="${d.W-2*PM_M}"> × <input id="edSH" type="number" min="16" max="400" value="${d.H-2*PM_M}"><button data-x="resize">Resize</button></span></label><p class="note">Resizing keeps the map centred; anything outside the new size is cut off (Undo brings it back).</p>
   <label><input type="checkbox" id="edMO"${mi.on!==0?' checked':''}> Mist over the map</label><label>Mist thickness <input id="edMA" type="range" min="0.2" max="2" step="0.1" value="${mi.amt==null?1:mi.amt}"></label><p class="note">Paint where it's clear with the Clear mist brush (M).</p>
   <label><input type="checkbox" id="edRN"${p.rain?' checked':''}> Rain and storm (the bog's showers and lightning)</label>
-  <label><input type="checkbox" id="edGR"${p.gear?' checked':''}> All gear in the bag (for testing)</label><p class="note">Play starts with every ring, stone and piece of gear in the bag and all six torch sockets open. Pause to put them on.</p>
+  <label><input type="checkbox" id="edGR"${p.gear?' checked':''}> All gear in the bag (for testing)</label><p class="note">Play starts with every ring, core, rune stone and piece of gear in the bag and all six sockets of the staff open. Pause to put them on.</p>
   <label>Moonlight <input id="edML" type="range" min="0" max="1" step="0.05" value="${p.moon||0}"></label><p class="note">0: only the torch lights the ground. Higher: the moon lifts the dark everywhere.</p>`},
   on(x){if(x==='resize'){const w=+document.getElementById('edSW').value,h=+document.getElementById('edSH').value;if(w>=16&&h>=16&&w<=400&&h<=400){edPush();edResize(w,h);edFit();edChanged();edSideDraw()}}},
   input(t){const p=ED.doc.paint;if(t.id==='edSN'){ED.doc.name=t.value;edChanged(1)}else if(t.id==='edMO'||t.id==='edMA'){p.mist={on:document.getElementById('edMO').checked?1:0,amt:+document.getElementById('edMA').value};edChanged()}else if(t.id==='edML'){p.moon=+t.value;edChanged()}else if(t.id==='edRN'){p.rain=t.checked?1:0;edChanged()}else if(t.id==='edGR'){p.gear=t.checked?1:0;edChanged()}}};

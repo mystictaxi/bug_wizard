@@ -41,7 +41,7 @@ function pmChestTick(dt){for(const c of G_CH){if(furn[c.ks[0]]!==FT.CHEST)contin
   if(Math.hypot(dx,dy)<.62&&Math.hypot(P.inx||0,P.iny||0)>.3){c.t+=dt;if(c.t>.35){for(const k of c.ks)furn[k]=FT.CHESTO;sfx('crack');shake=Math.max(shake,.12);for(const d of drops)if(d.hid&&d.hid.some(k=>c.ks.includes(k))){d.hid=null;d.rise=0;const cx=c.x+1,cy=c.y+.5,ax=P.x-cx,ay=P.y-cy,l=Math.hypot(ax,ay)||1;d.x=cx+ax/l*1.1;d.y=cy+ay/l*1.1}}}else c.t=Math.max(0,c.t-dt*2)}}
 // a gear pickup: taken into the bag (or straight on, in a free slot) with its name
 function pmGearTake(d){if(Math.hypot(d.x-P.x,d.y-P.y)>.7)return;d.life=0;if(!gearHas(d.gear))gearGive(d.gear);sfx('pickup');burst(d.x,d.y-.5,10,'#c9a14a',3);const g=GEAR_IT[d.gear];showBanner(g.nm.toUpperCase(),g.d,'#e8c870')}
-function pmGearDraw(d){if(!ICO[d.gear]&&!ICO[GEAR_IT[d.gear].mod])return;litPick(d.x,d.y,()=>{const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(d.x)),y=Math.round(Y(d.y)+Math.sin(t*4+d.x)*2);invIcon(ctx,ICO[d.gear]?d.gear:GEAR_IT[d.gear].mod,x-6*u,y-8*u,u)},0)}
+function pmGearDraw(d){litPick(d.x,d.y,()=>{const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(d.x)),y=Math.round(Y(d.y)+Math.sin(t*4+d.x)*2);gearIcon(ctx,d.gear,x-6*u,y-8*u,u)},0)}
 // characters: the editor's people stand where they were put (npcs[]), turned to you as you come; their lines in turn while you're near
 function pmNpcsPlace(){const P=pmPlay();if(!P)return;for(const q of P.npcs||[])npcs.push({kind:'worb',x:q.x,y:q.y,pm:q,li:0,sayT:0,say:''})}
 /* Gage: a character speaks only when he presses Action beside it (act.js shows a talk icon over its head), in a box under him, classic RPG style:
@@ -81,7 +81,7 @@ function pmDangerGas(){const A=INM?pmUnrle(L1.paint.L&&L1.paint.L.dz||'',N):gard
 const pmVeil=()=>GEAR.worn.includes('veil');
 // going through: the next map, by its name (a handed-in map, or one in the editor's store), at its arrival spot; he keeps his life, oil, bombs and gear
 function pmFindMap(name){const m=(typeof PLAYMAPS!=='undefined'?PLAYMAPS:[]).find(d=>d.name===name);if(m)return Promise.resolve(JSON.parse(JSON.stringify(m)));if(typeof edsAll!=='function')return Promise.resolve(null);return edsAll().then(L=>{const d=L.find(d=>d.name===name);return d?JSON.parse(JSON.stringify(d)):null}).catch(()=>null)}
-function pmGoMap(name,at){if(pmGoMap.busy)return;pmGoMap.busy=1;const keep={hp:P.hp,mana:P.mana,charges,kits:P.kits,tired:P.tired,G:JSON.parse(JSON.stringify({worn:GEAR.worn,stones:GEAR.stones,bag:GEAR.bag,sock:GEAR.sock}))};sfx('whoosh');
+function pmGoMap(name,at){if(pmGoMap.busy)return;pmGoMap.busy=1;const keep={hp:P.hp,mana:P.mana,charges,kits:P.kits,tired:P.tired,G:JSON.parse(JSON.stringify({worn:GEAR.worn,core:GEAR.core,stones:GEAR.stones,bag:GEAR.bag,sock:GEAR.sock}))};sfx('whoosh');
   pmFindMap(name).then(d=>{pmGoMap.busy=0;if(!d){showBanner('NO MAP CALLED',name,'#c9a0a0');return}const E=d.paint&&d.paint.play&&(d.paint.play.ev||[]).find(v=>v.k==='entry'&&v.name===at);if(E){d.start=[E.x,E.y];d.paint.play.face=E.face??2}
     playPainted(d);P.hp=keep.hp;P.mana=keep.mana;charges=keep.charges;P.kits=keep.kits;P.tired=keep.tired;Object.assign(GEAR,keep.G);updBtns&&updBtns()})}
 // at the map's build (reset) and again after a death (death-reset): his facing, the nests, the things, the people, the mist

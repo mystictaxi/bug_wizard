@@ -22,6 +22,7 @@ levels/l1-build.js
 world/stairs-rails.js
 fx/elements.js
 fx/flame-stream.js
+fx/staff-orb.js
 fx/kill-pop.js
 fx/flame-hit.js
 fx/flame-splash.js

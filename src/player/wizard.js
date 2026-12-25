@@ -20,9 +20,9 @@ function wizGrid(d8,col){if(/^pipe/.test(col))return pipeGrid(col);if(WZ_NOTORCH
 /* the torch's ball in a frame: the middle of its orange pixels and its top row (cell px), or null */
 function wizBall(G){if(G.ball!==undefined)return G.ball;let n=0,x=0,y=0,t=1e9;for(let i=0;i<G.M.length;i++)if(G.M[i]==='O'){n++;x+=i%G.W;y+=i/G.W|0;t=Math.min(t,i/G.W|0)}return G.ball=n?[x/n+.5,y/n+.5,t]:null}
 /* lit by the torch at the ball (a point light: steps by distance, dithered between them) and the room (L, as worbLight gives it). K: another character lit the same way, by the room alone: {ramp, keep, ox his middle, foot the row under his soles} */
-function wizLit(G,L,back,K){const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),RMP=K?K.ramp:WZ_RAMP,KEEP=K?K.keep:WZ_KEEP,OX=K?K.ox:WZ_OX,FOOT=K?K.foot:WZ_FOOT,NT=!K&&WZ_NOTORCH(),RIM=NT?'#121a50'/* no torch: the rim is the cloak's dark blue, enough to see him by */:'#d06a50',at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W],b=K?null:wizBall(G),feet=FOOT-2/* the boots: never rimmed; the hem's tatters above them are */;
+function wizLit(G,L,back,K){const c=document.createElement('canvas');c.width=G.W;c.height=G.H;const g=c.getContext('2d'),RMP=K?K.ramp:WZ_RAMP,KEEP=K?K.keep:WZ_KEEP,OX=K?K.ox:WZ_OX,FOOT=K?K.foot:WZ_FOOT,NT=!K&&WZ_NOTORCH(),EL=K?null:ELEM[elOn()],RIM=NT?'#121a50'/* no torch: the rim is the cloak's dark blue, enough to see him by */:EL?EL.rim[0]:'#d06a50',at=(x,y)=>x<0||y<0||x>=G.W||y>=G.H?'':G.M[x+y*G.W],b=K?null:wizBall(G),feet=FOOT-2/* the boots: never rimmed; the hem's tatters above them are */;
   for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const m=G.M[x+y*G.W];if(!m)continue;let col;const dx=b?b[0]-x-.5:0,dy=b?b[1]-y-.5:0,d=b?Math.hypot(dx,dy):99;
-    if(KEEP[m])col=KEEP[m];
+    if(KEEP[m])col=EL&&m==='O'?EL.orb.c[1]/* another core's crystal ball, not a flame's coal */:KEEP[m];
     else if(m==='K'){col='#000000';/* black stays black; only a rim sits on the outline, toward a light with open air beyond, and never along his feet */
       const rx=d?(Math.abs(dx)>d*.38?Math.sign(dx):0):0,ry=d?(Math.abs(dy)>d*.38?Math.sign(dy):0):0;
       if(y<feet){if(back&&(b||NT)&&(!at(x-1,y)||!at(x+1,y)||!at(x,y-1)))col=RIM/* from behind: his torch rims the whole silhouette */;
