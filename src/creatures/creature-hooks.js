@@ -54,6 +54,6 @@ function bogFoeQueue(vis){crOrd();const Q=draw.dq,n=Q.length;for(const p of CRQ)
 const CR_LAY={lay:1};
 /* the flame's jet: a big one shows the fire splashing where it lands */
 function bogFoeJet(j){
-  for(const e of bogFoes()){if(!bogFoeLive(e))continue;bogFoeStrike(e,.25,(x,y,r)=>{if(Math.hypot(x-j.x,y-j.y)>=r+.2)return 0;if(!foeP(e).immune)e._fh=t;/* one that shrugs off fire shows its own hits */const s=foeP(e).splash;if(s){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*s[0],y+Math.sin(a)*s[1],s[2],s[3])}return 1},j.cold?'cold':'fire')}}
+  for(const e of bogFoes()){if(!bogFoeLive(e))continue;bogFoeStrike(e,.25,(x,y,r)=>{if(Math.hypot(x-j.x,y-j.y)>=r+.2)return 0;if(!foeP(e).immune)e._fh=t;/* one that shrugs off fire shows its own hits */const s=foeP(e).splash;if(s){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*s[0],y+Math.sin(a)*s[1],s[2],s[3])}return 1},j.el||'fire')}}
 /* a bomb: 12, as it is for the ghouls; a dragonfly in the blast is gone */
 function bogFoeBomb(tx,ty){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLive(e)&&!e.high){const[x,y]=[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,12,1)}}

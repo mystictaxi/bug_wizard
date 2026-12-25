@@ -20,6 +20,7 @@ props/wall-decor.js
 props/sconces-decor-art.js
 levels/l1-build.js
 world/stairs-rails.js
+fx/elements.js
 fx/flame-stream.js
 fx/kill-pop.js
 fx/flame-hit.js
