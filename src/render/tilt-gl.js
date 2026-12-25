@@ -205,19 +205,19 @@ function tglEnd(){if(!TGL.at)tglAtlasMake();const T=TILT,p=T.p,m=T.main,w=p.w,h=
   if(G.bad)return tfEnd();
   /* the keep mask so far (flowers on the ground...): the floor's, laid like the floor (cards mark the atlas's own mask, so it stays as it is till the mask pass) */const KM=typeof CMK!=='undefined'&&CMK?CMK:null;
   const M=p.M,ax=M.a*(X(1)-X(0)),bx=M.a*X(0)+M.e,ay=M.d*(Y(1)-Y(0)),by=M.d*Y(0)+M.f,uv=(x,y)=>[(ax*x+bx)/w,(ay*y+by)/h];
-  /* him: the camera's target, his height eased so a hop down a ledge doesn't jolt it */const eT=tglPosP()[1];if(G.eP==null||Math.abs(G.eP-eT)>6)G.eP=eT;G.eP+=(eT-G.eP)*.2;
-  const th=k*T.ang*Math.PI/180,s=Math.sin(th),c=Math.cos(th),cs=p.cs,sn=p.sn,UX=sn*c,UY=-cs*c,UZ=s,SH=(x,y,z)=>[x+UX*z,y+UY*z,UZ*z]/* heights stand along the camera's up, the way the cards lean: walls and ledges lean back with the sprites, never toward the camera */,tz0=G.eP,tx=P.x+UX*tz0,ty=P.y+tz0+UY*tz0,tz=UZ*tz0,dist=p.D/tsd,f=p.Z*tsd*dist,sh=1-k;
+  /* him: the camera's target (or, in a scene that looks away from him, where it looks: cineOff), his height eased so a hop down a ledge doesn't jolt it */const eT=tglPosP()[1];if(G.eP==null||Math.abs(G.eP-eT)>6)G.eP=eT;G.eP+=(eT-G.eP)*.2;
+  const th=k*T.ang*Math.PI/180,s=Math.sin(th),c=Math.cos(th),cs=p.cs,sn=p.sn,UX=sn*c,UY=-cs*c,UZ=s,SH=(x,y,z)=>[x+UX*z,y+UY*z,UZ*z]/* heights stand along the camera's up, the way the cards lean: walls and ledges lean back with the sprites, never toward the camera */,tz0=G.eP,[cox,coy,cwd]=cineOff(),tx=P.x+cox+UX*tz0,ty=P.y+coy+tz0+UY*tz0,tz=UZ*tz0,dist=p.D/tsd,f=p.Z*tsd*dist,sh=1-k;
   /* world (x,y,z) -> clip: shear (heights folded into the screen at the start), turn, tip, perspective */
   const row=(a,b,cc,d)=>[a,b,cc,d],x1=row(1,0,0,-tx),y1=row(0,1,-sh,-ty+sh*tz),z1=row(0,0,k,-k*tz),add=(...q)=>[0,1,2,3].map(i=>q.reduce((t,[v,a])=>t+v*a[i],0));
   const xr=add([cs,x1],[sn,y1]),dd=add([-sn,x1],[cs,y1]),xc=xr,yc=add([-c,dd],[s,z1]),zc=add([s,dd],[c,z1]),wc=add([-1,zc],[1,[0,0,0,dist]]);
   /* him pixel-perfect: his card lies square to the view, so it scales evenly; the lens is eased so one of his art pixels is a whole number of
      screen pixels, and the view nudged so his foot lands on a whole pixel (the rest of the world takes whatever scale it gets) */
-  const dot=(r,v)=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3],fv=SH(P.x,P.y+.5+eT,eT),wv=dot(wc,fv);let fz=f,ox=p.ox,oy=p.oy-(T.pd||0);
+  const dot=(r,v)=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]+r[3],fv=SH(P.x+cox,P.y+coy+.5+eT,eT),wv=dot(wc,fv);let fz=f,ox=p.ox,oy=p.oy-(T.pd||0);
   let lw=w,lh=H0,Wp=w,Hp=H0;const gpu=typeof RETRO!=='undefined'&&RETRO.gl===gl&&RETRO.nes&&RETRO.np&&!RETRO.bad;G.zx=1;if(wv>.1&&TGL.snap){const sa=f/(16*wv),nn=Math.max(1,TGL.up?Math.floor(sa+1e-4)+TGL.up:Math.round(sa));fz=f*(1+(nn/sa-1)*k);
     if(TGL.lo&&gpu&&k>.99){/* pixel perfect at any zoom: drawn at the whole size below (one of his art pixels = n0 canvas pixels, the view on a small screen of those), blown up evenly to the canvas, then the CRT pass's own zoom takes it the rest of the way, the same as the top-down view's 3x drawn shown at 3.5x */
       const n0=Math.max(1,Math.floor(sa+1e-4));fz=f*n0/sa;G.zx=nn/n0;lw=Math.ceil(w/n0);lh=Math.ceil(H0/n0);Wp=lw*n0;Hp=lh*n0;const fx=ox+fz*dot(xc,fv)/wv,fy=oy-fz*dot(yc,fv)/wv;ox+=Math.round(fx/n0)*n0-fx;oy+=Math.round(fy/n0)*n0-fy}
     else{const fx=ox+fz*dot(xc,fv)/wv,fy=oy-fz*dot(yc,fv)/wv;ox+=(Math.round(fx)-fx)*k;oy+=(Math.round(fy)-fy)*k}}
-  G.proj={xc,yc,wc,ox,oy,fz,SH,zx:G.zx}/* world (tiles) to the output's pixels, for overlays drawn over the finished view (the wall debug view, src/debug/wall-debug.js) */;
+  G.zx=1+(G.zx-1)*(1-cwd)/* a scene drawing the view back: the frame is wider than what is shown of it */;G.proj={xc,yc,wc,ox,oy,fz,SH,zx:G.zx}/* world (tiles) to the output's pixels, for overlays drawn over the finished view (the wall debug view, src/debug/wall-debug.js) */;
   tglTargets(lw,lh);if(G.bad)return tfEnd();
   const n=.15,FF=dist*4+80,A=(FF+n)/(FF-n),B=2*FF*n/(FF-n),xcl=add([2*ox/Wp-1,wc],[2*fz/Wp,xc]),ycl=add([1-2*oy/Hp,wc],[2*fz/Hp,yc]),zcl=add([A,wc],[-B,[0,0,0,1]]);
   const Mx=new Float32Array(16);for(let i=0;i<4;i++){Mx[i*4]=xcl[i];Mx[i*4+1]=ycl[i];Mx[i*4+2]=zcl[i];Mx[i*4+3]=wc[i]}

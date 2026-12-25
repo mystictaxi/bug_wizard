@@ -6,7 +6,7 @@
 const edInn=()=>ED.doc&&ED.doc.paint&&ED.doc.paint.inn||null;
 ED_LAY.push('rm');ED_SNAPK.push('inn');
 const ED_IN_T=[['isel','Select','V'],['room','Room','R'],['hall','Hall','H'],['door','Door','O'],['stairs','Stairs','S'],['furn','Furniture','F'],['colm','Column','C']],
-  ED_IN_OK=new Set([...ED_IN_T.map(t=>t[0]),'nest','swarm','pick','event','npc','danger','start'])/* the tools an interior has */,ED_IN_SIDE=['maps','map','check'];
+  ED_IN_OK=new Set([...ED_IN_T.map(t=>t[0]),'nest','swarm','boss','pick','event','npc','danger','start'])/* the tools an interior has */,ED_IN_SIDE=['maps','map','check'];
 ED_TOOLS.push(...ED_IN_T);ED_GROUPS.unshift(['Rooms','#7fa8e0',['room','hall','door','stairs']],['Furnish','#d08ad0',['isel','furn','colm']]);
 Object.assign(ED_ICON,{isel:'↖',room:'⬜',hall:'▭',door:'🚪',stairs:'🪜',furn:'🪑',colm:'🏛'});
 for(const t of ED_IN_T)ED_TOOLPANEL[t[0]]=t[0];
@@ -26,7 +26,7 @@ function edFloorDel(f){const I=edInn(),d=ED.doc,n=I.fh+edGap,y0=edBandY(f)-PM_M;
 const edInRoomY=i=>{const M=ED.lay.rm,k=M.indexOf(i+1);return k<0?-1:edFloorOf(Math.floor(k/ED.doc.W))};
 /* the map's rows remapped: new height, where each old row goes, which rows go away */
 function edInRows(H1,to,gone){const d=ED.doc,W0=d.W,mv=A=>{const B=new Uint8Array(W0*H1);for(let y=0;y<d.H;y++){if(gone&&gone(y))continue;const t=to(y);if(t>=0&&t<H1)B.set(A.subarray(y*W0,y*W0+W0),t*W0)}return B};ED.Z=mv(ED.Z);for(const k of ED_LAY)ED.lay[k]=mv(ED.lay[k]);
-  const I=edInn(),P=edPlayD(),sh=o=>{const f=Math.floor(o.y),t=to(f);o.y+=t-f},keep=o=>!gone||!gone(Math.floor(o.y));for(const n of['things','cols','doors']){I[n]=I[n].filter(keep);I[n].forEach(sh)}for(const n of['nests','picks','ev','npcs','swarm'])if(P[n]){P[n]=P[n].filter(keep);P[n].forEach(sh)}
+  const I=edInn(),P=edPlayD(),sh=o=>{const f=Math.floor(o.y),t=to(f);o.y+=t-f},keep=o=>!gone||!gone(Math.floor(o.y));for(const n of['things','cols','doors']){I[n]=I[n].filter(keep);I[n].forEach(sh)}for(const n of['nests','picks','ev','npcs','swarm','boss'])if(P[n]){P[n]=P[n].filter(keep);P[n].forEach(sh)}for(const q of P.boss||[])sh(q.m)
   for(const S of I.stairs)for(const e of[S.a,S.b])if(e[0]>=0)e[1]=to(e[1]);for(const n of['start','supply']){const f=Math.floor(d[n][1]);if(gone&&gone(f))d[n]=[W0/2,PM_M+I.fh/2];else d[n][1]+=to(f)-f}d.H=H1;ED.fill=null}
 /* the tabs over the map */
 function edFloorTabs(){let el=document.getElementById('edFloors');const I=edInn(),wrap=document.getElementById('edWrap');if(!wrap)return;if(!I){if(el)el.remove();return}
@@ -120,7 +120,7 @@ function edInMove(x,y){const D=ED.drag;if(!D||!D.inmv)return false;const S=D.inm
   else if(S.t==='room')edRoomMove(D,x,y);return true}
 function edRoomMove(D,x,y){const dx=x-D.x,dy=y-D.y;if(!dx&&!dy)return;const d=ED.doc,I=edInn(),v=D.inmv.i+1,M=ED.lay.rm,K=[];for(let k=0;k<M.length;k++)if(M[k]===v)K.push(k);
   const has=(a,b)=>edRm(a,b)===v;for(const k of K)if(!edDig(k%d.W+dx,Math.floor(k/d.W)+dy,v))return;if(I.stairs.some(S=>[S.a,S.b].some(e=>has(e[0],e[1]+1))))return edMsg('Its stairs hold this room where it is: delete them first');
-  if(!D.A){edPush();D.A=1}const N1=edInn(),mv=q=>{q.x+=dx;q.y+=dy},T=N1.things.filter(q=>INK[q.k]&&(INK[q.k].wall?has(q.x,q.y+1):has(q.x,q.y))),C=N1.cols.filter(q=>has(q.x,q.y)),P=edPlayD(),pl=[...P.nests,...P.picks,...P.npcs,...P.ev,...P.swarm||[]].filter(q=>has(Math.floor(q.x),Math.floor(q.y))),st=has(Math.floor(d.start[0]),Math.floor(d.start[1]));
+  if(!D.A){edPush();D.A=1}const N1=edInn(),mv=q=>{q.x+=dx;q.y+=dy},T=N1.things.filter(q=>INK[q.k]&&(INK[q.k].wall?has(q.x,q.y+1):has(q.x,q.y))),C=N1.cols.filter(q=>has(q.x,q.y)),P=edPlayD(),pl=[...P.nests,...P.picks,...P.npcs,...P.ev,...P.swarm||[],...P.boss||[],...(P.boss||[]).map(q=>q.m)].filter(q=>has(Math.floor(q.x),Math.floor(q.y))),st=has(Math.floor(d.start[0]),Math.floor(d.start[1]));
   for(const k of K)M[k]=0;for(const k of K)M[k+dx+dy*d.W]=v;[...T,...C,...pl].forEach(mv);if(st){d.start[0]+=dx;d.start[1]+=dy}D.x=x;D.y=y;edDraw()}
 {const m0=edPlMove,u0=edPlUp;edPlMove=function(fx,fy,x,y){const D=ED.drag;if(D&&D.hall&&D.ax==null&&(Math.abs(x-D.x0)>1||Math.abs(y-D.y0)>1))D.ax=Math.abs(x-D.x0)>=Math.abs(y-D.y0)?1:0;return edInMove(x,y)||m0(fx,fy,x,y)};
   edPlUp=function(){const D=ED.drag;if(!D||!D.inmv)return u0();ED.drag=null;if(D.A){if(D.inmv.t==='room')edInTidy();edChanged()}else edDraw();return true}}

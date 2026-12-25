@@ -35,6 +35,10 @@
  "dragon": {
   "SC": 1.29,
   "_SC": "its size: 1 is about three times his height to the top of its head. The lengths below, in tiles and art px, go with it",
+  "LANDS": 10.6,
+  "_LANDS": "from its middle to its snout as it lands before him",
+  "LOOK": 2,
+  "_LOOK": "tiles further north the view goes for its entrance",
   "HP": 600,
   "HIDE": 0.02,
   "_HIDE": "of a blow's damage gets through while it is not stunned",

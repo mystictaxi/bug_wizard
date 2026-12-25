@@ -244,6 +244,7 @@ creatures/dragons/dragon-art.js
 creatures/dragons/dragon-moves.js
 creatures/dragons/dragon-fight.js
 creatures/dragons/green-dragon.js
+bosses/boss-intro.js
 creatures/proto-cloud.js
 creatures/undead/skull-chain.js
 creatures/undead/skull-burp.js
@@ -287,6 +288,7 @@ editor/ed-play.js
 editor/ed-interior.js
 editor/ed-rugs.js
 editor/ed-swarm.js
+editor/ed-boss.js
 editor/ed-check.js
 ui/lights-switch.js
 modes/arena.js

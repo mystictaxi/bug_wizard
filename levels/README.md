@@ -56,6 +56,7 @@ Coordinates are tiles, `x` east and `y` south, from the map's top-left corner. R
   `fill` the trees, boulders and bones the last fill laid (written by the editor): they stay put while the map is painted, and new ones come only on newly painted woods. Leave it out to have the map laid out afresh from its seed.
   `edits` the editor's hand edits, applied after the fill: `del` `[[k, x, y], ...]` takes out the tree (`t`) or boulder (`r`) the fill laid there, `add` `[{k, x, y, v}, ...]` puts one in (`v` its look).
   `play.swarm` `[{x, y, z}]` swarm nests, their backs to the north; `z` 0 to 2, how hard they fight (`src/outdoors/painted-nest.js`).
+  `play.boss` `[{x, y, w, h, k, m}]` boss triggers: stepping on these tiles brings on the boss `k` once, with Worb walked to his mark `m` `{x, y}` first (`src/bosses/boss-intro.js`).
   The editor's Export gives the whole file; its forest region is the map less 6 tiles of wall all round.
 - `paint.inn` (maps made as New map indoors): an interior instead of a forest. `src/world/interior.js` turns it into regions, doors and pieces and says what each field holds;
   the room tiles are the painted layer `L.rm` (room number, 1 up). `rooms` and halls, `doors` (a `to` and `at` on an outer one lead to another map), `stairs` (`a` the foot, `b` the head),

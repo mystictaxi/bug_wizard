@@ -37,9 +37,12 @@ const dragonSees=e=>{const h=dragonHead(e);return sightClr(h[0],h[1],P.x,P.y)||s
 const dragonNearHead=e=>{const h=dragonHead(e);return Math.hypot(P.x-h[0],P.y-h[1])<e.D.NIP};
 // ---- in the map
 const dragonTo=(e,s)=>{e.st=s;e.k=0;e.hit=0};
-/* it makes its entrance: a shadow that lands to the north of him, facing down the screen, wherever there is room for it nearest that */
-function dragonSpawn(x,y,id='dragon'){const D=DRAGONS[id],e={kind:id,D,x,y,h:Math.PI/2,k:0,hp:D.HP,max:D.HP,r:D.R,flash:0,cd:1.2,fr:0,sd:1,aim:0,was:'',z:DRG.HIGH,high:1,air:1,open:D.opening.slice(),wg:[0,0],wT:[-9,-9],dz:0,ch:{0:0,1:0,face:0},cT:-9,lT:-9,ice:null,flT:rnd(...D.FLY)},free=(a,b)=>dragonFits(e,a,b,e.h)&&!dragons.some(o=>Math.hypot(o.x-a,o.y-b)<9*drgK(D)),px=P.x,py=P.y-D.NEAR-.5;
-  let q=null;for(let r=0;r<=12&&!q;r+=1)for(let i=0;i<(r?16:1)&&!q;i++){const a=i/16*6.283,b=px+Math.cos(a)*r,c=py+Math.sin(a)*r;if(Math.hypot(b-P.x,c-P.y)>D.NEAR-2&&c<P.y-3&&free(b,c))q=[b,c]}if(q){e.x=q[0];e.y=q[1]}e.tg=e.up=[e.x,e.y,e.h];e.y=Math.max(2,e.y-D.COME);dragonTo(e,'come');dragons.push(e);return e}
+/* how far ahead of its middle its snout is, tiles, its neck out along the ground as it lands */const dragonNose=D=>D.LANDS;
+/* where it can come down with its snout GAP tiles off a spot, facing h: straight before it, or as near that as there is room, r tiles at most; [x, y] or null */
+function dragonLand(D,x,y,h,r1,free=()=>1){const n=dragonNose(D)+BSI.GAP,x0=x-Math.cos(h)*n,y0=y-Math.sin(h)*n;for(let r=0;r<=r1;r+=.5)for(let i=0;i<(r?16:1);i++){const a=i/16*6.283,b=x0+Math.cos(a)*r,c=y0+Math.sin(a)*r;if((x-b)*Math.cos(h)+(y-c)*Math.sin(h)>=n-1&&dragonFits({D},b,c,h)&&free(b,c))return[b,c]}return null}
+/* it makes its entrance: a shadow that lands to the north of him, facing down the screen, its head a couple of tiles short of him; where there is no room for that, as near it as it can. The first of them has play held still for it, from the moment it is seen till it has roared (e.intro: dragonCineTick) */
+function dragonSpawn(x,y,id='dragon'){const D=DRAGONS[id],e={kind:id,D,x,y,h:Math.PI/2,k:0,hp:D.HP,max:D.HP,r:D.R,flash:0,cd:1.2,fr:0,sd:1,aim:0,was:'',z:DRG.HIGH,high:1,air:1,open:D.opening.slice(),wg:[0,0],wT:[-9,-9],dz:0,ch:{0:0,1:0,face:0},cT:-9,lT:-9,ice:null,flT:rnd(...D.FLY)},apart=(a,b)=>!dragons.some(o=>Math.hypot(o.x-a,o.y-b)<9*drgK(D)),free=(a,b)=>dragonFits(e,a,b,e.h)&&apart(a,b),px=P.x,py=P.y-D.NEAR-.5;
+  if(dragons.length)e.open=[];else{e.intro=1;dragonCine=e}let q=dragonLand(D,P.x,P.y,e.h,5,apart);for(let r=0;r<=12&&!q;r+=1)for(let i=0;i<(r?16:1)&&!q;i++){const a=i/16*6.283,b=px+Math.cos(a)*r,c=py+Math.sin(a)*r;if(Math.hypot(b-P.x,c-P.y)>D.NEAR-2&&c<P.y-3&&free(b,c))q=[b,c]}if(q){e.x=q[0];e.y=q[1]}e.tg=e.up=[e.x,e.y,e.h];e.y=Math.max(2,e.y-D.COME);dragonTo(e,'come');dragons.push(e);return e}
 /* how far along he is with it: its wings, then its head, then its life while it lies stunned */
 const dragonStage=e=>e.st==='stun'||e.st==='die'?'life':dragonWhole(e,0)||dragonWhole(e,1)?'wings':'head';
 /* its life, across the foot of the screen, only while it lies stunned and can lose any; its wings' and its head's own bars are over them (dragonMarks) */
@@ -73,16 +76,16 @@ function dragonLegs(e,dt){const m=e.lx===undefined||e.z>0?0:Math.hypot(e.x-e.lx,
 const DRG_WARM=[['fold',0],['up',0],['open',0],['sweep',0],['fold',1],['fold',3],['down',0],['open',8],['down',8],['up',8],['fold',4],['fold',5],['fold',6],['fold',7],['sweep',0,1]];
 function dragonWarm(e){e.wm=(e.wm||0)+1;const w=e.wm%4?null:DRG_WARM[e.wm/4-1];if(w)drgBare(e.D,dragonView({...e,h:Math.PI/2}).v,{fr:w[1],wing:w[0],dead:w[2]||0,tl:0,tr:0})}
 const dragonFlies=e=>e.D.flight.length&&(dragonWhole(e,0)||dragonWhole(e,1));
-/* its first roar at him (a state's `scene`): play holds still till it is over, like any other scene, and only it moves; then he has control again and it comes for him */
-let dragonCine=null;const dragonScene=()=>dragonCine&&dragons.includes(dragonCine)&&DRS[dragonCine.st].scene&&P.hp>0?dragonCine:dragonCine=null;
-function dragonCineTick(dt){P.vx=P.vy=0;shake=Math.max(0,shake-dt);dragonUpdate([dragonCine],dt)}
+/* its entrance (e.intro): play holds still till it is over, like any other scene, the view drawn back north to it, and only it moves; then he has control again and it comes for him */
+let dragonCine=null;const dragonScene=()=>dragonCine&&dragons.includes(dragonCine)&&dragonCine.intro&&!dragonCine.studio&&!dragonCine.pin&&P.hp>0?dragonCine:dragonCine=null;
+function dragonCineTick(dt){const e=dragonCine;P.vx=P.vy=P.ix=P.iy=0;P.d8=6;updGait(dt);fjStep(dt);shake=Math.max(0,shake-dt);dragonUpdate([e],dt);const on=e.intro&&!(e.st==='bellow'&&e.k>e.D.BELLOW);e.up2=clamp((e.up2||0)+(on?dt:-dt)/.9,0,1)/* the view, drawn back and north */;cineFollow(dt,e.D.LOOK*cineEase(e.up2))}
 function dragonUpdate(L,dt){for(const e of L){e.flash-=dt;if(e.studio||e.pin)continue;const D=e.D;e.k+=dt;dragonLegs(e,dt);dragonLimb(e,dt);if(!(e.wm>DRG_WARM.length*4))dragonWarm(e);
     /* what a state is told: where he is (d off, dif round from its heading, f that either way, x ahead and y to its right), and how to go on */
     const d=Math.hypot(P.x-e.x,P.y-e.y)||.01,toP=Math.atan2(P.y-e.y,P.x-e.x),dif=angW(toP-e.h),live=state==='play'&&P.hp>0,q={D,dt,d,toP,dif,f:Math.abs(dif),x:Math.cos(dif)*d,y:Math.sin(dif)*d,live,lost:e.calm||e.harmless||terrLost(e)||!live,
-      to:s=>dragonTo(e,s),done:()=>{dragonTo(e,'rec');e.cd=rnd(...DRM[e.was]&&!DRM[e.was].big&&!DRM[e.was].guard?D.BEATS:D.REST)*(dragonFlies(e)?1:D.RAGE)}/* a move is over; one that can no longer fly comes on faster */,next:()=>dragonTo(e,e.open.shift()||'walk')/* on with its entrance, or into the fight */};
+      to:s=>dragonTo(e,s),done:()=>{dragonTo(e,'rec');e.cd=rnd(...DRM[e.was]&&!DRM[e.was].big&&!DRM[e.was].guard?D.BEATS:D.REST)*(dragonFlies(e)?1:D.RAGE)}/* a move is over; one that can no longer fly comes on faster */,next:()=>{if(!e.open.length)e.intro=0;dragonTo(e,e.open.shift()||'walk')}/* on with its entrance, or into the fight */};
     e.flT-=dt;e.high=e.z>24?1:0;e.air=e.z>8?1:0;/* what is behind or beside it, it is quicker to answer */e.cd-=dt*(q.f>D.FRONT&&d<7*drgK(D)?2:1);
     dragonThrow(e,dt,live);
-    const S=DRS[e.st];e.cT+D.THAW<t&&e.ice==null&&dragonThaw(e,dt);if(S.watch)e.aim=!q.lost&&d<18*drgK(D)?dragonAim(e):0;/* and held back short of him, never laid across him, till it strikes */if(S.watch)e.room=d<18*drgK(D)?dragonReach(e,dragonPose(e).neck,30):0;/* its neck watches him, whatever its body does */S.tick(e,q);if(DRS[e.st].scene&&live&&!dragonScene())dragonCine=e}
+    const S=DRS[e.st];e.cT+D.THAW<t&&e.ice==null&&dragonThaw(e,dt);if(S.watch)e.aim=!q.lost&&d<18*drgK(D)?dragonAim(e):0;/* and held back short of him, never laid across him, till it strikes */if(S.watch)e.room=d<18*drgK(D)?dragonReach(e,dragonPose(e).neck,30):0;/* its neck watches him, whatever its body does */S.tick(e,q)}
   if(dragons.some(e=>e.gone))dragons=dragons.filter(e=>!e.gone)}
 /* it keeps the way it faces and is always on the move: from spot to spot in front of him, side to side, in and out, and across to bring him back before it when he goes
    round. It stands still only for its moves. He keeps out of its front for long: it takes off, to come down facing him again. With no wing left to do that it has to turn, slowly */
