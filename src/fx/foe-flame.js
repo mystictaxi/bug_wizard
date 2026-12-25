@@ -12,5 +12,6 @@ function foeBlast(o){const T=o.R/o.V,sl=Math.max(0,o.z-FFL.LOW)/Math.max(.8,Math
   for(let i=0;i<(o.n||34);i++){const b=Math.random()**2*.9/* a short tail behind it */,s=rnd(-.22,.22)*(1-b*.7),v=o.V*rnd(.98,1.01);FJ.P.push({foe:fo,x:o.x-ca*b-sa*s,y:o.y-sa*b+ca*s,z:o.z,vz:-sl*v,vx:ca*v,vy:sa*v,age:0,d:0,id:Math.random()*100,o:0,land:-1,rl:.12,em:0})}
   foeJets.push({x:o.x,y:o.y,vx:ca*o.V,vy:sa*o.V,life:T,d:0,man:0,foe:{z:o.z,sl,R:o.R,wm:o.wm,dmg:o.dmg,e:o.e}})}
 /* one bit of it past him: it widens as it goes, like the drawn one */
-function foeJetHit(j){const f=j.foe;if(P.hp<=0||f.z-f.sl*j.d>FFL.TOP||Math.hypot(P.x-j.x,P.y-j.y)>FFL.r+.3*f.wm*Math.min(1,j.d/f.R))return;hurtPlayer(monDmg(f.e,f.dmg),{x:j.x-j.vx*.05,y:j.y-j.vy*.05,beam:1})}
+const foeJetZ=j=>j.foe.z-j.foe.sl*j.d;
+function foeJetHit(j){const f=j.foe;if(P.hp<=0||Math.hypot(P.x-j.x,P.y-j.y)>FFL.r+.3*f.wm*Math.min(1,j.d/f.R))return;hurtPlayer(monDmg(f.e,f.dmg),{x:j.x-j.vx*.05,y:j.y-j.vy*.05,beam:1})}
 function foeFlameLights(add){foeJets.forEach((j,k)=>{if(k%4===0)add(j.x,j.y-l1Lift(j.x,j.y),2.8,.6,'255,150,60',null,1)})}

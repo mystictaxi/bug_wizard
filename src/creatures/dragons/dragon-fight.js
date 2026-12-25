@@ -9,7 +9,7 @@ let dragons=[];const DRAGONS={};
 function dragonKind(id,D,info){D=DRAGONS[id]={id,HOLD:'prowl',NECK:1,WINGS:1.12,TAIL:14,...D.stats,...D};D.ramp.wl=D.ramp.w;D.ramp.vl=D.ramp.v;for(const m of['b','g','y','z'])D.ramp[m+'l']=D.ramp[m+'r']=D.ramp[m]/* a wing's own bones and skin */;const mine=()=>dragons.filter(e=>e.kind===id);
   return{kind:'creature',bug:id,ord:9,qord:9,queue:v=>dragonQueue(mine(),v),studio:[id],drawnBy:'drawDragon via bogFoeQueue (creatures/dragons/dragon-art.js)',
     foe:{list:mine,clear:()=>{dragons=dragons.filter(e=>e.kind!==id)},live:e=>e.st!=='die',at:e=>[e.x,e.y-.4],immune:'fire',hurt:(e,d,b,q,el)=>hurtDragon(e,d,q,el),r:()=>D.R,body:e=>dragonBody(e),shove:1,weak:e=>dragonFace(e),soft:e=>dragonWings(e),bars:e=>dragonBars(e),splash:[.4,.6,.7,1.1],update:dt=>dragonUpdate(mine(),dt)},
-    dd:10,anims:[['idle','Idle, neck following'],['walk','Walk'],...[...D.moves,'torn','ice','numb',...(D.flight.length?['fly',...D.flight.filter((m,i,L)=>m!=='stomp'&&L.indexOf(m)===i)]:[])].map(m=>[m,DRM[m].label]),['die','Dying']],
+    dd:10,anims:[['idle','Idle, neck following'],['walk','Walk'],...[...D.moves,'torn','ice','numb',...(D.flight.length?['fly',...D.flight.flat().filter((m,i,L)=>m!=='stomp'&&L.indexOf(m)===i)]:[])].map(m=>[m,DRM[m].label]),['die','Dying']],
     make:(x,y)=>dragonSpawn(x,y,id),pin:(e,ca,sa)=>dragonPin(e,ca,sa),...info}}
 // ---- where its parts are in the map
 /* x ahead and y to its right, art px, as a spot on the floor. It is drawn lying back into the view, shorter up and down the screen than across it: what reaches
@@ -102,7 +102,7 @@ function dragonShove(a,v){P.vx=Math.cos(a)*v;P.vy=Math.sin(a)*v;P.stagger=.35;P.
    down on him, DROP ahead of its middle, if he stays put). The nearest to that which will take it; else where it took off */
 function dragonSpot(e){const D=e.D;let q=null,m=1e9;for(const h of[Math.PI/2,-Math.PI/2]){const s=Math.sin(h),x0=P.x,y0=P.y-s*D.DROP;for(let r=0;r<=14&&r<m;r+=.5)for(let i=0;i<(r?16:1);i++){const a=i/16*6.283,x=x0+Math.cos(a)*r,y=y0+Math.sin(a)*r,c=r+(s<0?1.5:0);if(c<m&&(P.y-y)*s>=D.DROP-1&&dragonFits(e,x,y,h)){m=c;q=[x,y,h]}}}return q||[e.up[0],e.up[1],Math.PI/2]}
 // ---- the studio's: turned to him, the chosen action looped
-function dragonPin(e,ca,sa){const S=STUDIO,a=S.anim||'idle',D=e.D,M=DRM[a];e.x=S.cx;e.y=S.cy;e.h=Math.atan2(sa,ca);e.hp=e.max;e.near=0;e.sd=1;e.open=[];if(!M)e.ice=null;const w=a==='torn'?Math.floor((e.sT||0)/2.4)%4*Math.ceil(D.WING/3):0;e.wg=[w,w];
+function dragonPin(e,ca,sa){const S=STUDIO,a=S.anim||'idle',D=e.D,M=DRM[a];e.x=S.cx;e.y=S.cy;e.h=Math.atan2(sa,ca);e.hp=e.max;e.near=0;e.sd=1;e.spr=a==='spray';e.open=[];if(!M)e.ice=null;const w=a==='torn'?Math.floor((e.sT||0)/2.4)%4*Math.ceil(D.WING/3):0;e.wg=[w,w];
   {/* he stands off its shoulder, so both are on the screen whichever way it faces */const h=e.h+.8;P.x=S.cx+Math.cos(h)*5.4;P.y=S.cy+Math.sin(h)*5.4}if(S.pause)return;e.mv=0;e.z=0;e.sT=(e.sT||0)+S.dt;e.aim=a==='idle'?Math.sin(e.sT*.8)*1.1:0;
   if(M){const L=M.show(D);let q=e.sk=((e.sk||0)+S.dt)%L.reduce((n,l)=>n+l[1],0);for(const[s,l]of L){e.st=s;e.k=q;if(q<l)break;q-=l}const T=DRS[e.st];if(!T.iced)e.ice=null;if(T.show)T.show(e,D,S.dt);else if(T.air)e.z=DRG.HIGH}else{e.st=a==='die'?'die':'walk';e.k=0}
   if(a==='walk'){e.mv=1;e.fr=(e.fr||0)+S.dt*4}dragonLimb(e,S.dt)}

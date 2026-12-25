@@ -191,7 +191,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/tilt-cam.js` | 95 | TILT, tiltPre, tdist, tiltPad, ctxWipe, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
 | `render/perf-budget.js` | 24 | PB, pbFrame, pbAmb, pbBugs, pbCost |
 | `render/tilt-free.js` | 187 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfWarm, tfDrops, tfQueue, tfHim, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft, bayPat |
-| `render/tilt-gl.js` | 381 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFolTex, tglFolMask, tglFace, tglWoodTex, tglWallTex, tglMarginE, tglPosP, tglPos, tglRimSubs, tglFillSub, tglSub, tglSeeCover, tglElev, tglElev0, TGL_N4, tvb, tglCC, tglCCGet, tglShelf, tglRing, tglUpA, tglFit, tglFitOn, tglFitOff, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
+| `render/tilt-gl.js` | 388 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFolTex, tglFolMask, tglFace, tglWoodTex, tglWallTex, tglMarginE, tglPosP, tglPos, tglRimSubs, tglFillSub, tglSub, tglSeeCover, tglElev, tglElev0, TGL_N4, tvb, tglCC, tglCCGet, tglShelf, tglRing, tglUpA, tglFit, tglFitOn, tglFitOff, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
 | `render/tilt-box.js` | 48 | FBOX, boxParts, furnSink, boxView, boxPush, boxGrid, boxCover, boxTile, boxFaces |
 | `world/covers.js` | 16 | coverPut, clearCrackAsh, revealCover, coverEdge, coverLoose, coverLift |
 | `props/rugs.js` | 120 | RUG_BI, RUNNER_W, rugPut, layRunners, RUNPAL, runPix, RUG_SRC, rugSrc, rugCanon, rugAge, rugArt, RUNB |
@@ -213,7 +213,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/creatures-update.js` | 95 | updMites, updFoes, updCents |
 | `creatures/crowd.js` | 29 | CROWD, crowdBodies, crowdLong, crowdApart, crowdHold |
 | `fx/flame-jets.js` | 19 | JET_CARRY, jetRun |
-| `fx/foe-flame.js` | 16 | foeJets, FFL, foeFlame, foeBlast, foeJetHit, foeFlameLights |
+| `fx/foe-flame.js` | 17 | foeJets, FFL, foeFlame, foeBlast, foeJetZ, foeJetHit, foeFlameLights |
 | `render/draw-helpers.js` | 17 | X, legs, drawFireOverWalls, wadeRing, ringY, wadeCut, pWaterY |
 | `render/cam-zoom.js` | 43 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, HUD_W, viewRect, viewPanels, zoomOut |
 | `fx/webs.js` | 75 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
@@ -378,8 +378,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/pack.js` | 27 | PACK, PKS, packLeave, packTick, packMove |
 | `creatures/proto.js` | 179 | protos, PR_ROWS, PRB, PR_WAY, protoWay, protoAir, protoNew, PRL, protoAll, PRB_FAIL, protoNames, protoKeep, protoSave, protoDel, PR_MAX, protoPix, protoFit, protoFile, protoCut, PR_PAL, protoNear, PR_MATS, protoCells, protoBack, protoTurn, protoLine, PR_BIG, protoBigger, PR_HIGH, PR_G, protoSprite, protoDone, protoPosed, protoArt, protoAt, drawProto, protoQueue, protoSpawn, hurtProto, protoStep, protoReach, protoHit, protoPacks, protoAwake, protoPotter, protoUpdate |
 | `creatures/monster-edits.js` | 77 | MON, monOf, MONK, monKnobs, monKRead, monOwn, monId, monDress, monRedress, monAll, monPre, monPost, monDmg, MON_BLACK, monSwap, monRamp, monSw, monCols, MON_HP, monCol, monRead, monReadVar, HOMUN0, monHomun, monTake, monDbP, monDb, monPlain, monGone, monMerge, monSave, monLoad |
-| `creatures/dragons/dragon-art.js` | 169 | DRG, DRG_WALK, drgLerp, drgLine, DCB, drgHide, drgScale, drgPeg, drgTube, drgSpine, DRG_WING, drgWing, DRG_UP, drgBody, drgScaled, DRG_NECK, DRG_ROOT, drgLimbs, drgBent, drgLimbStep, drgLimbLines, drgTail, drgNeck, DRG_G, drgCap, drgBare, DRG_HIT, DRG_ICE, drgIced, drgInk, drgBodyArt, drgArt, drgWhole, dragonTorn, dragonPose, drgMir, dragonLimb, dragonLines, dragonView, dragonLight, dragonArt, dragonShake, drawDragon, dragonShade, dragonSwell, drawDragonShade, DRG_WIN, dragonNear, drawDragonNear, dragonBehind, dragonMarks, dragonQueue |
-| `creatures/dragons/dragon-moves.js` | 90 | DRM, drgMove, DRG_DUST, drgJaw, drgShot, drgSpan, drgGo, drgUp |
+| `creatures/dragons/dragon-art.js` | 172 | DRG, DRG_WALK, drgLerp, drgLine, DCB, drgHide, drgScale, drgPeg, drgTube, drgSpine, DRG_WING, drgWing, DRG_UP, drgBody, drgScaled, DRG_NECK, DRG_ROOT, drgLimbs, drgBent, drgLimbStep, drgLimbLines, drgTail, drgNeck, DRG_G, drgCap, drgBare, DRG_HIT, DRG_ICE, drgIced, drgInk, drgBodyArt, drgArt, drgWhole, dragonTorn, dragonPose, drgMir, dragonLimb, dragonHeld, dragonLines, dragonView, dragonLight, dragonArt, dragonShake, drawDragon, dragonShade, dragonSwell, drawDragonShade, DRG_WIN, dragonNear, drawDragonNear, dragonMarks, dragonQueue |
+| `creatures/dragons/dragon-moves.js` | 93 | DRM, drgMove, DRG_DUST, drgJaw, drgShot, drgSpan, drgGo, drgUp, drgSpray |
 | `creatures/dragons/dragon-fight.js` | 108 | dragons, dragonKind, dragonOut, dragonHead, dragonFace, DRG_SPREAD, dragonWings, dragonBody, dragonOff, dragonAim, dragonReach, dragonNearHead, dragonTo, dragonSpawn, dragonStage, dragonBars, dragonShatter, dragonThaw, hurtDragon, dragonFreeze, dragonCrack, dragonFits, dragonTurn, dragonStep, dragonLegs, DRG_WARM, dragonWarm, dragonFlies, dragonUpdate, dragonDrift, dragonPick, dragonBegin, dragonFire, dragonDust, dragonThrow, dragonOnWing, dragonEmber, dragonShove, dragonSpot, dragonPin |
 | `creatures/dragons/green-dragon.js` | 11 | — |
 | `creatures/proto-cloud.js` | 25 | PCL, pclDb, pclPut, pclSend, pclDel, pclGet, pclSync |
