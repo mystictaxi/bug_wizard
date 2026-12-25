@@ -2084,6 +2084,15 @@ const FIRE4=[[176,40,16],[236,100,24],[255,180,40],[255,248,224]],FIRE4H=FIRE4.m
   /* the flames' own colours, hot and cold: the palette pass leaves them as drawn */FJ_FP=new Float32Array([...FJ_PAL,...FJ_COLD,FIRE4[3],FIRE4[3],FIRE4[3],FIRE4[3],FIRE4[2],FIRE4[2],FIRE4[1],FIRE4[1],FIRE4[3],FIRE4[2],FIRE4[2],FIRE4[3]].flat().map(v=>v/255)),FJ_THR=[.10,.26,.44,.62,.80,.93],FJ_B4=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47),FJ_Z0=9/16,FJ_FOOT=6/16,FJ_RISE=7/16/* how far the stream lifts by its tip */,FJ_PUD=0;// FJ_PUD: burning patches where the stream lands (off: too much clutter; the stream should be gone right after you stop)
 function fjHash(x,y){let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295}
 function fjN(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=fjHash(xi,yi),b=fjHash(xi+1,yi),c=fjHash(xi,yi+1),d=fjHash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+// WHERE THE FIRE GOES: the torch's streams as angles off the aim, shared by the drawn particles and the jets that do the hits, so fire burns where it shows.
+// fork n (the antler stone): n+1 prongs fanned out ahead; back n (the twin-face stone): n streams behind.
+const fanOut=(n,w)=>Array.from({length:n},(_,k)=>n>1?-w+2*w*k/(n-1):0),
+  flameProngs=()=>MOD('fork')?fanOut(MOD('fork')+1,Math.min(.9,.3*MOD('fork'))):[],flameBacks=()=>fanOut(MOD('back'),.225*(MOD('back')-1)).map(a=>a+Math.PI);
+/* the next drawn particle's stream: ahead and behind by turns, each side going round its own streams */
+function fjLane(){const B=flameBacks(),F=flameProngs();FJ.n=((FJ.n||0)+1)%5040;const back=B.length&&FJ.n%2,L=back?B:F;return L.length?L[(B.length?FJ.n>>1:FJ.n)%L.length]:0}
+/* one beat of the torch's hits. Straight ahead always burns in full. Each prong burns at half (every other beat), so close up, where they all meet, a V does double; each stream behind burns in full */
+function flameBeat(man){P.jetN=((P.jetN||0)+1)%2;const L=[0,...flameProngs().filter((_,k)=>k%2===P.jetN),...flameBacks()],cold=coldOn();
+  for(const o of L){const s=Math.cos(o)<0?-.5:.5/* from the torch, or from his back */,a=P.aim+o+rnd(-.06,.06),v=rnd(11,12.5);jets.push({x:P.x+Math.cos(P.aim)*s,y:P.y+Math.sin(P.aim)*s,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:flameR()/v,d:0,man,cold})}}
 // The flame in flight rides with the nozzle: whatever the player moved since last frame, airborne stream and jets move too, so walking with (or against)
 // the aim never stretches or shortens the reach. Big jumps (respawn, map change) aren't carried.
 function nozCarry(o){const dx=P.x-(o.lx??P.x),dy=P.y-(o.ly??P.y);o.lx=P.x;o.ly=P.y;return Math.abs(dx)+Math.abs(dy)>1.5?[0,0]:[dx,dy]}
@@ -2093,7 +2102,7 @@ function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm0=.85+((P.fW||P.flame)-1
   FJ.on-=dt;FJ.foeOn=Math.max(0,(FJ.foeOn||0)-dt);const on=FJ.on>0,cold=coldOn();
   if(on){const whip=(fjN(7.7,t*4)-.5)*.4*ch;FJ.acc+=dt*240*(1+.4*MOD('fork'))*(1+.6*Math.min(1,MOD('back'))+.25*Math.max(0,MOD('back')-1))*Math.max(.6,1+ch*(fjN(5.1,t*6)-.4)*.9);
     if(FJ.tip&&Math.random()<dt*1.6*ch)for(let b=0;b<6;b++)Wp.push({c:cold,x:FJ.tip.x+rnd(-5,5)/16,y:FJ.tip.y,h:FJ.tip.h+rnd(-3,3)/16,vx:rnd(-12,12)/16,vy:0,vh:rnd(25,55)/16,age:0,life:rnd(.22,.4),r0:rnd(1.6,2.6)*wm});
-    while(FJ.acc>=1){FJ.acc--;const v=R/T*(1.04-(.34+.22*ch)*Math.random()**2),aa=a+whip+rnd(-.05,.05)*(1+1.5*ch)+(MOD('fork')?(()=>{const n=MOD('fork')+1,w=Math.min(.9,.3*MOD('fork'));FJ.fk=((FJ.fk||0)+1)%n;return-w+2*w*FJ.fk/(n-1)})():0)/* fork n: n+1 streams fanned out */+(MOD('back')&&(FJ.bk=!FJ.bk)?Math.PI+(MOD('back')>1?(FJ.bs=((FJ.bs||0)+1)%MOD('back'),(FJ.bs-(MOD('back')-1)/2)*.45):0):0)/* back jet n: n jets fanned behind */,bkj=Math.cos(aa-a)<0;Pp.push({c:cold,x:bkj?(WZB||WS?nx:P.x)-ca*.4:nx,y:bkj?(WZB||WS?ny:P.y)-sa*.3:ny,/* back jet: mirrored about the torch, so straight down it goes straight up */z:z0,vz:vz0*(1+rnd(-.1,.1)*(1+2*ch)),vx:Math.cos(aa)*v,vy:Math.sin(aa)*v,age:0,d:0,id:Math.random()*100,o:0,land:-1,rl:.09,em:0,bkj})}}
+    while(FJ.acc>=1){FJ.acc--;const v=R/T*(1.04-(.34+.22*ch)*Math.random()**2),aa=a+whip+rnd(-.05,.05)*(1+1.5*ch)+fjLane(),bkj=Math.cos(aa-a)<0;Pp.push({c:cold,x:bkj?(WZB||WS?nx:P.x)-ca*.4:nx,y:bkj?(WZB||WS?ny:P.y)-sa*.3:ny,/* back jet: mirrored about the torch, so straight down it goes straight up */z:z0,vz:vz0*(1+rnd(-.1,.1)*(1+2*ch)),vx:Math.cos(aa)*v,vy:Math.sin(aa)*v,age:0,d:0,id:Math.random()*100,o:0,land:-1,rl:.09,em:0,bkj})}}
   else FJ.acc=0;
   for(const p of Pp){p.age+=dt;/* a creature's fire (fx/foe-flame.js) brings its own reach, width and time in the air */const fo=p.foe,k=Math.min(1.3,p.d/(fo?fo.R:R)),wm=fo?fo.wm:wm0;
     if(p.land<0){const sp=Math.hypot(p.vx,p.vy);p.x+=p.vx*dt;p.y+=p.vy*dt;p.d+=sp*dt;if(fo){p.z=Math.max(fo.low,p.z+p.vz*dt)/* down from its mouth, then along the floor */}else{p.vz-=gz*dt;p.z+=p.vz*dt}
@@ -2503,7 +2512,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'0e0e6443',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'bfdca293',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -5893,7 +5902,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
     if(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||NOFL(tg)||introT>0){P.jetT=0}
     else if(P.mana<=0||P.manaDry){P.jetT=0;if(Math.random()<dt*3){sfx('sputter');parts.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(P.aim)*2,vy:Math.sin(P.aim)*2,life:.2,c:'#ff8a3a',s:.06})}}
     else{manaBurn(dt);/* the tank drains while it fires (src/combat/mana.js) */if(P.mana<=0){txt(P.x,P.y-1.2,'OUT OF MANA','#6cb4ff',20);showBanner('OUT OF MANA','it comes back in a moment','#6cb4ff');sfx('lowmana')}else if(P.mana<MANA.max*.2&&P.manaWarn<=0){P.manaWarn=4;txt(P.x,P.y-1.2,'mana low','#6cb4ff',15);sfx('lowmana')}}
-    P.manaWarn-=dt;if(P.mana>0&&!P.manaDry&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||NOFL(tg)||introT>0))P.jetT-=dt;while(P.mana>0&&!P.manaDry&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||NOFL(tg)||introT>0)&&P.jetT<=0){P.jetT+=.035;const a=P.aim+rnd(-.06,.06),v=rnd(11,12.5);jets.push({x:P.x+Math.cos(P.aim)*.5,y:P.y+Math.sin(P.aim)*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:flameR()/v,d:0,man:tg.manual?1:0,cold:coldOn()});FJ.on=.06;P.fired=tg.manual?2:1}
+    P.manaWarn-=dt;if(P.mana>0&&!P.manaDry&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||NOFL(tg)||introT>0))P.jetT-=dt;while(P.mana>0&&!P.manaDry&&!(P.webbed>0||P.grabbed||P.gheld||P.fly||P.swordT>0||P.swMode>0||NOFL(tg)||introT>0)&&P.jetT<=0){P.jetT+=.035;flameBeat(tg.manual?1:0);FJ.on=.06;P.fired=tg.manual?2:1}
     if(false)fog.push({x:P.x+Math.cos(P.aim)*.45,y:P.y+Math.sin(P.aim)*.45,vx:0,vy:0,life:.08,max:.08,r:.14,c:'255,150,40',fl:1})}
   else{P.jetT=0;if(il>.1)P.aim=Math.atan2(iy,ix)}
   if(AC&&flameG){flameG.gain.setTargetAtTime(FJ.foeOn>0&&!muted&&state==='play'?.075/* a creature's fire roars over his */:tg&&P.mana>0&&!P.manaDry&&!(P.webbed>0||P.swordT>0||NOFL(tg))&&!muted&&state==='play'?.035+P.flame*.003:0,AC.currentTime,.06);flameBP.frequency.setTargetAtTime(FJ.foeOn>0?430:650+P.flame*110,AC.currentTime,.1)}
