@@ -64,7 +64,7 @@ function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm0=.85+((P.fW||P.flame)-1
   let fd=-1;FJ.tip=null;for(const p of FJ.P)if(!p.foe&&p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}if(end)FJ.tip=end;
   FJ.empty=!(FJ.bt.length||FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length||FJ.blt.length)}
 /* the stream in front of the player's own figure (his torch held out toward the camera): those parts are laid in row FJ_ME, drawn by the player after himself */
-const FJ_ME=-2,FJ_OVER=()=>!!(WIZ()&&P._wizB&&P._wizB.front);
+const BOLT_UP=1.5/* tiles, boltUp */,FJ_ME=-2,FJ_OVER=()=>!!(WIZ()&&P._wizB&&P._wizB.front);
 function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.width,h=cv.height;
   if(!FJ.cv||FJ.cv.width!==w||FJ.cv.height!==h){FJ.cv=document.createElement('canvas');FJ.cv.width=w;FJ.cv.height=h;FJ.g=FJ.cv.getContext('2d');FJ.H=new Float32Array(w*h);FJ.S=new Float32Array(w*h);FJ.B=new Float32Array(w*h);FJ.M=new Float32Array(w*h);FJ.O=new Int32Array(w*h);FJ.G=new Float32Array(w*h)}
   /* nes: the stream is worked out once per art pixel on the ground's grid and laid in hard steps (no dither between bands), so it reads as stepped sprite fire. Only each art pixel's first corner is ever read, so only that is filled */const gp=TS*dpr/16,GQ=Math.max(1,Math.round(gp)),gx0=((Math.round(X(0)*dpr)%GQ)+GQ)%GQ,gy0=((Math.round(Y(0)*dpr)%GQ)+GQ)%GQ,on0=(a,g)=>a<=0?0:a+((g-a)%GQ+GQ)%GQ/* the first corner from a on; the screen's edge is one too */;
@@ -86,9 +86,11 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   const pt=[];for(const s of FJ.sc){const[sx,sy,rw]=scr(s.x,s.y,0);pt.push([Math.round(sx),Math.round(sy),1-s.age/s.life,0,rw])}
   for(const s of FJ.sp){const[sx,sy,rw]=scr(s.x,s.y,s.h),[tx,ty]=scr(s.px??s.x,s.py??s.y,s.ph??s.h),u=s.age/s.life;if(s.c){const q=ELEM[s.c].pal;const C=ELEM[s.c].chip;bit(sx,sy,q[u<.35||(s.age*20|0)%4===0?C[0]:u<.7?C[1]:C[2]],rw);continue}pt.push([Math.round(sx),Math.round(sy),u,1,rw]);if(u<.6)pt.push([Math.round(tx),Math.round(ty),u,2,rw])}
   for(const[a,b]of pt){if(a<0||b<0||a>=w||b>=h)continue;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}
+  /* tilted, what he throws away from the camera runs level straight behind his own figure: his bolts climb over his hood there, and come down again on the creature they are thrown at */
+  const boltUp=(b,y)=>{if(!b.own||!TILT.k)return 0;const d=P.y-.7-y;return d<=0?0:TILT.k*BOLT_UP*Math.min(1,d/.7)*(b.to?Math.max(0,Math.min(1,(b.to-.7-d)/(b.to*.35))):1)};
   /* bolts: veins one art pixel thin, the bright one of a burst with a darker edge down one side; one that lands on nothing cools step by step to violet along its length and breaks into
      sparks at its tip; each dims a step before it goes, so the burst flickers out and never blinks off whole */
-  for(const b of FJ.blt){const q=ELEM[b.c].pal,age=(t-b.t0)/b.h>.55?1:0,S=b.pts.map(p=>scr(p[0],p[1],p[2],b.back)),N=S.length-1,edge=[],mid=[];let c0=(b.w?0:1)+age,m=0;
+  for(const b of FJ.blt){const q=ELEM[b.c].pal,age=(t-b.t0)/b.h>.55?1:0,S=b.pts.map(p=>scr(p[0],p[1],p[2]+boltUp(b,p[1]),b.back)),N=S.length-1,edge=[],mid=[];let c0=(b.w?0:1)+age,m=0;
     for(let i=1;i<=N;i++){const[ax,ay]=S[i-1],[bx,by,rw]=S[i],n=Math.max(1,Math.ceil(Math.max(Math.abs(bx-ax),Math.abs(by-ay))/GQ)),fl=Math.abs(bx-ax)>Math.abs(by-ay);
       for(let k=i>1?1:0;k<=n;k++){const x=ax+(bx-ax)*k/n,y=ay+(by-ay)*k/n,f=b.tip?(i-1+k/n)/N:0,s=Math.min(3,c0+(f>.88?3:f>.68?2:f>.42?1:0));m++;if(f>.72&&(m*7+b.sd)%5<(f>.88?3:1.5))continue;
         mid.push([x,y,rw,q[3-s]]);if(b.w&&!age&&f<.6)edge.push([fl?x:x+GQ,fl?y+GQ:y,rw,q[1]])}}

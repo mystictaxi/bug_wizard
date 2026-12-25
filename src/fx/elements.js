@@ -49,10 +49,10 @@ function elFoes(el){const o=[],put=(x,y,e,r,im)=>{if(!leftBe(e))o.push([x,y,e,r,
   for(const e of bogFoes())if(bogFoeLive(e)){const[ax,ay]=bogFoeAt(e),im=foeImm(e,el)?1:0;put(ax,ay,e,bogFoeR(e),im);const B=foeP(e).body;if(B)for(const[x,y,q]of B(e)||[])put(x,y,e,q,im)}
   if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead)put(S.x,S.y,S,.5);for(const c of cents)if(!c.dead)for(const s of c.segs)if(!s.hidden)put(s.x,s.y,c,SEGR*(c.sz||1));for(const e of skulls)if(e.st!=='dead'&&e.st!=='dying')put(e.x,e.y-.6,e,1.4);return o}
 /* one crooked vein from a to b ([x, y, height], tiles): its corners, pulled off the straight by up to a fifth of a tile, less at both ends. o: w 1 = the bright one of a burst, 0 a hair;
-   bow: how far its middle bellies out to one side (tiles); tip: it lands on nothing, so it thins and breaks up toward its end; own: rides along with him, as his stream does; back: thrown behind him */
+   bow: how far its middle bellies out to one side (tiles); tip: it lands on nothing, so it thins and breaks up toward its end; own: rides along with him, as his stream does; back: thrown behind him; to: how far up the map the creature it is thrown at stands (boltUp) */
 function elJag(a,b,c,o){const d=Math.hypot(b[0]-a[0],b[1]-a[1])||.01,n=Math.max(2,Math.ceil(d/.27)),px=-(b[1]-a[1])/d,py=(b[0]-a[0])/d,pts=[a],bow=o.bow||0;
   for(let i=1;i<n;i++){const u=i/n,q=rnd(-.2,.2)+bow*Math.sin(Math.PI*u);pts.push([a[0]+(b[0]-a[0])*u+px*q,a[1]+(b[1]-a[1])*u+py*q,a[2]+(b[2]-a[2])*u+rnd(-.12,.12)])}pts.push(b);
-  FJ.blt.push({c,w:o.w||0,back:!!o.back,own:!!o.own,tip:!!o.tip,pts,t0:t,h:ELEM[c].strike.hold*rnd(.6,1.5),sd:Math.random()*97|0});return pts}
+  FJ.blt.push({c,w:o.w||0,back:!!o.back,own:!!o.own,to:o.to||0,tip:!!o.tip,pts,t0:t,h:ELEM[c].strike.hold*rnd(.6,1.5),sd:Math.random()*97|0});return pts}
 /* small veins splitting off one partway, forward and to a side, each fizzling out */
 function elFork(pts,c,o,n){for(let k=0;k<n;k++){const i=1+Math.floor(Math.random()*(pts.length-2)),p=pts[i],q=pts[i+1],a=Math.atan2(q[1]-p[1],q[0]-p[0])+(Math.random()<.5?-1:1)*rnd(.35,.9),l=rnd(.35,.85);
   elJag(p,[p[0]+Math.cos(a)*l,p[1]+Math.sin(a)*l,p[2]+rnd(-.15,.15)],c,{...o,w:0,bow:0,tip:1})}}
@@ -67,9 +67,9 @@ function elStrike(el,a,dirs,R){const Z=ELEM[el].strike,F=elFoes(el),seen=new Set
       const off=Math.max(0,Math.abs(angDiff(Math.atan2(dy,dx),P.aim+o))-Math.asin(Math.min(1,f[3]/Math.max(d,.01))))/* to its near side */;if(off>Z.grab&&g>.3)continue;const q=g+off*2+(f[4]?9:0)/* one it does nothing to only if nothing else is there */;if(q<bs&&losClear(P.x,P.y,f[0],f[1])){bs=q;hit=f}}
     if(hit){const dx=hit[0]-P.x,dy=hit[1]-P.y,u=dx*Math.cos(P.aim+o)+dy*Math.sin(P.aim+o),w=Math.abs(dy*Math.cos(P.aim+o)-dx*Math.sin(P.aim+o));if(!hit[4]&&(u<0||u>R||w>hit[3]+.16))blow(hit,P.x,P.y)}
     for(let v=0;v<Z.veins;v++){const fan=v?((v&1)*2-1)*Z.fan*rnd(.35,1):rnd(-.08,.08),op={own:1,back,w:v?0:1};let e;
-      if(hit){/* each lands somewhere else on its body */const q=v?hit[3]*.6:0;e=[hit[0]+rnd(-q,q),hit[1]+rnd(-q,q)*.5,rnd(.35,.75)];op.bow=v?Math.sign(fan)*rnd(.15,.45):0}
+      if(hit){/* each lands somewhere else on its body */const q=v?hit[3]*.6:0;e=[hit[0]+rnd(-q,q),hit[1]+rnd(-q,q)*.5,rnd(.35,.75)];op.bow=v?Math.sign(fan)*rnd(.15,.45):0;op.to=Math.max(.01,P.y-hit[1])}
       else{const l=R*(v?rnd(.5,1):rnd(.85,1.15)),c=Math.cos(an+fan),q=Math.sin(an+fan);x=a[0];y=a[1];op.tip=1;for(let d=.2;d<=l;d+=.15){const nx=a[0]+c*d,ny=P.y+(a[1]-P.y)*(1-d/l)+q*d;if(isSolid(Math.floor(nx),Math.floor(ny))){op.tip=0;break}x=nx;y=ny}e=[x,y,a[2]+(v?rnd(-.25,.25):0)]}
-      const pts=elJag(a,e,el,op);if(v<2)elFork(pts,el,{own:1,back},Math.random()<.6?1:2);if(!v){if(hit||!op.tip||Math.random()<.4)elChips(el,e[0],e[1],e[2],0,0,1);if(!far||Math.hypot(e[0]-P.x,e[1]-P.y)>Math.hypot(far.x-P.x,far.y-P.y))far={x:e[0],y:e[1],h:e[2]}}}
+      const pts=elJag(a,e,el,op);if(v<2)elFork(pts,el,{own:1,back,to:op.to},Math.random()<.6?1:2);if(!v){if(hit||!op.tip||Math.random()<.4)elChips(el,e[0],e[1],e[2],0,0,1);if(!far||Math.hypot(e[0]-P.x,e[1]-P.y)>Math.hypot(far.x-P.x,far.y-P.y))far={x:e[0],y:e[1],h:e[2]}}}
     if(hit)seen.add(hit[2]);for(let n=0,at=hit;at&&n<Z.jumps;n++){let to=null,bd=Z.leap;for(const f of F){if(seen.has(f[2])||f[4])continue;const d=Math.max(0,gap(at[0],at[1],f)-at[3]);if(d<bd&&losClear(at[0],at[1],f[0],f[1])){bd=d;to=f}}if(!to)break;
       seen.add(to[2]);const A=[at[0],at[1],.5],B=[to[0],to[1],.5];elFork(elJag(A,B,el,{w:1}),el,{},1);elJag(A,B,el,{bow:rnd(.15,.4)*(Math.random()<.5?-1:1)});elChips(el,to[0],to[1],.5,0,0,1);blow(to,at[0],at[1]);at=to}}
   if(t-(elStrike.s||-9)>.13||t<elStrike.s){elStrike.s=t;sfx('zap')}return far}
