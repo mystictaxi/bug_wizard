@@ -158,8 +158,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/sconces-decor-art.js` | 34 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
 | `levels/l1-build.js` | 176 | genL1, genL10, l1Spores, l1Tick |
 | `world/stairs-rails.js` | 40 | FLIGHT_RISE, l1Lift, l1Lift0, drawRail, drawRail0, drawL1Flights |
-| `fx/elements.js` | 63 | ELEM, elOn, EL_KEYS, elChips, elFoes, elJag, elHits, elStrike |
-| `fx/flame-stream.js` | 138 | FJ, FIRE4, fjHash, fjN, fanOut, fjLane, flameBeat, nozCarry, fjReset, fjStep, FJ_ME, fjRender, WZF_W, wizFlameHeat, wizFlame, torchFire, fjDraw, FJ_CARD |
+| `fx/elements.js` | 68 | ELEM, elOn, EL_KEYS, elChips, elFoes, elJag, elFork, elHits, elStrike |
+| `fx/flame-stream.js` | 140 | FJ, FIRE4, fjHash, fjN, fanOut, fjLane, flameBeat, nozCarry, fjReset, fjStep, FJ_ME, fjRender, WZF_W, wizFlameHeat, wizFlame, torchFire, fjDraw, FJ_CARD |
 | `fx/kill-pop.js` | 9 | KPOP, killPop, foeKillCheck |
 | `fx/flame-hit.js` | 21 | FH_HOLD, flameLit, fhInk, fhKeep, fhTint |
 | `fx/flame-splash.js` | 19 | FLS, flSplash, flSplashQueue, drawFlSplash, flSplashOne |

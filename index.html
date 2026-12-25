@@ -2087,7 +2087,7 @@ function drawL1Flights(vis){// the upper flights climb away from the landing ove
 //   thr    how thick its cloud must be for each colour step, heat(v,x,y,ns): the grain that cuts it (v: how much is there; x,y in screen pixels fixed to the ground)
 //   splash where it strikes a big body
 //   rim    [bright, dim] the torch's rim on him and on the creatures near it;  chip: which of the four a splinter or spark goes through as it dies
-//   strike no stream but bolts (elStrike): every: seconds between two, grab: how far to either side of his aim it finds a creature by itself (radians), jumps: how many more one leaps to, leap: how far (tiles, edge to edge), hold: how long one stays drawn (s)
+//   strike no stream but bolts (elStrike): every: seconds between two bursts, veins: thin bolts in each, fan: how far they spread (radians), grab: how far to either side of his aim it finds a creature by itself (radians), jumps: how many more one leaps to, leap: how far (tiles, edge to edge), hold: how long one stays drawn (s), each its own while either side of it
 //   beat   how much of what plain fire does it does straight ahead (1 if not said)
 const ELEM={
   /* frost: a blast of ice needles and cold powder shot straight out; what it strikes throws splinters */
@@ -2100,7 +2100,7 @@ const ELEM={
         for(let k=0;k<n;k++)box(cx+ca*(d+k*u),cy+sa*(d+k*u)*.8+f*f*6*R,u/2,k===n-1&&f<.7?C[0]:k?C[1]:C[2])}}},
   /* lightning: jagged bolts crack from the torch to the first thing in their way and leap on from it to whatever is near, violet sparks where they land */
   bolt:{pal:[[132,72,224],[232,180,32],[255,232,120],[255,252,232]],hit:[255,232,120],sheen:0,rim:['#e8c458','#7c6426'],chip:[3,0,0],snd:[3600,.3],spray:0,drift:0,rest:0,shard:1,beat:.67,
-    strike:{every:.07,grab:.6,jumps:3,leap:4,hold:.085},
+    strike:{every:.07,veins:3,fan:.34,grab:.6,jumps:3,leap:4,hold:.085},
     splash(s,f,cx,cy,R,u,box,C){/* a knot of light, then short crooked arcs crawling off it */
       if(f<.45){box(cx,cy,(f<.2?2.6:1.6)*R,C[1]);box(cx,cy,(f<.2?1.4:.8)*R,C[0])}
       for(let i=0;i<5;i++){let a=s.sd+i*1.257,x=cx+Math.cos(a)*2*R,y=cy+Math.sin(a)*2*R;const n=Math.round((2+f*5)*R/u);
@@ -2117,12 +2117,16 @@ function elFoes(el){const o=[],put=(x,y,e,r,im)=>{if(!leftBe(e))o.push([x,y,e,r,
   for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die')put(g.x,g.y-.3,g,.4);
   for(const e of bogFoes())if(bogFoeLive(e)){const[ax,ay]=bogFoeAt(e),im=foeImm(e,el)?1:0;put(ax,ay,e,bogFoeR(e),im);const B=foeP(e).body;if(B)for(const[x,y,q]of B(e)||[])put(x,y,e,q,im)}
   if(gard&&gard.striders)for(const S of gard.striders)if(S.big&&!S.dead)put(S.x,S.y,S,.5);for(const c of cents)if(!c.dead)for(const s of c.segs)if(!s.hidden)put(s.x,s.y,c,SEGR*(c.sz||1));for(const e of skulls)if(e.st!=='dead'&&e.st!=='dying')put(e.x,e.y-.6,e,1.4);return o}
-/* one crooked line from a to b ([x, y, height], tiles): its corners, pulled off the straight by up to a quarter of a tile, less at both ends */
-function elJag(a,b,c,w,back){const d=Math.hypot(b[0]-a[0],b[1]-a[1])||.01,n=Math.max(2,Math.ceil(d/.34)),px=-(b[1]-a[1])/d,py=(b[0]-a[0])/d,pts=[a];
-  for(let i=1;i<n;i++){const u=i/n,q=rnd(-.24,.24);pts.push([a[0]+(b[0]-a[0])*u+px*q,a[1]+(b[1]-a[1])*u+py*q,a[2]+(b[2]-a[2])*u+rnd(-.13,.13)])}pts.push(b);
-  FJ.blt.push({c,w,back,pts,t0:t,own:w>1/* rides along with him, as his stream does */})}
+/* one crooked vein from a to b ([x, y, height], tiles): its corners, pulled off the straight by up to a fifth of a tile, less at both ends. o: w 1 = the bright one of a burst, 0 a hair;
+   bow: how far its middle bellies out to one side (tiles); tip: it lands on nothing, so it thins and breaks up toward its end; own: rides along with him, as his stream does; back: thrown behind him */
+function elJag(a,b,c,o){const d=Math.hypot(b[0]-a[0],b[1]-a[1])||.01,n=Math.max(2,Math.ceil(d/.27)),px=-(b[1]-a[1])/d,py=(b[0]-a[0])/d,pts=[a],bow=o.bow||0;
+  for(let i=1;i<n;i++){const u=i/n,q=rnd(-.2,.2)+bow*Math.sin(Math.PI*u);pts.push([a[0]+(b[0]-a[0])*u+px*q,a[1]+(b[1]-a[1])*u+py*q,a[2]+(b[2]-a[2])*u+rnd(-.12,.12)])}pts.push(b);
+  FJ.blt.push({c,w:o.w||0,back:!!o.back,own:!!o.own,tip:!!o.tip,pts,t0:t,h:ELEM[c].strike.hold*rnd(.6,1.5),sd:Math.random()*97|0});return pts}
+/* small veins splitting off one partway, forward and to a side, each fizzling out */
+function elFork(pts,c,o,n){for(let k=0;k<n;k++){const i=1+Math.floor(Math.random()*(pts.length-2)),p=pts[i],q=pts[i+1],a=Math.atan2(q[1]-p[1],q[0]-p[0])+(Math.random()<.5?-1:1)*rnd(.35,.9),l=rnd(.35,.85);
+  elJag(p,[p[0]+Math.cos(a)*l,p[1]+Math.sin(a)*l,p[2]+rnd(-.15,.15)],c,{...o,w:0,bow:0,tip:1})}}
 /* the bolts of one moment: down each of his streams (dirs, off the aim) from a. Lightning finds its own way: each takes the creature nearest his aim within the element's grab, as far off as
-   he starts casting at one (R and FLAME_LEAD), then leaps on from it to whatever is near; with none there it runs straight to the end of its reach or the first wall. What his jets don't
+   he starts casting at one (R and FLAME_LEAD), then leaps on from it to whatever is near; with none there its veins fan out and fizzle, no two at the same length, or stop at the first wall. What his jets don't
    reach themselves takes a blow by the same rules as theirs (elHits, jetRun) */
 let elHits=[];
 function elStrike(el,a,dirs,R){const Z=ELEM[el].strike,F=elFoes(el),seen=new Set()/* one bolt to each, however many streams he has */;let far=null;
@@ -2131,11 +2135,12 @@ function elStrike(el,a,dirs,R){const Z=ELEM[el].strike,F=elFoes(el),seen=new Set
     for(const f of F){if(seen.has(f[2]))continue;const dx=f[0]-P.x,dy=f[1]-P.y,d=Math.hypot(dx,dy),g=gap(P.x,P.y,f);if(g>R+FLAME_LEAD)continue;
       const off=Math.max(0,Math.abs(angDiff(Math.atan2(dy,dx),P.aim+o))-Math.asin(Math.min(1,f[3]/Math.max(d,.01))))/* to its near side */;if(off>Z.grab&&g>.3)continue;const q=g+off*2+(f[4]?9:0)/* one it does nothing to only if nothing else is there */;if(q<bs&&losClear(P.x,P.y,f[0],f[1])){bs=q;hit=f}}
     if(hit){const dx=hit[0]-P.x,dy=hit[1]-P.y,u=dx*Math.cos(P.aim+o)+dy*Math.sin(P.aim+o),w=Math.abs(dy*Math.cos(P.aim+o)-dx*Math.sin(P.aim+o));if(!hit[4]&&(u<0||u>R||w>hit[3]+.16))blow(hit,P.x,P.y)}
-    else for(let d=.2;d<=R;d+=.15){const nx=a[0]+ca*d,ny=P.y+(a[1]-P.y)*(1-d/R)+sa*d;if(isSolid(Math.floor(nx),Math.floor(ny)))break;x=nx;y=ny}
-    const e=hit?[hit[0],hit[1],.5]:[x,y,a[2]];elJag(a,e,el,2,back);elChips(el,e[0],e[1],e[2],0,0,1);if(!far||Math.hypot(e[0]-P.x,e[1]-P.y)>Math.hypot(far.x-P.x,far.y-P.y))far={x:e[0],y:e[1],h:e[2]};
-    if(Math.random()<.5){/* a dead end off the side of it */const u=rnd(.35,.8),b=an+(Math.random()<.5?-1:1)*rnd(.5,1),l=rnd(.4,.8),q=[a[0]+(e[0]-a[0])*u,a[1]+(e[1]-a[1])*u,a[2]+(e[2]-a[2])*u];elJag(q,[q[0]+Math.cos(b)*l,q[1]+Math.sin(b)*l,q[2]],el,0,back)}
+    for(let v=0;v<Z.veins;v++){const fan=v?((v&1)*2-1)*Z.fan*rnd(.35,1):rnd(-.08,.08),op={own:1,back,w:v?0:1};let e;
+      if(hit){/* each lands somewhere else on its body */const q=v?hit[3]*.6:0;e=[hit[0]+rnd(-q,q),hit[1]+rnd(-q,q)*.5,rnd(.35,.75)];op.bow=v?Math.sign(fan)*rnd(.15,.45):0}
+      else{const l=R*(v?rnd(.5,1):rnd(.85,1.15)),c=Math.cos(an+fan),q=Math.sin(an+fan);x=a[0];y=a[1];op.tip=1;for(let d=.2;d<=l;d+=.15){const nx=a[0]+c*d,ny=P.y+(a[1]-P.y)*(1-d/l)+q*d;if(isSolid(Math.floor(nx),Math.floor(ny))){op.tip=0;break}x=nx;y=ny}e=[x,y,a[2]+(v?rnd(-.25,.25):0)]}
+      const pts=elJag(a,e,el,op);if(v<2)elFork(pts,el,{own:1,back},Math.random()<.6?1:2);if(!v){if(hit||!op.tip||Math.random()<.4)elChips(el,e[0],e[1],e[2],0,0,1);if(!far||Math.hypot(e[0]-P.x,e[1]-P.y)>Math.hypot(far.x-P.x,far.y-P.y))far={x:e[0],y:e[1],h:e[2]}}}
     if(hit)seen.add(hit[2]);for(let n=0,at=hit;at&&n<Z.jumps;n++){let to=null,bd=Z.leap;for(const f of F){if(seen.has(f[2])||f[4])continue;const d=Math.max(0,gap(at[0],at[1],f)-at[3]);if(d<bd&&losClear(at[0],at[1],f[0],f[1])){bd=d;to=f}}if(!to)break;
-      seen.add(to[2]);elJag([at[0],at[1],.5],[to[0],to[1],.5],el,1,false);elChips(el,to[0],to[1],.5,0,0,1);blow(to,at[0],at[1]);at=to}}
+      seen.add(to[2]);const A=[at[0],at[1],.5],B=[to[0],to[1],.5];elFork(elJag(A,B,el,{w:1}),el,{},1);elJag(A,B,el,{bow:rnd(.15,.4)*(Math.random()<.5?-1:1)});elChips(el,to[0],to[1],.5,0,0,1);blow(to,at[0],at[1]);at=to}}
   if(t-(elStrike.s||-9)>.13||t<elStrike.s){elStrike.s=t;sfx('zap')}return far}
 // FLAMETHROWER STREAM (visual only: the `jets` still do every hit, ignite and burn). Particles pour heat into a game-pixel buffer, a scrolling noise eats the edges so tongues
 // lick upward, and heat maps onto a warm palette. The jet leaves the nozzle near level and lifts as it goes (hot flame rises), sheds ragged clumps from a third of the way out,
@@ -2167,7 +2172,7 @@ function fjReset(){FJ.P=[];FJ.W=[];FJ.pud=[];FJ.sc=[];FJ.sp=[];FJ.sm=[];FJ.blt=[
 function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm0=.85+((P.fW||P.flame)-1)*.06,wm=wm0,T=.3,WZB=WIZ()&&P._wizB/* the wizard: the fire leaves his torch's ball (kept in tiles, so no view can move it) */,WS=!WZB&&WORBP&&P._pilot,z0=WZB?Math.max(FJ_Z0,WZB.h+3/16/* from the heart of the torch's flame, which keeps burning */):WS?Math.max(FJ_Z0,(Y(P.y)+FJ_FOOT*TS-P._pilot[1])/TS):FJ_Z0,vz0=2/16,gz=-2*FJ_RISE/(T*T)/* hot flame rises: it leaves near level and lifts as it goes */,a=P.aim,ca=Math.cos(a),sa=Math.sin(a),nx=WZB?WZB.x:WS?P.x+(P._pilot[0]-X(P.x))/TS:P.x+ca*13/16,ny=WZB||WS?P.y+sa*.15:P.y+sa*11/16/* Worb: the fire leaves the orb at the top of his staff */,Pp=FJ.P,Wp=FJ.W;
   {const[cx,cy]=nozCarry(FJ);if(cx||cy){for(const p of Pp)if(p.land<0&&!p.foe){p.x+=cx;p.y+=cy}for(const b of FJ.blt)if(b.own)b.pts=b.pts.map(q=>[q[0]+cx,q[1]+cy,q[2]])}}
   FJ.on-=dt;FJ.foeOn=Math.max(0,(FJ.foeOn||0)-dt);const on=FJ.on>0,el=elOn(),EL=el?ELEM[el]:null,gzE=EL?0:gz;if(EL&&EL.heat)FJ.el=el;
-  FJ.blt=FJ.blt.filter(b=>t>=b.t0&&t-b.t0<ELEM[b.c].strike.hold);let end=null;
+  FJ.blt=FJ.blt.filter(b=>t>=b.t0&&t-b.t0<b.h);let end=null;
   if(on&&EL&&EL.strike){FJ.acc=0;if(!(t<FJ.zT&&FJ.zT-t<1)){FJ.zT=t+EL.strike.every*rnd(.8,1.2);const F=flameProngs();FJ.end=elStrike(el,[nx,ny,z0],[...(F.length?F:[0]),...flameBacks()],R)}end=FJ.end}
   else if(on){const whip=(fjN(7.7,t*4)-.5)*.4*ch;FJ.acc+=dt*240*(1+.4*MOD('fork'))*(1+.6*Math.min(1,MOD('back'))+.25*Math.max(0,MOD('back')-1))*Math.max(.6,1+ch*(fjN(5.1,t*6)-.4)*.9);
     if(FJ.tip&&Math.random()<dt*1.6*ch)for(let b=0;b<6;b++)Wp.push({c:el,x:FJ.tip.x+rnd(-5,5)/16,y:FJ.tip.y,h:FJ.tip.h+rnd(-3,3)/16,vx:rnd(-12,12)/16,vy:0,vh:rnd(25,55)/16,age:0,life:rnd(.22,.4),r0:rnd(1.6,2.6)*wm});
@@ -2225,11 +2230,13 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   const pt=[];for(const s of FJ.sc){const[sx,sy,rw]=scr(s.x,s.y,0);pt.push([Math.round(sx),Math.round(sy),1-s.age/s.life,0,rw])}
   for(const s of FJ.sp){const[sx,sy,rw]=scr(s.x,s.y,s.h),[tx,ty]=scr(s.px??s.x,s.py??s.y,s.ph??s.h),u=s.age/s.life;if(s.c){const q=ELEM[s.c].pal;const C=ELEM[s.c].chip;bit(sx,sy,q[u<.35||(s.age*20|0)%4===0?C[0]:u<.7?C[1]:C[2]],rw);continue}pt.push([Math.round(sx),Math.round(sy),u,1,rw]);if(u<.6)pt.push([Math.round(tx),Math.round(ty),u,2,rw])}
   for(const[a,b]of pt){if(a<0||b<0||a>=w||b>=h)continue;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}
-  /* bolts: a pale core, its edge a step darker; the leaps thinner, the dead ends thinnest; as one dies only a thin dark line is left */
-  for(const b of FJ.blt){const q=ELEM[b.c].pal,old=(t-b.t0)/ELEM[b.c].strike.hold>.6,S=b.pts.map(p=>scr(p[0],p[1],p[2],b.back)),core=b.w&&!old?q[3]:b.w?q[2]:q[1],edge=[],mid=[];
-    for(let i=1;i<S.length;i++){const[ax,ay]=S[i-1],[bx,by,rw]=S[i],n=Math.max(1,Math.ceil(Math.max(Math.abs(bx-ax),Math.abs(by-ay))/GQ)),fl=Math.abs(bx-ax)>Math.abs(by-ay);
-      for(let k=0;k<=n;k++){const x=ax+(bx-ax)*k/n,y=ay+(by-ay)*k/n;mid.push([x,y,rw]);if(!old&&b.w)edge.push([fl?x:x+GQ,fl?y+GQ:y,rw,b.w>1?q[2]:q[1]]);if(!old&&b.w>1)edge.push([fl?x:x-GQ,fl?y-GQ:y,rw,q[1]])}}
-    for(const[x,y,rw,c]of edge)bit(x,y,c,rw);for(const[x,y,rw]of mid)bit(x,y,core,rw)}
+  /* bolts: veins one art pixel thin, the bright one of a burst with a darker edge down one side; one that lands on nothing cools step by step to violet along its length and breaks into
+     sparks at its tip; each dims a step before it goes, so the burst flickers out and never blinks off whole */
+  for(const b of FJ.blt){const q=ELEM[b.c].pal,age=(t-b.t0)/b.h>.55?1:0,S=b.pts.map(p=>scr(p[0],p[1],p[2],b.back)),N=S.length-1,edge=[],mid=[];let c0=(b.w?0:1)+age,m=0;
+    for(let i=1;i<=N;i++){const[ax,ay]=S[i-1],[bx,by,rw]=S[i],n=Math.max(1,Math.ceil(Math.max(Math.abs(bx-ax),Math.abs(by-ay))/GQ)),fl=Math.abs(bx-ax)>Math.abs(by-ay);
+      for(let k=i>1?1:0;k<=n;k++){const x=ax+(bx-ax)*k/n,y=ay+(by-ay)*k/n,f=b.tip?(i-1+k/n)/N:0,s=Math.min(3,c0+(f>.88?3:f>.68?2:f>.42?1:0));m++;if(f>.72&&(m*7+b.sd)%5<(f>.88?3:1.5))continue;
+        mid.push([x,y,rw,q[3-s]]);if(b.w&&!age&&f<.6)edge.push([fl?x:x+GQ,fl?y+GQ:y,rw,q[1]])}}
+    for(const L of[edge,mid])for(const[x,y,rw,c]of L)bit(x,y,c,rw)}
   if(x1<x0){FJ.bb=null;return}
   // each pixel belongs to the floor row of whatever put the most heat there: one layer per row, so the walls' depth pass can slot each between the right walls
   const bw=x1-x0+1,bh=y1-y0+1,L=new Map(),lay=r=>{let o=L.get(r);if(!o){o={r,img:new ImageData(bw,bh),a:1e9,b:-1}; L.set(r,o)}return o};
@@ -2598,7 +2605,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'5c063304',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'a8ac415c',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;

@@ -28,7 +28,7 @@ function fjReset(){FJ.P=[];FJ.W=[];FJ.pud=[];FJ.sc=[];FJ.sp=[];FJ.sm=[];FJ.blt=[
 function fjStep(dt){const ch=(P.flame-1)/7,R=flameR(),wm0=.85+((P.fW||P.flame)-1)*.06,wm=wm0,T=.3,WZB=WIZ()&&P._wizB/* the wizard: the fire leaves his torch's ball (kept in tiles, so no view can move it) */,WS=!WZB&&WORBP&&P._pilot,z0=WZB?Math.max(FJ_Z0,WZB.h+3/16/* from the heart of the torch's flame, which keeps burning */):WS?Math.max(FJ_Z0,(Y(P.y)+FJ_FOOT*TS-P._pilot[1])/TS):FJ_Z0,vz0=2/16,gz=-2*FJ_RISE/(T*T)/* hot flame rises: it leaves near level and lifts as it goes */,a=P.aim,ca=Math.cos(a),sa=Math.sin(a),nx=WZB?WZB.x:WS?P.x+(P._pilot[0]-X(P.x))/TS:P.x+ca*13/16,ny=WZB||WS?P.y+sa*.15:P.y+sa*11/16/* Worb: the fire leaves the orb at the top of his staff */,Pp=FJ.P,Wp=FJ.W;
   {const[cx,cy]=nozCarry(FJ);if(cx||cy){for(const p of Pp)if(p.land<0&&!p.foe){p.x+=cx;p.y+=cy}for(const b of FJ.blt)if(b.own)b.pts=b.pts.map(q=>[q[0]+cx,q[1]+cy,q[2]])}}
   FJ.on-=dt;FJ.foeOn=Math.max(0,(FJ.foeOn||0)-dt);const on=FJ.on>0,el=elOn(),EL=el?ELEM[el]:null,gzE=EL?0:gz;if(EL&&EL.heat)FJ.el=el;
-  FJ.blt=FJ.blt.filter(b=>t>=b.t0&&t-b.t0<ELEM[b.c].strike.hold);let end=null;
+  FJ.blt=FJ.blt.filter(b=>t>=b.t0&&t-b.t0<b.h);let end=null;
   if(on&&EL&&EL.strike){FJ.acc=0;if(!(t<FJ.zT&&FJ.zT-t<1)){FJ.zT=t+EL.strike.every*rnd(.8,1.2);const F=flameProngs();FJ.end=elStrike(el,[nx,ny,z0],[...(F.length?F:[0]),...flameBacks()],R)}end=FJ.end}
   else if(on){const whip=(fjN(7.7,t*4)-.5)*.4*ch;FJ.acc+=dt*240*(1+.4*MOD('fork'))*(1+.6*Math.min(1,MOD('back'))+.25*Math.max(0,MOD('back')-1))*Math.max(.6,1+ch*(fjN(5.1,t*6)-.4)*.9);
     if(FJ.tip&&Math.random()<dt*1.6*ch)for(let b=0;b<6;b++)Wp.push({c:el,x:FJ.tip.x+rnd(-5,5)/16,y:FJ.tip.y,h:FJ.tip.h+rnd(-3,3)/16,vx:rnd(-12,12)/16,vy:0,vh:rnd(25,55)/16,age:0,life:rnd(.22,.4),r0:rnd(1.6,2.6)*wm});
@@ -86,11 +86,13 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   const pt=[];for(const s of FJ.sc){const[sx,sy,rw]=scr(s.x,s.y,0);pt.push([Math.round(sx),Math.round(sy),1-s.age/s.life,0,rw])}
   for(const s of FJ.sp){const[sx,sy,rw]=scr(s.x,s.y,s.h),[tx,ty]=scr(s.px??s.x,s.py??s.y,s.ph??s.h),u=s.age/s.life;if(s.c){const q=ELEM[s.c].pal;const C=ELEM[s.c].chip;bit(sx,sy,q[u<.35||(s.age*20|0)%4===0?C[0]:u<.7?C[1]:C[2]],rw);continue}pt.push([Math.round(sx),Math.round(sy),u,1,rw]);if(u<.6)pt.push([Math.round(tx),Math.round(ty),u,2,rw])}
   for(const[a,b]of pt){if(a<0||b<0||a>=w||b>=h)continue;if(a<x0)x0=a;if(a>x1)x1=a;if(b<y0)y0=b;if(b>y1)y1=b}
-  /* bolts: a pale core, its edge a step darker; the leaps thinner, the dead ends thinnest; as one dies only a thin dark line is left */
-  for(const b of FJ.blt){const q=ELEM[b.c].pal,old=(t-b.t0)/ELEM[b.c].strike.hold>.6,S=b.pts.map(p=>scr(p[0],p[1],p[2],b.back)),core=b.w&&!old?q[3]:b.w?q[2]:q[1],edge=[],mid=[];
-    for(let i=1;i<S.length;i++){const[ax,ay]=S[i-1],[bx,by,rw]=S[i],n=Math.max(1,Math.ceil(Math.max(Math.abs(bx-ax),Math.abs(by-ay))/GQ)),fl=Math.abs(bx-ax)>Math.abs(by-ay);
-      for(let k=0;k<=n;k++){const x=ax+(bx-ax)*k/n,y=ay+(by-ay)*k/n;mid.push([x,y,rw]);if(!old&&b.w)edge.push([fl?x:x+GQ,fl?y+GQ:y,rw,b.w>1?q[2]:q[1]]);if(!old&&b.w>1)edge.push([fl?x:x-GQ,fl?y-GQ:y,rw,q[1]])}}
-    for(const[x,y,rw,c]of edge)bit(x,y,c,rw);for(const[x,y,rw]of mid)bit(x,y,core,rw)}
+  /* bolts: veins one art pixel thin, the bright one of a burst with a darker edge down one side; one that lands on nothing cools step by step to violet along its length and breaks into
+     sparks at its tip; each dims a step before it goes, so the burst flickers out and never blinks off whole */
+  for(const b of FJ.blt){const q=ELEM[b.c].pal,age=(t-b.t0)/b.h>.55?1:0,S=b.pts.map(p=>scr(p[0],p[1],p[2],b.back)),N=S.length-1,edge=[],mid=[];let c0=(b.w?0:1)+age,m=0;
+    for(let i=1;i<=N;i++){const[ax,ay]=S[i-1],[bx,by,rw]=S[i],n=Math.max(1,Math.ceil(Math.max(Math.abs(bx-ax),Math.abs(by-ay))/GQ)),fl=Math.abs(bx-ax)>Math.abs(by-ay);
+      for(let k=i>1?1:0;k<=n;k++){const x=ax+(bx-ax)*k/n,y=ay+(by-ay)*k/n,f=b.tip?(i-1+k/n)/N:0,s=Math.min(3,c0+(f>.88?3:f>.68?2:f>.42?1:0));m++;if(f>.72&&(m*7+b.sd)%5<(f>.88?3:1.5))continue;
+        mid.push([x,y,rw,q[3-s]]);if(b.w&&!age&&f<.6)edge.push([fl?x:x+GQ,fl?y+GQ:y,rw,q[1]])}}
+    for(const L of[edge,mid])for(const[x,y,rw,c]of L)bit(x,y,c,rw)}
   if(x1<x0){FJ.bb=null;return}
   // each pixel belongs to the floor row of whatever put the most heat there: one layer per row, so the walls' depth pass can slot each between the right walls
   const bw=x1-x0+1,bh=y1-y0+1,L=new Map(),lay=r=>{let o=L.get(r);if(!o){o={r,img:new ImageData(bw,bh),a:1e9,b:-1}; L.set(r,o)}return o};
