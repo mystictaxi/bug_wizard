@@ -2496,7 +2496,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'e0728979',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'4f5e154d',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -3636,7 +3636,7 @@ const MANA={max:50,back:.25,rest:1,fill:3.5,lock:2,burn:5,drop:.14,low:.2,dropV:
 /* the survival rules (mana, the magic candle, exhaustion) are one system on every map that's played. Only the scenes (the road in, the pub) and the test rooms
    (the monster arena and upgrade room, the swarm room, the boss test, the studio) go without */
 function survOn(){return !RDM&&!PUBM&&!UPGM&&!SWR&&!BOSSM&&!STUDIO}
-function manaOn(){return survOn()}
+function manaOn(){return survOn()||!!UPGM/* the arena and upgrade room run on the same tank */}
 function manaBurn(dt){tireAdd(TIRE.cast*dt);if(!manaOn()){P.mana=MANA.max;return}P.mana=Math.max(0,P.mana-dt*MANA.burn);P.manaRest=0;if(P.mana<=0){P.manaLock=MANA.lock;P.manaDry=1}if(window.MANAST)MANAST.fire+=dt}
 // the tank refills by itself once he has stopped casting for MANA.rest, filling in MANA.fill; drained to zero it stays dead for MANA.lock first
 function manaTick(dt){if(!manaOn()){P.manaDry=0;return}if(P.manaDry&&P.mana>=MANA.max*MANA.back)P.manaDry=0;P.manaRest=(P.manaRest||0)+dt;if(P.manaLock>0){P.manaLock-=dt;return}if(P.manaRest>=MANA.rest&&P.mana<MANA.max)P.mana=Math.min(100,P.mana+dt*100/MANA.fill)}
@@ -17396,7 +17396,7 @@ function win(){state='won';sfx('win');if(flameG)flameG.gain.value=0;if(rollG)rol
 const clock=()=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
 // ---- the upgrade test room (#upgrades, the title's Upgrade room button): one plain castle hall (levels/upgrades.json) with every
 // piece of gear, ring and stone in the bag to try (pause: src/player/gear.js), and with boosts on (BOOSTS) every upgrade orb in a row along its north wall. An orb you take comes back a second later, so you can stack it to 5; a full one stays put
-// (taken with the sword in hand, an orb gives its sword version). Bugs keep coming in from the walls. No nests, webs, caches or mana drain
+// (taken with the sword in hand, an orb gives its sword version). Bugs keep coming in from the walls. No nests, webs or caches; mana runs like everywhere
 const UPG_BUGS=14,UPG_KINDS=['mite','mite','milli','milli','slick'];
 function upgRect(){return L1.regions[0].rects[0]}
 function upgSpots(){if(!BOOSTS)return[];const r=upgRect(),ks=Object.keys(MODS),gap=2.4,x0=r[0]+r[2]/2-gap*(ks.length-1)/2;return ks.map((k,i)=>[k,x0+i*gap,r[1]+3.5])}

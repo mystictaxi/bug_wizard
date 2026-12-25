@@ -9,7 +9,7 @@ const MANA={max:50,back:.25,rest:1,fill:3.5,lock:2,burn:5,drop:.14,low:.2,dropV:
 /* the survival rules (mana, the magic candle, exhaustion) are one system on every map that's played. Only the scenes (the road in, the pub) and the test rooms
    (the monster arena and upgrade room, the swarm room, the boss test, the studio) go without */
 function survOn(){return !RDM&&!PUBM&&!UPGM&&!SWR&&!BOSSM&&!STUDIO}
-function manaOn(){return survOn()}
+function manaOn(){return survOn()||!!UPGM/* the arena and upgrade room run on the same tank */}
 function manaBurn(dt){tireAdd(TIRE.cast*dt);if(!manaOn()){P.mana=MANA.max;return}P.mana=Math.max(0,P.mana-dt*MANA.burn);P.manaRest=0;if(P.mana<=0){P.manaLock=MANA.lock;P.manaDry=1}if(window.MANAST)MANAST.fire+=dt}
 // the tank refills by itself once he has stopped casting for MANA.rest, filling in MANA.fill; drained to zero it stays dead for MANA.lock first
 function manaTick(dt){if(!manaOn()){P.manaDry=0;return}if(P.manaDry&&P.mana>=MANA.max*MANA.back)P.manaDry=0;P.manaRest=(P.manaRest||0)+dt;if(P.manaLock>0){P.manaLock-=dt;return}if(P.manaRest>=MANA.rest&&P.mana<MANA.max)P.mana=Math.min(100,P.mana+dt*100/MANA.fill)}
