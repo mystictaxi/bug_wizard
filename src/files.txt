@@ -83,6 +83,7 @@ fx/fire-balls.js
 fx/core-bombs.js
 render/draw-helpers.js
 render/cam-zoom.js
+render/boss-cam.js
 fx/webs.js
 render/floor-texture.js
 debug/swarm-view.js

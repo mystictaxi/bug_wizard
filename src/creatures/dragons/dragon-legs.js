@@ -1,7 +1,7 @@
 // A DRAGON'S LEGS, for any dragon. Each foot is planted on a spot of the floor and stays on it while the body goes on over it; once that has left it behind, however little or
 // slowly it moved, or only turned, the foot is picked up high and put down again ahead. They go in diagonal pairs, one pair always down, on the beat its neck and tail move on, and what
 // feet are still out of place when it stops are brought in with a last small step. A move of its own never has to say anything about its legs.
-//   e.ft: its four feet [{x, y: where it stands in the map, n: beats it has been up, -1 down, ox, oy: how far that is from its place under the body, art px before D.SC}], in DRG_FEET's order
+//   e.ft: its four feet [{x, y: the spot in the map it stands on, n: beats it has been up, -1 down, ox, oy: how far that is from its place under the body, art px before D.SC}], in DRG_FEET's order
 const DRG_FEET=[[18,0,-1],[18,0,1],[-20,1,-1],[-20,1,1]]/* where its hip is, a hind one, which side */,
   DGT={UP:2/* beats a foot is in the air: raised, then reaching */,FAR:15/* the most it is ever from its place */,GO:5,SET:2.2/* how far out of place it is picked up: on the move, and standing */,H:[17,11]/* how high, raised and reaching */,BOB:3/* the body rises that much over a raised pair */},
   drgHome=i=>[DRG_FEET[i][0]+(DRG_FEET[i][1]?-1:7),36*DRG_FEET[i][2]];
@@ -9,8 +9,9 @@ const DRG_FEET=[[18,0,-1],[18,0,1],[-20,1,-1],[-20,1,1]]/* where its hip is, a h
 function dragonIn(e,x,y){const c=Math.cos(e.h),s=Math.sin(e.h),k=16/e.D.SC,g=Math.min(1,DRG.GY/snakePress(e.x,e.y)),dx=(x-e.x)*k,dy=(y-e.y)*k/g;return[c*dx+s*dy,c*dy-s*dx]}
 /* one beat of it. mill: [x, y] tiles the floor runs back under it a beat, for the studio, where it walks on the spot */
 function dragonGait(e,o,mill){if(o.fr===8||e.z>0){e.ft=null;e.mv=0;return}const at=i=>dragonOut(e,...drgHome(i)),lost=e.ft&&Math.hypot(e.x-e.gx,e.y-e.gy)>4;
-  if(!e.ft||lost){e.ft=DRG_FEET.map((_,i)=>{const[x,y]=at(i);return{x,y,n:-1,ox:0,oy:0}});e.gx=e.x;e.gy=e.y}
-  const F=e.ft,vx=mill?mill[0]:e.x-e.gx,vy=mill?mill[1]:e.y-e.gy,v=Math.hypot(vx,vy),go=v>.03;e.gx=e.x;e.gy=e.y;if(mill)for(const f of F){f.x-=vx;f.y-=vy}if(o.dead)return void(e.mv=0);
+  if(!e.ft||lost){e.ft=DRG_FEET.map((_,i)=>{const[x,y]=at(i);return{x,y,n:-1,ox:0,oy:0}});e.gx=e.x;e.gy=e.y;e.gh=e.h}
+  const F=e.ft,vx=mill?mill[0]:e.x-e.gx,vy=mill?mill[1]:e.y-e.gy,v=Math.hypot(vx,vy),go=v>.03;e.gx=e.x;e.gy=e.y;
+  /* where each stands is kept as how far it is from its place under the body, and only the body's own move or turn changes that: worked out from the map each time, the camera's moving made the feet slide about under a body that stood still */{const[mx,my]=dragonIn(e,e.x+vx,e.y+vy),a=(e.gh??e.h)-e.h,c=Math.cos(a),s=Math.sin(a);e.gh=e.h;F.forEach((f,i)=>{const h=drgHome(i),x=h[0]+f.ox,y=h[1]+f.oy;f.ox=x*c-y*s-mx-h[0];f.oy=x*s+y*c-my-h[1];[f.x,f.y]=dragonOut(e,h[0]+f.ox,h[1]+f.oy)})}if(o.dead)return void(e.mv=0);
   const off=i=>{const h=drgHome(i),p=dragonIn(e,F[i].x,F[i].y);return[p[0]-h[0],p[1]-h[1]]},put=(i,x,y)=>{const h=drgHome(i),l=Math.max(1,Math.hypot(x,y)/DGT.FAR);[F[i].x,F[i].y]=dragonOut(e,h[0]+x/l,h[1]+y/l)},ld=dragonIn(e,e.x+vx,e.y+vy);let hit=0;
   /* those in the air: over, and down, as far ahead of its place as it will be left behind */F.forEach((f,i)=>{if(f.n<0)return;if(++f.n>=DGT.UP){f.n=-1;hit=1;if(!e.studio&&!e.pin)burst(f.x,f.y,2,DRG_DUST,2)}if(f.n!==0)put(i,ld[0]*(f.n<0?1.2:1.6),ld[1]*(f.n<0?1.2:1.6))});
   /* a front foot busy with a slash */if(o.fr>3)put(o.fr<6?1:0,0,0);

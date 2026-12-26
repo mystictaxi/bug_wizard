@@ -7,13 +7,9 @@ function cinePoly(n){const R=CINEL.R;if(!CEYE.open)return visPoly(CEYE.x,CEYE.y,
 /* a scene has taken control of him: every one of them is listed here, and gets the black bars. (A look at something while he can still move, crackCam, is not one) */
 function cineHold(){return state==='play'&&!!(BF&&BF.cine||nestCine||skCine||dfCine||chCine||bwCine||bossCine||dragonScene()||INN.t>0||INN.shut)}
 function cineOn(){return cineHold()||state==='play'&&!!crackCam}
-/* tilted, the view is hung on him: how far a scene has taken it off him, tiles east and south, and how far it is drawn back, 0 to 1. The older scenes move the camera from where it was (x0, y0) */
-function cineOff(){const X=camX-(TILT.dx||0),Y=camY+(TILT.dy||0),C=nestCine||skCine||dfCine||chCine||bwCine,e=state==='play'&&!bossCine&&dragonScene();if(state!=='play')return[0,0,0];
-  if(SKYL.k>0&&!e){const f=cineEase(SKYL.k);return[0,-SKYL.up,f]}
-  if(e){const f=cineEase(e.up2||0);return[0,-dragonLook(e),f]}if(BF&&BF.cine)return[X-P.x,Y-(P.y-52/TS-.9),0];if(C)return[X-C.x0,Y-C.y0,0];return[0,0,0]}
-/* something great fights him from up in the air, off to the north (a state of its with `look`): the view goes that way and is drawn back for as long, so all of it can be seen, its wings and all. He keeps control: no bars, no scene */
-const SKYL={UP:.245/* how far north, of the view's height: he still stands clear of its foot */,up:0,IN:.7,OUT:.6/* s */,k:0};
-function skyLook(dt){const on=state==='play'&&P.hp>0&&dragons.some(e=>!e.studio&&!e.pin&&!e.gone&&!e.intro&&DRS[e.st].look&&(e.y<P.y+1||e.zm>1/* coming at the camera */));SKYL.k=clamp(SKYL.k+(on?dt/SKYL.IN:-dt/SKYL.OUT),0,1);return SKYL.up=SKYL.UP*(VIEW.on?VIEW.h:VH)/TS/(ZOOM.s||1)*cineEase(SKYL.k)}
+/* tilted, the view is hung on him: how far a scene has taken it off him, tiles east and south. The older scenes move the camera from where it was (x0, y0) */
+function cineOff(){const X=camX-(TILT.dx||0),Y=camY+(TILT.dy||0),C=nestCine||skCine||dfCine||chCine||bwCine;if(state!=='play')return[0,0];
+  if(BCM.on&&!C&&!(BF&&BF.cine))return[ZOOM.ox,ZOOM.oy]/* a boss: render/boss-cam.js */;if(BF&&BF.cine)return[X-P.x,Y-(P.y-52/TS-.9)];if(C)return[X-C.x0,Y-C.y0];return[0,0]}
 const cineEase=x=>x<0?0:x>1?1:x*x*(3-2*x);
 /* the bars: black, across the top and foot of the game's view, sliding in as control is taken and out as it is given back (draw.js, under the rest of the HUD) */
 const CBAR={H:.115/* of the view's height, each */,IN:.4,OUT:.3/* s */,k:0,t:0};

@@ -37,8 +37,6 @@
   "_SC": "its size: 1 is about three times his height to the top of its head. The lengths below, in tiles and art px, go with it",
   "LANDS": 9.7,
   "_LANDS": "from its middle to its snout as it lands before him",
-  "LOOK": 2, "LOOK_A": 5.8, "_LOOK_A": "and how many more while it is still in the air",
-  "_LOOK": "tiles further north the view goes for its entrance",
   "HP": 600,
   "HIDE": 0.02,
   "_HIDE": "of a blow's damage gets through anywhere but its head",

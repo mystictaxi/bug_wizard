@@ -12,6 +12,7 @@
 //                        hurt's fifth is 'fire' or his stone's element ('cold', 'bolt'); immune: one of these, or a list, that does it no harm
 //                        weak(e) [x,y,r,times the damage,which] its weak spot, tried first (`which` as for soft)
 //                        bars(e) a boss's bars at the foot of the view (ui/hud-draw.js): [{f: how full, c: its colour, n: its name, g: a thin icy one under it, how frozen}, ...] side by side, or null for none now
+//                        view(e) a boss: what of it must stay on the screen with him (render/boss-cam.js)
 //                        r(e) its hit radius, splash [dx,dy,size,life] the flame's splash on it, update(dt) every frame
 //   bug (its m.kind), spawn(m), step(m,dt), tint:[r,k], own, flat
 //                        a small bug in mites[]: its stats when spawned (spawnSmall), its own move each frame (instead of the
