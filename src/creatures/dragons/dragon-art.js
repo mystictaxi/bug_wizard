@@ -134,7 +134,7 @@ function dragonView(e){const f=pmFacing(e.h),v=Math.abs(f),mir=f<0,w=(mir?Math.P
 function dragonLight(e){const x=e.x,y=e.y;let b=Math.hypot(P.x-x,P.y-y),q=null;for(const p of[dragonHead(e),...dragonBody(e)]){const l=Math.hypot(P.x-p[0],P.y-p[1]);if(l<b&&!isSolid(Math.floor(p[0]),Math.floor(p[1]))){b=l;q=p}}if(q){e.x=q[0];e.y=q[1]}try{return pmLight(e)}finally{e.x=x;e.y=y}}
 function dragonArt(e){const V=dragonView(e),N=e.N||dragonLimb(e,0),L=dragonLight(e),h=t-e.wT[0]<.08?1:t-e.wT[1]<.08?2:0;const w=e.ice===0?1:e.ice===1?2:0;if(h){L.hit=V.mir?3-h:h;L.cold=e.cold}if(w)L.ice=V.mir?3-w:w;L.head=e.ice==='face';return drgArt(e.D,e.K||(e.K={}),V.v,V.mir,drgMir({...dragonHeld(e),ft:e.ft},V.mir),drgLimbLines(e.D,N,V.off,V.w,V.mir?-1:1),V.key,L)}
 /* about to shake the ice off: it trembles, art px */
-const dragonShake=e=>(e.st==='ice'||e.st==='numb')&&e.k>e.D.ICE-.8||e.st==='wake'&&e.k<.5&&e.ice!=null?Math.floor(t*22)%2*2-1:0;
+const dragonShake=e=>(e.st==='ice'&&e.k>e.D.ICE-.8||e.st==='stun'&&e.k>e.D.STUN-.8)||e.st==='wake'&&e.k<.5&&e.ice!=null?Math.floor(t*22)%2*2-1:0;
 function drawDragon(e){const u=Math.max(1,Math.round(TS/16));if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDragon(e),TS*12,1);if(!drawDragon.k){drawDragon.k=1;try{nesKeep(()=>drawDragon(e))}finally{drawDragon.k=0}return}
   if(e.st==='die'&&e.k>e.D.DIE&&Math.floor(e.k*14)%2)return;const A=dragonArt(e),gx=X(0),gy=Y(0),px=gx+Math.round((X(e.x)-gx)/u)*u+dragonShake(e)*u,fy=gy+Math.round((Y(e.y)+u*4-gy)/u)*u-Math.round(e.z||0)*u;
   ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */for(const[c,ox,oy,w,h]of A)ctx.drawImage(c,0,0,w,h,px-ox*u,fy-oy*u,w*u,h*u);ctx.restore();
@@ -154,7 +154,7 @@ function drawDragonNear(e,N){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>draw
    Out cold, stars go round over its head */
 function dragonMarks(e){const D=e.D,S=dragonStage(e),fz=q=>e.ice===q?1:e.ch[q]/D.CHILL,put=(x,y,up,k,g,w)=>{if(k!=null||g>0)(draw.fbars||(draw.fbars=[])).push([X(x),Y(y)-up*Math.max(1,Math.round(TS/16)),k,w,x,y,g])},h=dragonHead(e);
   if(S==='wings'){const V=DRG_WING[dragonHeld(e).wing],m=(a,b,w)=>[12,11,38][a]+(b-[12,11,38][a])*w;for(const s of[0,1])if(dragonWhole(e,s)){const c=[0,1,2].map(i=>m(i,([12,11,38][i]+V.w[i]+V.t[0][i])/3,D.WINGS)),[x,y]=dragonOut(e,c[0],c[1]*(s?1:-1));put(x,y,c[2]*D.SC+16*drgK(D),e.wg[s]>0?1-e.wg[s]/D.WING:null,fz(s),TS*2.6)}}
-  else if(S==='head')put(h[0],h[1],h[2]+34*drgK(D),e.dz>0?1-e.dz/D.DAZE/* the last of it, and it is stunned */:null,fz('face'),TS*2.6);
+  put(h[0],h[1],h[2]+34*drgK(D),null,fz('face'),TS*2.6);
   if(dragonPose(e).ko)dizzyQueue(h[0],h[1],h[2]+30*drgK(D),24*drgK(D),depthRow(e.x,e.y))}
 /* tilted: the card a picture of it goes on. One card is drawn at one distance's size, so it stands level with him wherever he is along the length of it: all round him, where they touch, it is just as big
    and just where the game takes it to be. No more of it is put on the card than the view can hold. B: how far the picture goes from the ground under its middle [left, right, up, down], art px. Gives a function that

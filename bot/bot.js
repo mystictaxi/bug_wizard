@@ -282,7 +282,7 @@ function drgRisk(e,out){const F=drgF(),Dn=e.D,K=F.K(Dn),L=[],P=E.P,s=e.st,k=e.k,
   return L}
 /* room for him there, shoulders and all: he is wider than a spot, and leaning on a wall gets him nowhere */
 const drgFree=(x,y)=>{const P=E.P,w=.68;if(!walkable(x,y,P.x,P.y))return false;for(const[a,b]of[[-w,0],[w,0],[0,-w],[0,w]])if(E.isSolid(Math.floor(x+a),Math.floor(y+b))&&!E.isSolid(Math.floor(P.x+a),Math.floor(P.y+b)))return false;return true};
-const drgAng=a=>Math.atan2(Math.sin(a),Math.cos(a)),DRG_IDLE=/^(ice|numb|stun|spread|gust|die|down)$/;
+const drgAng=a=>Math.atan2(Math.sin(a),Math.cos(a)),DRG_IDLE=/^(ice|stun|spread|gust|die|down)$/;
 /* the way round its body (it is solid all over) and the walls to a spot: the farthest point of the shortest way that he can walk straight to */
 function drgRound(gx,gy){const P=E.P,W=E.W,H=E.H,B=st.drgB||[],key=Math.round(gx)+','+Math.round(gy),c=st.drgWay;if(c&&c.key===key&&E.t-c.t<.12&&D(P.x,P.y,...c.p)>.6)return c.p;
   const M=21,x0=Math.max(1,Math.floor(P.x)-M),y0=Math.max(1,Math.floor(P.y)-M),x1=Math.min(W-2,x0+2*M),y1=Math.min(H-2,y0+2*M),n=x1-x0+1,m=y1-y0+1;if(n<2||m<2)return[gx,gy];
@@ -315,10 +315,10 @@ function dragonStep(T){const P=E.P;let q=null,bd=1e9;for(const o of T)if(o.kind=
       const g=s==='line'?1:-1;if(s==='line')return st.drgSd;gx=P.x+st.drgSd[0]*g*6;gy=P.y+st.drgSd[1]*g*6}
     else[gx,gy]=h;return drgMove(R,T,gx,gy,.8,1.5)}
   if(s==='die'){st.mode='dragon-done';say('down');return[0,0]}
-  if(stage==='life'&&s==='stun'){say('stunned: everything on it');st.mode='dragon-stun';const h=faceAt(),d=D(h[0],h[1],P.x,P.y);if(D(e.x,e.y,P.x,P.y)<99&&d<E.ev('BOMB_R')+1.6&&bombOk()&&E.ev('inArea')(e.x,e.y,Math.floor(P.x),Math.floor(P.y))){E.dropBomb();st.bombT=E.t}
+  if(s==='stun'){say('stunned: everything on it');st.mode='dragon-stun';const h=faceAt(),d=D(h[0],h[1],P.x,P.y);if(D(e.x,e.y,P.x,P.y)<99&&d<E.ev('BOMB_R')+1.6&&bombOk()&&E.ev('inArea')(e.x,e.y,Math.floor(P.x),Math.floor(P.y))){E.dropBomb();st.bombT=E.t}
     if(d<E.ev('swordR()')+h[2]+.6)drgSwing(h[0],h[1]);if(d<E.ev('swordR()')+h[2]-.3)return[0,0];if(d<fr-.3&&P.mana>1&&!P.manaDry)drgFlame(h[0],h[1],drgGo(h));return drgMove(R,T,h[0],h[1],1)}
-  if(e.ice!=null&&(s==='ice'||s==='numb')){/* frozen: the sword on what is frozen, till it shakes free */say(e.ice==='face'?'its face is ice: beating on it':'a wing is ice: breaking it');st.mode='dragon-break';
-    const c=e.ice==='face'?[...faceAt(),0]:closest(F.wings(e).filter(w=>w[3]===e.ice));if(c){const d=D(c[0],c[1],P.x,P.y)-c[2];if(d<E.ev('swordR()')+.6)drgSwing(c[0],c[1])/* swung as he gets there, so the first blow lands at once */;if(d<E.ev('swordR()')-.3)return d>.95?drgGo(c):[0,0];return drgMove(R,T,c[0],c[1],1)}}
+  if(e.ice!=null&&s==='ice'){/* frozen: the sword on the wing that is, till it shakes free */say('a wing is ice: breaking it');st.mode='dragon-break';
+    const c=closest(F.wings(e).filter(w=>w[3]===e.ice));if(c){const d=D(c[0],c[1],P.x,P.y)-c[2];if(d<E.ev('swordR()')+.6)drgSwing(c[0],c[1])/* swung as he gets there, so the first blow lands at once */;if(d<E.ev('swordR()')-.3)return d>.95?drgGo(c):[0,0];return drgMove(R,T,c[0],c[1],1)}}
   const face=faceAt(),low=F.head(e)[2]<Dn.LOW;
   if(stage==='wings'){/* which wing: the one with more frost on it, else the one he is nearer */
     const ok=w=>F.whole(e,w);let w=st.drgW;if(w==null||!ok(w)||!DRG_IDLE.test(s)&&Math.abs(ay)>4&&ok(ay<0?0:1)&&e.ch[w]<4)w=ay<0?0:1;if(!ok(w))w=1-w;st.drgW=w;const sg=w?1:-1;
