@@ -14,7 +14,7 @@ const DRG_HOV={fps:7.5,W:[['up',-5],['up',-8],['smear',-2],['down',7],['down',5]
 const drgHang=(e,{D,dt},v)=>{drgHovUp(e,{D,dt});drgBank(e,DRG_S,5,dt);e.aim=clamp(dragonAim(e),-1.1,1.1);return drgGo(e,clamp(P.x+Math.sin(e.k*1.1)*1.5,4,W-4),P.y-drgFar(e),v,dt)},
   /* and there it stays, its head held where it aimed */drgHold=(e,{D,dt})=>{drgHovUp(e,{D,dt});drgBank(e,DRG_S,5,dt);e.aim=clamp(angW(e.fa-e.h),-1.2,1.2)},
   drgAim=e=>{e.fp=[P.x,P.y];e.fa=DRG_S+clamp(angW(Math.atan2(P.y-e.y,P.x-e.x)-DRG_S),-1.1,1.1)},
-  /* its mouth, up there: [x, y, z tiles] */drgMouth=e=>{const h=dragonHead(e,24);return[h[0],h[1],(h[2]+e.z)/16]},
+  /* its throat, up there: [x, y, z tiles] */drgMouth=e=>{const h=dragonThroat(e);return[h[0],h[1],(h[2]+e.z)/16]},
   drgBall=(e,D,m,a,V=D.BALL_V)=>ballShot({x:m[0],y:m[1],z:m[2],a,V,R:22,D:2.6,dmg:D.SHOT,e}),/* spit: its head goes out, jaws wide */drgHover=(e,D,spit)=>({wing:drgHov(e)[0],neck:spit?'hurl':'hang'}),/* for the studio, which moves none of it on */drgHovShow=(e,dt)=>{e.hk=(e.hk||0)+dt;e.z=8+drgHov(e)[1]};
 /* a pattern it does hanging there. fire(e, q, i): its i-th volley, every(D, lv) s apart, n(D, lv) of them */
 function drgVolley(name,label,{every,n,fire,wind=0}){const st=name+'V';drgMove(name,{label,leg:1,when:()=>0,start:'gather',show:D=>[['load',D.LOAD],[st,every(D,0)*n(D,0)+.3]],states:{[st]:{air:1,now:1,quick:1,look:1,/* its mouth opens for each volley, just before it goes, and shuts after it */pose:(e,D)=>{const T=every(D,e.lv||0),i=Math.round(e.k/T),d=e.k-i*T;return drgHover(e,D,i<n(D,e.lv||0)&&d>-.12&&d<Math.min(.36,T*.45))},

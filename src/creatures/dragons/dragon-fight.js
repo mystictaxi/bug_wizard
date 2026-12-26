@@ -21,6 +21,8 @@ const dragonShort=e=>Math.min(1,DRG.GY/dragonRows(e,e.x,e.y)),dragonOut=(e,x,y)=
 /* its head: [x, y, how high, art px]. The mouth, f px on from it */
 function dragonHead(e,f=10){const N=dragonLines(e),p=dragonOut(e,N.at[0]+Math.cos(N.yaw)*f,N.at[1]+Math.sin(N.yaw)*f);return[p[0],p[1],(N.at[2]-Math.sin(N.p+(N.o>1.5?.4:0)/* between its jaws, not at its nose, when they are wide open */)*f)*e.D.SC]}
 /* its face, the weak spot, once its wings are broken: while it has left itself open (a state's `open`), or is frozen, and it is down where a blow reaches it */
+/* where all its fire comes from: the back of its open mouth, between its jaws (the red of it, drgNeck), never the end of its jaw. DRG_THR: how far back from there that is, tiles before D.SC: a stream of it goes on that much longer, to end where it would */
+const DRG_THR=20/16;function dragonThroat(e){const N=dragonLines(e),q=N.p+N.o*.3,[f,u]=e.z>8?[3.4,1.1]/* up there we look further in under its tipped back snout */:[7.8,-2.8],h=f*Math.cos(q)+u*Math.sin(q),p=dragonOut(e,N.at[0]+Math.cos(N.yaw)*h,N.at[1]+Math.sin(N.yaw)*h),a=tiltCards()?tfYaw():0,row=(p[1]-e.y)*Math.cos(a)-(p[0]-e.x)*Math.sin(a);return[p[0],p[1],(N.at[2]+u*Math.cos(q)-f*Math.sin(q))*e.D.SC+row*16*(dragonRows(e,P.x,P.y)-DRG.GY)/* its picture lies back into the view more than the ground does: up by as much, or the fire hung below its mouth */]}
 function dragonFace(e){if(e.z>8||e.hp<=0)return null;const h=dragonHead(e);return h[2]<e.D.LOW?[h[0],h[1]-h[2]/32,.95*drgK(e.D),e.D.FACE,'face']:null}
 /* its wings while they lie spread, flat along the ground, each to be hurt by itself: [x, y, r, which], all over the skin of it */
 const DRG_SPREAD=[[16,32],[30,62],[32,94],[26,126],[14,152],[-14,36],[-8,68],[-10,100],[-22,132],[-42,48],[-46,80],[-52,108]];
@@ -109,7 +111,7 @@ function dragonWarm(e){const V=dragonView(e),k=V.v+'|'+dragonTorn(e,0)+dragonTor
 const dragonFlies=e=>e.D.flight.length&&(dragonWhole(e,0)||dragonWhole(e,1));
 /* its entrance (e.intro), and its death (dragonDies): play holds still till it is over, like any other scene, and only it moves; then he has control again and it comes for him */
 let dragonCine=null;const dragonScene=()=>dragonCine&&dragons.includes(dragonCine)&&(dragonCine.intro||dragonCine.hp<=0&&dragonCine.st!=='die')&&!dragonCine.studio&&!dragonCine.pin&&P.hp>0?dragonCine:dragonCine=null;
-function dragonCineTick(dt){const e=dragonCine;P.vx=P.vy=P.ix=P.iy=0;if(e.intro)P.d8=6;else if((e.pt=(e.pt||0)+dt)>=BSI.TURN){e.pt=0;bossTurn()}updGait(dt);fjStep(dt);shake=Math.max(0,shake-dt);dragonUpdate([e],dt);if(e.hp<=0)crowdHold(P.x,P.y,dt)/* backing or falling onto him, it pushes him aside */;cineFollow(dt)}
+function dragonCineTick(dt){const e=dragonCine;P.vx=P.vy=P.ix=P.iy=0;if(e.intro)bossWatch(e.x,e.y,e.z>2,dt)/* it flies over him, circles and comes down: he watches it all the way */;else if((e.pt=(e.pt||0)+dt)>=BSI.TURN){e.pt=0;bossTurn()}updGait(dt);fjStep(dt);shake=Math.max(0,shake-dt);dragonUpdate([e],dt);if(e.hp<=0)crowdHold(P.x,P.y,dt)/* backing or falling onto him, it pushes him aside */;cineFollow(dt)}
 /* it speaks before the fight (D.talk) and as it lies dying (D.last), in the talk box every character uses. With the dragon ring on he understands it, and answers; without, there are only its own words, in its own letters (dragonRunes). The scene goes on when the box shuts */
 const dragonTongue=()=>GEAR.worn.includes('dragon');
 function dragonSpeak(e,T){if(!T||!T.length)return;const lines=dragonTongue()?T:T.filter(q=>!Array.isArray(q)).filter((q,i,L)=>!i||i===L.length-1).map(dragonRunes);
@@ -142,14 +144,14 @@ function dragonPick(e,q){if(e.first&&DRM[q.D.FIRST])return dragonBegin(e,q,q.D.F
 function dragonBegin(e,q,m){e.was=m;e.sd=q.dif>0?1:-1;const M=DRM[m];if(M.big)e.nb=3+Math.floor(Math.random()*3);else if(!M.guard)e.nb--;if(M.begin)M.begin(e,q);q.to(M.start)}
 // ---- what the moves use
 /* its fire, from its mouth as that is held now (fx/foe-flame.js) */
-function dragonFire(e,a,d,dt,R=e.D.FIRE_R){const h=dragonHead(e,24);foeFlame({x:h[0],y:h[1],z:h[2]/16,a,D:Math.max(1,Math.min(d,Math.hypot(P.x-h[0],P.y-h[1]))),R,V:e.D.FIRE_V,wm:e.D.FIRE_W,r0:2,dmg:e.D.BURN,e},dt)}
+function dragonFire(e,a,d,dt,R=e.D.FIRE_R){const h=dragonThroat(e),L=DRG_THR*e.D.SC;foeFlame({x:h[0],y:h[1],z:h[2]/16,a,D:Math.max(1+L,Math.min(d+L,Math.hypot(P.x-h[0],P.y-h[1]))),R:R+L,V:e.D.FIRE_V,wm:e.D.FIRE_W,r0:2,dmg:e.D.BURN,e},dt)}
 /* dust off the ground under its rising wings: the warning of a gust, or that it is off */
 function dragonDust(e,dt){if((e.du=(e.du||0)-dt)>0)return;e.du=.09;const a=Math.random()*6.283;burst(e.x+Math.cos(a)*rnd(2,4)*drgK(e.D),e.y+Math.sin(a)*rnd(2,3.4)*drgK(e.D),3,'#4a3a2a',3)}
 /* the wing throws him: e.push beats of it, and more till he is off the wing, which is not solid to him while he flies */
 function dragonThrow(e,dt,live){if(!(e.push>0)||(e.pT-=dt)>0)return;e.pT=.14;if(!live||P.gheld){e.push=0;return}if(e.push>1||!dragonOnWing(e)||(e.pN=(e.pN||0)+1)>6*drgK(e.D)){e.push--;if(e.push<=0){e.pN=0;return}}dragonShove(e.pA,e.D.BLOW)}
 const dragonOnWing=e=>(dragonWings(e)||[]).some(w=>Math.hypot(P.x-w[0],P.y-w[1])<w[2]+.5);
 /* its fire licking at its jaws, before it comes */
-function dragonEmber(e,dt,up=0){const h=dragonHead(e,20);e.em=(e.em||0)+dt*50*Math.min(1,.3+e.k/e.D.PWIND);while(e.em>=1){e.em--;FJ.W.push({x:h[0]+rnd(-.2,.2),y:h[1]+.05,h:(h[2]+up)/16+rnd(-.1,.15),vx:rnd(-6,6)/16,vy:0,vh:rnd(16,34)/16,age:0,life:rnd(.2,.36),r0:rnd(1.6,3),hh:1.05})}}
+function dragonEmber(e,dt,up=0){const h=dragonThroat(e);e.em=(e.em||0)+dt*50*Math.min(1,.3+e.k/e.D.PWIND);while(e.em>=1){e.em--;FJ.W.push({x:h[0]+rnd(-.2,.2),y:h[1]+.05,h:(h[2]+up)/16+rnd(-.1,.15),vx:rnd(-6,6)/16,vy:0,vh:rnd(16,34)/16,age:0,life:rnd(.2,.36),r0:rnd(1.6,3),hh:1.05})}}
 function dragonShove(a,v){P.vx=Math.cos(a)*v;P.vy=Math.sin(a)*v;P.stagger=.35;P.hop=Math.max(P.hop||0,.2)}
 /* where it comes down, [x, y, heading]: facing south, to the north of him, its head between him and its body (its head comes down on him, DROP ahead of its middle, if he stays put). The nearest to that which will take it;
    with no room up there, the nearest that will take it at all; else where it took off */
