@@ -1,14 +1,14 @@
 {
   "_notes": [
     "the monster arena (#arena, the title's Monster arena button): one plain hall with a clear floor for fighting any creature, or one made from a picture, with every piece of gear in the bag (src/modes/arena.js)",
-    "28 by 24 tiles, a boss's battle ground (BSI.FIELD in src/bosses/boss-intro.js); nothing stands on the floor, so a charge, a flight or a pack has room; the walls are there to charge into"
+    "36 by 40 tiles, a boss's battle ground (BSI.FIELD in src/bosses/boss-intro.js); nothing stands on the floor, so a charge, a flight or a pack has room; the walls are there to charge into"
   ],
-  "W": 40,
-  "H": 36,
-  "start": [20, 22.5],
-  "supply": [20, 22.5],
+  "W": 48,
+  "H": 54,
+  "start": [24, 33],
+  "supply": [24, 33],
   "regions": [
-    {"id": "arena", "light": "lit", "name": "Arena", "kind": "room", "grade": "arena", "role": "quiet", "wing": "center", "rot": 1, "rects": [[6, 7, 28, 24]]}
+    {"id": "arena", "light": "lit", "name": "Arena", "kind": "room", "grade": "arena", "role": "quiet", "wing": "center", "rot": 1, "rects": [[6, 7, 36, 40]]}
   ],
   "ground": [],
   "doors": [],

@@ -92,7 +92,7 @@ function dragonFits(e,x,y,h){const c=Math.cos(h)*e.D.SC/16,s=Math.sin(h)*e.D.SC/
    DRG_SIDE: how far round from there its head will strike or spit, a little past straight out to the side; behind that he has its wings and tail to reckon with */
 const DRG_S=Math.PI/2,DRG_SIDE=2.1,dragonSouth=a=>DRG_S+clamp(angW(a-DRG_S),-.8,.8);
 function dragonStep(e,a,v,dt){if(e.lay>0)return 0;const x=e.x+Math.cos(a)*v*dt,y=e.y+Math.sin(a)*v*dt,in0=!dragonFits(e,e.x,e.y,e.h);let go=0;if(in0||dragonFits(e,x,e.y,e.h)){e.x=clamp(x,3,W-3);go=1}if(in0||dragonFits(e,e.x,y,e.h)){e.y=clamp(y,3,H-3);go=1}return go}
-/* its wings lie nearly as wide as its battle ground (BSI.FIELD), so it lets them down in the middle of it: x, brought to where they go in between the walls to either side of there (only for walls about that far apart, not a rock near by) */
+/* its wings lie most of the way across its battle ground (BSI.FIELD), so it lets them down in the middle of it: x, brought to where they go in between the walls to either side of there (only for walls about that far apart, not a rock near by) */
 const dragonHalf=D=>(11+141*D.WINGS)*D.SC/16;
 function dragonMid(e,x,y){const w=dragonHalf(e.D),j=Math.floor(y),far=s=>{let i=Math.floor(x);for(let n=0;n<w*2&&!isSolid(i,j);n++)i+=s;return s<0?i+1:i};if(isSolid(Math.floor(x),j))return x;const a=far(-1),b=far(1);return b-a<w*2-3?x:b-a<w*2?(a+b)/2:clamp(x,a+w,b-w)}
 /* and gets itself there, a step at a time, v tiles a second */
