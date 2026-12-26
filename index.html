@@ -2153,7 +2153,7 @@ const ELEM={
   /* frost: a blast of ice needles and cold powder shot straight out; what it strikes throws splinters */
   cold:{bomb:{k:.33,snd:'frostbomb',ring:'224,240,255',chill:3,dome:{R:2.5,T:4,slow:.35}},
     pal:[[20,80,160],[40,112,240],[80,164,255],[224,240,255]],hit:[88,160,255],sheen:9,rim:['#50a4ff','#26527f'],chip:[3,2,1],snd:[2700,.55],
-    orb:{c:['#1450a0','#2870f0','#50a4ff','#e0f0ff'],bits(on){/* ice crystals going slowly round it, passing behind */const o=[];for(let i=0;i<4;i++){const a=t*(on?2.6:1.1)+i*1.571,x=Math.round(Math.cos(a)*6),y=Math.round(Math.sin(a)*2.8+(i%2?-2:1)),b=Math.sin(a)<0;
+    orb:{c:['#1450a0','#2870f0','#50a4ff','#e0f0ff'],bits(on){/* ice crystals going slowly round it, passing behind */const o=[];for(let i=0;i<4;i++){const a=t*(on?2.6:1.1)+i*1.571,x=Math.round(Math.cos(a)*4.5),y=Math.round(Math.sin(a)*2.2+(i%2?-1:1)),b=Math.sin(a)<0;
       o.push([x,y,3,b],[x,y-1,2,b],[x,y+1,2,b]);if(i%2)o.push([x-1,y,2,b],[x+1,y,2,b]);else o.push([x,y-2,2,b])}return o}},
     spray:.45,drift:0,rest:.12,shard:.3,len:[5,9],
     thr:[.1,.34,.52,.76,2,2],
@@ -2338,7 +2338,7 @@ function wizFlameHeat(tm,lean,H){const cx=WZF_W/2,cy=WZF_H-4;H.fill(0);
   for(let y=0;y<WZF_H;y++)for(let x=0;x<WZF_W;x++){const i=y*WZF_W+x,v=H[i];if(v<=.01)continue;const ny=y+tm*30,n=fjN(x*.3,ny*.3)*.65+fjN(x*.69+9,(y+tm*42)*.69)*.35;H[i]=1-Math.exp(-v*(.5+n)*1.08)}return H}
 /* the flame comes off the ball: a lick up the middle starts as a point on its face, curls off over its shoulder, swells and runs up through its black edge into the fire above; the edge between them stays, each on its own beat.
    Each is a path of columns up the ball, from its foot row (3) to the row the fire takes over (-5), in art px off its middle; w: 1 if it swells to the left, low: the lowest row it starts at, s: its beat */
-const ORB_LICKS=[{x:[0,0,0,0,0,0,1,1,1],w:1,low:2,s:2.4}];/* down the middle of the ball; orbFront says whether it is in front of the ball or behind it right now */
+const ORB_LICKS=[{x:[0,0,0,0,0,0,1,1,1],w:1,low:1,s:2.4}];/* down the middle of the ball; orbFront says whether it is in front of the ball or behind it right now */
 const orbFront=()=>(t*.9)%1<.55;
 function orbLicks(X0,Y0,u){nesKeep(()=>{const n=Math.floor(t*9);for(const L of ORB_LICKS){const a=L.low-Math.round(1+Math.sin(n*.8+L.s))/* the row its point is on now */;
   for(let y=a;y>=-5;y--){const f=a-y,W=f<2||y>-1||y<-3?1:2/* it swells as it leaves the ball's side */,c=FJ_PAL[y<=-4?4:f<1?2:f<3?3:4],x=L.x[3-y];ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;ctx.fillRect(X0+(x-(W-1)*L.w)*u,Y0+y*u,W*u,u)}}})}
@@ -2365,7 +2365,7 @@ const FJ_CARD=[.6,3.5,1.5,1]/* tilted view: one column's card, half a tile each 
   for(const o of FJ.rows){if(o.r<0)continue;for(let c=o.c0;c<=o.c1;c++)q.push([skullFlameRow(o.r,c),()=>{ctx.beginPath();{const xa=Math.round(X(c)*dpr)/dpr;ctx.rect(xa,-1e5,Math.round(X(c+1)*dpr)/dpr-xa,2e5)}/* whole device pixels: a soft clip edge left a seam down the flame at every tile line */ctx.clip();ctx.imageSmoothingEnabled=false;ctx.drawImage(o.cv,x0/dpr,y0/dpr,bw/dpr,bh/dpr)},c+.5,o.r+.5,card])}}
 // THE STAFF'S HEAD. What he carries is a short staff that holds one core stone (GEAR.core, src/player/gear.js). A crystal ball sits on its end, glowing from inside in that core's
 // colours, with the element's own bits round it (ELEM's orb.bits); with the fire core the ball is on fire (wizFlame, flame-stream.js). His shots leave from its middle.
-const ORB_R=3/* art px; one more is its black outline */,ORB_IMG={},ORB_FIRE=['#6a0f0a','#a81e10','#d8400f','#ffb040'],orbCols=el=>el==='fire'?ORB_FIRE:ELEM[el].orb.c;
+const ORB_R=2/* art px; one more is its black outline */,ORB_IMG={},ORB_FIRE=['#6a0f0a','#a81e10','#d8400f','#ffb040'],orbCols=el=>el==='fire'?ORB_FIRE:ELEM[el].orb.c;
 /* the ball in one of four beats of its glow: brightest in the middle, darker toward the rim, a glint up on its left */
 function orbImg(el,k){const id=el+k;if(ORB_IMG[id])return ORB_IMG[id];const S=ORB_R*2+2,c=document.createElement('canvas'),g=c.getContext('2d'),q=orbCols(el),m=S/2;c.width=c.height=S;
   const put=(x,y,h)=>{g.fillStyle=h;g.fillRect(x,y,1,1)};for(let y=0;y<S;y++)for(let x=0;x<S;x++){const d=Math.hypot(x+.5-m,y+.5-m);if(d>ORB_R+1.05)continue;if(d>ORB_R+.05){put(x,y,'#000000');continue}
@@ -2721,7 +2721,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'05f1d49b',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'326716b7',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
