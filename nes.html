@@ -2718,7 +2718,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'d10502ea',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'f866a22d',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -17303,7 +17303,7 @@ piece('dragon',dragonKind('dragon',{name:'Green dragon',stats:CR.dragon,
 // control again and it attacks. Everything else in play holds still meanwhile (update.js).
 //   bossGo([x, y], put, D)   starts it (D: which dragon, to have it drawn beforehand). put() makes the boss (and any that come with it), once he stands on the mark
 //   On an editor map the Boss trigger tool (src/editor/ed-boss.js) lays paint.play.boss = [{x, y, w, h, k, m: {x, y}}]: tiles that start it when he steps on
-//   them, which boss (k), and his mark. Once only; dying before the boss is beaten sets it again. In the arena the mark is the middle of the floor.
+//   them, which boss (k), and his mark. Once only; dying before the boss is beaten sets it again. In the arena the mark is a little south of the middle.
 const BSI={V:4.2/* tiles a second he walks */,TURN:.09/* s for each eighth he turns */,STAND:.35/* s he stands there before anything comes */,STUCK:.5/* s of getting nowhere before he stops where he is */,GRACE:.6/* s after he has control again before the boss does anything to him: every boss keeps to it */,ROOM:1024/* rows of the tilted view's sheet a boss that fills the view takes: made while he walks, not as it comes (tilt-gl.js) */,FIELD:[28,24]/* tiles across and down, a boss's battle ground: the size at which the camera keeps both of them in view without drawing back too far (render/boss-cam.js) */,GAP:1.3/* tiles between him and its head once it is down */};
 let bossCine=null;
 /* what can be summoned: every dragon, and his own ones made from one. [kind, name] */
