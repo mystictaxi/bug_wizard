@@ -123,11 +123,11 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
 const WZF_W=13,WZF_H=17;
 function wizFlameHeat(tm,lean,H){const cx=WZF_W/2,cy=WZF_H-4;H.fill(0);
   const st=(x,y,r,v)=>{for(let yy=Math.max(0,Math.floor(y-r));yy<=Math.min(WZF_H-1,Math.ceil(y+r));yy++)for(let xx=Math.max(0,Math.floor(x-r));xx<=Math.min(WZF_W-1,Math.ceil(x+r));xx++){const dx=xx+.5-x,dy=yy+.5-y,d2=dx*dx+dy*dy;if(d2<r*r)H[yy*WZF_W+xx]+=v*(1-d2/(r*r))}};
-  for(const[a,b]of[[-2,-2],[2,-2],[-2,0],[2,0],[0,-4]])st(cx+a,cy+b,2.2,1)/* up round the back of the ball */;for(let k=0;k<8;k++){const p=(tm*1.7+k/8)%1;st(cx+(k%3-1)*2.4*(1-p)+(fjN(k*7.3,tm*2.4)-.5)*3*p+lean*p*p*2,cy-3-p*9,2.5*(1-p)+.8,.95*(1-p*.55))}
+  for(const[a,b]of[[2,-2],[2,0],[1,-4]])st(cx+a,cy+b,2.2,1)/* up the right and over the top of the ball: its left side stays bare so it reads as a ball */;for(let k=0;k<8;k++){const p=(tm*1.7+k/8)%1;st(cx+.2+(k%3)*1.1*(1-p)+(fjN(k*7.3,tm*2.4)-.5)*3*p+lean*p*p*2,cy-3-p*9,2.5*(1-p)+.8,.85*(1-p*.55))}
   for(let y=0;y<WZF_H;y++)for(let x=0;x<WZF_W;x++){const i=y*WZF_W+x,v=H[i];if(v<=.01)continue;const ny=y+tm*30,n=fjN(x*.3,ny*.3)*.65+fjN(x*.69+9,(y+tm*42)*.69)*.35;H[i]=1-Math.exp(-v*(.5+n)*1.08)}return H}
-/* the flame comes off the ball: a lick on either side starts as a point on its face, curls off over its shoulder, swells and runs up through its black edge into the fire above; the edge between them stays, each on its own beat.
+/* the flame comes off the ball: a lick on its right side starts (the left stays bare) as a point on its face, curls off over its shoulder, swells and runs up through its black edge into the fire above; the edge between them stays, each on its own beat.
    Each is a path of columns up the ball, from its foot row (3) to the row the fire takes over (-5), in art px off its middle; w: 1 if it swells to the left, low: the lowest row it starts at, s: its beat */
-const ORB_LICKS=[{x:[0,0,-1,-2,-3,-3,-3,-3,-3],w:1,low:1,s:0},{x:[1,2,2,2,2,2,2,2,2],w:0,low:2,s:2.4}];
+const ORB_LICKS=[{x:[1,2,2,2,2,2,2,2,2],w:0,low:2,s:2.4}];
 function orbLicks(X0,Y0,u){nesKeep(()=>{const n=Math.floor(t*9);for(const L of ORB_LICKS){const a=L.low-Math.round(1+Math.sin(n*.8+L.s))/* the row its point is on now */;
   for(let y=a;y>=-5;y--){const f=a-y,W=f<2||y>-1||y<-3?1:2/* it swells as it leaves the ball's side */,c=FJ_PAL[y<=-4?4:f<1?2:f<3?3:4],x=L.x[3-y];ctx.fillStyle=`rgb(${c[0]},${c[1]},${c[2]})`;ctx.fillRect(X0+(x-(W-1)*L.w)*u,Y0+y*u,W*u,u)}}})}
 /* the head of his staff, on the top of its shaft at bx, by: a crystal ball in its core's colours (staff-orb.js); with the fire core the ball is on fire. o.s: drawn at another size (the pause page) */
