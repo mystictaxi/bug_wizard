@@ -29,13 +29,17 @@ const DRG_WING={fold:{e:[-6,24,66],w:[10,32,108],t:[[-84,62,44],[-66,50,24],[-42
   open:{e:[4,50,82],w:[14,92,112],t:[[0,166,58],[-26,140,30],[-36,98,20]],b:[-30,14,32],o:[2,20,26]},
   sweep:{e:[16,44,20],w:[36,92,10],t:[[30,152,4],[-38,138,3],[-80,94,3]],b:[-46,12,14],o:[9,14,3]}/* flat on the ground on both sides, as long and as broad as they go, all the skin to be seen: the sweep, and left lying open */,
   down:{e:[4,46,58],w:[12,86,60],t:[[2,142,4],[-20,122,-6],[-34,88,0]],b:[-30,14,30],o:[4,22,12]}};
+/* the strokes between them. rise: heaved up and back as far as they go, before the slam. fall1, fall2: on their way down, thrown wide. bump: flat, and jarred up off the ground again by the blow */
+{const G=DRG_WING,mix=(a,b,f,w)=>a.map((v,i)=>Array.isArray(v)?mix(v,b[i],f,w):(v+(b[i]-v)*f)*(i?w:1)),go=(a,b,f,w)=>({e:mix(a.e,b.e,f,1),w:mix(a.w,b.w,f,w),t:mix(a.t,b.t,f,w),b:mix(a.b,b.b,f,1),o:mix(a.o,b.o,f,1)});
+  G.rise={e:[-4,30,94],w:[-10,46,144],t:[[-50,94,160],[-68,92,112],[-62,66,72]],b:[-28,12,36],o:[-8,10,22]};G.fall1=go(G.up,G.sweep,.4,1.12);G.fall2=go(G.up,G.sweep,.76,1.08);
+  G.bump={e:[14,42,32],w:[34,88,24],t:[[28,148,26],[-38,134,20],[-80,92,11]],b:[-46,12,16],o:[8,8,14]}}
 /* torn 0-3: whole, slightly torn, badly torn, in ribbons (a step every third of e.D.WING hits) */
 function drgWing(D,P,s,pose,torn){const K=D.SC,V=DRG_WING[pose],S=[12,11*s,38],m=q=>[12+(q[0]-12)*D.WINGS,(11+(q[1]-11)*D.WINGS)*s,Math.max(3,38+(q[2]-38)*D.WINGS)]/* all of it from the shoulder out */,E=m(V.e),Wr=m(V.w),B=[V.b[0],V.b[1]*s,V.b[2]],bow=[V.o[0],V.o[1]*s,V.o[2]],g='w'+s,
     fg=(A,k)=>f=>drgLerp(Wr,A,f).map((v,i)=>v+bow[i]*k*4*f*(1-f))/* a finger, bowed */,/* each wing's own materials, so one can flash or freeze by itself */M=m=>m+(s<0?'l':'r'),F=V.t.map((q,i)=>fg(m(q),[1,.8,.55][i])),st=(O,A)=>f=>drgLerp(O,A,f),
     len=(c,n=6)=>{let l=0,p=c(0);for(let i=1;i<=n;i++){const q=c(i/n);l+=Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2]);p=q}return l},
     web=(pts,a,c,cut,j0=0)=>{const n=Math.ceil(Math.max(len(a),len(c))*K*1.42),A=a(1),C=c(1),w=Math.ceil(Math.hypot(A[0]-C[0],A[1]-C[1],A[2]-C[2])*K*1.45)+1;
       for(let i=0;i<=n;i++){const f=i/n,p=a(f),q=c(f);for(let j=0;j<=w;j++){const u=j/w;if(f>1-(cut&&torn?cut+[0,.1,.24,.42][torn]+[0,.08,.16,.24][torn]*Math.sin(u*21+j0):cut)*Math.sin(Math.PI*u))continue;if(torn&&u>.1&&u<.92&&Math.sin(u*9+f*4+j0)*Math.sin(f*10-u*4+j0)>[1,.8,.5,.12][torn])continue;pts.push((p[0]+(q[0]-p[0])*u)*K,(p[1]+(q[1]-p[1])*u)*K,(p[2]+(q[2]-p[2])*u)*K,u<.1||u>.93?DCV:DCW)}}};
-  /* the skin, worked out once for each way it is held: the left wing's is the right one's turned over */const W=DRG.w||(DRG.w=new Map()),wk=D.id+pose+(torn||0);let pts=W.get(wk);if(!pts){const L=[];if(s<0){drgWing(D,[],1,pose,torn);pts=W.get(wk)}else{web(L,F[0],F[1],.3,1);web(L,F[1],F[2],.3,2.4);web(L,F[2],st(Wr,B),.2,4);web(L,st(E,Wr),st(E,B),0);web(L,st(S,E),st(S,B),0);pts=new Float32Array(L);drgCap(W,9);W.set(wk,pts)}}P.push({pts,s,up:0,g,cm:s<0?DRG_LW:null});
+  /* the skin, worked out once for each way it is held: the left wing's is the right one's turned over */const W=DRG.w||(DRG.w=new Map()),wk=D.id+pose+(torn||0);let pts=W.get(wk);if(!pts){const L=[];if(s<0){drgWing(D,[],1,pose,torn);pts=W.get(wk)}else{web(L,F[0],F[1],.3,1);web(L,F[1],F[2],.3,2.4);web(L,F[2],st(Wr,B),.2,4);web(L,st(E,Wr),st(E,B),0);web(L,st(S,E),st(S,B),0);pts=new Float32Array(L);drgCap(W,14);W.set(wk,pts)}}P.push({pts,s,up:0,g,cm:s<0?DRG_LW:null});
   const run=(c,r0,r1,o)=>{const n=Math.ceil(len(c)/3);for(let i=0;i<n;i++)drgPeg(P,c(i/n),c((i+1)/n),r0+(r1-r0)*i/n,r0+(r1-r0)*(i+1)/n,o)};
   drgPeg(P,S,E,5,3.4,{m:M('g'),g});drgPeg(P,E,Wr,3.4,2.5,{m:M('b'),g});F.forEach((c,i)=>{run(c,i?1.4:2.2,.9,{m:M(i?'y':'b'),g});/* a claw at its tip */const a=c(.94),b=c(1),d=[0,1,2].map(k=>b[k]+(b[k]-a[k])*1.1);drgPeg(P,b,d,1.5,.5,{m:M('z'),g:'k'+s})});
   /* the hook at its wrist */drgPeg(P,Wr,[Wr[0]+9,Wr[1]+2*s,Wr[2]+8],2.4,.6,{m:M('z'),g:'k'+s})}
@@ -98,7 +102,7 @@ const DRG_G=lgNew(DRG.W,DRG.H,DRG.OX,DRG.OY,DRG.GY,5);
 function drgCap(m,n){while(m.size>n)m.delete(m.keys().next().value)}
 /* flat: pressed to the ground, for its shadow */
 function drgBare(D,v,b,flat){const tk=b.fr===8?1:0,pk=D.id+tk+b.wing+b.dead+(b.tl||0)+(b.tr||0),k=v+'|'+pk+(flat?'f':'');let q=DRG.b.get(k);if(q)return q;const C=DRG.pt||(DRG.pt=new Map());let P=C.get(pk);if(!P){P=drgBody(D,tk,b.wing,b.dead,b.tl,b.tr);drgCap(C,8);C.set(pk,P)}
-  lgClear(DRG_G);const X=lgLay(DRG_G,P,PM_ANG[v],flat);q=lgKeep(DRG_G,X);q.k=k;q.out=lgFinish(DRG_G,X);drgCap(DRG.b,20);DRG.b.set(k,q);return q}
+  lgClear(DRG_G);const X=lgLay(DRG_G,P,PM_ANG[v],flat);q=lgKeep(DRG_G,X);q.k=k;q.out=lgFinish(DRG_G,X);drgCap(DRG.b,24);DRG.b.set(k,q);return q}
 /* the left wing's skin is a material of its own, so the one that is hit can flash (L.hit: 1 the left, 2 the right) */
 const DRG_HIT='#f0c860',DRG_COLD='#6cb4ff',DRG_LW=(()=>{const T=new Uint8Array(256).map((v,i)=>i);for(const[a,b]of[['w','wl'],['v','vl']])for(let s=0;s<4;s++)T[lgCode(a,s)]=lgCode(b,s);return T})();
 /* frozen: the same drawing in ice. L.ice: 1 the left wing, 2 the right, 3 all of it (its head and neck are laid by themselves) */
@@ -119,11 +123,11 @@ function drgWhole(D,v,mir,o,L){const N=drgLimbs(D,o.neck||'idle',0);N.ph=1;N.tp=
 /* how many hits each wing has taken: e.wg [left, right]. How torn it is, 0 to 3; at 3 it is no more use */
 const dragonTorn=(e,i)=>e.wg?Math.min(3,Math.floor(e.wg[i]*3/e.D.WING)):0,dragonWhole=(e,i)=>dragonTorn(e,i)<3;
 /* what it is doing: its body's stance, and what its neck and tail make for. Each state says its own (dragon-moves.js) */
-function dragonPose(e){const b={fr:DRS[e.st].air?8:0,wing:'fold',dead:0,neck:e.D.HOLD,tail:'',tl:dragonTorn(e,0),tr:dragonTorn(e,1)},S=DRS[e.st];Object.assign(b,S.pose&&S.pose(e,e.D));if(e.lay>0)b.wing='sweep'/* held down by them */;return b}
+function dragonPose(e){const b={fr:DRS[e.st].air?8:0,wing:'fold',dead:0,neck:e.D.HOLD,tail:'',tl:dragonTorn(e,0),tr:dragonTorn(e,1)},S=DRS[e.st];Object.assign(b,S.pose&&S.pose(e,e.D));if(e.lay>0)b.wing='sweep'/* held down by them */;else if(e.wu>0&&b.wing==='fold')b.wing=e.wu>.14?'bump':'down'/* and taken up off the ground again */;return b}
 /* the same for a body drawn mirrored: its left is its right */
 const drgMir=(b,mir)=>mir?{...b,tl:b.tr,tr:b.tl,ft:drgFeetMir(b.ft,1),fr:b.fr>3&&b.fr<8?(b.fr-4+2)%4+4:b.fr}:b;
 /* its neck and tail moved on, a step at a time */
-function dragonLimb(e,dt){const N=e.N||(e.N=drgLimbs(e.D,'fly',e.h));e.nT=(e.nT||0)+dt;let n=0;/* shown in steps, DRG.STEP of a snake's at a time: held, then on to the next, as a sprite is; at once when it does something new */const s=1/SNK.fps;if(e.nT<s*DRG.STEP&&(e.nS===e.st||e.nT<s))return N;e.nS=e.st;while(e.nT>=s-1e-6&&n++<DRG.STEP+1){e.nT-=s;const q=e.pz=dragonPose(e);drgLimbStep(e.D,N,{neck:q.neck,aim:clamp(e.aim||0,-DRG_REACH,DRG_REACH),now:DRS[e.st].now,h:e.h,tail:q.tail,u:e.k/e.D.WHIP,sd:e.sd,mv:e.mv,air:e.z>8,dead:q.dead,ko:q.ko,still:DRS[e.st].still,jaw:q.jaw,str:DRS[e.st].reach&&e.str,max:DRS[e.st].watch&&e.room})}if(n>DRG.STEP+1)e.nT=0;if(n)dragonGait(e,e.pz,e.mill);return N}
+function dragonLimb(e,dt){const N=e.N||(e.N=drgLimbs(e.D,'fly',e.h));e.nT=(e.nT||0)+dt;let n=0;/* shown in steps, DRG.STEP of a snake's at a time: held, then on to the next, as a sprite is; at once when it does something new */const s=1/SNK.fps;if(e.nT<s*DRG.STEP&&(e.nS===e.st&&!DRS[e.st].quick||e.nT<s))return N;e.nS=e.st;while(e.nT>=s-1e-6&&n++<DRG.STEP+1){e.nT-=s;const q=e.pz=dragonPose(e);drgLimbStep(e.D,N,{neck:q.neck,aim:clamp(e.aim||0,-DRG_REACH,DRG_REACH),now:DRS[e.st].now,h:e.h,tail:q.tail,u:e.k/e.D.WHIP,sd:e.sd,mv:e.mv,air:e.z>8,dead:q.dead,ko:q.ko,still:DRS[e.st].still,jaw:q.jaw,str:DRS[e.st].reach&&e.str,max:DRS[e.st].watch&&e.room})}if(n>DRG.STEP+1)e.nT=0;if(n)dragonGait(e,e.pz,e.mill);return N}
 /* its body changes stance on the same beat its neck and tail move on, so no part of it runs ahead of the rest */
 const dragonHeld=e=>e.pz||dragonPose(e);
 /* where they are, in its own space (kept until the next step) */

@@ -18,7 +18,7 @@ Object.assign(DRS,{
   /* its head frozen: knocked senseless (DRG_OUT: collapsed, eyes shut, tongue out, stars round its head), its face there to be beaten, till it comes to */
   stun:{iced:1,open:1,still:1,pose:()=>DRG_OUT,show(e){e.ice='face';e.aim=.2},tick(e,q){if(e.k>=q.D.STUN)q.to('wake')}},
   /* and up again: the ice flies off it, with a roar that throws him clear of it */
-  wake:{iced:1,pose:e=>e.k<.5?e.ice==='face'?{neck:'daze',wing:'sweep',dead:1}:{neck:'roar',wing:'sweep'}:{neck:'roar',wing:'up'},show(e){if(e.k>.5)e.ice=null},tick(e,q){if(e.k>.5)e.aim=clamp(q.dif,-1,1)*.5;if(!e.hit&&e.k>.5){e.hit=1;dragonShatter(e);sfx('roar');shake=Math.max(shake,.6);if(q.live&&q.d<q.D.GUST&&!P.gheld)dragonShove(q.toP,q.D.BLOW)}if(e.k>1.4){e.cd=.3;q.to('walk')}}},
+  wake:{iced:1,pose:e=>e.k<.5?e.ice==='face'?{neck:'daze',wing:'sweep',dead:1}:{neck:'roar',wing:'sweep'}:{neck:'roar',wing:e.k<.64?'down':'up'},show(e){if(e.k>.5)e.ice=null},tick(e,q){if(e.k>.5)e.aim=clamp(q.dif,-1,1)*.5;if(!e.hit&&e.k>.5){e.hit=1;dragonShatter(e);sfx('roar');shake=Math.max(shake,.6);if(q.live&&q.d<q.D.GUST&&!P.gheld)dragonShove(q.toP,q.D.BLOW)}if(e.k>1.4){e.cd=.3;q.to('walk')}}},
   die:{pose:()=>({neck:'dead',dead:1}),tick(e,q){if(e.k>q.D.DIE+.7)e.gone=1}},
   /* a shadow gliding in to where it will land */come:{air:1,pose:drgFlap,tick(e,q){drgBeat(e);if(drgGo(e,e.tg[0],e.tg[1],q.D.COME/q.D.CT,q.dt)<.05&&e.k>=q.D.CT)q.to('lock')}},
   /* down, its neck along the ground, watching him; then up it comes */hush:{pose:()=>({neck:'low'}),tick(e,q){e.aim=clamp(q.dif,-1,1);if(e.k>=q.D.HUSH)q.next()}},
@@ -54,12 +54,19 @@ drgMove('claw',{near:1,label:'Front claws',start:'cwind',when:(e,q)=>q.f<1.5&&q.
   cwind:{watch:1,pose:e=>({fr:e.sd>0?4:6}),tick(e,q){if(e.k>=q.D.CWIND){q.to('claw');sfx('whoosh')}}},
   claw:{pose:e=>({fr:e.sd>0?5:7}),tick(e,{D,live,toP,done}){if(!e.hit&&e.k>.03){const c=dragonOut(e,36,e.sd*8);if(live&&Math.hypot(P.x-c[0],P.y-c[1])<D.CLAW){e.hit=1;if(!hurtPlayer(D.SLASH,e))dragonShove(toP,9);sfx('thud')}else if(e.k>.14){e.hit=1;burst(c[0],c[1],6,DRG_DUST,3)}}if(e.k>=.32)done()}}}});
 // ---- round the side of it, and behind
-/* one small flap (the tell), the wings go up and hang there, then come down and sweep out to both sides: whoever is in their reach is thrown several tiles off, back toward the front of it.
-   They are left lying open a while: the time to hurt them. A wing in ribbons no longer sweeps */
+/* one small flap (the tell), then it rears and heaves its wings up and back; they come over and down with all its weight and strike the ground on both sides, dust rolling out from under them: whoever
+   is in their reach is thrown several tiles off, back toward the front of it, and whoever is just clear of them is blown back. They are left lying open a while: the time to hurt them. A wing in ribbons no longer sweeps */
+/* its wings strike the ground: dust all along both of them, and rolling out from their edges after it (n: how far it has got) */
+const drgSlam=(e,D)=>{sfx('thud');sfx('crack');for(const s of[-1,1])if(dragonWhole(e,s<0?0:1))for(const[x,y]of DRG_SPREAD){const c=dragonOut(e,x,y*s);burst(c[0],c[1],4,'#7c6a4a',5)}drgRoll(e,D,0)},
+  DRG_RIM=[[42,44],[46,78],[44,112],[38,146],[8,166],[-22,152],[-46,140],[-72,112],[-90,84]],drgRoll=(e,D,n)=>{for(const s of[-1,1])if(dragonWhole(e,s<0?0:1))for(const[x,y]of DRG_RIM){const f=1+n*.09,c=dragonOut(e,x*f,y*s*f);if(!isSolid(Math.floor(c[0]),Math.floor(c[1])))burst(c[0],c[1],n?4:7,n<3?'#7c6a4a':DRG_DUST,5-n*.7)}};
 const drgSpan=(e,D,x,y)=>dragonWhole(e,y<0?0:1)&&Math.abs(y)<D.SPAN&&Math.abs(y)>.8*drgK(D)&&x>-D.WBACK&&x<D.WFORE;
-drgMove('sweep',{label:'Wing sweep, then lying open',guard:1,start:'gwind',when:(e,q)=>(q.f>q.D.FRONT||Math.abs(q.y)>3.5*drgK(q.D))&&drgSpan(e,q.D,q.x+.4,q.y*.95)?1:0,begin(){sfx('hgroan')},show:D=>[['walk',.6],['gwind',D.GWIND],['gust',.2],['spread',D.SPREAD]],states:{
-  gwind:{pose:(e,D)=>({wing:e.k<D.FLAP*.5?'open':e.k<D.FLAP?'down':'up'}),tick(e,q){if(e.k>q.D.FLAP*.5)dragonDust(e,q.dt);if(!e.hit&&e.k>=q.D.FLAP*.5){e.hit=1;sfx('whoosh')}if(e.k>=q.D.GWIND){q.to('gust');sfx('whoosh');for(let i=0;i<14;i++){const c=dragonOut(e,rnd(-34,20),(i&1?1:-1)*rnd(30,140));burst(c[0],c[1],3,DRG_DUST,5)}}}},
-  gust:{spread:1,pose:()=>({wing:'sweep'}),tick(e,{D,live,x,y,to}){if(!e.hit&&live&&drgSpan(e,D,x,y)){/* always thrown clear, whatever he did about the harm: out over the edge of the wing he is nearer to, and on till he is off it (dragonThrow) */e.hit=1;hurtPlayer(D.WDMG,e);e.pA=x<-1.6*drgK(D)?e.h+Math.PI-(y>0?1:-1)*.5:e.h+(y>0?1:-1)*.5;e.push=3;e.pT=0;sfx('thud');shake=Math.max(shake,.4)}if(e.k>=.2)to('spread')}},
+drgMove('sweep',{label:'Wing sweep, then lying open',guard:1,start:'gwind',when:(e,q)=>(q.f>q.D.FRONT||Math.abs(q.y)>3.5*drgK(q.D))&&drgSpan(e,q.D,q.x+.4,q.y*.95)?1:0,begin(){sfx('hgroan')},show:D=>[['walk',.6],['gwind',D.GWIND],['gust',D.WFALL+.24],['spread',D.SPREAD]],states:{
+  gwind:{pose:(e,D)=>e.k<D.FLAP?{wing:e.k<D.FLAP*.5?'open':'down'}:e.k<D.GWIND-D.HEAVE?{wing:'up'}:{wing:'rise',neck:'roar'},tick(e,q){const{D}=q,up=e.k>=D.GWIND-D.HEAVE;if(e.k>D.FLAP*.5)dragonDust(e,q.dt);if(!e.hit&&e.k>=D.FLAP*.5){e.hit=1;sfx('whoosh')}if(e.hit===1&&up){e.hit=2;sfx('roar')}if(up)e.aim=clamp(q.dif,-1,1)*.4;if(e.k>=D.GWIND){q.to('gust');e.sl=0;sfx('whoosh')}}},
+  gust:{spread:1,quick:1,pose:(e,D)=>({neck:'low',wing:e.k<D.WFALL*.5?'fall1':e.k<D.WFALL?'fall2':e.k>D.WFALL+.07&&e.k<D.WFALL+.17?'bump':'sweep'}),show(e,D){if(e.hit!==3&&e.k>=D.WFALL&&e.k<D.WFALL+.1){e.hit=3;drgSlam(e,D)}if(e.k<D.WFALL)e.hit=0},
+    tick(e,{D,live,x,y,d,toP,to}){const u=e.k-D.WFALL;if(u<0)return;if(!e.sl){e.sl=1;e.sw=0;drgSlam(e,D);shake=Math.max(shake,.8);hitstop=Math.max(hitstop,.07);
+        if(live&&!drgSpan(e,D,x,y)&&!P.gheld&&Math.abs(y)<D.SPAN+D.WWIND&&x>-D.WBACK-D.WWIND&&x<D.WFORE+D.WWIND)dragonShove(toP,8)/* the wind of it */}
+      if(e.hit!==3&&live&&drgSpan(e,D,x,y)){/* always thrown clear, whatever he did about the harm: out over the edge of the wing he is nearer to, and on till he is off it (dragonThrow) */e.hit=3;hurtPlayer(D.WDMG,e);e.pA=x<-1.6*drgK(D)?e.h+Math.PI-(y>0?1:-1)*.5:e.h+(y>0?1:-1)*.5;e.push=3;e.pT=0;sfx('thud')}
+      if(u>.07*(e.sw+1)&&e.sw<4)drgRoll(e,D,++e.sw);if(u>=.24){e.sl=0;to('spread')}}},
   spread:{spread:1,open:1,watch:1,pose:()=>({wing:'sweep'}),tick(e,q){dragonLie(e,q.D.SPREAD)}}}});
 drgMove('tail',{label:'Tail whip',guard:1,start:'twind',when:(e,q)=>q.f>1.75&&q.d<q.D.TAIL_R-.4&&!drgSpan(e,q.D,q.x+.4,q.y*.95)?1:0,show:D=>[['walk',.8],['twind',D.TWIND],['whip',D.WHIP+.1]],states:{
   twind:{pose:()=>({tail:'tw'}),tick(e,q){if(e.k>=q.D.TWIND){q.to('whip');sfx('whoosh')}}},
