@@ -176,7 +176,7 @@ function dragonCard(e,B){const a=tfYaw(),c=Math.cos(a),s=Math.sin(a),dx=P.x-e.x,
     [px(Math.min(vw,Math.max(b[0]+ax,b[1]-ax)/16+.4)),px(Math.max(.4,Math.min(vh,(b[2]+dn)/16+.4))),px(Math.max(.4,Math.min(vh,(b[3]-dn)/16+.6))),o.pb],{...o,ex:e.x,ey:e.y}])}}}
 const drgBox=(A,z=0,k=1)=>{const m=f=>Math.max(...A.map(f))*k;return[m(a=>a[1]),m(a=>a[3]-a[1]),m(a=>a[2])+z,m(a=>a[4]-a[2])-z]};
 function dragonQueue(L,vis){for(const e of L){const K=drgK(e.D),T=tiltCards();let on=0;for(const a of[0,-3,3,-6,6,-9,9])on=on||vis(e.x+a*K,e.y)||vis(e.x,e.y+a*K);const z=e.z||0,row=depthRow(e.x,e.y),over=Math.max(row,depthRow(P.x,P.y))+.4,flat=(r,fn,b)=>draw.dq.push([r,fn,e.x,e.y,[Math.max(b[0],b[1])/16+.4,b[2]/16+.4,Math.max(.4,b[3]/16+.6)]]);if(!on)continue;
-  if(z>0){const S=dragonShade(e),b=drgBox([S],0,dragonSwell(e));if(T){const C=dragonCard(e,b);C.put(row-.3,()=>drawDragonShade(e),b,{pb:C.in?-.7:.01,huge:C.fr})}else flat(row-.3,()=>drawDragonShade(e),b);if(z>=DRG.HIGH)continue/* out of sight up there */}
+  if(z>0){const S=dragonShade(e),b=drgBox([S],0,dragonSwell(e));if(T){const C=dragonCard(e,b);C.put(row-.3,()=>drawDragonShade(e),b,{pb:C.in?-.7:.01,huge:C.fr,under:1})}else flat(row-.3,()=>drawDragonShade(e),b);if(z>=DRG.HIGH)continue/* out of sight up there */}
   else if(!SEEN(e.x,e.y,e)&&!(h=>SEEN(h[0],h[1],e))(dragonHead(e)))continue;
   if(!(z>0)&&e.st!=='die')dragonMarks(e);
   /* tilted, one picture at one depth can't stand both behind him and before him. So it goes in at the depth just behind him wherever he stands among its limbs, whole and always over the ground

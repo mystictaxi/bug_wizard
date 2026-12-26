@@ -315,7 +315,7 @@ function dragonStep(T){const P=E.P;let q=null,bd=1e9;for(const o of T)if(o.kind=
     if(s==='lock'||s==='slam'||s==='seek'&&e.tg&&e.ov>.05){const o={x:e.tg[0],y:e.tg[1],h:e.tg[2]},b=drgAt(o,P.x,P.y)[1];[gx,gy]=drgPt(o,2.2*K,(b<0?-1:1)*Dn.SPAN*.84)}
     else if(s==='line'||s==='pass'){/* it leads him as it lines up, so: flat out one way, square to its line, and back the other as it comes */if(st.drgR!==e.ln){st.drgR=e.ln;const a=e.ln+Math.PI/2,room=g=>{let r=0;while(r<7&&walkable(P.x+Math.cos(a)*g*(r+.5),P.y+Math.sin(a)*g*(r+.5),P.x,P.y))r+=.5;return r};const p=room(1),m=room(-1),g=p>m?1:-1;st.drgSd=[Math.cos(a)*g,Math.sin(a)*g]}
       const g=s==='line'?1:-1;if(s==='line')return st.drgSd;gx=P.x+st.drgSd[0]*g*6;gy=P.y+st.drgSd[1]*g*6}
-    else if(/^(gather|load|fanV|streamV|burstV)$/.test(s)){/* it hangs before him: far enough back to see them coming, near the middle from side to side */gx=P.x+(h[0]-P.x)*.3;gy=P.y+(Math.abs(P.y-e.y)<Dn.HOVER-1?1:0)*2}
+    else if(/^(gather|load|fanV|burstV)$/.test(s)){/* it hangs before him: far enough back to see them coming, near the middle from side to side */gx=P.x+(h[0]-P.x)*.3;gy=P.y+(Math.abs(P.y-e.y)<Dn.HOVER-1?1:0)*2}
     else[gx,gy]=h;return drgMove(R,T,gx,gy,.8,1.5)}
   if(s==='die'){st.mode='dragon-done';say('down');return[0,0]}
   if(s==='stun'){say('stunned: everything on it');st.mode='dragon-stun';const h=faceAt(),d=D(h[0],h[1],P.x,P.y);if(D(e.x,e.y,P.x,P.y)<99&&d<E.ev('BOMB_R')+1.6&&bombOk()&&E.ev('inArea')(e.x,e.y,Math.floor(P.x),Math.floor(P.y))){E.dropBomb();st.bombT=E.t}
