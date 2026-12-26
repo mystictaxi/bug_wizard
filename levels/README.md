@@ -33,7 +33,7 @@ Coordinates are tiles, `x` east and `y` south, from the map's top-left corner. R
   - `out` 1 for outdoors (the moon lights it; walls and void nearest to it count as outside too); left out, indoors. One map can mix both
   - `floor` its floor pattern: `flag`, `run`, `brick`, `dirt`, `plank`, `drain`, `checker`, `tile`, `cobble`, `inlaid`, `nave`, `turf`,
     `path`, and the forest's `litter` (fallen leaves), `mud`, `water` (shallow) (`FLOORK`); the forest's grounds meet others raggedly, never on a tile's straight edge; left out, chambers get flagstones and the rest laid stone. Each pattern picks its own tile variants (cracks, wear), so painting it is enough
-  - `light` `lit`: well lit from wall to wall. `sanctuary` 1: he puts his sword and staff away on the way in and takes them out on the way out (`src/player/sanctuary.js`)
+  - `light` `lit`: well lit from wall to wall. `sanctuary` 1: he puts his sword and staff away on the way in and takes them out on the way out, and no enemy goes in or spawns there (`src/player/sanctuary.js`)
   - `rects` the floor, as one or more rectangles (overlapping ones make L-shapes and octagons)
   - `algae` (the crypt) `full`: scummed over from wall to wall; `edge`: a ragged fringe along the walls. The crypt's whole floor is ankle-deep water
 - `deep` (the crypt): knee-deep sinks, `[[x, y, w, h], ...]`; none placed today (owner took them out, Dec 10), still read if listed

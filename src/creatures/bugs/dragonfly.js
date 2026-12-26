@@ -49,13 +49,13 @@ function dflyUpdate(dt0){if(!dflies.length)return;const G=gard,[rx,ry,rw,rh]=G&&
     if(e.bat&&e.st!=='fall'){if(ebatTick(e,dt))continue;e.z+=(DF.Z-e.z)*Math.min(1,dt*6)}/* the fountain's eye bat: its own perch and roost, then flies as these do */
     if(e.st==='fall'){e.z=Math.max(0,e.z-dt*40);e.h+=dt*14;if(e.z<=0&&!e.gone){e.gone=1;splatter(e.x,e.y,.6,null);sfx('splat')}continue}
     const fi=fidx(e.x,e.y);if(fi>=0&&fire[fi]>0&&e.z<6)hurtDfly(e,3*dt);
-    const d=Math.hypot(P.x-e.x,P.y-e.y),Q=e.home||e.terr,dh=Q?Math.hypot(e.x-Q.x,e.y-Q.y):0,sees=state==='play'&&P.hp>0&&!leftBe(e)&&d<DF.AGGRO&&sightClr(e.x,e.y,P.x,P.y);
+    const d=Math.hypot(P.x-e.x,P.y-e.y),Q=e.home||e.terr,dh=Q?Math.hypot(e.x-Q.x,e.y-Q.y):0,sees=state==='play'&&P.hp>0&&!leftBe(e)&&!SANC.hid&&d<DF.AGGRO&&sightClr(e.x,e.y,P.x,P.y);
     let sp=0;
     const S=e.st==='hover'&&!e.bat?wanOf(e):null;/* its own way of wandering (wander.js) */
     if(S&&(S.w!=='dart'||S.m==='still')){const v=wanStep(e,S,dt);sp=v*DF_CRUISE;e.tx=v?e.x+Math.cos(e.wa):null;e.ty=v?e.y+Math.sin(e.wa):null;if(sees){e.st='stalk';e.T=0}}
     else if(e.st==='hover'){/* round its pool in jerks: a dart, a hang, another dart */if((e.T-=dt)<=0){const a=Math.random()*6.283,r=Q?Q.r*rnd(.2,1.1):2;const r2=Math.min(r,2.6),bx=Q&&dh>Q.r?Q.x:e.x,by=Q&&dh>Q.r?Q.y:e.y;e.tx=bx+Math.cos(a)*(Q&&dh>Q.r?r:r2);e.ty=by+Math.sin(a)*(Q&&dh>Q.r?r:r2);e.T=rnd(...WAN.hang[S?S.m:'some'])}sp=13*(S?WAN.pace[S.p]:1);
       if(sees){e.st='stalk';e.T=0}}
-    else if(e.st==='stalk'){/* it hangs off you a few tiles out, shifting from spot to spot, until it's its turn to dive */if(!sees&&(d>DF.AGGRO+3||dh>DF.LEASH||leftBe(e))){e.st='hover';e.T=0}
+    else if(e.st==='stalk'){/* it hangs off you a few tiles out, shifting from spot to spot, until it's its turn to dive */if(!sees&&(d>DF.AGGRO+3||dh>DF.LEASH||leftBe(e)||SANC.hid)){e.st='hover';e.T=0}
       if((e.T-=dt)<=0){const a=Math.atan2(e.y-P.y,e.x-P.x)+rnd(-1.1,1.1),r=rnd(2.2,3.4);e.tx=P.x+Math.cos(a)*r;e.ty=P.y+Math.sin(a)*r;e.T=rnd(.3,.8)}sp=14;
       if(e.cd<=0&&d<4.2&&atk<DF.MAX_AT&&sightClr(e.x,e.y,P.x,P.y)){e.st='aim';e.k=0;e.tx=e.x;e.ty=e.y}}
     else if(e.st==='aim'){/* hangs dead still, facing you, jaws open: then it goes */e.vx*=.6;e.vy*=.6;e.h=Math.atan2(P.y-e.y,P.x-e.x);if(e.k>=DF.AIM){e.st='dive';e.k=0;e.ux=Math.cos(e.h);e.uy=Math.sin(e.h);sfx('whoosh')}}

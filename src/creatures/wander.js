@@ -17,7 +17,7 @@ const wanKind=id=>WAN_PRE[WANK.kinds[id]]||WAN_PRE.bug;
 const wanBorn=d=>WAN_PRE[d.snake&&!limbHas(d,'legs')?'snake':protoWay(d)==='fly'?'flyer':'walker'];
 const wanOf=e=>e.def?e.def.wan||wanBorn(e.def):e.mon&&e.mon.wan||wanKind(monId(e));
 /* nothing it would walk into a little way ahead */
-function wanClear(e,a){const r=(e.r||.4)+WAN.feel,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;return!isSolid(Math.floor(x),Math.floor(y))&&!wetTile(x,y)}
+function wanClear(e,a){const r=(e.r||.4)+WAN.feel,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;return!isSolid(Math.floor(x),Math.floor(y))&&!wetTile(x,y)&&!sancAt(x,y,SANC.edge)}
 /* the way it can go nearest to the one it wants: round whichever side is open, and on round that side a moment */
 function wanRound(e,a,dt){if((e.wnR=(e.wnR||0)-dt)>0)return a+(e.wnO||0);e.wnR=.1;e.wnO=0;if(wanClear(e,a))return a;const s=e.wnS||(e.wnS=Math.random()<.5?1:-1);
   for(const o of[.6,1.2,1.8,2.4])for(const k of[s,-s])if(wanClear(e,a+o*k)){e.wnS=k;e.wnO=o*k;e.wnR=.4;return a+e.wnO}return a}

@@ -26,7 +26,7 @@ function pmTemper(e,tm,r,x,y){e.terr={x,y,r};const bug=mites.includes(e);if(bug)
   if(tm==='calm'){if(bug)e.calm=e.hp||1/* any hurt wakes it (creatures-update.js) */;e.harmless=2/* no calm of its own: harmless till hurt (hurtBogFoe) */}
   if(tm==='harmless'){e.harmless=1;if(bug)e.calm=-1/* never woken */}}
 function pmNestsPlace(){const P=pmPlay();PMN.length=0;if(!P)return;for(const q of P.nests||[]){const N={q,t:0};PMN.push(N);for(let i=0;i<(q.n||1);i++)pmNestOne(N)}}
-function pmNestOne(N){const q=N.q,[x,y]=pmFreeNear(q.x,q.y,Math.min(2.5,q.r*.4));for(const e of pmMake(q,q.k,x,y)){pmTemper(e,q.tm,q.r||6,q.x,q.y);e.pmn=N}}
+function pmNestOne(N){const q=N.q;if(sancAt(q.x,q.y))return;/* none in a sanctuary */const [x,y]=pmFreeNear(q.x,q.y,Math.min(2.5,q.r*.4));for(const e of pmMake(q,q.k,x,y)){pmTemper(e,q.tm,q.r||6,q.x,q.y);e.pmn=N}}
 /* a nest set to come back forever: once one of its creatures is gone, another hatches q.rt seconds later, while he is not standing on the nest */
 const PMN=[];
 function pmNestTick(dt){if(!PMN.some(N=>N.q.re))return;pmNestTick.c=(pmNestTick.c||0)+dt;if(pmNestTick.c<.5)return;const st=pmNestTick.c;pmNestTick.c=0;const F=pmFoesNow();

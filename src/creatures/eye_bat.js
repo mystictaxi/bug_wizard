@@ -52,9 +52,9 @@ const EBAT_OFF=true;/* cut from the roster for now: none placed in play, the cod
 function ebatPlace(){const G=gard;if(EBAT_OFF&&!STUDIO||!G||!G.forest||!G.founts)return;for(const F of G.founts)dflies.push({kind:'dfly',bat:1,x:F.cx,y:F.cy,z:EB.PERCH,h:Math.PI/2,vx:0,vy:0,home:{x:F.cx,y:F.cy,r:3.5},F,st:'perch',k:0,T:0,hp:EB.HP,max:EB.HP,flash:0,cd:1,ph:0,tx:null,ty:null,fr:2})}
 /* its own states round the dragonfly's: perched, dropping off, flying back up; true when it has moved this frame */
 function ebatTick(e,dt){const Q=e.home,dP=Math.hypot(P.x-Q.x,P.y-Q.y);
-  if(e.st==='perch'){e.fr=2;e.z=EB.PERCH;e.x=Q.x;e.y=Q.y;e.vx=e.vy=0;if(state==='play'&&P.hp>0&&dP<FTN.R+EB.WAKE||e.hp<e.max){e.st='drop';e.k=0;e.fr=null;sfx('squeal');const a=Math.atan2(P.y-Q.y,P.x-Q.x);e.tx=Q.x+Math.cos(a)*2.2;e.ty=Q.y+Math.sin(a)*2.2;e.h=a}return true}
+  if(e.st==='perch'){e.fr=2;e.z=EB.PERCH;e.x=Q.x;e.y=Q.y;e.vx=e.vy=0;if(state==='play'&&P.hp>0&&!SANC.hid&&dP<FTN.R+EB.WAKE||e.hp<e.max){e.st='drop';e.k=0;e.fr=null;sfx('squeal');const a=Math.atan2(P.y-Q.y,P.x-Q.x);e.tx=Q.x+Math.cos(a)*2.2;e.ty=Q.y+Math.sin(a)*2.2;e.h=a}return true}
   if(e.st==='drop'){/* off the hood and down to your shoulder */e.z=Math.max(DF.Z,e.z-dt*60);const dx=e.tx-e.x,dy=e.ty-e.y,l=Math.hypot(dx,dy);if(l>.05){const s=Math.min(l,9*dt);e.x+=dx/l*s;e.y+=dy/l*s}if(e.z<=DF.Z&&l<=.05){e.st='stalk';e.T=0;e.cd=.4}return true}
-  if(e.st==='roost'){/* back up to the hood, healed */if(dP<FTN.R+EB.WAKE&&state==='play'){e.st='stalk';e.T=0;return false}const dx=Q.x-e.x,dy=Q.y-e.y,l=Math.hypot(dx,dy);if(l>.05){const s=Math.min(l,7*dt);e.x+=dx/l*s;e.y+=dy/l*s;e.h=Math.atan2(dy,dx)}e.z=Math.min(EB.PERCH,e.z+dt*30);if(l<=.05&&e.z>=EB.PERCH){e.st='perch';e.hp=e.max;e.h=Math.PI/2}return true}
-  if((e.st==='hover'||e.st==='stalk')&&(dP>EB.HOME||P.hp<=0)){e.st='roost';return true}
+  if(e.st==='roost'){/* back up to the hood, healed */if(dP<FTN.R+EB.WAKE&&!SANC.hid&&state==='play'){e.st='stalk';e.T=0;return false}const dx=Q.x-e.x,dy=Q.y-e.y,l=Math.hypot(dx,dy);if(l>.05){const s=Math.min(l,7*dt);e.x+=dx/l*s;e.y+=dy/l*s;e.h=Math.atan2(dy,dx)}e.z=Math.min(EB.PERCH,e.z+dt*30);if(l<=.05&&e.z>=EB.PERCH){e.st='perch';e.hp=e.max;e.h=Math.PI/2}return true}
+  if((e.st==='hover'||e.st==='stalk')&&(dP>EB.HOME||P.hp<=0||SANC.hid)){e.st='roost';return true}
   if(e.st==='hover'&&dP<FTN.R+EB.WAKE+3){e.st='stalk';e.T=0}/* it doesn't lose you by the fountain */
   return false}

@@ -15,12 +15,13 @@ function layoutCent(c){const tr=c.trail,n=c.segs.length;let i=1,acc=0,need=SPACE
   const o=tr[0];for(;i<n;i++){const s=c.segs[i];s.x=o.x;s.y=o.y;s.hidden=true;s.tx=Math.floor(o.x);s.ty=Math.floor(o.y)}
   for(let j=1;j<n;j++){const s=c.segs[j],f=c.segs[j-1];if(!s.hidden&&Math.hypot(f.x-s.x,f.y-s.y)>.01)s.a=Math.atan2(f.y-s.y,f.x-s.x)}
   if(!c.segs[n-1].hidden&&k>4)tr.splice(0,k-4)}
-function steerCent(c,dt,slow){const isSolid=BC(c)?(x,y)=>{if(x<0||y<0||x>=W||y>=H)return true;const k=x+y*W;return solid[k]>0&&furn[k]!==FT.TABLE}:isSolidG;const h=c.segs[0];let tx,ty,spd=3.1;
+function steerCent(c,dt,slow){const isSolid=BC(c)?(x,y)=>{if(x<0||y<0||x>=W||y>=H)return true;const k=x+y*W;return solid[k]>0&&furn[k]!==FT.TABLE}:(x,y)=>isSolidG(x,y)||sancAt(x+.5,y+.5);const h=c.segs[0];let tx,ty,spd=3.1;
   if(c.emerge>0||c.segs.some(q=>q.hidden)){tx=h.x+Math.cos(c.heading)*5;ty=h.y+Math.sin(c.heading)*5;spd=c.emerge>0?.6:(BC(c)?3.6:1.4)}
   else if(c.recoil>0&&!c.throes){tx=h.x+(h.x-P.x);ty=h.y+(h.y-P.y);spd=4}
   else if(c.bt){tx=c.bt.x;ty=c.bt.y;spd=c.bt.spd}
   else if(c.trapped){tx=P.x;ty=P.y;spd=4.4}
   else if(c.prey){tx=c.prey.x;ty=c.prey.y;spd=3.8}
+  else if(SANC.hid){const a=c.heading+Math.sin(t*.7)*.8;tx=h.x+Math.cos(a)*5;ty=h.y+Math.sin(a)*5;spd=2.2}
   else{const T=target(),d=Math.hypot(h.x-T.x,h.y-T.y);
     if(d>4.5){const[fx,fy]=steer(h.x,h.y,bait?fieldB:fieldP,T.x,T.y);tx=h.x+fx*3;ty=h.y+fy*3;spd=BC(c)?5:3.5}
     else{const R=c.segs.length>=16?3.2:2.6,a=Math.atan2(h.y-T.y,h.x-T.x)+c.dir*.9;tx=T.x+Math.cos(a)*R;ty=T.y+Math.sin(a)*R;if(isSolid(Math.floor(tx),Math.floor(ty))){c.dir*=-1;tx=T.x;ty=T.y}}}

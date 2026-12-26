@@ -7,7 +7,7 @@ const GRAB_MAX=3,GRAB_SHAKE=6,GRAB_DMG=4/* harm done in one hold, a third of his
 const grabSound=g=>g.def&&snakeWraps(g)?snakeSound(g,'snsqueeze',1.2):sfx('squish');
 function grabHolds(g){return P.gheld===g||!!(P.gx&&P.gx.includes(g))}
 /* it reaches for you: 1 it has you (it goes to st 'hold'), 'guard' it ran onto his shield, 0 no hold to be had */
-function grabTry(g){if(g.harmless||grabHolds(g)||P.fly||P.grabbed||state!=='play')return 0;
+function grabTry(g){if(SANC.hid||g.harmless||grabHolds(g)||P.fly||P.grabbed||state!=='play')return 0;
   if(P.gheld){/* you are already held: it takes hold too */if(1+(P.gx?P.gx.length:0)>=GRAB_MAX)return 0;g.bite=.6;(P.gx||(P.gx=[])).push(g);shake=Math.max(shake,.3);return 1}
   if(P.inv>0)return 0;if(guardStops(g))return'guard';
   g.bite=.45;P.gheld=g;P.ghD=0;P.ghN=0;P.ghA=null;shake=Math.max(shake,.3);if(!grabTick.told){grabTick.told=1;showBanner('GRABBED','shake the stick to tear free','#c8d0a0')}return 1}
