@@ -82,7 +82,7 @@ drgMove('sweep',{label:'Wing sweep, then lying open',guard:1,start:'gwind',when:
   /* come down out of the air, its wings on the ground, it roars at him and swings its open jaws from side to side: come on, then. That is the time to get at a wing. It goes for him with its head as soon as he touches it (e.pk) or comes near its jaws, and is off again when its wings come up */
   taunt:{spread:1,open:1,pose:e=>e.k<1.2?{neck:'roar',jaw:e.k>.15?1.6:.3}:{neck:e.k%1.4<.7?'prowl':'roar',jaw:Math.floor(e.k*4)&1?1.2:.2},tick(e,q){if(!e.hit&&e.k>.15){e.hit=1;sfx('droar');shake=Math.max(shake,.4)}e.aim=clamp(q.dif,-1,1)*.5+Math.sin(e.k*3)*.5;if(!(e.lay>0)||e.k>.4&&(e.pk||dragonNearHead(e))){e.cd=rnd(...q.D.HELD);q.to('walk')}}}}});
 drgMove('tail',{label:'Tail whip',guard:1,start:'twind',when:(e,q)=>q.f>1.75&&q.d<q.D.TAIL_R-.4&&!drgSpan(e,q.D,q.x+.4,q.y*.95)?1:0,show:D=>[['walk',.8],['twind',D.TWIND],['whip',D.WHIP+.1]],states:{
-  twind:{pose:()=>({tail:'tw'}),tick(e,q){if(e.k>=q.D.TWIND){q.to('whip');sfx('whoosh')}}},
+  /* its whole tail drawn back to one side, and it stands still for it: the time to run */twind:{pose:()=>({tail:'tw'}),tick(e,q){if(!e.hit){e.hit=1;sfx('dsnarl')}if(e.k>=q.D.TWIND){q.to('whip');sfx('whoosh')}}},
   whip:{pose:()=>({tail:'wh'}),tick(e,{D,live,d,dif,toP,done}){if(!e.hit&&e.k>.05&&live&&d<D.TAIL_R&&Math.cos(dif)<.25){e.hit=1;if(!hurtPlayer(D.WHIPD,e)){dragonShove(toP,14);sfx('thud')}shake=Math.max(shake,.45)}if(e.k>=D.WHIP+.1)done()}}}});
 drgMove('bellow',{label:'Its long roar, on meeting you',when:()=>0,show:D=>[['walk',.5],['bellow',.9+D.BELLOW]],states:{}});
 drgMove('howl',{label:'Roaring as a wing freezes',when:()=>0,show:D=>[['spread',.6],['howl',D.HOWL]],states:{}});
