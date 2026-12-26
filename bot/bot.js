@@ -339,6 +339,8 @@ function dragonStep(T){const P=E.P;let q=null,bd=1e9;for(const o of T)if(o.kind=
     const dc=D(e.x,e.y,P.x,P.y),tl=(s==='rec'?Dn.REC-e.k:(s==='bite'&&e.n>1?Dn.SNAP:Dn.DOWN)-e.k+Dn.REC)-.12;
     if((Dn.REACH+.5-dc)/DRB.V<tl){if(d<fr+.72*K){const v=drgStill(R)?[0,0]:drgMove(R,T,face[0],face[1],.3);drgFlame(face[0],face[1],v);return v}
       const o=[P.x-face[0],P.y-face[1]],u=[face[0]-e.x,face[1]-e.y],lo=Math.hypot(...o)||1,lu=Math.hypot(...u)||1,m=[o[0]/lo+u[0]/lu,o[1]/lo+u[1]/lu],lm=Math.hypot(...m)||1,v=drgMove(R,T,face[0]+m[0]/lm*(fr-.3*K),face[1]+m[1]/lm*(fr-.3*K),1.4);if(d<fr*K)drgFlame(face[0],face[1],v);return v}}
+  /* its tail drawn back: out from under it by the nearest way, off beyond its end or round to its front, before it comes */
+  if(s==='twind'){const o=drgDuck(e,Math.max(.1,Dn.TWIND-e.k+.05));if(o)return o}
   /* caught inside its reach: straight out by the shortest open way, not round it */
   if(D(e.x,e.y,P.x,P.y)<Dn.REACH+.8&&s!=='crouch'&&s!=='spring'){const o=drgOut(e,Dn.REACH+3);return drgMove(R,T,o[0],o[1],4)}
   /* it can only be had after it has sprung at him and missed: just inside the lunge's range, back out of it as it crouches, and in on its head where it ends up */
@@ -348,9 +350,13 @@ function dragonStep(T){const P=E.P;let q=null,bd=1e9;for(const o of T)if(o.kind=
   if(s==='pwind'||s==='breath'){const o=drgFar(e,Dn.FAR+5);return drgMove(R,T,o[0],o[1],1.4)}
   const o=drgFar(e,0);return drgMove(R,T,o[0],o[1],1.8)}
 const drgHem=(x,y)=>{let n=0;for(let i=0;i<8;i++)for(const q of[2.5,5])if(E.isSolid(Math.floor(x+Math.cos(i*Math.PI/4)*q),Math.floor(y+Math.sin(i*Math.PI/4)*q)))n++;return n}/* how hemmed in by walls a spot is */;
+/* the way out of its tail's swing in the T s there are, as a direction, or the one that gets him nearest to out; null where he is clear of it */
+function drgDuck(e,T){const P=E.P,R=e.D.TAIL_R+.4,deep=(x,y)=>{const[a,b]=drgAt(e,x,y),d=Math.hypot(a,b);return Math.min(R-d,.4*d-a)};if(deep(P.x,P.y)<=0)return null;
+  const B=st.drgB||[],v=DRB.V*(E.ev('tirePace()')||1);let b=null,bs=1e9;for(let i=0;i<24;i++){const c=Math.cos(i*Math.PI/12),s=Math.sin(i*Math.PI/12);let l=0,g=deep(P.x,P.y);while(l<v*T&&g>0){const x=P.x+c*(l+.3),y=P.y+s*(l+.3);if(!drgFree(x,y)||B.some(q=>{const d=D(x,y,q[0],q[1]);return d<q[2]+.8&&d<D(P.x,P.y,q[0],q[1])-.05}))break;l+=.3;g=deep(x,y)}const sc=g>0?20+g:l;if(sc<bs){bs=sc;b=[c,s]}}
+  return b}
 /* the nearest spot r tiles off from it that is clear of the corners, kept to till he is out: in a corner, changing his mind is what gets him bitten */
 function drgOut(e,r){const P=E.P,k=st.drgEx;if(k&&E.t-k.t<2.2&&D(k.x,k.y,P.x,P.y)>1&&D(k.x,k.y,e.x,e.y)>r-2)return[k.x,k.y];
-  const a0=Math.atan2(P.y-e.y,P.x-e.x);let b=[P.x,P.y],bs=1e9;for(let i=-14;i<=14;i++){const a=a0+i*Math.PI/14,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;if(E.isSolid(Math.floor(x),Math.floor(y)))continue;const sc=D(x,y,P.x,P.y)+Math.abs(i)*.35+drgHem(x,y)*1.5;if(sc<bs){bs=sc;b=[x,y]}}
+  const a0=Math.atan2(P.y-e.y,P.x-e.x),f0=Math.abs(drgAng(a0-e.h));let b=[P.x,P.y],bs=1e9;for(let i=-14;i<=14;i++){const a=a0+i*Math.PI/14,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r;if(E.isSolid(Math.floor(x),Math.floor(y)))continue;const sc=D(x,y,P.x,P.y)+Math.abs(i)*.35+drgHem(x,y)*1.5+(f0<1.75&&Math.abs(drgAng(a-e.h))>1.75?14:0)/* not back along its side to its tail when there is a way out before it */;if(sc<bs){bs=sc;b=[x,y]}}
   st.drgEx={x:b[0],y:b[1],t:E.t};return b}
 /* a spot r tiles off in front of it, with room behind to run back to. It springs only at what is before it, so where a wall leaves no such room (and it is on the ground
    for good, so it can turn) he stands off behind its shoulder till it has turned round to him */
