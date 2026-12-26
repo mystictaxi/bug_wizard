@@ -19,7 +19,7 @@ function dragonKind(id,D,info){D=DRAGONS[id]={id,HOLD:'prowl',NECK:1,WINGS:1.12,
    him is where he sees it, whichever way the floor is tilted */
 const dragonOut=(e,x,y)=>{const c=Math.cos(e.h),s=Math.sin(e.h),k=e.D.SC/16,g=Math.min(1,DRG.GY/snakePress(e.x,e.y));return[e.x+(c*x-s*y)*k,e.y+(s*x+c*y)*k*g]};
 /* its head: [x, y, how high, art px]. The mouth, f px on from it */
-function dragonHead(e,f=10){const N=dragonLines(e),p=dragonOut(e,N.at[0]+Math.cos(N.yaw)*f,N.at[1]+Math.sin(N.yaw)*f);return[p[0],p[1],(N.at[2]-Math.sin(N.p)*f)*e.D.SC]}
+function dragonHead(e,f=10){const N=dragonLines(e),p=dragonOut(e,N.at[0]+Math.cos(N.yaw)*f,N.at[1]+Math.sin(N.yaw)*f);return[p[0],p[1],(N.at[2]-Math.sin(N.p+(N.o>1.5?.4:0)/* between its jaws, not at its nose, when they are wide open */)*f)*e.D.SC]}
 /* its face, the weak spot, once its wings are broken: while it has left itself open (a state's `open`), or is frozen, and it is down where a blow reaches it */
 function dragonFace(e){if(e.z>8||e.st==='die')return null;const h=dragonHead(e);return h[2]<e.D.LOW?[h[0],h[1]-h[2]/32,.95*drgK(e.D),e.D.FACE,'face']:null}
 /* its wings while they lie spread, flat along the ground, each to be hurt by itself: [x, y, r, which], all over the skin of it */

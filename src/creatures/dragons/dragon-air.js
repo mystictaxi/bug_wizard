@@ -17,13 +17,13 @@ const drgHang=(e,{D,dt},v)=>{drgHovUp(e,{D,dt});drgBank(e,DRG_S,5,dt);e.aim=clam
   /* its mouth, up there: [x, y, z tiles] */drgMouth=e=>{const h=dragonHead(e,24);return[h[0],h[1],(h[2]+e.z)/16]},
   drgBall=(e,D,m,a,V=D.BALL_V)=>ballShot({x:m[0],y:m[1],z:m[2],a,V,R:22,D:2.6,dmg:D.SHOT,e}),/* spit: its head goes out, jaws wide */drgHover=(e,D,spit)=>({wing:drgHov(e)[0],neck:spit?'hurl':'hang'}),/* for the studio, which moves none of it on */drgHovShow=(e,dt)=>{e.hk=(e.hk||0)+dt;e.z=8+drgHov(e)[1]};
 /* a pattern it does hanging there. fire(e, q, i): its i-th volley, every(D, lv) s apart, n(D, lv) of them */
-function drgVolley(name,label,{every,n,fire,wind=0}){const st=name+'V';drgMove(name,{label,leg:1,when:()=>0,start:'gather',show:D=>[['load',D.LOAD],[st,every(D,0)*n(D,0)+.3]],states:{[st]:{air:1,now:1,quick:1,look:1,/* its mouth opens for each volley, just before it goes, and shuts after it */pose:(e,D)=>{const T=every(D,e.lv||0),i=Math.round(e.k/T),d=e.k-i*T;return drgHover(e,D,i<n(D,e.lv||0)&&d>-.1&&d<.17)},
+function drgVolley(name,label,{every,n,fire,wind=0}){const st=name+'V';drgMove(name,{label,leg:1,when:()=>0,start:'gather',show:D=>[['load',D.LOAD],[st,every(D,0)*n(D,0)+.3]],states:{[st]:{air:1,now:1,quick:1,look:1,/* its mouth opens for each volley, just before it goes, and shuts after it */pose:(e,D)=>{const T=every(D,e.lv||0),i=Math.round(e.k/T),d=e.k-i*T;return drgHover(e,D,i<n(D,e.lv||0)&&d>-.12&&d<Math.min(.36,T*.45))},
   show(e,D,dt){drgHovShow(e,dt);e.lv=0;e.fa=e.h;const i=Math.floor(e.k/every(D,0));if(i<(e.vn??-1))e.vn=-1;if(i>(e.vn??-1)&&i<n(D,0)){e.vn=i;fire(e,{D},i)}},
   tick(e,q){drgHold(e,q);const T=every(q.D,e.lv),N=n(q.D,e.lv);while(e.hit<N&&e.k>=T*e.hit){fire(e,q,e.hit);e.hit++}if(e.k>=T*N+.35)drgLeg(e,q)}}}})}
 Object.assign(DRS,{
   /* down to where it will hang, to the north of him */
   gather:{air:1,look:1,pose:(e,D)=>drgHover(e,D),tick(e,q){const l=drgHang(e,q,q.D.GLIDE);if(l<1.5&&e.z<q.D.HOVZ+9&&e.k>.3||e.k>3){sfx('hgroan');drgAim(e);q.to('load')}}},
-  load:{air:1,now:1,quick:1,look:1,pose:(e,D)=>e.k>D.LOAD-.1?drgHover(e,D,1):{...drgHover(e,D),jaw:.45},show(e,D,dt){drgHovShow(e,dt);dragonEmber(e,dt)},tick(e,q){drgHold(e,q);dragonEmber(e,q.dt,e.z);if(e.k>=q.D.LOAD)q.to(e.pt+'V')}}});
+  load:{air:1,now:1,quick:1,look:1,pose:(e,D)=>e.k>D.LOAD-.12?drgHover(e,D,1):{...drgHover(e,D),jaw:.5},show(e,D,dt){drgHovShow(e,dt);dragonEmber(e,dt)},tick(e,q){drgHold(e,q);dragonEmber(e,q.dt,e.z);if(e.k>=q.D.LOAD)q.to(e.pt+'V')}}});
 /* fans of them in a wide arc, one hard on the heels of another: one with a ball down the middle, then one with its gap there, and so on: a step aside for each */
 drgVolley('fan','Fan of fireballs',{every:D=>D.FAN_T,n:(D,l)=>D.FANS+l,fire(e,{D},i){const m=drgMouth(e),n=D.FAN_N+(e.lv?2:0)-(i&1);sfx('whoosh');sfx('dshot');for(let j=0;j<n;j++)drgBall(e,D,m,e.fa+(j-(n-1)/2)*D.FAN_A,D.FAN_V)}});
 /* great balls lobbed at where he was when it aimed, then to one side of there and the other: each bursts into a ring of small ones going out all round, with one gap in it */
