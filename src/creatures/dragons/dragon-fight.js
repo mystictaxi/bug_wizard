@@ -92,7 +92,8 @@ function dragonWarm(e){const V=dragonView(e),k=V.v+'|'+dragonTorn(e,0)+dragonTor
 const dragonFlies=e=>e.D.flight.length&&(dragonWhole(e,0)||dragonWhole(e,1));
 /* its entrance (e.intro): play holds still till it is over, like any other scene, the view drawn back north to it, and only it moves; then he has control again and it comes for him */
 let dragonCine=null;const dragonScene=()=>dragonCine&&dragons.includes(dragonCine)&&dragonCine.intro&&!dragonCine.studio&&!dragonCine.pin&&P.hp>0?dragonCine:dragonCine=null;
-function dragonCineTick(dt){const e=dragonCine;P.vx=P.vy=P.ix=P.iy=0;P.d8=6;updGait(dt);fjStep(dt);shake=Math.max(0,shake-dt);dragonUpdate([e],dt);const on=e.intro&&!(e.st==='bellow'&&e.k>e.D.BELLOW);e.up2=clamp((e.up2||0)+(on?dt:-dt)/.9,0,1)/* the view, drawn back and north */;cineFollow(dt,e.D.LOOK*cineEase(e.up2))}
+function dragonCineTick(dt){const e=dragonCine;P.vx=P.vy=P.ix=P.iy=0;P.d8=6;updGait(dt);fjStep(dt);shake=Math.max(0,shake-dt);dragonUpdate([e],dt);const on=e.intro&&!(e.st==='bellow'&&e.k>e.D.BELLOW);e.up2=clamp((e.up2||0)+(on?dt:-dt)/.9,0,1)/* the view, drawn back and north */;e.up3=clamp((e.up3||0)+(e.air?dt:-dt)/.8,0,1)/* and farther up while it flaps its way down, so its wings are seen; back to the two of them as it lands */;cineFollow(dt,dragonLook(e))}
+const dragonLook=e=>e.D.LOOK*cineEase(e.up2||0)+e.D.LOOK_A*cineEase(e.up3||0);
 function dragonUpdate(L,dt){for(const e of L){e.flash-=dt;if(e.studio||e.pin)continue;const D=e.D;e.k+=dt;dragonLimb(e,dt);if(!e.air||e.intro)dragonWarm(e);
     /* what a state is told: where he is (d off, dif round from its heading, f that either way, x ahead and y to its right), and how to go on */
     const d=Math.hypot(P.x-e.x,P.y-e.y)||.01,toP=Math.atan2(P.y-e.y,P.x-e.x),dif=angW(toP-e.h),live=state==='play'&&P.hp>0,q={D,dt,d,toP,dif,f:Math.abs(dif),x:Math.cos(dif)*d,y:Math.sin(dif)*d,live,lost:e.calm||e.harmless||terrLost(e)||!live,
