@@ -100,6 +100,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'tollbell':/* the abbey's bell, cracked: a clapper's thud, then a low hum with sour partials that hangs in the vault */noise(.09,700,'lowpass',.35,1,120);tone(97,4.2,'sine',.42);tone(199,3.4,'sine',.2);tone(236,3,'triangle',.11,231);tone(297,2.6,'sine',.12);tone(472,1.7,'sine',.07,466);tone(98.5,4.2,'sine',.3,null,.02);break;
     case'droar':/* a dragon, full voice */bigRoar(rnd(1.05,1.25),92,1.1);break;
     case'dsnarl':/* and short, as it strikes */bigRoar(rnd(.45,.55),108,.85);break;
+    case'dlong':/* one long one, all the way through a run over him: from its swoop till it has gone by */bigRoar(rnd(2.2,2.4),98,1.15);break;
     case'dshot':/* a bark of it, with each fire it spits */bigRoar(rnd(.27,.33),rnd(116,128),.8);break;
     case'dhowl':/* and hurt */bigRoar(rnd(1.9,2.2),112,1,1);break;
     case'dyelp':/* struck senseless: a short one, cut off */bigRoar(.7,124,.9,1);break;
