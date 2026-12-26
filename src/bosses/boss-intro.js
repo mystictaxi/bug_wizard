@@ -4,7 +4,7 @@
 //   bossGo([x, y], put, D)   starts it (D: which dragon, to have it drawn beforehand). put() makes the boss (and any that come with it), once he stands on the mark
 //   On an editor map the Boss trigger tool (src/editor/ed-boss.js) lays paint.play.boss = [{x, y, w, h, k, m: {x, y}}]: tiles that start it when he steps on
 //   them, which boss (k), and his mark. Once only; dying before the boss is beaten sets it again. In the arena the mark is the middle of the floor.
-const BSI={V:4.2/* tiles a second he walks */,TURN:.09/* s for each eighth he turns */,STAND:.35/* s he stands there before anything comes */,STUCK:.5/* s of getting nowhere before he stops where he is */,GRACE:1.5/* s after he has control again before the boss does anything to him: every boss keeps to it */,ROOM:1024/* rows of the tilted view's sheet a boss that fills the view takes: made while he walks, not as it comes (tilt-gl.js) */,GAP:1.3/* tiles between him and its head once it is down */};
+const BSI={V:4.2/* tiles a second he walks */,TURN:.09/* s for each eighth he turns */,STAND:.35/* s he stands there before anything comes */,STUCK:.5/* s of getting nowhere before he stops where he is */,GRACE:.6/* s after he has control again before the boss does anything to him: every boss keeps to it */,ROOM:1024/* rows of the tilted view's sheet a boss that fills the view takes: made while he walks, not as it comes (tilt-gl.js) */,GAP:1.3/* tiles between him and its head once it is down */};
 let bossCine=null;
 /* what can be summoned: every dragon, and his own ones made from one. [kind, name] */
 const bossKinds=()=>[...Object.values(DRAGONS).map(D=>[D.id,D.name]),...MON.vars.filter(v=>DRAGONS[v.base]).map(v=>['~'+v.id,v.name])];
