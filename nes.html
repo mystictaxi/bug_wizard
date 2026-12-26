@@ -331,6 +331,7 @@ function skitter(vol,pan){if(!AC||muted)return;const now=AC.currentTime;if(now-(
   const s=AC.createBufferSource();s.buffer=skitter.B[Math.floor(Math.random()*8)];const g=AC.createGain();g.gain.value=vol;s.connect(g);let out=g;if(AC.createStereoPanner){const pn=AC.createStereoPanner();pn.pan.value=clamp(pan+rnd(-.15,.15),-1,1);g.connect(pn);out=pn}out.connect(master);s.start(now);s.stop(now+.16)}
 function tone(f,dur,type,vol,f2,delay=0){const t0=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
   g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(g);g.connect(master);wetSend(g);o.start(t0);o.stop(t0+dur+.05)}
+/* the crash of a roar the bosses share; k: how much of its length */function oldRoar(k=1){noise(1.6*k,900,'bandpass',.9,1.2,140);tone(70,1.5*k,'sawtooth',.35,28);tone(104,1.1*k,'square',.12,40,.05*k);noise(.5*k,3000,'highpass',.25,.7,800)}
 /* bigRoar: a great beast's roar, dur s long. It swells up out of a growl, never starts with a bang: two rough low voices and a sub under them, and breath, all shaken by a rattle deep in the throat, driven hard, then shaped by a
    jaw that opens (the formants climb) and closes again. f: how low its voice is, Hz, at its middle */
 const ROAR_DRIVE=(()=>{const c=new Float32Array(513);for(let i=0;i<513;i++)c[i]=Math.tanh((i/256-1)*3.2);return c})();
@@ -388,12 +389,14 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'agony':tone(1300,1.9,'sawtooth',.26,320);tone(1950,1.5,'square',.09,600,.05);noise(2,2600,'bandpass',.45,1.4,700);tone(90,2.2,'sawtooth',.35,34);noise(1.6,900,'bandpass',.5,1,180,.5);tone(1100,1.2,'sawtooth',.18,420,1.1);break;
     case'bsqueal':tone(900,.75,'sawtooth',.2,360);tone(1380,.6,'square',.07,540,.04);noise(.75,2400,'bandpass',.32,1,900);tone(120,.9,'sawtooth',.22,52);break;
     case'tollbell':/* the abbey's bell, cracked: a clapper's thud, then a low hum with sour partials that hangs in the vault */noise(.09,700,'lowpass',.35,1,120);tone(97,4.2,'sine',.42);tone(199,3.4,'sine',.2);tone(236,3,'triangle',.11,231);tone(297,2.6,'sine',.12);tone(472,1.7,'sine',.07,466);tone(98.5,4.2,'sine',.3,null,.02);break;
-    case'droar':/* a dragon, full voice */bigRoar(rnd(2,2.4),92,1.1);break;
-    case'dsnarl':/* and short, as it strikes */bigRoar(rnd(.8,1),108,.85);break;
+    case'droar':/* a dragon, full voice */bigRoar(rnd(1.05,1.25),92,1.1);break;
+    case'dsnarl':/* and short, as it strikes */bigRoar(rnd(.45,.55),108,.85);break;
+    case'dshot':/* a bark of it, with each fire it spits */bigRoar(rnd(.27,.33),rnd(116,128),.8);break;
     case'dhowl':/* and hurt */bigRoar(rnd(1.9,2.2),112,1,1);break;
     case'dyelp':/* struck senseless: a short one, cut off */bigRoar(.7,124,.9,1);break;
     case'ddie':/* its last, long and low */bigRoar(3.4,88,1.1,1);noise(1.6,220,'lowpass',.4,.8,60,2.2);break;
-    case'roar':noise(1.6,900,'bandpass',.9,1.2,140);tone(70,1.5,'sawtooth',.35,28);tone(104,1.1,'square',.12,40,.05);noise(.5,3000,'highpass',.25,.7,800);break;
+    case'roar':oldRoar();break;
+    case'dland':/* the same as it crashes down, cut short */oldRoar(.6);break;
     case'buzz':{for(let q=0;q<3;q++)tone(rnd(170,230),.9,'sawtooth',.018,rnd(150,240));noise(.8,1800,'bandpass',.03,3);break}
     case'rumble':noise(2.4,220,'lowpass',.7,.7,50);tone(42,2.2,'sine',.55,26);tone(63,1.6,'sawtooth',.08,40,.3);break;
     case'charge':tone(110,.55,'sawtooth',.14,340);break;
@@ -2689,7 +2692,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'24ad8b98',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'1e1f2a61',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -16868,7 +16871,7 @@ Object.assign(DRS,{
 // ---- in front of it
 /* is he anywhere along its head? */
 const drgJaw=(e,D,r=D.JAW)=>[2,12,22].some(f=>{const h=dragonHead(e,f);return Math.hypot(P.x-h[0],P.y-h[1])<r});
-const drgShot=(e,D)=>{const h=dragonHead(e,24);sfx('whoosh');sfx('hchomp');foeBlast({x:h[0],y:h[1],z:h[2]/16,a:STUDIO?e.h+e.aim:Math.atan2(P.y-h[1],P.x-h[0]),D:3,R:D.SHOT_R,V:D.SHOT_V,wm:1.5,r0:3,dmg:D.SHOT,e})};
+const drgShot=(e,D)=>{const h=dragonHead(e,24);sfx('whoosh');sfx('dshot');foeBlast({x:h[0],y:h[1],z:h[2]/16,a:STUDIO?e.h+e.aim:Math.atan2(P.y-h[1],P.x-h[0]),D:3,R:D.SHOT_R,V:D.SHOT_V,wm:1.5,r0:3,dmg:D.SHOT,e})};
 /* the neck, drawn back along the ground, strikes at him, wherever he has got to round the front of it, once or a few times over; after the last its head stays down a moment: the
    time to hit it in the face */
 drgMove('bite',{head:1,near:1,label:'Bite',start:'bwind',when:(e,q)=>q.f<DRG_SIDE&&q.d<q.D.REACH?3:0,begin(e){e.n=e.lay>0?1:1+Math.floor(Math.random()*3)},show:D=>[['walk',.7],['bwind',D.BWIND],['bite',.8]],states:{
@@ -16938,7 +16941,7 @@ drgMove('run',{label:'Strafe',leg:1,when:()=>0,start:'away',show:D=>[['line',D.L
 drgMove('stomp',{label:'Down on him',leg:1,when:()=>0,start:'seek',show:D=>[['lock',D.LOCK],['slam',D.SLAM],['down',1.2]],states:{
   seek:{air:1,pose:drgFlap,tick(e,{D,dt,toP,live,to}){drgBeat(e);drgUp(e,dt);const S=e.tg=dragonSpot(e);drgBank(e,S[2],3,dt);const on=drgGo(e,S[0],S[1],D.SEEK,dt)<1;e.ov=on?(e.ov||0)+dt:0;if(e.ov>.35||e.k>4||!live){e.ov=0;to('lock')}}},
   lock:{air:1,pose:drgFlap,show(e){e.z=DRG.HIGH},swell:(e,D)=>.62+.38*Math.min(1,Math.floor(e.k/D.LOCK*5)/4),tick(e,q){drgBeat(e);drgGo(e,e.tg[0],e.tg[1],Math.max(9,Math.hypot(e.tg[0]-e.x,e.tg[1]-e.y)/Math.max(.05,q.D.LOCK*.7-e.k)),q.dt);drgBank(e,e.tg[2],7,q.dt)/* its shadow swings round to how it will land */;if(!e.hit){e.hit=1;sfx('hgroan')}if(e.k>=q.D.LOCK){[e.x,e.y,e.h]=e.tg;q.to('slam');sfx('whoosh')}}},
-  slam:{air:1,pose:()=>({fr:0,neck:'fly',wing:'open'}),swell:()=>1,show(e,D){e.z=DRG.HIGH*(1-Math.min(1,e.k/D.SLAM)**2)},tick(e,{D,live,d,toP,to}){this.show(e,D);if(e.k<D.SLAM)return;e.z=0;e.air=e.high=0;to('down');e.cd=rnd(...D.REST);sfx('thud');sfx('crack');sfx('roar')/* only here: the crash of it coming down */;shake=Math.max(shake,.9);
+  slam:{air:1,pose:()=>({fr:0,neck:'fly',wing:'open'}),swell:()=>1,show(e,D){e.z=DRG.HIGH*(1-Math.min(1,e.k/D.SLAM)**2)},tick(e,{D,live,d,toP,to}){this.show(e,D);if(e.k<D.SLAM)return;e.z=0;e.air=e.high=0;to('down');e.cd=rnd(...D.REST);sfx('thud');sfx('crack');sfx('dland')/* only here: the crash of it coming down */;shake=Math.max(shake,.9);
     for(let i=0;i<20;i++){const a=i/20*6.283;burst(e.x+Math.cos(a)*2.6*drgK(D),e.y+Math.sin(a)*2.2*drgK(D),3,DRG_DUST,6)}if(!live||e.intro/* he stands clear of it, and cannot get away */)return;if((d<D.STOMP||dragonBody(e).some(c=>Math.hypot(P.x-c[0],P.y-c[1])<c[2]+.5))){if(!hurtPlayer(D.CRUSH,e))dragonShove(e.h,D.BLOW)/* out past its head, never under it */}else if(d<D.STOMP+2.5*drgK(D))dragonShove(toP,8)}},
   down:{open:1,pose:e=>({neck:'low',wing:e.k<.5?'open':'fold'}),tick(e,q){e.aim=0;if(e.loop&&dragonFlies(e)){if(e.k>=.5){/* and at once its wings go up, and are brought down on the ground */q.to('gwind');e.k=q.D.GWIND-q.D.HEAVE;e.hit=1}}else if(e.k>=(e.open.length?.7:q.D.LAND))q.next()}}}});
 // WHAT A DRAGON DOES TO HIM FROM THE AIR: patterns of fireballs to be got through (fx/fire-balls.js), like the shapes a bug nest sends (zones/nests.js). Each is a drgMove of its own that
@@ -16962,11 +16965,11 @@ function drgVolley(name,label,{every,n,fire,wind=0}){const st=name+'V';drgMove(n
 Object.assign(DRS,{
   /* down to where it will hang, to the north of him */
   gather:{air:1,pose:drgHover,tick(e,q){const l=drgHang(e,q,q.D.GLIDE);if(l<1.5&&e.z<q.D.HOVZ+4&&e.k>.3||e.k>3){sfx('hgroan');drgAim(e);q.to('load')}}},
-  load:{air:1,now:1,pose:(e,D)=>({...drgHover(e,D),jaw:1.4}),show(e,D,dt){e.z=0;dragonEmber(e,dt)},tick(e,q){drgHold(e,q);dragonEmber(e,q.dt,e.z);if(e.k>=q.D.LOAD){sfx('dsnarl');q.to(e.pt+'V')}}}});
+  load:{air:1,now:1,pose:(e,D)=>({...drgHover(e,D),jaw:1.4}),show(e,D,dt){e.z=0;dragonEmber(e,dt)},tick(e,q){drgHold(e,q);dragonEmber(e,q.dt,e.z);if(e.k>=q.D.LOAD)q.to(e.pt+'V')}}});
 /* fans of them in a wide arc, one hard on the heels of another: one with a ball down the middle, then one with its gap there, and so on: a step aside for each */
-drgVolley('fan','Fan of fireballs',{every:D=>D.FAN_T,n:(D,l)=>D.FANS+l,fire(e,{D},i){const m=drgMouth(e),n=D.FAN_N+(e.lv?2:0)-(i&1);sfx('whoosh');sfx('hchomp');for(let j=0;j<n;j++)drgBall(e,D,m,e.fa+(j-(n-1)/2)*D.FAN_A)}});
+drgVolley('fan','Fan of fireballs',{every:D=>D.FAN_T,n:(D,l)=>D.FANS+l,fire(e,{D},i){const m=drgMouth(e),n=D.FAN_N+(e.lv?2:0)-(i&1);sfx('whoosh');sfx('dshot');for(let j=0;j<n;j++)drgBall(e,D,m,e.fa+(j-(n-1)/2)*D.FAN_A)}});
 /* great balls lobbed at where he was when it aimed, then to one side of there and the other: each bursts into a ring of small ones going out all round, with one gap in it */
-drgVolley('burst','Ring burst',{every:D=>D.RING_T,n:(D,l)=>D.RINGS+l,fire(e,{D},i){if(!i)e.sd=Math.random()<.5?1:-1;const m=drgMouth(e),s=[0,1,-1,0][i&3]*e.sd*D.RING_G,x=STUDIO?m[0]+Math.cos(e.h)*3:clamp(e.fp[0]+s,2,W-2),y=STUDIO?m[1]+Math.sin(e.h)*3:e.fp[1];sfx('hchomp');sfx('whoosh');ballDrop({x0:m[0],y0:m[1],z0:m[2],x,y,T:D.RING_W,r:1.5,big:1,dmg:D.SHOT,e,ring:{n:D.RING_N+(e.lv?4:0),gap:4,off:1.4,V:D.RING_V,R:12,dmg:D.SHOT}})}});
+drgVolley('burst','Ring burst',{every:D=>D.RING_T,n:(D,l)=>D.RINGS+l,fire(e,{D},i){if(!i)e.sd=Math.random()<.5?1:-1;const m=drgMouth(e),s=[0,1,-1,0][i&3]*e.sd*D.RING_G,x=STUDIO?m[0]+Math.cos(e.h)*3:clamp(e.fp[0]+s,2,W-2),y=STUDIO?m[1]+Math.sin(e.h)*3:e.fp[1];sfx('dshot');sfx('whoosh');ballDrop({x0:m[0],y0:m[1],z0:m[2],x,y,T:D.RING_W,r:1.5,big:1,dmg:D.SHOT,e,ring:{n:D.RING_N+(e.lv?4:0),gap:4,off:1.4,V:D.RING_V,R:12,dmg:D.SHOT}})}});
 /* one already up in the air, that does nothing but its attack m, again and again (the arena's buttons). lv: as if a wing were broken */
 function dragonDrill(id,m,lv){const e=dragonSpawn(P.x,P.y,id);dragonCine=null;e.intro=0;e.open=[];e.loop=1;e.drill=m;e.lv=lv;if(lv)e.wg[0]=e.D.WING;e.x=P.x;e.y=P.y-e.D.HOVER;e.z=DRG.HIGH;drgLeg(e,{to:s=>dragonTo(e,s)})}
 // HOW ANY DRAGON FIGHTS. It holds its ground facing down the screen, drifting about a little, and its neck does the watching: it hardly ever turns. Every so
