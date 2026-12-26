@@ -64,7 +64,7 @@ function hurtDragon(e,d,q,el){if(e.st==='die')return;const D=e.D,cold=el==='cold
   if(cold)return dragonStir(e);
   /* a blade in the face knocks its head aside, and with it whatever it was about to do; not again for FLIN_T s, or it could be held there */if(face&&!(e.flnT>t)&&/^(walk|rec|taunt|hawk|bwind|sprawl)$/.test(e.st)){e.flnT=t+D.FLIN_T;sfx('hgroan');dragonTo(e,'flinch')}
   if(!(e.flash>-.12))e.flash=.08/* flickers under the flame, not one solid red */;dragonStir(e);
-  if(e.hp<=0){dragonTo(e,'die');bigKills++;manaKillDrop(e.x,e.y);bestNote(e.kind);award(e.kind);sfx('agony');shake=Math.max(shake,.7);for(const a of[-40,0,30]){const[x,y]=dragonOut(e,a,0);splatter(x,y,2,null);burst(x,y,20,e.D.ramp.b[2],5)}}}
+  if(e.hp<=0){dragonTo(e,'die');bigKills++;manaKillDrop(e.x,e.y);bestNote(e.kind);award(e.kind);sfx('ddie');shake=Math.max(shake,.7);for(const a of[-40,0,30]){const[x,y]=dragonOut(e,a,0);splatter(x,y,2,null);burst(x,y,20,e.D.ramp.b[2],5)}}}
 /* left alone till now */const dragonStir=e=>{if(e.st==='rest'){e.open=[];dragonTo(e,'roar')}};
 /* how many of its wings are broken */const dragonBroke=e=>2-dragonWhole(e,0)-dragonWhole(e,1);
 /* its wings lie flat on the ground for s more, or one is frozen to it: that holds the whole of its body where it is, but not its neck and head, which go on at him with fire and teeth (e.lay s left; its moves marked `head`) */
@@ -73,9 +73,9 @@ function dragonLie(e,s){e.lay=s;e.cr=0;e.cd=rnd(...e.D.HELD)*.5;dragonTo(e,'walk
 function dragonOff2Air(e){if(!dragonFlies(e)||e.intro||e.lay>0||!e.loop&&e.sp<e.D.FLEE)return 0;e.open=[];dragonTo(e,'lift');return 1}
 /* how much frost that takes */const dragonChill=(e,q)=>q==='face'?e.D.CHILL_F:e.D.CHILL;
 /* enough frost: that wing is ice and it is held there, or its head is, and it is knocked senseless */
-function dragonFreeze(e,q){e.lay=0;e.ch[q]=0;e.ice=q;e.push=0;dragonTo(e,q==='face'?'stun':'ice');sfx('agony');sfx('crack');shake=Math.max(shake,.35);const[x,y]=q==='face'?dragonHead(e):dragonOut(e,10,q?70:-70);burst(x,y,18,'#a4d0fc',5)}
+function dragonFreeze(e,q){e.lay=0;e.ch[q]=0;e.ice=q;e.push=0;dragonTo(e,q==='face'?'stun':'ice');if(q==='face')sfx('dyelp')/* a wing: it howls (howl) */;sfx('crack');shake=Math.max(shake,.35);const[x,y]=q==='face'?dragonHead(e):dragonOut(e,10,q?70:-70);burst(x,y,18,'#a4d0fc',5)}
 /* n hits on a frozen wing: it tears at each third of them, and at the last is ruined */
-function dragonCrack(e,q,n){const was=dragonTorn(e,q);e.wg[q]+=n;if(dragonTorn(e,q)===was)return;const end=!dragonWhole(e,q),s=q?1:-1;sfx(end?'agony':'hgroan');sfx('crack');shake=Math.max(shake,end?.5:.25);for(const y of[30,55,80]){const[a,b]=dragonOut(e,0,y*s);if(end)splatter(a,b,1,null);burst(a,b,end?12:6,e.D.ramp.w[2],end?5:3)}if(end){e.lay=0;dragonShatter(e);dragonTo(e,'reel')}}
+function dragonCrack(e,q,n){const was=dragonTorn(e,q);e.wg[q]+=n;if(dragonTorn(e,q)===was)return;const end=!dragonWhole(e,q),s=q?1:-1;if(!end)sfx('hgroan')/* broken: it cries out as it reels (reel) */;sfx('crack');shake=Math.max(shake,end?.5:.25);for(const y of[30,55,80]){const[a,b]=dragonOut(e,0,y*s);if(end)splatter(a,b,1,null);burst(a,b,end?12:6,e.D.ramp.w[2],end?5:3)}if(end){e.lay=0;dragonShatter(e);dragonTo(e,'reel')}}
 /* room for the length of it: chest, middle and rump */
 function dragonFits(e,x,y,h){const c=Math.cos(h)*e.D.SC/16,s=Math.sin(h)*e.D.SC/16,m=.85*drgK(e.D);for(const a of[26,4,-26])for(const[i,j]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const q=x+c*a+i*m,w=y+s*a+j*m;if(isSolid(Math.floor(q),Math.floor(w))||wetTile(q,w))return false}return true}
 /* A DRAGON FACES SOUTH, down the screen, in all it does: on the ground it never turns, it comes down facing south, and from the air it comes out of the north. dragonSouth: a heading, brought to within .8 of that.

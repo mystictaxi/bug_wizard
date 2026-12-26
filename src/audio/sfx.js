@@ -38,16 +38,16 @@ function tone(f,dur,type,vol,f2,delay=0){const t0=AC.currentTime+delay,o=AC.crea
 /* bigRoar: a great beast's roar, dur s long. It swells up out of a growl, never starts with a bang: two rough low voices and a sub under them, and breath, all shaken by a rattle deep in the throat, driven hard, then shaped by a
    jaw that opens (the formants climb) and closes again. f: how low its voice is, Hz, at its middle */
 const ROAR_DRIVE=(()=>{const c=new Float32Array(513);for(let i=0;i<513;i++)c[i]=Math.tanh((i/256-1)*3.2);return c})();
-function bigRoar(dur,f,vol){const t0=AC.currentTime,G=v=>{const g=AC.createGain();g.gain.value=v;return g},line=(p,L)=>{p.setValueAtTime(L[0][1],t0);for(const[u,v]of L.slice(1))p.linearRampToValueAtTime(v,t0+dur*u)},on=[];
-  const osc=(type,L,v,to)=>{const o=AC.createOscillator(),g=G(v);o.type=type;line(o.frequency,L);o.connect(g);g.connect(to);on.push(o);return o},body=G(1),rat=G(.62),out=G(0),k=rnd(.94,1.06)*f,P=m=>[[0,k*.62*m],[.22,k*1.18*m],[.5,k*m],[1,k*.5*m]];
+/* hurt: it cries out instead: up at once, its voice breaking, then sinking away in a long shaken moan */function bigRoar(dur,f,vol,hurt=0){const t0=AC.currentTime,G=v=>{const g=AC.createGain();g.gain.value=v;return g},line=(p,L)=>{p.setValueAtTime(L[0][1],t0);for(const[u,v]of L.slice(1))p.linearRampToValueAtTime(v,t0+dur*u)},on=[];
+  const osc=(type,L,v,to)=>{const o=AC.createOscillator(),g=G(v);o.type=type;line(o.frequency,L);o.connect(g);g.connect(to);on.push(o);return o},body=G(1),rat=G(.62),out=G(0),k=rnd(.94,1.06)*f,P=m=>(hurt?[[0,.8],[.09,1.7],[.2,1.3],[.27,1.55],[.45,1.05],[.52,1.18],[.75,.78],[1,.42]]:[[0,.62],[.22,1.18],[.5,1],[1,.5]]).map(([u,v])=>[u,v*k*m]);
   const V=[osc('sawtooth',P(1),.5,body),osc('sawtooth',P(1.49),.3,body),osc('square',P(.5),.32,body)];
-  /* its voice cracks and wavers */const w=AC.createOscillator(),wg=G(k*.05);w.frequency.value=rnd(6,8);w.connect(wg);for(const o of V)wg.connect(o.frequency);on.push(w);
+  /* its voice cracks and wavers */const w=AC.createOscillator(),wg=G(k*(hurt?.09:.05));w.frequency.value=hurt?rnd(4.5,5.5):rnd(6,8);w.connect(wg);for(const o of V)wg.connect(o.frequency);on.push(w);
   const n=AC.createBufferSource(),ng=G(0);n.buffer=noiseBuf;n.loop=true;line(ng.gain,[[0,.12],[.2,.5],[.6,.42],[1,.7]]);n.connect(ng);ng.connect(body);on.push(n);
   /* the rattle: quick at its loudest, slowing as it runs out of breath */osc('sawtooth',[[0,19],[.25,31],[.6,26],[1,12]],.38,rat.gain);
   const d=AC.createWaveShaper();d.curve=ROAR_DRIVE;body.connect(rat);rat.connect(d);
   for(const[L,q,v]of[[[[0,260],[.22,620],[.55,520],[1,240]],2.2,1],[[[0,700],[.22,1450],[.55,1150],[1,560]],2.6,.95],[[[0,1700],[.22,2900],[.55,2400],[1,1500]],2.2,.42]]){const b=AC.createBiquadFilter(),g=G(v);b.type='bandpass';b.Q.value=q;line(b.frequency,L);d.connect(b);b.connect(g);g.connect(out)}
   {const b=AC.createBiquadFilter(),g=G(.3);b.type='lowpass';b.frequency.value=150;d.connect(b);b.connect(g);g.connect(out)}/* what is felt more than heard */
-  line(out.gain,[[0,.0001],[.07,vol*.35],[.2,vol],[.52,vol*.85],[.8,vol*.35],[1,.0001]]);out.connect(master);wetSend(out);for(const o of on){o.start(t0);o.stop(t0+dur+.05)}}
+  line(out.gain,[[0,.0001],...hurt?[[.05,vol*.8],[.1,vol]]:[[.07,vol*.35],[.2,vol]],[.52,vol*.85],[.8,vol*.35],[1,.0001]]);out.connect(master);wetSend(out);for(const o of on){o.start(t0);o.stop(t0+dur+.05)}}
 /* gvox: a throat, not a synth (owner, Dec 11: the ghoul sounds were weird). A buzzy glottal source (sawtooth, slow wobble and a shaky vibrato)
    plus breath, both through two vowel formants that slide from F to F2 (e.g. an "oh" closing to "uh"), so it reads as a voice. */
 function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a little quieter */f0*=1.3;f1*=1.3;F=F.map(v=>v*1.12);F2=F2.map(v=>v*1.12);/* and a little higher (owner, Dec 11) */const t0=AC.currentTime+d,o=AC.createOscillator(),lf=AC.createOscillator(),lg=AC.createGain(),sh=AC.createOscillator(),sg=AC.createGain(),src=AC.createBufferSource(),bg=AC.createGain(),mix=AC.createGain(),out=AC.createGain(),lp=AC.createBiquadFilter();
@@ -94,7 +94,9 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'tollbell':/* the abbey's bell, cracked: a clapper's thud, then a low hum with sour partials that hangs in the vault */noise(.09,700,'lowpass',.35,1,120);tone(97,4.2,'sine',.42);tone(199,3.4,'sine',.2);tone(236,3,'triangle',.11,231);tone(297,2.6,'sine',.12);tone(472,1.7,'sine',.07,466);tone(98.5,4.2,'sine',.3,null,.02);break;
     case'droar':/* a dragon, full voice */bigRoar(rnd(2,2.4),92,1.1);break;
     case'dsnarl':/* and short, as it strikes */bigRoar(rnd(.8,1),108,.85);break;
-    case'dhowl':/* and hurt: higher, longer */bigRoar(rnd(2,2.3),138,1.1);break;
+    case'dhowl':/* and hurt */bigRoar(rnd(1.9,2.2),112,1,1);break;
+    case'dyelp':/* struck senseless: a short one, cut off */bigRoar(.7,124,.9,1);break;
+    case'ddie':/* its last, long and low */bigRoar(3.4,88,1.1,1);noise(1.6,220,'lowpass',.4,.8,60,2.2);break;
     case'roar':noise(1.6,900,'bandpass',.9,1.2,140);tone(70,1.5,'sawtooth',.35,28);tone(104,1.1,'square',.12,40,.05);noise(.5,3000,'highpass',.25,.7,800);break;
     case'buzz':{for(let q=0;q<3;q++)tone(rnd(170,230),.9,'sawtooth',.018,rnd(150,240));noise(.8,1800,'bandpass',.03,3);break}
     case'rumble':noise(2.4,220,'lowpass',.7,.7,50);tone(42,2.2,'sine',.55,26);tone(63,1.6,'sawtooth',.08,40,.3);break;
