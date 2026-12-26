@@ -2,7 +2,7 @@
 // still is laid once and kept; what moves is laid into it afresh, by depth, and only the ground it covers is given its outline and lit again. Nothing
 // new is made while it does: the arrays are kept, and every material and tone is one number (lgCode).
 //   parts: {x,y,z,a,b,c (radii), g (a group: no line inside one), m (material) or skin(x,y,z on the part -1 to 1, nz how far up it faces) -> a code}
-//          {pts: x,y,z,code, x,y,z,code, ..., s (-1: turned over, left for right), up (that much higher), cm (a table: this code for that)}: loose points (a wing's skin)
+//          {pts: x,y,z,code, x,y,z,code, ..., s (-1: turned over, left for right), up (that much higher), lo (never lower than that), cm (a table: this code for that)}: loose points (a wing's skin)
 const LG={m:{K:1},n:2,g:{'':0},gn:1};
 const lgMat=m=>LG.m[m]||(LG.m[m]=LG.n++),lgCode=(m,s)=>lgMat(m)*4+s,lgGroup=g=>LG.g[g]!==undefined?LG.g[g]:(LG.g[g]=LG.gn++);
 /* a sheet to lay on: its size, where the ground under the creature's middle is, gy as in pmGrid, step: how much nearer a part stands for a line round it */
@@ -10,7 +10,7 @@ const lgNew=(W,H,ox,oy,gy,step)=>({W,H,ox,oy,gy,step,C:new Uint8Array(W*H),G:new
 function lgClear(S){S.C.fill(0);S.G.fill(0);S.Z.fill(-1e9)}
 /* lays parts turned to ang (flat: all pressed to the ground, for a shadow); gives the box they cover [x0, y0, x1, y1] */
 function lgLay(S,parts,ang,flat){const{W,H,ox,oy,gy:GY,C,G,Z}=S,ca=Math.cos(ang),sa=Math.sin(ang);let bx0=W,by0=H,bx1=-1,by1=-1;
-  for(const p of parts){const g=lgGroup(p.g||'');if(p.pts){const q=p.pts,m=p.s||1,up=p.up||0,cm=p.cm;for(let i=0;i<q.length;i+=4){const qy=q[i+1]*m,Y=q[i]*sa+qy*ca,z=flat?0:q[i+2]+up,px=Math.round(ox+q[i]*ca-qy*sa),py=Math.round(oy+Y*GY-z);if(px<0||py<0||px>=W||py>=H)continue;const k=px+py*W,d=Y+z*GY;if(d<=Z[k])continue;Z[k]=d;G[k]=g;C[k]=cm?cm[q[i+3]]:q[i+3];if(px<bx0)bx0=px;if(px>bx1)bx1=px;if(py<by0)by0=py;if(py>by1)by1=py}continue}
+  for(const p of parts){const g=lgGroup(p.g||'');if(p.pts){const q=p.pts,m=p.s||1,up=p.up||0,lo=p.lo===undefined?-1e9:p.lo,cm=p.cm;for(let i=0;i<q.length;i+=4){const qy=q[i+1]*m,Y=q[i]*sa+qy*ca,z=flat?0:Math.max(lo,q[i+2]+up),px=Math.round(ox+q[i]*ca-qy*sa),py=Math.round(oy+Y*GY-z);if(px<0||py<0||px>=W||py>=H)continue;const k=px+py*W,d=Y+z*GY;if(d<=Z[k])continue;Z[k]=d;G[k]=g;C[k]=cm?cm[q[i+3]]:q[i+3];if(px<bx0)bx0=px;if(px>bx1)bx1=px;if(py<by0)by0=py;if(py>by1)by1=py}continue}
     const{a,b,c,skin}=p,pz=flat?0:p.z,m=skin?0:lgCode(p.m,2),X0=p.x*ca-p.y*sa,Y0=(p.x*sa+p.y*ca)*GY-pz,RX=Math.hypot(a*ca,b*sa),RY=Math.hypot(GY*Math.hypot(a*sa,b*ca),c),A1=sa/a,B1=ca/b,C1=GY/c,qa=A1*A1+B1*B1+C1*C1,
       x0=Math.max(0,Math.ceil(ox+X0-RX)),x1=Math.min(W-1,Math.floor(ox+X0+RX)),y0=Math.max(0,Math.ceil(oy+Y0-RY)),y1=Math.min(H-1,Math.floor(oy+Y0+RY));if(x1<x0||y1<y0)continue;if(x0<bx0)bx0=x0;if(x1>bx1)bx1=x1;if(y0<by0)by0=y0;if(y1>by1)by1=y1;
     for(let py=y0;py<=y1;py++){const v=py-oy,C0=(-v-pz)/c;for(let px=x0,k=x0+py*W;px<=x1;px++,k++){const X=px-ox,A0=(X*ca-p.x)/a,B0=(-X*sa-p.y)/b,qb=A0*A1+B0*B1+C0*C1,q=qb*qb-qa*(A0*A0+B0*B0+C0*C0-1);if(q<0)continue;const Y=(Math.sqrt(q)-qb)/qa,d=Y+(Y*GY-v)*GY;if(d<=Z[k])continue;Z[k]=d;G[k]=g;

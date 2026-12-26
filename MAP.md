@@ -165,6 +165,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `fx/flame-hit.js` | 21 | FH_HOLD, flameLit, fhInk, fhKeep, fhTint |
 | `fx/flame-splash.js` | 19 | FLS, flSplash, flSplashQueue, drawFlSplash, flSplashOne |
 | `fx/dizzy.js` | 7 | DZY, dizzyQueue, dizzyDraw |
+| `fx/frozen.js` | 19 | FRZ, frzLump, frozenDraw, frozenHim |
 | `render/depth-pass.js` | 28 | depthRow, depthQueue, occl, depthSpill, depthDrawRows, depthDrawRows0 |
 | `levels/l1-draw-extras.js` | 14 | drawL1RaisedFire, l1Contact, drawL1Haze, drawFrontTile |
 | `props/great-doors.js` | 54 | gateGap, drawGreatDoors, drawDoorSt |
@@ -357,7 +358,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/pixel-model.js` | 59 | pmGrid, pmBlot, pmBlackBody, PM_RAMPS, pmShade, pmRamp, pmLit, pmYaw, pmFacing, PM_ANG, pmLight, FLYSH, flyShade |
 | `creatures/live-grid.js` | 35 | LG, lgMat, lgNew, lgClear, lgLay, lgJoin, lgKeep, lgPut, lgFinish, lgInk, lgCanvas, lgPaint, lgShade, lgNear |
 | `creatures/sprite-sheet.js` | 16 | sprKey, sprSheet |
-| `player/wizard.js` | 98 | WZ_RAMP, WZ_W, WZ_COLS, WZ, WZ_BCOLS, wizGrid, wizBall, wizLit, wizNear, wizPackRim, wizArt, wizRed, WIZP, BOTH, wizWind, wizTalk, WZ_RS, wizBladeTone, wizRestSword, WZ_GLOVE, WZ_WH, wizPlayerCol, wizSword, wizMoving, wizMuzzle, wizPlayer, wizRoom |
+| `player/wizard.js` | 99 | WZ_RAMP, WZ_W, WZ_COLS, WZ, WZ_BCOLS, wizGrid, wizBall, wizLit, wizNear, wizPackRim, wizArt, wizRed, WIZP, BOTH, wizWind, wizTalk, WZ_RS, wizBladeTone, wizRestSword, WZ_GLOVE, WZ_WH, wizPlayerCol, wizSword, wizMoving, wizMuzzle, wizPlayer, wizRoom |
 | `player/shield.js` | 43 | SHD, guardUp, guardWeight, guardStops, guardTick, SHD_ART, SHD_REST, shieldAt, shieldCell, shieldLayer |
 | `player/pipe.js` | 31 | PIPE, WZ_PIPE, pipeOn, pipeGrid, restNear, pipeHeld, pipeCan, pipeTry, pipeStop, pipeHurt, pipeTick, pipePlume |
 | `creatures/bugs/dragonfly.js` | 74 | dflies, DF, DF_RAMP, dflyParts, DF_EYE, dflyGrid, dflyArt, drawDfly, dflyLive, dflyAt, hurtDfly, dflyPlace, DF_CRUISE, dflyUpdate, dflyStudio, dflyQueue |
@@ -380,7 +381,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/pack.js` | 27 | PACK, PKS, packLeave, packTick, packMove |
 | `creatures/proto.js` | 179 | protos, PR_ROWS, PRB, PR_WAY, protoWay, protoAir, protoNew, PRL, protoAll, PRB_FAIL, protoNames, protoKeep, protoSave, protoDel, PR_MAX, protoPix, protoFit, protoFile, protoCut, PR_PAL, protoNear, PR_MATS, protoCells, protoBack, protoTurn, protoLine, PR_BIG, protoBigger, PR_HIGH, PR_G, protoSprite, protoDone, protoPosed, protoArt, protoAt, drawProto, protoQueue, protoSpawn, hurtProto, protoStep, protoReach, protoHit, protoPacks, protoAwake, protoPotter, protoUpdate |
 | `creatures/monster-edits.js` | 77 | MON, monOf, MONK, monKnobs, monKRead, monOwn, monId, monDress, monRedress, monAll, monPre, monPost, monDmg, MON_BLACK, monSwap, monRamp, monSw, monCols, MON_HP, monCol, monRead, monReadVar, HOMUN0, monHomun, monTake, monDbP, monDb, monPlain, monGone, monMerge, monSave, monLoad |
-| `creatures/dragons/dragon-art.js` | 179 | DRG, drgLerp, drgLine, DCB, drgHide, drgScale, drgPeg, drgTube, drgSpine, DRG_WING, drgWing, DRG_UP, drgBody, drgScaled, DRG_NECK, DRG_ROOT, drgLimbs, drgBent, drgLimbStep, drgLimbLines, drgTail, drgNeck, DRG_G, drgCap, drgBare, DRG_HIT, DRG_ICE, drgIced, drgInk, drgBodyArt, drgArt, drgWhole, dragonTorn, dragonPose, drgMir, dragonLimb, dragonHeld, dragonLines, dragonView, dragonLight, dragonArt, dragonShake, drawDragon, dragonShade, dragonSwell, drawDragonShade, DRG_WIN, dragonNear, drawDragonNear, dragonMarks, dragonCard, drgBox, dragonQueue |
+| `creatures/dragons/dragon-art.js` | 185 | DRG, drgLerp, drgLine, DCB, drgHide, drgScale, drgPeg, drgTube, drgSpine, DRG_WING, drgWing, DRG_UP, drgBody, drgScaled, DRG_NECK, DRG_ROOT, drgLimbs, drgBent, drgLimbStep, drgLimbLines, drgTail, drgNeck, DRG_G, drgCap, drgBare, DRG_HIT, DRG_ICE, drgIced, drgInk, drgBodyArt, drgArt, drgWhole, dragonTorn, dragonPose, drgMir, dragonLimb, dragonHeld, dragonLines, dragonView, dragonLight, dragonArt, dragonShake, drawDragon, DRG_RIME, dragonFrost, dragonShade, dragonSwell, drawDragonShade, DRG_WIN, dragonNear, drawDragonNear, dragonMarks, dragonCard, drgBox, dragonQueue |
 | `creatures/dragons/dragon-legs.js` | 31 | DRG_FEET, dragonIn, dragonGait, drgTread, drgBob, drgLegOf, drgFeetMir |
 | `creatures/dragons/dragon-moves.js` | 102 | DRM, drgMove, DRG_DUST, drgJaw, drgShot, drgSlam, drgSpan, drgGo, drgUp, drgSpray |
 | `creatures/dragons/dragon-fight.js` | 122 | dragons, dragonKind, dragonOut, dragonHead, dragonFace, DRG_SPREAD, dragonWings, dragonBody, dragonOff, dragonAim, dragonReach, dragonSees, dragonNearHead, dragonTo, dragonLand, dragonSpawn, dragonStage, dragonBars, dragonShatter, dragonThaw, hurtDragon, dragonLie, dragonFlee, dragonFreeze, dragonCrack, dragonFits, dragonTurn, dragonStep, DRG_WARM, dragonWarm, dragonFlies, dragonCine, dragonCineTick, dragonUpdate, dragonDrift, dragonPick, dragonBegin, dragonFire, dragonDust, dragonThrow, dragonOnWing, dragonEmber, dragonShove, dragonPin |
