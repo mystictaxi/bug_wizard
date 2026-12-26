@@ -64,7 +64,7 @@ function fjStep(dt){if(WIZ()&&FJ.on>dt)P._wizB=wizMuzzle();const ch=(P.flame-1)/
   if(on&&FJ.tip&&!el/* only fire smokes */){FJ.sacc+=dt*12*(1+ch);while(FJ.sacc>=1){FJ.sacc--;const f=rnd(-.25,.05);FJ.sm.push({x:FJ.tip.x+ca*R*f+rnd(-3,3)/16,y:FJ.tip.y+sa*R*f,h:rnd(13,19)/16,vx:ca*8/16+rnd(-4,4)/16,vh:rnd(14,22)/16,age:0,life:rnd(1.1,1.7),r0:rnd(2,3.2)})}}
   for(const m of FJ.sm){m.age+=dt;m.x+=m.vx*dt;m.h+=m.vh*dt}FJ.sm=FJ.sm.filter(m=>m.age<m.life);
   let fd=-1;FJ.tip=null;for(const p of FJ.P)if(!p.foe&&p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}if(end)FJ.tip=end;
-  FJ.empty=!(FJ.bt.length||FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length||FJ.blt.length)}
+  FJ.empty=!(foeBalls.length||FJ.bt.length||FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length||FJ.blt.length)}
 /* the stream in front of the player's own figure (his torch held out toward the camera): those parts are laid in row FJ_ME, drawn by the player after himself */
 const FJ_TIP=.12,BOLT_UP=1.5/* tiles, boltUp */,FJ_ME=-2,FJ_OVER=()=>!!(WIZ()&&P._wizB&&P._wizB.front);
 function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.width,h=cv.height;
@@ -82,6 +82,7 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   for(const p of FJ.P){const fo=p.foe,k=Math.min(1.3,p.d/(fo?fo.R:p.R||R)),wm=fo?fo.wm:wm0,sp=Math.hypot(p.vx,p.vy)||1,[sx,sy,rw]=scr(p.x,p.y,p.z,p.bkj);if(p.sh){if(p.land<0&&p.d>.35)shard(p,sx,sy,rw);continue}const ox=-p.vy/sp*p.o*gp,oy=p.vx/sp*p.o*gp;let r=((fo?fo.r0:.7)+5.2*Math.pow(k,1.05))*wm,v=(1.25-.75*Math.min(1,k))*(1+ch*2.2*Math.max(0,1-k*2.2));
     {const e=Math.max(0,Math.min(1,(k-.55)/.4)),sm=e*e*(3-2*e);v*=1-.72*sm;r*=1-.3*sm}if(p.land>=0)v*=1-(p.age-p.land)/p.rl;stamp(H,sx+ox,sy+oy,r,v*.55,rw);if(p.c)stamp(B,sx+ox,sy+oy,r,v*.55,rw,0)/* B: how much of what is there is an element's cloud, not fire */}
   for(const q of FJ.W){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,q.h);stamp(H,sx,sy,q.r0*(1+u*1.1),(q.hh||.62)*(1-u),rw);if(q.c)stamp(B,sx,sy,q.r0*(1+u*1.1),(q.hh||.62)*(1-u),rw,0)}
+  foeBallHeat((x,y,h,r,v)=>{const[sx,sy,rw]=scr(x,y,h);stamp(H,sx,sy,r,v,rw)});
   for(const[i,j,fur,f]of FJ.bt){const yb=j+(fur?.9:.65)-FJ_FOOT,hh=fur?.45:0;for(const ox of[.3,.7]){const[sx,sy,rw]=scr(i+ox,yb,hh);stamp(H,sx,sy,4*(.6+.4*f),.7*f,rw)}}
   for(const q of FJ.pud){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,0);stamp(H,sx,sy,3*(1-u*.5),.5*(1-u),rw)}
     for(const m of FJ.sm){const u=m.age/m.life,[sx,sy,rw]=scr(m.x,m.y,m.h);const sv=.55*Math.sin(Math.PI*Math.min(1,u*1.3))*(1-u*.3);stamp(S,sx,sy,m.r0+u*5,sv,rw,.3);if(m.g)stamp(G,sx,sy,m.r0+u*5,sv,rw,0)}

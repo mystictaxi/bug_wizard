@@ -39,7 +39,7 @@
   "_LANDS": "from its middle to its snout as it lands before him",
   "LOOK": 2,
   "_LOOK": "tiles further north the view goes for its entrance",
-  "HP": 1200,
+  "HP": 600,
   "HIDE": 0.02,
   "_HIDE": "of a blow's damage gets through anywhere but its head",
   "CHILL_F": 30,
@@ -50,7 +50,7 @@
   "MELT": 0.25,
   "ICE": 6,
   "_ICE": "s before it shakes the ice off a wing by itself",
-  "WLIFE": 0.2, "_WLIFE": "of its whole life, what a broken wing costs it", "CRACKS": 5, "_CRACKS": "blows on a frozen wing before it tears itself loose and is off", "WINDOW": 5.5, "_WINDOW": "s its wings stay down when it has landed to roar at him: the time to hurt it", "LEGS": 2, "LEGS_1": 3, "_LEGS": "patterns it goes through each time it is in the air (dragon-air.js); LEGS_1 with one wing broken", "HOVER": 12.5, "_HOVER": "tiles off him it hangs in the air, HOVZ art px up, following him at HANG tiles/s", "HOVZ": 12, "HANG": 4, "LOAD": 0.5, "_LOAD": "s of warning before a pattern, its jaws alight", "BALL_V": 5.5, "_BALL_V": "tiles/s its fireballs fly", "FAN_N": 7, "FAN_A": 0.32, "_FAN_A": "radians between the FAN_N balls of a fan, one fan every FAN_T s", "FAN_T": 0.85, "STREAM": 3.6, "_STREAM": "s the long line of them takes, across him and back", "RAIN": 3.2, "_RAIN": "s it rains, RAIN_N balls a second, each RAIN_W s after its shadow shows", "RAIN_N": 6, "RAIN_W": 1.15, "RING_N": 20, "RING_V": 4.2, "_RING_N": "balls in a ring round where a great one bursts, going out at RING_V; one of those every RING_T s", "RING_T": 1.5, "FLEE": 3,
+  "WLIFE": 0.2, "_WLIFE": "of its whole life, what a broken wing costs it", "CRACKS": 5, "_CRACKS": "blows on a frozen wing before it tears itself loose and is off", "WINDOW": 5.5, "_WINDOW": "s its wings stay down when it has landed to roar at him: the time to hurt it", "LEGS": 2, "_LEGS": "patterns it goes through each time it is in the air (dragon-air.js)", "HOVER": 12.5, "_HOVER": "tiles off him it hangs in the air, HOVZ art px up, following him at HANG tiles/s", "HOVZ": 12, "HANG": 4, "LOAD": 0.5, "_LOAD": "s of warning before a pattern, its jaws alight", "BALL_V": 5.5, "_BALL_V": "tiles/s its fireballs fly", "FAN_N": 7, "FAN_A": 0.32, "_FAN_A": "radians between the FAN_N balls of a fan, one fan every FAN_T s", "FAN_T": 0.8, "STREAM": 2.8, "_STREAM": "s the long line of them takes, across him and back", "RING_W": 1.1, "_RING_W": "s a great ball takes to land, its shadow showing where", "RING_N": 20, "RING_V": 4.2, "_RING_N": "balls in a ring round where a great one bursts, going out at RING_V; one of those every RING_T s", "RING_T": 1.3, "FLEE": 3,
   "_FLEE": "blows it takes, anywhere, before it first takes to the air",
   
   
@@ -145,7 +145,7 @@
   "WDMG": 2,
   "SPREAD": 1.1,
   "_SPREAD": "s they lie open after it",
-  "WING": 15,
+  "WING": 10,
   "_WING": "hits that ruin a wing, only while it is frozen: it looks worse at each third of them, its skin a darker red at each fifth; with both ruined it cannot fly",
   "WGAP": 0.15,
   "_WGAP": "s between two hits on a wing that count, so a held flame is not thirty at once",

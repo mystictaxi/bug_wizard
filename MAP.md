@@ -159,7 +159,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `levels/l1-build.js` | 176 | genL1, genL10, l1Spores, l1Tick |
 | `world/stairs-rails.js` | 40 | FLIGHT_RISE, l1Lift, l1Lift0, drawRail, drawRail0, drawL1Flights |
 | `fx/elements.js` | 81 | VEIN_N, ELEM, elOn, EL_KEYS, elChips, elFoes, elJag, elFork, elHits, elStrike |
-| `fx/flame-stream.js` | 152 | FJ, FIRE4, fjHash, fjN, fanOut, fjLane, flameBeat, nozCarry, JET_W, fjReset, fjStep, FJ_TIP, fjRender, WZF_W, wizFlameHeat, ORB_LICKS, orbLicks, wizFlame, torchFire, fjDraw, FJ_CARD |
+| `fx/flame-stream.js` | 153 | FJ, FIRE4, fjHash, fjN, fanOut, fjLane, flameBeat, nozCarry, JET_W, fjReset, fjStep, FJ_TIP, fjRender, WZF_W, wizFlameHeat, ORB_LICKS, orbLicks, wizFlame, torchFire, fjDraw, FJ_CARD |
 | `fx/staff-orb.js` | 12 | ORB_R, orbImg, staffBall, staffOrb |
 | `fx/kill-pop.js` | 9 | KPOP, killPop, foeKillCheck |
 | `fx/flame-hit.js` | 21 | FH_HOLD, flameLit, fhInk, fhKeep, fhTint |
@@ -217,7 +217,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/crowd.js` | 29 | CROWD, crowdBodies, crowdLong, crowdApart, crowdHold |
 | `fx/flame-jets.js` | 19 | JET_CARRY, jetRun |
 | `fx/foe-flame.js` | 17 | foeJets, FFL, foeFlame, foeBlast, foeJetZ, foeJetHit, foeFlameLights |
-| `fx/fire-balls.js` | 27 | foeBalls, ballShot, ballDrop, ballHurts, foeBallTick, foeBallLights, ballArt, ballDraw, ballMark, foeBallQueue |
+| `fx/fire-balls.js` | 26 | foeBalls, ballShot, ballDrop, ballHurts, foeBallTick, foeBallLights, foeBallHeat, ballPuff, ballMark, foeBallQueue |
 | `render/draw-helpers.js` | 17 | X, legs, drawFireOverWalls, wadeRing, ringY, wadeCut, pWaterY |
 | `render/cam-zoom.js` | 43 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, HUD_W, viewRect, viewPanels, zoomOut |
 | `fx/webs.js` | 75 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
@@ -385,7 +385,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/dragons/dragon-art.js` | 186 | DRG, drgLerp, drgLine, DCB, drgHide, drgScale, drgPeg, drgTube, drgSpine, DRG_WING, drgWing, DRG_UP, drgBody, drgScaled, DRG_NECK, DRG_ROOT, drgLimbs, drgBent, drgLimbStep, drgLimbLines, drgTail, drgNeck, DRG_G, drgCap, drgBare, DRG_HIT, DRG_ICE, drgIced, dragonRed, drgHurt, drgInk, drgBodyArt, drgArt, drgWhole, dragonTorn, dragonPose, drgMir, dragonLimb, dragonHeld, dragonLines, dragonView, dragonLight, dragonArt, dragonShake, drawDragon, DRG_RIME, dragonFrost, dragonShade, dragonSwell, drawDragonShade, DRG_WIN, dragonNear, drawDragonNear, dragonMarks, dragonCard, drgBox, dragonQueue |
 | `creatures/dragons/dragon-legs.js` | 31 | DRG_FEET, dragonIn, dragonGait, drgTread, drgBob, drgLegOf, drgFeetMir |
 | `creatures/dragons/dragon-moves.js` | 101 | DRM, drgMove, DRG_DUST, drgJaw, drgShot, drgSlam, drgSpan, drgGo, drgUp |
-| `creatures/dragons/dragon-air.js` | 28 | drgHang, drgVolley, drgRain |
+| `creatures/dragons/dragon-air.js` | 22 | drgHang, drgVolley |
 | `creatures/dragons/dragon-fight.js` | 123 | dragons, dragonKind, dragonOut, dragonHead, dragonFace, DRG_SPREAD, dragonWings, dragonBody, dragonOff, dragonAim, dragonReach, dragonSees, dragonNearHead, dragonTo, dragonLand, dragonSpawn, dragonStage, dragonBars, dragonShatter, dragonThaw, hurtDragon, dragonLie, dragonOff2Air, dragonFreeze, dragonCrack, dragonFits, dragonTurn, dragonStep, DRG_WARM, dragonWarm, dragonFlies, dragonCine, dragonCineTick, dragonUpdate, dragonDrift, dragonPick, dragonBegin, dragonFire, dragonDust, dragonThrow, dragonOnWing, dragonEmber, dragonShove, dragonSpot, dragonPin |
 | `creatures/dragons/green-dragon.js` | 12 | — |
 | `bosses/boss-intro.js` | 39 | BSI, bossCine, bossKinds, bossBase, bossGo, bossWay, cineFollow, bossCineTick, BSM, pmBossTick, pmBossBack, bossCheck |
