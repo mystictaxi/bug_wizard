@@ -336,7 +336,7 @@ function tone(f,dur,type,vol,f2,delay=0){const t0=AC.currentTime+delay,o=AC.crea
 /* the crash of a roar the bosses share; k: how much of its length */function oldRoar(k=1){noise(1.6*k,900,'bandpass',.9,1.2,140);tone(70,1.5*k,'sawtooth',.35,28);tone(104,1.1*k,'square',.12,40,.05*k);noise(.5*k,3000,'highpass',.25,.7,800)}
 /* one beat of huge leather wings: the air heaved down in a deep swelling whoosh, then its lighter rush off the tips of them. It swells, it never starts with a bang */
 function bigFlap(vol){const t0=AC.currentTime,k=rnd(.92,1.08),out=AC.createGain();out.gain.value=vol;out.connect(master);wetSend(out);
-  for(const[type,q,F,v,up,end,d]of[['bandpass',.8,[170,560,190],1,.13,.5,0],['lowpass',.7,[120,260,80],.9,.11,.42,0],['bandpass',.9,[700,1700,600],.3,.12,.46,.09]]){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),a=t0+d;s.buffer=noiseBuf;s.loop=true;f.type=type;f.Q.value=q;
+  for(const[type,q,F,v,up,end,d]of[['bandpass',.8,[170,560,190],1,.14,.66,0],['lowpass',.7,[120,260,80],.9,.12,.55,0],['bandpass',.9,[700,1700,600],.3,.12,.46,.09]]){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),a=t0+d;s.buffer=noiseBuf;s.loop=true;f.type=type;f.Q.value=q;
     f.frequency.setValueAtTime(F[0]*k,a);f.frequency.exponentialRampToValueAtTime(F[1]*k,a+up);f.frequency.exponentialRampToValueAtTime(F[2]*k,a+end);g.gain.setValueAtTime(.0001,a);g.gain.linearRampToValueAtTime(v,a+up);g.gain.exponentialRampToValueAtTime(.001,a+end);s.connect(f);f.connect(g);g.connect(out);s.start(a,Math.random()*.4);s.stop(a+end+.03)}}
 /* bigRoar: a great beast's roar, dur s long. It swells up out of a growl, never starts with a bang: two rough low voices and a sub under them, and breath, all shaken by a rattle deep in the throat, driven hard, then shaped by a
    jaw that opens (the formants climb) and closes again. f: how low its voice is, Hz, at its middle */
@@ -373,7 +373,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'boom':noise(1,1600,'lowpass',.9,.7,110);tone(95,.6,'sine',.7,34);tone(55,1,'triangle',.4,28);noise(.25,5000,'highpass',.25);break;
     case'hammer':tone(rnd(140,165),.07,'square',.035,85);noise(.06,1100,'lowpass',.16);break;
      case'place':tone(440,.05,'square',.1);tone(300,.07,'square',.08,null,.05);break;
-    case'dflap':/* each beat of a dragon's wings */bigFlap(.85);break;
+    case'dflap':/* each beat of a dragon's wings */bigFlap(1.3);break;
     case'whoosh':noise(.16,500,'bandpass',.22,1.2,2600);break;
     case'crack':noise(.07,3200,'highpass',.55,.7);tone(1900,.05,'square',.12,500);break;
     case'bonetumble':/* a heap of skulls going over: dull hollow knocks and a splash, low */for(let i=0;i<4;i++){const d=i*rnd(.04,.07);noise(.06,rnd(500,800),'bandpass',.3,3,200,d);tone(rnd(170,230),.07,'triangle',.12,90,d)}noise(.3,700,'lowpass',.22,1,140,.08);break;
@@ -2701,7 +2701,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'b09bde48',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'f77e4620',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
