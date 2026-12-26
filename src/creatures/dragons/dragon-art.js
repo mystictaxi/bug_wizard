@@ -152,7 +152,7 @@ function drawDragonNear(e,N){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>draw
   const u=Math.max(1,Math.round(TS/16)),gx=X(0),gy=Y(0),px=gx+Math.round((X(e.x)-gx)/u)*u,fy=gy+Math.round((Y(e.y)+u*4-gy)/u)*u;ctx.save();ctx.translate(dragonShake(e)*u,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(N[0],0,0,DRG_WIN.w,DRG_WIN.h,px+N[1]*u,fy+N[2]*u,DRG_WIN.w*u,DRG_WIN.h*u);ctx.restore()}
 /* over what has been hurt, and only that: a small bar over a wing, or over its head, once a blow has told on it, and under it (or by itself, till then) the icy one, how far it is frozen.
    Out cold, stars go round over its head */
-function dragonMarks(e){const D=e.D,S=dragonStage(e),fz=q=>e.ice===q?1:e.ch[q]/D.CHILL,put=(x,y,up,k,g,w)=>{if(k!=null||g>0)(draw.fbars||(draw.fbars=[])).push([X(x),Y(y)-up*Math.max(1,Math.round(TS/16)),k,w,x,y,g])},h=dragonHead(e);
+function dragonMarks(e){const D=e.D,S=dragonStage(e),fz=q=>e.ice===q?1:e.ch[q]/dragonChill(e,q),put=(x,y,up,k,g,w)=>{if(k!=null||g>0)(draw.fbars||(draw.fbars=[])).push([X(x),Y(y)-up*Math.max(1,Math.round(TS/16)),k,w,x,y,g])},h=dragonHead(e);
   if(S==='wings'){const V=DRG_WING[dragonHeld(e).wing],m=(a,b,w)=>[12,11,38][a]+(b-[12,11,38][a])*w;for(const s of[0,1])if(dragonWhole(e,s)){const c=[0,1,2].map(i=>m(i,([12,11,38][i]+V.w[i]+V.t[0][i])/3,D.WINGS)),[x,y]=dragonOut(e,c[0],c[1]*(s?1:-1));put(x,y,c[2]*D.SC+16*drgK(D),e.wg[s]>0?1-e.wg[s]/D.WING:null,fz(s),TS*2.6)}}
   put(h[0],h[1],h[2]+34*drgK(D),null,fz('face'),TS*2.6);
   if(dragonPose(e).ko)dizzyQueue(h[0],h[1],h[2]+30*drgK(D),24*drgK(D),depthRow(e.x,e.y))}
