@@ -129,7 +129,7 @@ function dragonUpdate(L,dt0){for(const e of L){const dt=dt0*(DRS[e.st].slow||1);
     const d=Math.hypot(P.x-e.x,P.y-e.y)||.01,toP=Math.atan2(P.y-e.y,P.x-e.x),dif=angW(toP-e.h),live=state==='play'&&P.hp>0,q={D,dt,d,toP,dif,f:Math.abs(dif),x:Math.cos(dif)*d,y:Math.sin(dif)*d,live,lost:e.calm||e.harmless||terrLost(e)||!live,
       to:s=>dragonTo(e,s),done:()=>{dragonTo(e,'rec');e.cd=e.lay>0?rnd(...D.HELD):rnd(...DRM[e.was]&&!DRM[e.was].big&&!DRM[e.was].guard?D.BEATS:D.REST)*(dragonFlies(e)?1:D.RAGE)}/* a move is over; one that can no longer fly comes on faster */,next:()=>{if(!e.open.length&&e.intro){e.intro=0;e.gr=BSI.GRACE;e.first=1}dragonTo(e,e.open.shift()||'walk')}/* on with its entrance, or into the fight */};
     e.wu=Math.max(0,(e.wu||0)-dt);if(e.lay>0&&(e.lay-=dt)<=0){e.lay=0;e.wu=.28;if(e.ice!=null)dragonTo(e,'wake')}
-    e.high=e.air=e.z>8?1:0;/* what is behind or beside it, it is quicker to answer */e.cd-=dt*(q.f>D.FRONT&&d<7*drgK(D)&&!(e.lay>0)?2:1);
+    e.high=e.air=DRS[e.st].air?1:0/* off the ground, nothing he has reaches it */;/* what is behind or beside it, it is quicker to answer */e.cd-=dt*(q.f>D.FRONT&&d<7*drgK(D)&&!(e.lay>0)?2:1);
     dragonThrow(e,dt,live);
     const S=DRS[e.st];e.cT+D.THAW<t&&e.ice==null&&dragonThaw(e,dt);if(S.watch)e.aim=!q.lost&&d<18*drgK(D)?dragonAim(e):0;/* and held back short of him, never laid across him, till it strikes */if(S.watch)e.room=d<18*drgK(D)?dragonReach(e,dragonPose(e).neck,30):0;/* its neck watches him, whatever its body does */S.tick(e,q)}
   if(dragons.some(e=>e.gone))dragons=dragons.filter(e=>!e.gone)}

@@ -10,9 +10,11 @@ const edSwAt=(fx,fy)=>edSwarms().findIndex(q=>Math.abs(fx-q.x)<3.5&&fy>q.y-3&&fy
 /* its place by the wall, clear of the other nests; false (and says why) if there is none */
 function edSwSnap(q){const s=swarmSpot(edSwGround(),q.x,q.y);if(!s){edMsg('No room for a swarm nest near there: it needs a north wall, tree line or cliff 7 tiles wide, and '+SWN.deep+' tiles of clear level ground before it');return false}
   if(edSwarms().some(o=>o!==q&&Math.abs(o.x-s[0]-.5)<9&&Math.abs(o.y-s[1]-.5)<5)){edMsg('Another swarm nest already stands there');return false}q.x=s[0]+.5;q.y=s[1]+.5;return true}
+/* let go, it finds its wall again (or goes back) */
+const edSwDrag=q=>edPlDrag(q,0,0,(mv,o)=>{if(!mv)return edDraw();if(!edSwSnap(q)){[q.x,q.y]=o;ED.undo.pop()}edChanged()});
 ED_TOOLDOWN.swarm=(e,fx,fy,x,y)=>{if(edHid('ev')||edLock('ev')){edMsg('Marks are hidden or locked (Layers)');return}const L=edSwarms(),i=edSwAt(fx,fy);
   if(ED.alt){if(i<0)return edMsg('No swarm nest here to delete');edPush();L.splice(i,1);ED.swSel=null;edChanged();edSideDraw();return}
-  if(i>=0){const q=L[i],o=[q.x,q.y];ED.swSel=i;edPush();ED.drag={plm:q,dx:0,dy:0,up:()=>{if(q.x===o[0]&&q.y===o[1])ED.undo.pop();else if(!edSwSnap(q)){[q.x,q.y]=o;ED.undo.pop()}edChanged()}};edSideDraw();edDraw();return}
+  if(i>=0){ED.swSel=i;edSwDrag(L[i]);edSideDraw();edDraw();return}
   if(!edInside(x,y))return;const q={x:x+.5,y:y+.5,z:ED.swZ};if(!edSwSnap(q))return;edPush();L.push(q);ED.swSel=L.length-1;edChanged();edSideDraw()};
 ED_PANELS.swarm={title:'Swarm nest',html(){const Q=edSwSel(),z=Q?Q.z||0:ED.swZ;
   return`<p class="note">A big nest that sends bugs down the screen at him in formations. Burn it to end the fight. Click near a north wall, a tree line or a cliff: it moves up against it. Click one to pick it, drag to move it, Ctrl+click deletes it.</p>

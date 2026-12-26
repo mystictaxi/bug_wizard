@@ -299,6 +299,7 @@ editor/ed-rugs.js
 editor/ed-swarm.js
 editor/ed-boss.js
 editor/ed-check.js
+editor/ed-select.js
 ui/lights-switch.js
 modes/arena.js
 debug/frame-guard.js
