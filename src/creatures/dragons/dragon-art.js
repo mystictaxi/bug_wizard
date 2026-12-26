@@ -49,7 +49,7 @@ const DRG_UP=-4/* px its body is carried higher than its parts are written: slun
 function drgBody(D,tk,wing,dead,tl,tr){const P=[],dz=dead?-13:DRG_UP;
   /* lean: a deep chest, a narrow waist */drgLine([[-36,0,25,10.5],[-22,0,27,14.5],[-6,0,27,13.5],[12,0,31,17],[27,0,35,13.5]],2.5,(c,f,d,run)=>{c[2]+=dz;P.push({x:c[0],y:c[1],z:c[2],a:c[3]*.7,b:c[3],c:c[3]*1.04,g:'b',skin:(x,y,z,nz)=>z<-.52||x>.3&&f>.8&&Math.abs(y)<.5&&z<-.4?(run%7)<2.5?DCO:DCY:drgHide(nz,nz>.42&&drgScale(run/5,Math.atan2(y,z)*c[3]/4))});if(Math.floor(run/2.5)&1)drgSpine(P,c,d,[0,0,1],8)});
   /* its legs, only curled up in flight: on the ground they move by themselves (dragon-legs.js) */if(tk)for(let i=0;i<4;i++)drgLegOf(D,i,{fr:8},null,P);
-  const n=P.length,wz=wing==='sweep'?DRG_UP:dz/* a wing lying on the ground lies no lower when the rest of it drops */;for(const s of[-1,1])drgWing(D,P,s,wing,s<0?tl:tr);for(let i=n;i<P.length;i++){const q=P[i];if(q.pts)q.up=wz*D.SC;else q.z+=wz}
+  const n=P.length,wz=wing==='sweep'?DRG_UP:dz/* a wing lying on the ground lies no lower when the rest of it drops */;for(const s of[-1,1])drgWing(D,P,s,wing,s<0?tl:tr);for(let i=n;i<P.length;i++){const q=P[i];if(q.pts){q.up=wz*D.SC;q.lo=1}else q.z=Math.max(q.c+.4,q.z+wz)}/* no part of a wing goes into the ground: what would lies along it */
   return drgScaled(P,D)}
 /* the whole beast drawn D.SC times that */
 function drgScaled(P,D){const K=D.SC;for(const q of P)if(!q.pts){q.x*=K;q.y*=K;q.z*=K;q.a*=K;q.b*=K;q.c*=K}return P}
@@ -142,7 +142,13 @@ const dragonShake=e=>(e.ice!=null&&e.lay>0&&e.lay<.8||e.st==='stun'&&e.k>e.D.STU
 function drawDragon(e){const u=Math.max(1,Math.round(TS/16));if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDragon(e),TS*12,1);if(!drawDragon.k){drawDragon.k=1;try{nesKeep(()=>drawDragon(e))}finally{drawDragon.k=0}return}
   if(e.st==='die'&&e.k>e.D.DIE&&Math.floor(e.k*14)%2)return;const A=dragonArt(e),gx=X(0),gy=Y(0),px=gx+Math.round((X(e.x)-gx)/u)*u+dragonShake(e)*u,fy=gy+Math.round((Y(e.y)+u*4-gy)/u)*u-Math.round(e.z||0)*u;
   ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */for(const[c,ox,oy,w,h]of A)ctx.drawImage(c,0,0,w,h,px-ox*u,fy-oy*u,w*u,h*u);ctx.restore();
-  }
+  if(e.ice!=null)dragonFrost(e,px,fy)}
+const DRG_RIME=[[-2,42],[12,74],[20,102],[14,132],[-8,60],[-10,100],[-22,136],[-42,46],[-44,80],[-46,112]];/* where the ice grows on a wing lying flat: from its root, forward and out */
+/* the ice on what is frozen of it (fx/frozen.js): all over that wing, or along its head and neck. ox, oy: the ground under its middle on the screen; near: only what stands nearer to us than that, art px */
+function dragonFrost(e,ox,oy,near=-1e9){const u=Math.max(1,Math.round(TS/16)),a=tiltCards()?tfYaw():0,c=Math.cos(a),s=Math.sin(a),L=[],put=(x,y,z)=>{const dx=x-e.x,dy=y-e.y,d=(dy*c-dx*s)*16*snakePress(x,y);if(d>near)L.push([ox+Math.round((dx*c+dy*s)*16)*u,oy+Math.round(d)*u,z])},w=e.ice==='face';
+  if(w){for(const f of[-6,8,20])put(...dragonHead(e,f));const N=dragonLines(e);for(let i=3;i<N.L.length-2;i+=3){const q=N.L[i];put(...dragonOut(e,q[0],q[1]),(q[2]+q[3]*.7)*e.D.SC)}}
+  else{const g=e.ice?1:-1;for(const[x,y]of DRG_RIME)put(...dragonOut(e,x,y*g),5*e.D.SC)}
+  frozenDraw(L,w?e.k:e.lay>0?e.D.ICE-e.lay:e.k,w?e.st==='stun'?e.D.STUN-e.k:.5:e.lay>0?e.lay:.5)}
 /* up in the air it is only a shadow on the ground, dithered like the great dragonfly's: its own shape from straight above, wings beating, neck and tail weaving. It darkens and swells as it is about to come down */
 function dragonShade(e){const V=dragonView(e),b=drgMir({...dragonHeld(e),fr:8,dead:0},V.mir),D=e.D,B=drgBare(D,V.v,b,1),k=B.k+V.mir+V.key,K=e.S||(e.S={});if(K.k!==k){K.k=k;lgPut(DRG_G,B);const N=drgLimbLines(D,e.N||dragonLimb(e,0),V.off,V.w,V.mir?-1:1),A=lgLay(DRG_G,drgTail(D,N),PM_ANG[V.v],1),C=lgLay(DRG_G,drgNeck(D,N),PM_ANG[V.v],1);K.o=lgFinish(DRG_G,lgJoin(B.X,A,C),K.o);K.c=lgShade(K.o,V.mir,K.c)}
   const o=K.o;return[K.c,V.mir?o.w-1-(DRG.OX-o.x):DRG.OX-o.x,DRG.OY-o.y,o.w,o.h]}
@@ -153,7 +159,7 @@ const DRG_WIN={w:104,h:112,up:84};
 function dragonNear(e){const K=e.K,dx=P.x-e.x,dy=P.y-e.y,a=tiltCards()?tfYaw():0,p=16*snakePress(P.x,P.y),x=Math.round((dx*Math.cos(a)+dy*Math.sin(a))*16),d=(dy*Math.cos(a)-dx*Math.sin(a))*p;if(!K||!K.o||Math.abs(x)>DRG.OX+DRG_WIN.w/2||Math.abs(d)>DRG.OY)return null;const Y=Math.round(d/DRG.GY)+3,y=Math.round(d);
   const k=[K.n,K.ink,K.mir,x,y,Y].join();if(K.nk!==k){K.nk=k;K.nr=lgNear(DRG_G,[K.B,...K.o],K.L,K.mir,x-DRG_WIN.w/2,y-DRG_WIN.up,DRG_WIN.w,DRG_WIN.h,Y,K.nc);if(K.nr)K.nc=K.nr;K.nx=x-DRG_WIN.w/2;K.ny=y-DRG_WIN.up}return K.nr&&[K.nr,K.nx,K.ny]}
 function drawDragonNear(e,N){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDragonNear(e,N),TS*12,1);if(!drawDragon.k){drawDragon.k=1;try{nesKeep(()=>drawDragonNear(e,N))}finally{drawDragon.k=0}return}if(e.st==='die'&&e.k>e.D.DIE&&Math.floor(e.k*14)%2)return;
-  const u=Math.max(1,Math.round(TS/16)),gx=X(0),gy=Y(0),px=gx+Math.round((X(e.x)-gx)/u)*u,fy=gy+Math.round((Y(e.y)+u*4-gy)/u)*u;ctx.save();ctx.translate(dragonShake(e)*u,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(N[0],0,0,DRG_WIN.w,DRG_WIN.h,px+N[1]*u,fy+N[2]*u,DRG_WIN.w*u,DRG_WIN.h*u);ctx.restore()}
+  const u=Math.max(1,Math.round(TS/16)),gx=X(0),gy=Y(0),px=gx+Math.round((X(e.x)-gx)/u)*u,fy=gy+Math.round((Y(e.y)+u*4-gy)/u)*u;ctx.save();ctx.translate(dragonShake(e)*u,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(N[0],0,0,DRG_WIN.w,DRG_WIN.h,px+N[1]*u,fy+N[2]*u,DRG_WIN.w*u,DRG_WIN.h*u);if(e.ice!=null){ctx.beginPath();ctx.rect(px+N[1]*u,fy+N[2]*u,DRG_WIN.w*u,DRG_WIN.h*u);ctx.clip();dragonFrost(e,px,fy,(P.y-e.y)*16*snakePress(P.x,P.y)+3)}ctx.restore()}
 /* over what has been hurt, and only that: a small bar over a wing, or over its head, once a blow has told on it, and under it (or by itself, till then) the icy one, how far it is frozen.
    Out cold, stars go round over its head */
 function dragonMarks(e){const D=e.D,S=dragonStage(e),fz=q=>e.ice===q?1:e.ch[q]/dragonChill(e,q),put=(x,y,up,k,g,w)=>{if(k!=null||g>0)(draw.fbars||(draw.fbars=[])).push([X(x),Y(y)-up*Math.max(1,Math.round(TS/16)),k,w,x,y,g])},h=dragonHead(e);

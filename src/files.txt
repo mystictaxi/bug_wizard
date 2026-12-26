@@ -27,6 +27,7 @@ fx/kill-pop.js
 fx/flame-hit.js
 fx/flame-splash.js
 fx/dizzy.js
+fx/frozen.js
 render/depth-pass.js
 levels/l1-draw-extras.js
 props/great-doors.js
