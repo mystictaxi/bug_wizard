@@ -2718,7 +2718,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'20e4a6b9',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'d61951ed',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -16881,12 +16881,12 @@ function drawDragon(e){const u=Math.max(1,Math.round(TS/16));if(!fhTint.in&&flam
   const A=dragonArt(e),gx=X(0),gy=Y(0),px=gx+Math.round((X(e.x)-gx)/u)*u+dragonShake(e)*u,fy=gy+Math.round((Y(e.y)+u*4-gy)/u)*u-Math.round(e.z||0)*u,k=dragonGrown(e);
   ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */for(const[c,ox,oy,w,h]of A)ctx.drawImage(c,0,0,w,h,px-ox*u*k,fy-oy*u*k,w*u*k,h*u*k);ctx.restore();
   dragonFrost(e,px,fy)}
-const DRG_RIME=[[-2,42],[12,74],[20,102],[14,132],[-8,60],[-10,100],[-22,136],[-42,46],[-44,80],[-46,112]];/* where the ice grows on a wing lying flat: from its root, forward and out */
+const DRG_UNRE=[[-2,42],[12,74],[20,102],[14,132],[-8,60],[-10,100],[-22,136],[-42,46],[-44,80],[-46,112]];/* where the ice grows on a wing lying flat: from its root, forward and out */
 /* the ice on it (fx/frozen.js): all over a frozen wing, or along its head and neck; and on what is only getting cold, as many lumps of it as there is frost: that is how he sees it coming. ox, oy: the ground under its middle on the screen; near: only what stands nearer to us than that, art px */
 function dragonFrost(e,ox,oy,near=-1e9){if(e.z>0||!e.ch)return;for(const w of[0,1,'face']){const on=e.ice===w,part=on?1:e.ch[w]/dragonChill(e,w);if(!(part>0)||w!=='face'&&!on&&dragonHeld(e).wing!=='sweep')continue;
   const u=Math.max(1,Math.round(TS/16)),a=tiltCards()?tfYaw():0,c=Math.cos(a),s=Math.sin(a),A=[],L=[],put=(x,y,z)=>{const dx=x-e.x,dy=y-e.y,d=(dy*c-dx*s)*16*dragonRows(e,x,y);A.push(d>near&&[ox+Math.round((dx*c+dy*s)*16)*u,oy+Math.round(d)*u,z])};
   if(w==='face'){for(const f of[-6,8,20])put(...dragonHead(e,f));const N=dragonLines(e);for(let i=3;i<N.L.length-2;i+=3){const q=N.L[i];put(...dragonOut(e,q[0],q[1]),(q[2]+q[3]*.7)*e.D.SC)}}
-  else for(const[x,y]of DRG_RIME)put(...dragonOut(e,x,y*(w?1:-1)),5*e.D.SC);
+  else for(const[x,y]of DRG_UNRE)put(...dragonOut(e,x,y*(w?1:-1)),5*e.D.SC);
   A.slice(0,Math.ceil(A.length*part)).forEach(q=>q&&L.push(q));if(L.length)frozenDraw(L,!on?9:w==='face'?e.k:e.lay>0?e.D.ICE-e.lay:e.k,!on?9:w==='face'?e.st==='stun'?e.D.STUN-e.k:.5:e.lay>0?e.lay:.5)}}
 /* up in the air it is only a shadow on the ground, solid black: its own shape from straight above, wings beating, neck and tail weaving. It swells as it is about to come down, and it passes over him too, dithered on him (flyOver) */
 function dragonShade(e){const V=dragonView(e,1),b=drgMir({...dragonHeld(e),fr:8,dead:0},V.mir),D=e.D,B=drgBare(D,V.v,b,1),k=B.k+V.mir+V.key,K=e.S||(e.S={});if(K.k!==k){K.k=k;lgPut(DRG_G,B);const N=drgLimbLines(D,e.N||dragonLimb(e,0),V.off,V.w,V.mir?-1:1),A=lgLay(DRG_G,drgTail(D,N),PM_ANG[V.v],1),C=lgLay(DRG_G,drgNeck(D,N),PM_ANG[V.v],1);K.o=lgFinish(DRG_G,lgJoin(B.X,A,C),K.o);K.c=lgShade(K.o,V.mir,K.c)}
@@ -16895,11 +16895,13 @@ const dragonSwell=e=>{const S=DRS[e.st];return S.swell?S.swell(e,e.D):.62+.38*Ma
 const dragonShadeK=e=>{const u=Math.max(1,Math.round(TS/16));return Math.max(1,Math.round(u*dragonSwell(e)*4)/4)};
 function dragonShadeHim(e){const[c,x,y,w,h]=dragonShade(e),k=dragonShadeK(e)/Math.max(1,Math.round(TS/16)),a=tiltCards()?tfYaw():0,C=Math.cos(a),S=Math.sin(a),dx=e.x-P.x,dy=e.y-P.y;flyOver(c,w,h,(dx*C+dy*S)*16-x*k,(dy*C-dx*S)*16*dragonRows(e,P.x,P.y)-y*k,k)}
 function drawDragonShade(e){const[c,x,y,w,h]=dragonShade(e),k=dragonShadeK(e);flyShade(c,w,h,Math.round(X(e.x)-x*k),Math.round(Y(e.y)-y*k),Math.round(w*k),Math.round(h*k),1)}
-/* down on its feet: a patch of shade under its torso, dithered, wider at the shoulders and the hips. DRG_UND: [how far ahead of its middle, half its width there], art px before D.SC */
-const DRG_UND=[[-46,0],[-43,13],[-36,21],[-26,25],[-14,23],[-2,24],[9,28],[19,27],[27,20],[32,11],[35,0]];
-function dragonUnder(e){const D=e.D;if(D.und)return D.und;const K=D.SC,g=DRG.GY,y0=Math.round(DRG_UND[0][0]*K*g),y1=Math.round(DRG_UND[DRG_UND.length-1][0]*K*g),X=Math.ceil(30*K),c=document.createElement('canvas');c.width=X*2;c.height=y1-y0+1;const q=c.getContext('2d');q.fillStyle='#000';
-  for(let y=y0;y<=y1;y++){const f=clamp(y/(K*g),DRG_UND[0][0],DRG_UND[DRG_UND.length-1][0]);let i=1;while(i<DRG_UND.length-1&&DRG_UND[i][0]<f)i++;const[a,p]=DRG_UND[i-1],[b,r]=DRG_UND[i],w=Math.round((p+(r-p)*(f-a)/(b-a))*K);if(w>0)q.fillRect(X-w,y-y0,w*2,1)}return D.und=[c,X,-y0,X*2,y1-y0+1]}
-function drawDragonUnder(e){const u=Math.max(1,Math.round(TS/16)),[c,x,y,w,h]=dragonUnder(e),gx=X(0),gy=Y(0);flyShade(c,w,h,gx+Math.round((X(e.x)-gx)/u)*u-x*u,gy+Math.round((Y(e.y)+u*4-gy)/u)*u-y*u,w*u,h*u)}
+/* down on its feet: a patch of shade under its torso, solid black, its rim breaking up into a dither. DRG_UND: [how far ahead of its middle, half its width there], art px before D.SC; DRG_UNR: art px its rim takes to thin out */
+const DRG_UND=[[-52,0],[-49,16],[-41,28],[-28,34],[-12,33],[4,35],[18,38],[29,36],[38,29],[45,17],[48,0]],DRG_UNR=11;
+function dragonUnder(e){const D=e.D;if(D.und)return D.und;const K=D.SC,g=DRG.GY,L=DRG_UND.map(([f,w])=>[w*K,f*K*g]),O=[...L,...L.slice(1,-1).reverse().map(([x,y])=>[-x,y])],X=Math.ceil(39*K),Y0=Math.ceil(-L[0][1]),H=Y0+Math.ceil(L[L.length-1][1])+1,c=document.createElement('canvas');c.width=X*2;c.height=H;const q=c.getContext('2d');q.fillStyle='#000';
+  for(let j=0;j<H;j++)for(let i=0;i<X*2;i++){const x=i-X+.5,y=j-Y0+.5;let n=0,d=1e9;O.forEach(([x1,y1],k)=>{const[x2,y2]=O[(k+1)%O.length],u=x2-x1,v=y2-y1,m=clamp(((x-x1)*u+(y-y1)*v)/(u*u+v*v),0,1);d=Math.min(d,Math.hypot(x-x1-u*m,(y-y1-v*m)/g/* the rim lies back with the ground */));if(y1>y!==y2>y&&x<x1+(y-y1)/v*u)n^=1});
+    if(n&&(d>=DRG_UNR||(1+Math.floor(d/DRG_UNR*3))*4>BAY[(j&3)*4+(i&3)]))q.fillRect(i,j,1,1)}
+  return D.und=[c,X,Y0,X*2,H]}
+function drawDragonUnder(e){const u=Math.max(1,Math.round(TS/16)),[c,x,y,w,h]=dragonUnder(e),gx=X(0),gy=Y(0);ctx.imageSmoothingEnabled=false;ctx.drawImage(c,0,0,w,h,gx+Math.round((X(e.x)-gx)/u)*u-x*u,gy+Math.round((Y(e.y)+u*4-gy)/u)*u-y*u,w*u,h*u)}
 /* he is among its limbs: those nearer to us than he is are drawn again over him, a window of them round him. [canvas, corner from its middle] or null */
 const DRG_WIN={w:104,h:112,up:84};
 /* the same colours with none for what he walks over: its wings, the end of its tail */const DRG_WGM=['w','v','wl','vl','bt','gt','st',...['b','g','y','z'].flatMap(m=>[m+'l',m+'r'])],drgNoWing=I=>I.nw||(I.nw={T:I.T.map((c,i)=>DRG_WGC.has(i)?0:c)}),DRG_WGC=new Set(DRG_WGM.flatMap(m=>[0,1,2,3].map(s=>lgCode(m,s))));
