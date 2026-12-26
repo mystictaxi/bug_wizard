@@ -1,6 +1,6 @@
 // THE BOSS CAMERA, one for every boss on every map: however far apart they are, he and at least half of the boss are on the screen. While he stands close it is the
 // usual view; as they part it draws back, up to one whole art-pixel step on a desktop (BCM.FAR), and leans toward the boss as little as it must. He always comes first:
-// if even that is not enough (a room bigger than BCM.room says), it keeps him and as much of the boss as fits.
+// if even that is not enough (a room bigger than BSI.FIELD), it keeps him and as much of the boss as fits.
 //   A boss asks for it with foe.view(e) on its piece (creature-hooks.js): the spots that must be seen, [[x, y, h], ...] in the map (h: tiles up from the ground there, as tall as things stand),
 //   'hold' to have the view stay as it is (it is out of sight, or coming at the camera), or null: nothing to see.
 //   Drawn as the cart ride's wide view is (zoomOutSet): the frame of the step further out, scaled up about the middle, so the glide between is smooth and he stays sharp.
