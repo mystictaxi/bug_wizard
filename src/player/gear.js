@@ -19,6 +19,7 @@ const GEAR_IT={
   ember:{k:'g',at:2,nm:'ember ring',d:'embers circle you and burn',mod:'orbit'},
   cinder:{k:'g',at:2,nm:'cinder-trail ring',d:'you leave fire where you walk',mod:'trail'},
   wave:{k:'g',at:2,nm:'flame-wave ring',d:'rings of fire roll out from you',mod:'wave'},
+  dragon:{k:'g',at:2,nm:'dragon ring',d:'you understand what dragons say'},
   antler:{k:'s',nm:'antler stone',d:'the shot branches in a V',mod:'fork'},
   twin:{k:'s',nm:'twin-face stone',d:'also shoots behind you',mod:'back'},
   spear:{k:'s',nm:'spear stone',d:'the shot reaches one tile further',mod:'reach'},
@@ -30,7 +31,8 @@ const gearRing=(c,C)=>({p:{k:'#14100c',g:'#b89a52',G:'#7a5c2a',c,C},g:['...kkkkk
 Object.assign(ICO,{
   torch:{p:{k:'#14100c',o:'#d06a50',y:'#ffd27a',s:'#7c7c84',S:'#4a4a52'},g:['....kk.....','...kok.....','...kook.k..','..kooyokok.','..koyyyook.','..koyyyok..','...kooook..','....kssk...','....ksSk...','....ksSk...','....kkkk...']},
   shield:{p:{k:'#14100c',s:'#9aa6b8',d:'#5c6478',g:'#b89a52'},g:['kkkkkkkkkkk','ksssskddddk','kssssgddddk','ksssgggdddk','kssssgddddk','ksssskddddk','.kssskdddk.','.kssskdddk.','..ksskddk..','...kskdk...','....kkk....']},
-  bark:gearRing('#a07a58','#4a3222'),veil:gearRing('#8cc850','#3c6a24'),ember:gearRing('#ffe41a','#e07010'),cinder:gearRing('#c83cff','#6a1a98'),wave:gearRing('#1aa8ff','#1450a0')});
+  bark:gearRing('#a07a58','#4a3222'),veil:gearRing('#8cc850','#3c6a24'),ember:gearRing('#ffe41a','#e07010'),cinder:gearRing('#c83cff','#6a1a98'),wave:gearRing('#1aa8ff','#1450a0'),
+  dragon:{...gearRing('#e03028','#7a1414'),g:['...kkkkk...','..kcckCCk..','..kcckCCk..','...kckCk...','..kkkkkkk..','.kggk.kgGk.','kggk...kgGk','kggk...kgGk','kgggk.kgGGk','.kggggGGGk.','..kkkkkkk..']}/* a red eye with a slit for its stone */});
 /* the staff's picture: the ball in its core's colours, on fire with the fire core */
 for(const id in GEAR_IT)if(GEAR_IT[id].k==='c'){const c=orbCols(GEAR_IT[id].el||'fire'),B=['....kkkk...','...kbccbk..','..kbdccbak.','..kcddcbak.','..kbccbbak.','...kabbak..','....kkkk...'];
   ICO['staff_'+id]={p:{k:'#14100c',s:'#7c7c84',S:'#4a4a52',a:c[0],b:c[1],c:c[2],d:c[3],o:'#d06a50',y:'#ffd27a'},g:id==='fire'?['.....k.....','..k.kok.k..','.kokoyokok.','.koykkkyok.','.kykccbkyk.','.kokdcbkok.','.kokbbakok.','..kokkkok..','...kksSkk..','....ksSk...','....kkkk...']:[...B,'....ksSk...','....ksSk...','....ksSk...','....kkkk...']}}

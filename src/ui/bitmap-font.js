@@ -26,6 +26,13 @@ const TBOLD={M:['##..##','######','######','##..##','##..##','##..##','##..##'],
  '+':['......','..##..','..##..','######','..##..','..##..','......']};
 function tBoldBits(ch){if(TBOLD[ch])return TBOLD[ch].join('').replace(/#/g,'1').replace(/\./g,'0');const s=TFONT[ch]||TFONT['?'];let o='';
   for(let y=0;y<7;y++)for(let x=0;x<6;x++)o+=(x<5&&s[y*5+x]==='1')||(x>0&&s[y*5+x-1]==='1')?'1':'0';return o}
+/* the dragons' own letters: claw marks, thirteen of them for our twenty-six, so nobody can work them out. dragonRunes: a line written in them */
+[['##..##','.##.##','..###.','...##.','..##..','.##...','##....'],['....##','##.##.','.###..','..##..','..###.','.##.##','##....'],['######','....##','...##.','######','.##...','##....','######'],
+ ['##....','####..','##.##.','##..##','....##','...##.','..##..'],['..##..','.####.','##..##','..##..','##..##','.####.','..##..'],['##..##','##..##','.####.','....##','##..##','.##.##','..##..'],
+ ['..####','.##...','##.##.','..##..','.##.##','...##.','####..'],['##....','.##...','..####','.##...','##....','.##...','..####'],['....##','...##.','######','..##..','######','.##...','##....'],
+ ['##.##.','##.##.','.##.##','.##.##','##.##.','##.##.','.##.##'],['..##..','..##..','##..##','##..##','.####.','..##..','##..##'],['#####.','....##','..###.','.##...','..###.','....##','#####.'],
+ ['.##...','##.##.','...###','..##..','###...','.##.##','...##.']].forEach((r,i)=>TBOLD[String.fromCharCode(0xE000+i)]=r);
+const dragonRunes=s=>String(s).toUpperCase().replace(/[^A-Z ]/g,'').replace(/[A-Z]/g,c=>String.fromCharCode(0xE000+(c.charCodeAt(0)-65)*5%13));
 const TBCH=TCH.concat(Object.keys(TBOLD).filter(k=>!(k in TFONT))),TBC={};
 /* a strip of 8x9 cells, the glyph at (1,1); ol: the outline round it instead of the glyph */
 function tBoldStrip(col,ol){const key=col+(ol?'|o':'');if(TBC[key])return TBC[key];const c=document.createElement('canvas');c.width=TBCH.length*8;c.height=9;const g=c.getContext('2d');g.fillStyle=col;

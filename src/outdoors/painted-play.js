@@ -46,18 +46,20 @@ function pmGearDraw(d){litPick(d.x,d.y,()=>{const u=Math.max(1,Math.round(TS/16)
 function pmNpcsPlace(){const P=pmPlay();if(!P)return;for(const q of P.npcs||[])npcs.push({kind:'worb',x:q.x,y:q.y,pm:q,li:0,sayT:0,say:''})}
 /* Gage: a character speaks only when he presses Action beside it (act.js shows a talk icon over its head), in a box under him, classic RPG style:
    the line types out, Action shows it whole, then the next line, and after the last the box closes; while it is open the world holds still and he stays put */
+/* o: who he is talking to, {pm: {name, lines}}. A line is what they say, or [1, what Worb says himself]. A boss that speaks in its own scene (a dragon) also has tick(dt): it goes on moving meanwhile, snd: its voice, and face(x, y, S): its portrait */
 const PMT={o:null,li:0,r:0,cps:40/* letters a second */};
-function pmNpcTick(dt){const o=PMT.o;if(!o)return;PMT.r+=dt*PMT.cps;if(!npcs.includes(o))PMT.o=null}
+function pmNpcTick(dt){const o=PMT.o;if(!o)return;PMT.r+=dt*PMT.cps;if(o.tick)o.tick(dt);else if(!npcs.includes(o))PMT.o=null}
+const pmLine=o=>{const q=o.pm.lines[PMT.li];return Array.isArray(q)?[q[0],String(q[1])]:[0,String(q||'')]}/* [is it Worb, the words] */,pmVoice=o=>sfx(!pmLine(o)[0]&&o.snd||'voice');
 function pmNpcNear(){let b=null,bd=PMP.talkR;for(const o of npcs){if(!o.pm||!(o.pm.lines||[]).length)continue;const d=Math.hypot(P.x-o.x,P.y-o.y);if(d<bd&&talkFacing(o.x,o.y)){bd=d;b=o}}return b}
-function pmNpcTalk(o){const L=o.pm.lines;if(PMT.o!==o){PMT.o=o;PMT.li=0;PMT.r=0;sfx('voice');return}
-  if(PMT.r<String(L[PMT.li]).length){PMT.r=1e9;return}if(++PMT.li>=L.length){PMT.o=null;return}PMT.r=0;sfx('voice')}
+function pmNpcTalk(o){const L=o.pm.lines;if(PMT.o!==o){PMT.o=o;PMT.li=0;PMT.r=0;pmVoice(o);return}
+  if(PMT.r<pmLine(o)[1].length){PMT.r=1e9;return}if(++PMT.li>=L.length){PMT.o=null;return}PMT.r=0;pmVoice(o)}
 /* the box (Gage): big, a portrait framed on the left with the name under it, the words to its right. No portraits drawn yet: the character's own figure, lit, stands in */
-function pmNpcSays(){const o=PMT.o;if(!o)return;const line=String(o.pm.lines[PMT.li]||''),U=PHN()?3:4/* big NES letters (Gage) */,UN=U-1/* the name a size smaller */,zs=(!STUDIO&&ZOOM.s)||1,vx0=VIEW.on?VW/2+(VIEW.x-VW/2)/zs:0,vw=VIEW.on?VIEW.w/zs:VW,vy0=VIEW.on?VIEW.y:0,vh=VIEW.on?VIEW.h:VH,
-    pw=9*U/* breathing room inside the frame (Gage) */,PF=36*U/* the portrait's frame */,GAP=4*U/* between the portrait and the name */,nm=o.pm.name||'',cw=Math.max(PF,tBigW(nm,UN)),w=Math.round(vw)/* edge to edge of the play view (Gage) */,tx=pw+cw+pw,cols=Math.max(8,Math.floor((w-tx-pw)/(7*U))),L=tWrap(line,cols),
-    h=Math.max(PF+(nm?GAP+7*UN:0),Math.max(3,L.length)*10*U-3*U)+2*pw,bx=Math.round(vx0),by=Math.round(vy0+vh-h),c=ctx,WH='#fcfcfc'/* name and text white (Gage) */,BL='#1b2050'/* the HUD boxes' blue edge */;
+function pmNpcSays(){const o=PMT.o;if(!o)return;const[him,line]=pmLine(o),U=PHN()?3:4/* big NES letters (Gage) */,UN=U-1/* the name a size smaller */,zs=(!STUDIO&&ZOOM.s)||1,vx0=VIEW.on?VW/2+(VIEW.x-VW/2)/zs:0,vw=VIEW.on?VIEW.w/zs:VW,vy0=VIEW.on?VIEW.y:0,vh=VIEW.on?VIEW.h:VH,
+    pw=9*U/* breathing room inside the frame (Gage) */,PF=36*U/* the portrait's frame */,GAP=4*U/* between the portrait and the name */,nm=him?'Worb':o.pm.name||'',nc=Math.max(Math.ceil(PF*1.15/(7*UN)),...nm.split(' ').map(q=>q.length)),NL=nm?tWrap(nm,nc):[]/* a long name goes on two lines, or it would squeeze the words out of the box */,cw=Math.max(PF,...NL.map(q=>tBigW(q,UN))),w=Math.round(vw)/* edge to edge of the play view (Gage) */,tx=pw+cw+pw,cols=Math.max(8,Math.floor((w-tx-pw)/(7*U))),L=tWrap(line,cols),
+    h=Math.max(PF+(nm?GAP+(NL.length*10-3)*UN:0),Math.max(3,L.length)*10*U-3*U)+2*pw,bx=Math.round(vx0),by=Math.round(vy0+vh-h),c=ctx,WH='#fcfcfc'/* name and text white (Gage) */,BL='#1b2050'/* the HUD boxes' blue edge */;
   c.save();/* black, with the blue edge the other HUD boxes have (inv-panel) */c.fillStyle=BL;c.fillRect(bx,by,w,h);c.fillStyle='#000';c.fillRect(bx+U,by+U,w-2*U,h-2*U);
-  const fx=bx+pw+Math.round((cw-PF)/2),fy=by+pw;c.fillStyle=BL;c.fillRect(fx-U,fy-U,PF+2*U,PF+2*U);c.fillStyle='#000';c.fillRect(fx,fy,PF,PF);pmPortrait(o,fx,fy,PF);
-  if(nm)tBigA(c,nm,bx+pw+cw/2,fy+PF+GAP,UN,WH,null,'center');
+  const fx=bx+pw+Math.round((cw-PF)/2),fy=by+pw;c.fillStyle=BL;c.fillRect(fx-U,fy-U,PF+2*U,PF+2*U);c.fillStyle='#000';c.fillRect(fx,fy,PF,PF);pmPortrait(him?{him:1}:o,fx,fy,PF);
+  NL.forEach((q,i)=>tBigA(c,q,bx+pw+cw/2,fy+PF+GAP+i*10*UN,UN,WH,null,'center'));
   let y=by+pw,n=Math.floor(PMT.r);for(const l of L){if(n<=0)break;tBigA(c,l.slice(0,n),bx+tx,y,U,WH,null,'left');n-=l.length+1;y+=10*U}
   if(PMT.r>=line.length&&(Math.floor(t*2)&1)){/* done: a small blinking arrow, Action for more */const ax=bx+w-pw-5*U,ay=by+h-pw-3*U;c.fillStyle=WH;for(let k=0;k<3;k++)c.fillRect(ax+k*U,ay+k*U,(5-2*k)*U,U)}
   c.restore()}
@@ -90,5 +92,6 @@ function pmPlayTick(dt){if(!pmDoc())return;looksBtn();pmChestTick(dt);pmNpcTick(
 
 /* a portrait in its frame: until portraits are drawn, the character's head and shoulders, lit, from its own figure */
 function pmPortrait(o,x,y,S){const c=ctx;c.save();c.beginPath();c.rect(x,y,S,S);c.clip();c.imageSmoothingEnabled=false;
+  if(o.him)gearWorb(c,x+S/2,y+Math.round(S*.94),Math.max(1,Math.floor(S/36)));else if(o.face)o.face(x,y,S);
   if(o.kind==='worb'&&typeof worbArt==='function'){const V=WORB.v[0],a=worbArt(0,0,0,0,0,-1),k=Math.max(1,Math.floor(S/24))/* 24 art px fill the frame */;c.drawImage(a,Math.round(x+S/2-V.cx*k),y+2*k,a.width*k,a.height*k)}
   c.restore()}

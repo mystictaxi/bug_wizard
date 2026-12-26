@@ -306,7 +306,7 @@ function drgMove(R,T,gx,gy,w=1,tol=.3){const P=E.P,v=DRB.V*(E.ev('tirePace()')||
 /* the flame, or the blade, at (x,y): the bot aims as a phone player does, true only when he stands still or walks about that way */
 function drgFlame(x,y,v){const P=E.P,a=Math.atan2(y-P.y,x-P.x);if((v[0]||v[1])&&Math.abs(drgAng(Math.atan2(v[1],v[0])-a))>.75||P.mana<=0||P.manaDry)return false;P.aim=st.cAim=a;window.BOTAIM=a;E.setBurn(true);return true}
 function drgSwing(x,y){const P=E.P;P.aim=st.cAim=Math.atan2(y-P.y,x-P.x);if(P.swordCd<=0)E.ev('swapWeapon()')}
-function dragonStep(T){const P=E.P;let q=null,bd=1e9;for(const o of T)if(o.kind==='dragon'){const d=D(o.x,o.y,P.x,P.y);if(d<bd){bd=d;q=o}}
+function dragonStep(T){const P=E.P;if(E.ev('!!(PMT.o&&PMT.o.tick)')){if(Math.random()<.1)E.ev('actDo()');return[0,0]}/* it is speaking: heard out */let q=null,bd=1e9;for(const o of T)if(o.kind==='dragon'){const d=D(o.x,o.y,P.x,P.y);if(d<bd){bd=d;q=o}}
   /* kept in mind while it is out of sight a moment */let e=q?q.ref:null;if(e){st.drg=e;st.drgT=E.t}else if(st.drg&&E.t-st.drgT<(st.drg.high?20:6)/* gone up: it will be back */&&st.drg.st!=='die'&&!st.drg.gone)e=st.drg;if(e)st.coldT=E.t;if(!e){st.drg=null;return null}
   const F=drgF(),Dn=e.D,K=F.K(Dn),s=e.st;st.drgB=e.air?[]:F.body(e);const R=drgRisk(e),stage=F.stage(e),fr=E.flameR(),say=m=>{if(st.drgM!==m){st.drgM=m;log('dragon: '+m)}};
   /* nothing in the bag that can hurt it: keep well away, and go on with everything else when it is far off */

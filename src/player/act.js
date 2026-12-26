@@ -3,7 +3,7 @@
 /* talking is face to face, with anyone: the talk prompt shows, and Action works, only while he faces them (his way, or an eighth turn to either side) */
 const TALK_ARC=Math.PI*3/8;
 function talkFacing(x,y){const d=Math.atan2(y-P.y,x-P.x)-(P.d8??2)*Math.PI/4;return Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))<=TALK_ARC}
-function actTarget(){if(state!=='play'||DTR.on||cineHold()||P.fly||P.grabbed||P.drop||P.lad)return null;
+function actTarget(){if(state==='play'&&PMT.o&&PMT.o.tick)return{k:'talk',go:()=>pmNpcTalk(PMT.o)}/* a boss is speaking to him */;if(state!=='play'||DTR.on||cineHold()||P.fly||P.grabbed||P.drop||P.lad)return null;
   {const m=mountAct(true);if(m)return m}/* on the beetle: only getting off */
   if(P.smoke)return{k:'stand',go:pipeStop};
   if(P.plank)return{k:'lay',go:bogLPKey};

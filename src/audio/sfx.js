@@ -104,6 +104,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'dsnarl':/* and short, as it strikes */bigRoar(rnd(.45,.55),108,.85);break;
     case'dlong':/* one long one, all the way through a run over him: from its swoop till it has gone by */bigRoar(rnd(2.2,2.4),98,1.15);break;
     case'dshot':/* a bark of it, with each fire it spits */bigRoar(rnd(.27,.33),rnd(116,128),.8);break;
+    case'dspeak':/* it speaks: a low growl with words in it */bigRoar(rnd(.7,.9),rnd(58,72),.6);break;
     case'dhowl':/* and hurt */bigRoar(rnd(1.9,2.2),112,1,1);break;
     case'dyelp':/* struck senseless: a short one, cut off */bigRoar(.7,124,.9,1);break;
     case'dhowlslow':/* its last: the same cry played back at half speed */bigRoar(2,112,1.15,1,.5);break;

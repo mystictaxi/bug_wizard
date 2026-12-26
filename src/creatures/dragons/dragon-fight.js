@@ -12,7 +12,7 @@ let dragons=[];const DRAGONS={};
 function dragonKind(id,D,info){D=DRAGONS[id]={id,HOLD:'prowl',NECK:1,WINGS:1.12,TAIL:14,...D.stats,...D};D.ramp.wl=D.ramp.w;D.ramp.vl=D.ramp.v;for(const m of['b','g','y','z'])D.ramp[m+'l']=D.ramp[m+'r']=D.ramp[m]/* a wing's own bones and skin */;const mine=()=>dragons.filter(e=>e.kind===id);
   return{kind:'creature',bug:id,ord:9,qord:9,queue:v=>dragonQueue(mine(),v),studio:[id],drawnBy:'drawDragon via bogFoeQueue (creatures/dragons/dragon-art.js)',
     foe:{list:mine,clear:()=>{dragons=dragons.filter(e=>e.kind!==id)},live:e=>e.hp>0,corpse:e=>e.hp>0?null:dragonBody(e),at:e=>[e.x,e.y-.4],immune:['fire','bolt']/* only frost bites on it */,hurt:(e,d,b,q,el)=>hurtDragon(e,d,q,el),r:()=>D.R,body:e=>dragonBody(e),shove:1,chill:(e,n,near)=>dragonChilled(e,n,near),weak:e=>dragonFace(e),soft:e=>dragonWings(e),bars:e=>dragonBars(e),view:e=>dragonSeen(e),splash:[.4,.6,.7,1.1],update:dt=>dragonUpdate(mine(),dt)},
-    dd:10,anims:[['idle','Idle, neck following'],['walk','Walk'],...[...D.moves,'bellow','torn','ice','howl','reel','flinch','stun',...(D.flight.length?['fly',...D.flight.flat().filter((m,i,L)=>m!=='stomp'&&L.indexOf(m)===i)]:[])].map(m=>[m,DRM[m].label]),['death','Dying']],
+    dd:10,anims:[['idle','Idle, neck following'],['walk','Walk'],...[...D.moves,'speak','bellow','torn','ice','howl','reel','flinch','stun',...(D.flight.length?['fly',...D.flight.flat().filter((m,i,L)=>m!=='stomp'&&L.indexOf(m)===i)]:[])].map(m=>[m,DRM[m].label]),['death','Dying']],
     make:(x,y)=>dragonSpawn(x,y,id),pin:(e,ca,sa)=>dragonPin(e,ca,sa),...info}}
 // ---- where its parts are in the map
 /* x ahead and y to its right, art px, as a spot on the floor. It is drawn lying back into the view, shorter up and down the screen than across it: what reaches
@@ -67,8 +67,8 @@ function hurtDragon(e,d,q,el){if(e.hp<=0)return;const D=e.D,cold=el==='cold',fac
   if(e.hp<=0){dragonDies(e);bigKills++;manaKillDrop(e.x,e.y);bestNote(e.kind);award(e.kind);shake=Math.max(shake,.7);for(const a of[-40,0,30]){const[x,y]=dragonOut(e,a,0);splatter(x,y,2,null);burst(x,y,20,e.D.ramp.b[2],5)}}}
 /* its life is out: a scene (dragonScene), the bars come in and he is held where he is. What it had in the air is gone, and both its wings are done for */
 function dragonDies(e){Object.assign(e,{hp:0,intro:0,open:[],lay:0,push:0,wu:0,ch:{0:0,1:0,face:0},wg:[e.D.WING,e.D.WING],z:0,air:0,high:0});dragonTo(e,'last');foeBalls=[];jets.length=0;P.swordT=0;P.stagger=0;dragonCine=e}
-/* which way its neck comes to lie as it drops: off to one side, clear of him and of walls, as little as will do */
-function dragonRest(e){let b=-1e9,g=.35;for(const a of[.35,-.35,.8,-.8,1.3,-1.3,1.8,-1.8]){const q={...e,N:drgLimbs(e.D,'dead',e.h)};for(let i=0;i<14;i++)drgLimbStep(e.D,q.N,{neck:'dead',aim:a,now:1,h:e.h,dead:1});let c=9;for(const[x,y,r]of dragonBody(q))c=Math.min(c,Math.hypot(P.x-x,P.y-y)-r-PBODY);for(const f of[-4,8,20]){const h=dragonHead(q,f);if(isSolid(Math.floor(h[0]),Math.floor(h[1])))c-=5}if(c>.4)return a;if(c>b){b=c;g=a}}return g}
+/* which way its neck comes to lie as it drops: `from` as it is, or off to one side, clear of him and of walls, as little as will do */
+function dragonRest(e,from){let b=-1e9,g=from;for(const a of[from,.35,-.35,.8,-.8,1.3,-1.3,1.8,-1.8].sort((p,q)=>Math.abs(p-from)-Math.abs(q-from))){const q={...e,N:drgLimbs(e.D,'dead',e.h)};for(let i=0;i<14;i++)drgLimbStep(e.D,q.N,{neck:'dead',aim:a,now:1,h:e.h,dead:1});let c=9;for(const[x,y,r]of dragonBody(q))c=Math.min(c,Math.hypot(P.x-x,P.y-y)-r-PBODY);for(const f of[-4,8,20]){const h=dragonHead(q,f);if(isSolid(Math.floor(h[0]),Math.floor(h[1])))c-=5}if(c>.4)return a;if(c>b){b=c;g=a}}return g}
 /* n hits of frost on a part that can freeze now */
 function dragonCold(e,q,n){if(e.ice!=null||e.st==='wake'||e.st==='lift')return;e.cT=t;if((e.ch[q]+=n)>=dragonChill(e,q))dragonFreeze(e,q)}
 /* a frost bomb: that many on each wing it reaches, and on its head if that is down (foe.chill) */
@@ -99,6 +99,12 @@ const dragonFlies=e=>e.D.flight.length&&(dragonWhole(e,0)||dragonWhole(e,1));
 /* its entrance (e.intro), and its death (dragonDies): play holds still till it is over, like any other scene, and only it moves; then he has control again and it comes for him */
 let dragonCine=null;const dragonScene=()=>dragonCine&&dragons.includes(dragonCine)&&(dragonCine.intro||dragonCine.hp<=0&&dragonCine.st!=='die')&&!dragonCine.studio&&!dragonCine.pin&&P.hp>0?dragonCine:dragonCine=null;
 function dragonCineTick(dt){const e=dragonCine;P.vx=P.vy=P.ix=P.iy=0;if(e.intro)P.d8=6;else if((e.pt=(e.pt||0)+dt)>=BSI.TURN){e.pt=0;bossTurn()}updGait(dt);fjStep(dt);shake=Math.max(0,shake-dt);dragonUpdate([e],dt);if(e.hp<=0)crowdHold(P.x,P.y,dt)/* backing or falling onto him, it pushes him aside */;cineFollow(dt)}
+/* it speaks before the fight (D.talk) and as it lies dying (D.last), in the talk box every character uses. With the dragon ring on he understands it, and answers; without, there are only its own words, in its own letters (dragonRunes). The scene goes on when the box shuts */
+const dragonTongue=()=>GEAR.worn.includes('dragon');
+function dragonSpeak(e,T){if(!T||!T.length)return;const lines=dragonTongue()?T:T.filter(q=>!Array.isArray(q)).filter((q,i,L)=>!i||i===L.length-1).map(dragonRunes);
+  pmNpcTalk(e.say={pm:{name:e.D.name,lines},snd:'dspeak',tick:dt=>{if(dragonScene()===e)dragonCineTick(dt);else PMT.o=null},face:(x,y,S)=>dragonFacePic(e,x,y,S)})}
+/* its face as it is now, for the box's frame: the piece of its picture round its head */
+function dragonFacePic(e,x,y,S){const A=dragonArt(e),[c,ox,oy,w,h]=A[A.length-1],q=dragonHead(e,8),a=tiltCards()?tfYaw():0,C=Math.cos(a),N=Math.sin(a),dx=q[0]-e.x,dy=q[1]-e.y,k=Math.max(1,Math.floor(S/70));ctx.drawImage(c,0,0,w,h,Math.round(x+S/2-(ox+Math.round((dx*C+dy*N)*16))*k),Math.round(y+S/2-(oy+Math.round((dy*C-dx*N)*16*snakePress(q[0],q[1])-q[2]))*k),w*k,h*k)}
 /* what the camera must show of it (render/boss-cam.js): its front half, middle to snout, shoulders and all, wherever it is on the ground or hanging low before him. It is one picture standing level with him, or on its own nearest edge when he is farther off than that (dragonCard), so all of it is so much higher up the screen. [x, y, how high up its body, art px] */
 const DRG_VIEW=[[-4,0,34],[20,-46,0],[20,46,0],[20,0,40]];
 function dragonSeen(e){const S=DRS[e.st];if(e.st==='die')return null;if(S.grow||e.intro&&!e.air/* down, and roaring: the view stands as still as its feet */||e.z>=DRG.HIGH||e.air&&!S.look)return'hold';
