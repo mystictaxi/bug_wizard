@@ -1,5 +1,5 @@
 // HOW A BOSS FIGHT OPENS, the one way on every map: control is taken from him (black bars: render/cine-light.js), he walks by himself onto a mark, turns to the
-// north and stands, and the boss makes its entrance before him: a dragon lands a couple of tiles off and roars (creatures/dragons/dragon-fight.js). Then he has
+// north and stands, and the boss makes its entrance before him: a dragon flies over his head, circles, lands a couple of tiles off and roars (creatures/dragons/dragon-fight.js). Then he has
 // control again and it attacks. Everything else in play holds still meanwhile (update.js).
 //   bossGo([x, y], put)   starts it. put() makes the boss (and any that come with it), once he stands on the mark
 //   On an editor map the Boss trigger tool (src/editor/ed-boss.js) lays paint.play.boss = [{x, y, w, h, k, m: {x, y}}]: tiles that start it when he steps on
