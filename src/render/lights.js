@@ -11,7 +11,7 @@ const OUT_POOL='255,170,90';
 function drawLights0(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl,nc)=>{if(vis(x,y,Math.min(r+1,12)))Ls.push(nc?[x,y,r,i,c,cl,1]:[x,y,r,i,c,cl])};
   for(let j=j0;j<=j1&&Ls.length<70;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(fire[k]>0&&(i+j)%2===0)add(i+.5,j+.5-l1Lift(i+.5,j+.5),1.6,.6,'255,140,50');else if(acid[k]>.35&&(i+j)%2===0)add(i+.5,j+.5,1.2,.28,'240,210,60')}
   if(typeof gard!=='undefined'&&gard&&gard.pm)pcLights(add);/* a painted map's own campfires and glow caps */
-  const fc=FL_COL[P.flame-1];jets.forEach((jt,k)=>{if(k%3===0)add(jt.x,jt.y-l1Lift(jt.x,jt.y),2.4,.6,'255,150,60',null,1)/* nes: the jet lifts the dark steadily and casts no coloured disc */});foeFlameLights(add);foeBallLights(add);
+  const fc=FL_COL[P.flame-1];jets.forEach((jt,k)=>{if(k%3===0)add(jt.x,jt.y-l1Lift(jt.x,jt.y),2.4,.6,'255,150,60',null,1)/* nes: the jet lifts the dark steadily and casts no coloured disc */});foeFlameLights(add);foeBallLights(add);fireRingLights(add);
   for(const d of doors)if(d.horiz&&d.st==='front'&&d.ajar>0)add(d.x+d.w/2,d.y-.6,1+d.ajar*3.4,.5*Math.min(1,d.ajar),'110,150,255');/* the night coming in while the great doors close */
   /* a bomb blast casts no light (Gage): it is drawn in its own four flat colours and lights nothing round it */
   KS.tr.forEach((e,q)=>{if(q%3===0)add(e.x,e.y,1.6,.55*Math.min(1,e.life),'255,140,50')});if(MOD('orbit'))for(const[ex,ey]of emberPos())add(ex,ey,1.3,.4,'255,150,60');for(const w of KS.wv){const fd=Math.min(1,((w.max||4.5)-w.r)/1.2);for(let q=0;q<6;q++){const a=q/6*6.283;add(w.x+Math.cos(a)*w.r,w.y+Math.sin(a)*w.r,1.8,.6*fd,'255,140,50')}}for(const b of KS.fb)add(b.x,b.y,1.4,.5,'255,150,60');

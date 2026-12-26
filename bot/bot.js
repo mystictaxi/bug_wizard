@@ -328,7 +328,7 @@ function dragonStep(T){const P=E.P;let q=null,bd=1e9;for(const o of T)if(o.kind=
   if(stage==='wings'){/* which wing: the one with more frost on it, else the one he is nearer */
     const ok=w=>F.whole(e,w);let w=st.drgW;if(w==null||!ok(w)||!DRG_IDLE.test(s)&&!(e.lay>0)&&Math.abs(ay)>4&&ok(ay<0?0:1)&&e.ch[w]<4)w=ay<0?0:1;if(!ok(w))w=1-w;st.drgW=w;const sg=w?1:-1;
     if(s==='gust'||e.lay>0){say('its wing lies open: frost on it');st.mode='dragon-freeze';const c=closest((F.wings(e)||[]).filter(z=>z[3]===w));
-      if(c){const d=c[c.length-1];if(d<fr+.1){let v=[0,0];if(d>fr*.75)v=drgGo(c);if((s==='gust'||e.lay>.12)&&drgStill(R)){if(drgFlame(c[0],c[1],v))return v}}else return drgMove(R,T,c[0],c[1],1)}}
+      if(c){const d=c[c.length-1];/* a frost bomb beside it is worth three hits of frost at once; one is kept back for the air */if(d<F.domeT.R-.2&&F.el()==='cold'&&e.ice==null&&e.ch[w]<2&&E.charges>1&&(s==='gust'||e.lay>.5)&&bombOk()&&E.t-(st.bombT||-9)>3){E.dropBomb();st.bombT=E.t;log('a frost bomb beside its wing')}if(d<fr+.1){let v=[0,0];if(d>fr*.75)v=drgGo(c);if((s==='gust'||e.lay>.12)&&drgStill(R)){if(drgFlame(c[0],c[1],v))return v}}else return drgMove(R,T,c[0],c[1],1)}}
     st.mode='dragon-bait';say('off its shoulder, waiting for the wings');
     if(s==='pwind'||s==='breath'){/* behind the line its fire ends at, or clear beyond it */const o=Math.abs(ay)>4||ax<6?drgPt(e,-2.4,(ay<0?-1:1)*Math.max(Math.abs(ay),Dn.TAIL_R+.8)):drgFar(e,Dn.FAR+3);return drgMove(R,T,o[0],o[1],1.2)}
     const out=s==='gwind',[gx,gy]=drgPt(e,out?Dn.WFORE+1.05:Dn.WFORE*.45,sg*(out?Math.min(Dn.SPAN*.8,Math.max(Dn.REACH+.6,Math.abs(ay))):Dn.SPAN*.86));return drgMove(R,T,gx,gy,out?1.4:1)}

@@ -57,5 +57,7 @@ const CR_LAY={lay:1};
 /* the flame's jet: a big one shows the fire splashing where it lands */
 function bogFoeJet(j){
   for(const e of bogFoes()){if(!bogFoeLive(e))continue;bogFoeStrike(e,.25,(x,y,r)=>{if(Math.hypot(x-j.x,y-j.y)>=r+.2)return 0;if(!foeP(e).immune)e._fh=t;/* one that shrugs off fire shows its own hits */const s=foeP(e).splash;if(s){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*s[0],y+Math.sin(a)*s[1],s[2],s[3])}return 1},j.el||'fire')}}
+/* a burst of cold, R tiles round x,y: n hits of frost at once on every part of a creature that can freeze (foe.chill(e, n, near): near(x, y, r) says whether a part there is reached) */
+function bogFoeChill(x,y,R,n){for(const e of bogFoes()){const c=foeP(e).chill;if(c&&bogFoeLive(e)&&!e.high)c(e,n,(a,b,r)=>Math.hypot(a-x,b-y)-r<R)}}
 /* a bomb: 12, as it is for the ghouls, less with another core than fire (d; el: core-bombs.js); a dragonfly in the blast is gone */
 function bogFoeBomb(tx,ty,d=12,el){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLive(e)&&!e.high){const[x,y]=[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,d,1,undefined,el)}}

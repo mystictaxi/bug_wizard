@@ -238,6 +238,8 @@ const CR_LAY={lay:1};
 /* the flame's jet: a big one shows the fire splashing where it lands */
 function bogFoeJet(j){
   for(const e of bogFoes()){if(!bogFoeLive(e))continue;bogFoeStrike(e,.25,(x,y,r)=>{if(Math.hypot(x-j.x,y-j.y)>=r+.2)return 0;if(!foeP(e).immune)e._fh=t;/* one that shrugs off fire shows its own hits */const s=foeP(e).splash;if(s){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*s[0],y+Math.sin(a)*s[1],s[2],s[3])}return 1},j.el||'fire')}}
+/* a burst of cold, R tiles round x,y: n hits of frost at once on every part of a creature that can freeze (foe.chill(e, n, near): near(x, y, r) says whether a part there is reached) */
+function bogFoeChill(x,y,R,n){for(const e of bogFoes()){const c=foeP(e).chill;if(c&&bogFoeLive(e)&&!e.high)c(e,n,(a,b,r)=>Math.hypot(a-x,b-y)-r<R)}}
 /* a bomb: 12, as it is for the ghouls, less with another core than fire (d; el: core-bombs.js); a dragonfly in the blast is gone */
 function bogFoeBomb(tx,ty,d=12,el){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLive(e)&&!e.high){const[x,y]=[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,d,1,undefined,el)}}
 // Territories: every roaming enemy has a home (where it was placed) and a radius from its stats (TERR, data/creatures.json).
@@ -2124,7 +2126,7 @@ const VEIN_N=24,VEINS=[];function orbVeins(on){const n=Math.floor(t*(on?20:12))%
   return VEINS[n]=o}
 const ELEM={
   /* frost: a blast of ice needles and cold powder shot straight out; what it strikes throws splinters */
-  cold:{bomb:{k:.33,snd:'frostbomb',ring:'224,240,255',dome:{R:2.5,T:4,slow:.35}},
+  cold:{bomb:{k:.33,snd:'frostbomb',ring:'224,240,255',chill:3,dome:{R:2.5,T:4,slow:.35}},
     pal:[[20,80,160],[40,112,240],[80,164,255],[224,240,255]],hit:[88,160,255],sheen:9,rim:['#50a4ff','#26527f'],chip:[3,2,1],snd:[2700,.55],
     orb:{c:['#1450a0','#2870f0','#50a4ff','#e0f0ff'],bits(on){/* ice crystals going slowly round it, passing behind */const o=[];for(let i=0;i<4;i++){const a=t*(on?2.6:1.1)+i*1.571,x=Math.round(Math.cos(a)*6),y=Math.round(Math.sin(a)*2.8+(i%2?-2:1)),b=Math.sin(a)<0;
       o.push([x,y,3,b],[x,y-1,2,b],[x,y+1,2,b]);if(i%2)o.push([x-1,y,2,b],[x+1,y,2,b]);else o.push([x,y-2,2,b])}return o}},
@@ -2248,7 +2250,7 @@ function fjStep(dt){if(WIZ()&&FJ.on>dt)P._wizB=wizMuzzle();const ch=(P.flame-1)/
   if(on&&FJ.tip&&!el/* only fire smokes */){FJ.sacc+=dt*12*(1+ch);while(FJ.sacc>=1){FJ.sacc--;const f=rnd(-.25,.05);FJ.sm.push({x:FJ.tip.x+ca*R*f+rnd(-3,3)/16,y:FJ.tip.y+sa*R*f,h:rnd(13,19)/16,vx:ca*8/16+rnd(-4,4)/16,vh:rnd(14,22)/16,age:0,life:rnd(1.1,1.7),r0:rnd(2,3.2)})}}
   for(const m of FJ.sm){m.age+=dt;m.x+=m.vx*dt;m.h+=m.vh*dt}FJ.sm=FJ.sm.filter(m=>m.age<m.life);
   let fd=-1;FJ.tip=null;for(const p of FJ.P)if(!p.foe&&p.d>fd){fd=p.d;FJ.tip={x:p.x,y:p.y,h:p.z}}if(end)FJ.tip=end;
-  FJ.empty=!(foeBalls.length||FJ.bt.length||FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length||FJ.blt.length)}
+  FJ.empty=!(foeBalls.length||fireRings.length||FJ.bt.length||FJ.P.length||FJ.W.length||FJ.pud.length||FJ.sc.length||FJ.sp.length||FJ.sm.length||FJ.blt.length)}
 /* the stream in front of the player's own figure (his torch held out toward the camera): those parts are laid in row FJ_ME, drawn by the player after himself */
 const FJ_TIP=.12,BOLT_UP=1.5/* tiles, boltUp */,FJ_ME=-2,FJ_OVER=()=>!!(WIZ()&&P._wizB&&P._wizB.front);
 function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.width,h=cv.height;
@@ -2266,7 +2268,7 @@ function fjRender(){if(FJ.key===t)return;FJ.key=t;if(FJ.empty)return;const w=cv.
   for(const p of FJ.P){const fo=p.foe,k=Math.min(1.3,p.d/(fo?fo.R:p.R||R)),wm=fo?fo.wm:wm0,sp=Math.hypot(p.vx,p.vy)||1,[sx,sy,rw]=scr(p.x,p.y,p.z,p.bkj);if(p.sh){if(p.land<0&&p.d>.35)shard(p,sx,sy,rw);continue}const ox=-p.vy/sp*p.o*gp,oy=p.vx/sp*p.o*gp;let r=((fo?fo.r0:.7)+5.2*Math.pow(k,1.05))*wm,v=(1.25-.75*Math.min(1,k))*(1+ch*2.2*Math.max(0,1-k*2.2));
     {const e=Math.max(0,Math.min(1,(k-.55)/.4)),sm=e*e*(3-2*e);v*=1-.72*sm;r*=1-.3*sm}if(p.land>=0)v*=1-(p.age-p.land)/p.rl;stamp(H,sx+ox,sy+oy,r,v*.55,rw);if(p.c)stamp(B,sx+ox,sy+oy,r,v*.55,rw,0)/* B: how much of what is there is an element's cloud, not fire */}
   for(const q of FJ.W){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,q.h);stamp(H,sx,sy,q.r0*(1+u*1.1),(q.hh||.62)*(1-u),rw);if(q.c)stamp(B,sx,sy,q.r0*(1+u*1.1),(q.hh||.62)*(1-u),rw,0)}
-  foeBallHeat((x,y,h,r,v)=>{const[sx,sy,rw]=scr(x,y,h);stamp(H,sx,sy,r,v,rw)});
+  for(const lay of[foeBallHeat,fireRingHeat])lay((x,y,h,r,v)=>{const[sx,sy,rw]=scr(x,y,h);stamp(H,sx,sy,r,v,rw)});
   for(const[i,j,fur,f]of FJ.bt){const yb=j+(fur?.9:.65)-FJ_FOOT,hh=fur?.45:0;for(const ox of[.3,.7]){const[sx,sy,rw]=scr(i+ox,yb,hh);stamp(H,sx,sy,4*(.6+.4*f),.7*f,rw)}}
   for(const q of FJ.pud){const u=q.age/q.life,[sx,sy,rw]=scr(q.x,q.y,0);stamp(H,sx,sy,3*(1-u*.5),.5*(1-u),rw)}
     for(const m of FJ.sm){const u=m.age/m.life,[sx,sy,rw]=scr(m.x,m.y,m.h);const sv=.55*Math.sin(Math.PI*Math.min(1,u*1.3))*(1-u*.3);stamp(S,sx,sy,m.r0+u*5,sv,rw,.3);if(m.g)stamp(G,sx,sy,m.r0+u*5,sv,rw,0)}
@@ -2692,7 +2694,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'1e1f2a61',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'f4f5906f',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -3028,7 +3030,7 @@ function dragonStep(T){const P=E.P;let q=null,bd=1e9;for(const o of T)if(o.kind=
   if(stage==='wings'){/* which wing: the one with more frost on it, else the one he is nearer */
     const ok=w=>F.whole(e,w);let w=st.drgW;if(w==null||!ok(w)||!DRG_IDLE.test(s)&&!(e.lay>0)&&Math.abs(ay)>4&&ok(ay<0?0:1)&&e.ch[w]<4)w=ay<0?0:1;if(!ok(w))w=1-w;st.drgW=w;const sg=w?1:-1;
     if(s==='gust'||e.lay>0){say('its wing lies open: frost on it');st.mode='dragon-freeze';const c=closest((F.wings(e)||[]).filter(z=>z[3]===w));
-      if(c){const d=c[c.length-1];if(d<fr+.1){let v=[0,0];if(d>fr*.75)v=drgGo(c);if((s==='gust'||e.lay>.12)&&drgStill(R)){if(drgFlame(c[0],c[1],v))return v}}else return drgMove(R,T,c[0],c[1],1)}}
+      if(c){const d=c[c.length-1];/* a frost bomb beside it is worth three hits of frost at once; one is kept back for the air */if(d<F.domeT.R-.2&&F.el()==='cold'&&e.ice==null&&e.ch[w]<2&&E.charges>1&&(s==='gust'||e.lay>.5)&&bombOk()&&E.t-(st.bombT||-9)>3){E.dropBomb();st.bombT=E.t;log('a frost bomb beside its wing')}if(d<fr+.1){let v=[0,0];if(d>fr*.75)v=drgGo(c);if((s==='gust'||e.lay>.12)&&drgStill(R)){if(drgFlame(c[0],c[1],v))return v}}else return drgMove(R,T,c[0],c[1],1)}}
     st.mode='dragon-bait';say('off its shoulder, waiting for the wings');
     if(s==='pwind'||s==='breath'){/* behind the line its fire ends at, or clear beyond it */const o=Math.abs(ay)>4||ax<6?drgPt(e,-2.4,(ay<0?-1:1)*Math.max(Math.abs(ay),Dn.TAIL_R+.8)):drgFar(e,Dn.FAR+3);return drgMove(R,T,o[0],o[1],1.2)}
     const out=s==='gwind',[gx,gy]=drgPt(e,out?Dn.WFORE+1.05:Dn.WFORE*.45,sg*(out?Math.min(Dn.SPAN*.8,Math.max(Dn.REACH+.6,Math.abs(ay))):Dn.SPAN*.86));return drgMove(R,T,gx,gy,out?1.4:1)}
@@ -5378,7 +5380,7 @@ function explode(tx,ty,el=elOn(),px=tx+.5,py=ty+.5){let n=0;const hot=!el,K=el?E
     if(i===0&&(!BC(c)||s.flesh)){hurtCent(c,Math.round(10*K),s);txt(s.x,s.y-.9,'HEAD -'+Math.round(10*K),'#ff8a6a',18)}
     else if(s.flesh){hurtCent(c,Math.round(6*K),s);recoil(c);txt(s.x,s.y-.6,'-'+Math.round(6*K),'#ff8a6a',16)}
     else if(BC(c)){}else{s.armor--;burst(s.x,s.y,8,'#8a6a50',4);if(s.armor<=0){s.flesh=true;burst(s.x,s.y,14,'#e07a8a',5);txt(s.x,s.y-.7,'ARMOR OFF','#ffcf5a',16)}else txt(s.x,s.y-.5,'crack','#e8dcc4',13)}});
-  const lf=towerFxLift(cx,cy);if(el)coreBomb(el,px,py,lf)/* round him, not his tile: he shelters in it */;else{booms.push({x:cx,y:cy,t:0,lf});rings.push({x:cx,y:cy,r:.3,life:.45,c:'255,170,80',lf});flashA=Math.max(flashA,.32);rings.push({x:cx,y:cy,r:.4,life:.45,c:'255,245,220',lf});rings.push({x:cx,y:cy,r:.2,life:.7,slow:1,c:'255,150,60',lf});
+  const lf=towerFxLift(cx,cy);if(el)coreBomb(el,px,py,lf)/* round him, not his tile: he shelters in it */;else{fireBomb(px,py,lf);booms.push({x:cx,y:cy,t:0,lf});rings.push({x:cx,y:cy,r:.3,life:.45,c:'255,170,80',lf});flashA=Math.max(flashA,.32);rings.push({x:cx,y:cy,r:.4,life:.45,c:'255,245,220',lf});rings.push({x:cx,y:cy,r:.2,life:.7,slow:1,c:'255,150,60',lf});
   for(let i=0;i<18;i++){const a=Math.random()*6.283,v=rnd(3,8);debris.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,z:0,vz:rnd(3,8),life:rnd(.7,1.2),s:rnd(.07,.15),c:Math.random()<.5?'#6a5a4c':'#3a2f27',spin:rnd(0,6)})}
   for(let i=0;i<16;i++)fog.push({x:cx+rnd(-.9,.9),y:cy+rnd(-.9,.9),vx:rnd(-.9,.9),vy:rnd(-.9,.9)-.35,life:rnd(1.3,2.4),max:2.4,r:rnd(.5,1),c:'98,96,110',smoke:1})}
   for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){if(Math.hypot(a,b)>2.3||isSolid(tx+a,ty+b))continue;const k=(tx+a)+(ty+b)*W;burnWeb(k);mold[k]=Math.max(0,mold[k]-.9);spore[k]=Math.max(0,spore[k]-.5)}for(const f of fungi)if(!f.dead&&Math.hypot(f.x-cx,f.y-cy)<2.2){f.dead=true;burst(f.x,f.y,10,'#cfe0c8',4)}
@@ -6392,23 +6394,25 @@ function ballPuff(b,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=rnd(.4
 function ballMark(b){const f=Math.min(1,b.k/b.T),r=Math.max(2,Math.round(b.r*16*(.3+.7*Math.floor(f*6+1)/6))),k='m'+r;let c=FBL.cv.get(k);const h=Math.round(r*.6);if(!c){c=document.createElement('canvas');c.width=r*2+1;c.height=h*2+1;const g=c.getContext('2d');g.fillStyle='#000000';for(let y=-h;y<=h;y++){const w=Math.floor(r*Math.sqrt(1-y*y/(h*h+.5)));g.fillRect(r-w,y+h,w*2+1,1)}FBL.cv.set(k,c)}
   const u=Math.max(1,Math.round(TS/16)),x=Math.round(X(b.tx)-r*u),y=Math.round(Y(b.ty)-h*u);flyShade(c,c.width,c.height,x,y,c.width*u,c.height*u,f>.5);if(f>.6)nesKeep(()=>{ctx.fillStyle=FIRE4H[Math.floor(b.k*FBL.FPS)&1];for(let i=0;i<20;i++){const a=i/20*6.283;ctx.fillRect(Math.round(X(b.tx)+Math.cos(a)*r*u),Math.round(Y(b.ty)+Math.sin(a)*h*u),u,u)}})}
 function foeBallQueue(vis){for(const b of foeBalls)if(b.drop&&vis(b.tx,b.ty))draw.dq.push([depthRow(b.tx,b.ty)-.3,()=>ballMark(b),b.tx,b.ty,[b.r+.2,b.r*.6+.2,b.r*.6+.2]])}
-// HIS BOMBS TAKE THE CORE'S ELEMENT, as his magic does: the fire core's burn and blow things up (explode, player/actions.js; drawBoom, bomb-blast.js); the others keep the blow, weaker,
+// HIS BOMBS TAKE THE CORE'S ELEMENT, as his magic does: the fire core's burn and blow things up (explode, player/actions.js; drawBoom, bomb-blast.js) and leave a ring of burning ground (fireBomb, below); the others keep the blow, weaker,
 // and leave something of their own. What each does is its element's `bomb` (ELEM, elements.js):
 //   k      how much of the fire bomb's harm its burst does. Any core's bomb breaks what only a bomb can (cracked walls, statues), tears webs and hurts a nest in full
 //   snd, ring  its sound, over the boom; the colour of the ring that runs out from it
 //   dome   {R tiles, T s, slow}: a dome of cold stands where it went off: fire that flies into it goes out (fireballs, a creature's breath) and floor fires under it die, and creatures inside move,
 //          turn and strike at `slow` of their speed. It shelters whatever is inside from fire, not from teeth
+//   chill  its burst counts as this many hits of frost on every part it catches that can freeze (a dragon's wings and head: foe.chill, creature-hooks.js), as far as the dome will reach
 //   stun   s: everything within R tiles of it that he could see is held still, and its bolts leap on from each to whatever is within `leap` tiles (up to `jumps` of them), which are held too
 // The great bosses are too big to slow or stun (crBig). Any creature's own update runs on crT(e, dt), so both work on every one of them.
-let domes=[],bzaps=[],crHeld=new Set();
+let domes=[],bzaps=[],crHeld=new Set(),fireRings=[],crBurn=new Map(),crThrown=new Map();
 const DOME={GROW:.22,MELT:.9,FPS:10,LUMPS:15,cv:new Map()};
-function coreBombReset(){domes=[];bzaps=[];for(const e of crHeld)e.zapS=e.chlS=0;crHeld=new Set()}
+function coreBombReset(){domes=[];bzaps=[];fireRings=[];crBurn.clear();crThrown.clear();for(const e of crHeld)e.zapS=e.chlS=0;crHeld=new Set()}
 /* a creature's own time: the frame's, slowed in the cold, next to none while it is stunned. The dying are let be. (Never quite 0: some work out their speed from it) */
 const crT=(e,dt)=>e.st==='die'||e.dead?dt:e.zapS>0?dt*.02:e.chlS>0?dt*ELEM.cold.bomb.dome.slow:dt,crStunned=e=>!!e&&e.zapS>0;
 /* too big for it: the dragons, the great head, the great dragonfly, a centipede queen */const crBig=e=>skulls.includes(e)||cents.includes(e)&&BC(e)||dfbs.includes(e)||dragons.includes(e);
 function crHold(e,k,s){if(crBig(e))return;if(k==='zapS'&&!(e.zapS>0)&&e.st==='hold'&&grabHolds(e)){/* its grip goes */grabLetGo(e);e.st='rec';e.k=0;e.cd=Math.max(e.cd||0,1.6)}e[k]=Math.max(e[k]||0,s);crHeld.add(e)}
 /* the bomb of element el has gone off at x,y (its blow is explode's) */
 function coreBomb(el,x,y,lf){const B=ELEM[el].bomb;sfx(B.snd);rings.push({x,y,r:.4,life:.45,c:B.ring,lf});rings.push({x,y,r:.2,life:.6,slow:1,c:ELEM[el].pal[1].join(','),lf});
+  if(B.chill)bogFoeChill(x,y,B.dome.R,B.chill);
   if(B.dome){domes.push({x,y,k:0,el,lf,sd:Math.random()*9});FJ.el=el;/* cold powder blown out along the ground, hanging as it thins; and splinters */
     for(let i=0;i<46;i++){const a=i/46*6.283+rnd(-.07,.07),v=rnd(2.5,6.5);FJ.W.push({c:el,x:x+Math.cos(a)*.3,y:y+Math.sin(a)*.3,h:rnd(.05,.5),vx:Math.cos(a)*v,vy:Math.sin(a)*v,vh:0,age:0,life:rnd(.25,.42),r0:rnd(2,3.6),hh:1.1})}for(let i=0;i<22;i++){const a=Math.random()*6.283,v=rnd(2,5);elChips(el,x,y,.4,Math.cos(a)*v,Math.sin(a)*v,1)}}
   if(B.stun){const F=elFoes(el),gap=(a,b,f)=>Math.max(0,Math.hypot(f[0]-a,f[1]-b)-f[3]),on=new Map(),L=[];let n=0;
@@ -6420,8 +6424,28 @@ function coreBomb(el,x,y,lf){const B=ELEM[el].bomb;sfx(B.snd);rings.push({x,y,r:
 function domeAt(x,y,z=0){for(const d of domes){const q=Math.hypot(x-d.x,y-d.y),R=domeR(d);if(q<R&&z*z<R*R-q*q)return d}return null}
 /* fire has gone out on it at x,y,z: a puff of cold, a glint, a hiss */
 function domeSnuff(d,x,y,z,n=4){sfx('snuff');d.gl=[x-d.x,z,d.k];for(let i=0;i<n;i++)FJ.W.push({c:d.el,x:x+rnd(-.1,.1),y:y+rnd(-.1,.1),h:Math.max(.1,z)+rnd(-.1,.15),vx:rnd(-.8,.8),vy:rnd(-.5,.5),vh:0,age:0,life:rnd(.2,.38),r0:rnd(2,3.4),hh:1});elChips(d.el,x,y,Math.max(.2,z),(x-d.x)*.8,(y-d.y)*.8,2)}
+/* THE FIRE BOMB, after its blast. ring: the ground burns in a ring, R tiles off, W wide to either side of its line, for T s: whatever crosses it takes HITS of his own fire's hits every EVERY s; it never hurts him.
+   burn: what the blast reached (R) and didn't kill burns on for T s, at HITS each time.  push: small things (r or less) within R are thrown back, V tiles/s at the middle, less farther out, for T s */
+const FBM={EVERY:.1,ring:{R:2.7,W:.4,T:3,HITS:2},burn:{R:3,T:1.6,HITS:1},push:{R:4.6,r:.6,V:13,T:.28}};let fbmT=0;
+function fireBomb(x,y,lf){const G=FBM.ring,B=FBM.burn,U=FBM.push,S=[],n=Math.round(G.R*6.283/.3);
+  for(let i=0;i<n;i++){const a=(i+rnd(-.25,.25))/n*6.283,r=G.R+rnd(-.12,.12),sx=x+Math.cos(a)*r,sy=y+Math.sin(a)*r,i0=Math.floor(sx),j0=Math.floor(sy),k=i0+j0*W;if(i0<0||j0<0||i0>=W||j0>=H||isSolid(i0,j0)||pit&&pit[k]||water&&water[k]||wetTile(sx,sy)||!losClear(x,y,sx,sy))continue;S.push([sx,sy,Math.random()*6.283,rnd(.75,1.15)]);burnWeb(k);if(sticky[k]>.05)ignite(k,false)}
+  if(S.length)fireRings.push({x,y,k:0,S,lf});
+  const done=new Set();for(const f of elFoes('fire')){const e=f[2],d=Math.hypot(f[0]-x,f[1]-y);if(done.has(e)||d-f[3]>U.R||!losClear(x,y,f[0],f[1]))continue;if(!f[4]&&d-f[3]<B.R)crBurn.set(e,B.T);
+    if(d<U.R&&f[3]<=U.r&&!e.segs&&!crBig(e)&&!e.giant&&e.st!=='hold'){done.add(e);const v=U.V*(1-.6*d/U.R),a=d>.05?Math.atan2(f[1]-y,f[0]-x):Math.random()*6.283;crThrown.set(e,[Math.cos(a)*v,Math.sin(a)*v,U.T,f[3]])}}}
+/* room for a thrown thing: no wall, hole, water or change of level under it */
+const throwOk=(x,y,r,x0,y0)=>{const k0=Math.floor(x0)+Math.floor(y0)*W;for(const[a,b]of[[-r,-r],[r,-r],[-r,r],[r,r]]){const i=Math.floor(x+a),j=Math.floor(y+b),k=i+j*W;if(i<1||j<1||i>=W-1||j>=H-1||isSolid(i,j)||pit&&pit[k]||lvl&&lvl[k]!==lvl[k0])return false}return!wetTile(x,y)||wetTile(x0,y0)};
+function fireBombTick(dt){for(const[e,q]of crThrown){if(e.dead||e.gone||(q[2]-=dt)<=0){crThrown.delete(e);continue}const s=q[2]/FBM.push.T,r=Math.min(.35,q[3]);for(const[dx,dy]of[[q[0]*s*dt,0],[0,q[1]*s*dt]])if(throwOk(e.x+dx,e.y+dy,r,e.x,e.y)){e.x+=dx;e.y+=dy}}
+  if(!fireRings.length&&!crBurn.size)return;for(const g of fireRings){g.k+=dt;/* cold puts out what it covers */if(domes.length)g.S=g.S.filter(s=>{const d=domeAt(s[0],s[1],.1);if(d)domeSnuff(d,s[0],s[1],.1,2);return!d})}
+  fireRings=fireRings.filter(g=>g.k<FBM.ring.T&&g.S.length);for(const[e,s]of crBurn)if(e.dead||e.gone||e.st==='die'||e.chlS>0||s<=dt)crBurn.delete(e);else crBurn.set(e,s-dt);
+  if((fbmT-=dt)>0)return;fbmT=FBM.EVERY;const lit=new Set();
+  for(const f of elFoes('fire')){if(f[4])continue;const e=f[2],hit=(n,x,y)=>{for(let i=0;i<n;i++)elHits.push({x:f[0],y:f[1],vx:(f[0]-x)*.01,vy:(f[1]-y)*.01,life:.001,d:.1})};
+    if(crBurn.has(e)&&!lit.has(e)){lit.add(e);hit(FBM.burn.HITS,f[0],f[1]-1);/* flames on it, climbing */for(let i=0;i<2;i++)FJ.W.push({x:f[0]+rnd(-.6,.6)*Math.max(.25,Math.min(.8,f[3])),y:f[1]+.05,h:(e.z||0)/16+rnd(.15,.6),vx:rnd(-.2,.2),vy:0,vh:rnd(1.2,2.2),age:0,life:rnd(.2,.36),r0:rnd(1.8,2.8),hh:1})}
+    if(!((e.z||0)>16))for(const g of fireRings){const d=Math.hypot(f[0]-g.x,f[1]-g.y),q=FBM.ring.W+Math.min(f[3],.8);if(Math.abs(d-FBM.ring.R)<q&&g.S.some(s=>Math.hypot(s[0]-f[0],s[1]-f[1])<q)){hit(FBM.ring.HITS,g.x,g.y);break}}}}
+/* the ring as it burns: heat laid into the same field as every other fire (foeBallHeat), low tongues that leap and sink each on its own beat; it springs up at once and at the end sinks and goes out in gaps */
+function fireRingHeat(st){for(const g of fireRings){const T=FBM.ring.T,up=Math.min(1,g.k/.15),z=g.lf||0;for(const[x,y,p,s]of g.S){const l=T-g.k-(p/6.283)*.7;if(l<=0)continue;const f=up*Math.min(1,l/.5)*s,w=.5+.5*Math.sin(t*11+p*3);st(x,y,z,4.2*f,1.15*f);st(x+Math.sin(t*7+p)*.05,y,z+.2*f,3.2*f,.95*f);st(x+Math.sin(t*9+p)*.09,y,z+(.36+.2*w)*f,2.6*f,1.05*f*w);if(w>.45)st(x+Math.sin(t*9+p)*.14,y,z+(.5+.4*w)*f,1.8*f,1.1*f*w)}}}
+function fireRingLights(add){for(const g of fireRings){const a=Math.min(1,(FBM.ring.T-g.k)/.6);g.S.forEach((s,i)=>{if(i%7===0)add(s[0],s[1],2.4,.55*a,'255,150,60',null,1)})}}
 /* each step of play, before the fire moves on (updJets) */
-function coreBombTick(dt){for(const e of crHeld){e.zapS=Math.max(0,(e.zapS||0)-dt);e.chlS=Math.max(0,(e.chlS||0)-dt);if(!(e.zapS>0||e.chlS>0)||e.dead||e.gone||e.st==='die'){crHeld.delete(e);continue}
+function coreBombTick(dt){fireBombTick(dt);for(const e of crHeld){e.zapS=Math.max(0,(e.zapS||0)-dt);e.chlS=Math.max(0,(e.chlS||0)-dt);if(!(e.zapS>0||e.chlS>0)||e.dead||e.gone||e.st==='die'){crHeld.delete(e);continue}
     const s=e.segs?e.segs[0]:e,z=(e.z||0)/16;if(e.zapS>0){/* small arcs crawl over it while it can't move */if(Math.random()<dt*9){const r=Math.max(.25,e.r||.4),a=Math.random()*6.283;elJag([s.x+Math.cos(a)*r,s.y+Math.sin(a)*r*.5,z+rnd(.1,.7)],[s.x-Math.cos(a)*r,s.y-Math.sin(a)*r*.5,z+rnd(.1,.7)],'bolt',{w:0})}}
     else if(Math.random()<dt*5)elChips('cold',s.x+rnd(-.2,.2),s.y,z+rnd(.3,.6),0,0,1)}
   if(domes.length){FJ.el='cold';for(const d of domes){d.k+=dt;const B=ELEM[d.el].bomb.dome,R=domeR(d);
@@ -16985,7 +17009,7 @@ let dragons=[];const DRAGONS={};
 /* a new dragon: its piece. D: {stats: its section of creatures.json, ramp, moves, flight, opening, NECK, WINGS, TAIL}; info: the piece's own label, bestiary ... */
 function dragonKind(id,D,info){D=DRAGONS[id]={id,HOLD:'prowl',NECK:1,WINGS:1.12,TAIL:14,...D.stats,...D};D.ramp.wl=D.ramp.w;D.ramp.vl=D.ramp.v;for(const m of['b','g','y','z'])D.ramp[m+'l']=D.ramp[m+'r']=D.ramp[m]/* a wing's own bones and skin */;const mine=()=>dragons.filter(e=>e.kind===id);
   return{kind:'creature',bug:id,ord:9,qord:9,queue:v=>dragonQueue(mine(),v),studio:[id],drawnBy:'drawDragon via bogFoeQueue (creatures/dragons/dragon-art.js)',
-    foe:{list:mine,clear:()=>{dragons=dragons.filter(e=>e.kind!==id)},live:e=>e.st!=='die',at:e=>[e.x,e.y-.4],immune:['fire','bolt']/* only frost bites on it */,hurt:(e,d,b,q,el)=>hurtDragon(e,d,q,el),r:()=>D.R,body:e=>dragonBody(e),shove:1,weak:e=>dragonFace(e),soft:e=>dragonWings(e),bars:e=>dragonBars(e),splash:[.4,.6,.7,1.1],update:dt=>dragonUpdate(mine(),dt)},
+    foe:{list:mine,clear:()=>{dragons=dragons.filter(e=>e.kind!==id)},live:e=>e.st!=='die',at:e=>[e.x,e.y-.4],immune:['fire','bolt']/* only frost bites on it */,hurt:(e,d,b,q,el)=>hurtDragon(e,d,q,el),r:()=>D.R,body:e=>dragonBody(e),shove:1,chill:(e,n,near)=>dragonChilled(e,n,near),weak:e=>dragonFace(e),soft:e=>dragonWings(e),bars:e=>dragonBars(e),splash:[.4,.6,.7,1.1],update:dt=>dragonUpdate(mine(),dt)},
     dd:10,anims:[['idle','Idle, neck following'],['walk','Walk'],...[...D.moves,'bellow','torn','ice','howl','reel','flinch','stun',...(D.flight.length?['fly',...D.flight.flat().filter((m,i,L)=>m!=='stomp'&&L.indexOf(m)===i)]:[])].map(m=>[m,DRM[m].label]),['die','Dying']],
     make:(x,y)=>dragonSpawn(x,y,id),pin:(e,ca,sa)=>dragonPin(e,ca,sa),...info}}
 // ---- where its parts are in the map
@@ -17034,11 +17058,15 @@ function dragonSnort(e){const h=dragonHead(e,26);sfx('hgroan');for(let i=0;i<10;
 function hurtDragon(e,d,q,el){if(e.st==='die')return;const D=e.D,cold=el==='cold',face=q==='face';if(cold){if(t-e.lT<D.WGAP)return;e.lT=t}
   /* a blow to its head goes in; its hide turns nearly all of any other */else e.hp-=face?d:d*D.HIDE;e.pk=1;e.sp+=cold?D.FLEE_F:1;
   if(face||q!==undefined&&dragonWhole(e,q)){const n=e.ice===q;/* frost only freezes: it is the blade that breaks the ice */if(!face&&n!==cold){e.wT[q]=t;e.cold=cold}
-    if(n){if(!cold&&!face){/* what is done to a wing comes off its life too: a broken one costs it WLIFE of it */e.hp-=e.max*D.WLIFE/D.WING;dragonCrack(e,q,1);if(e.ice===q&&++e.cr>=D.CRACKS&&e.lay>0){/* that hurt: it tears itself loose */e.lay=0;dragonTo(e,'wake')}}}else if(cold&&e.ice==null&&e.st!=='wake'&&e.st!=='lift'){e.cT=t;if(++e.ch[q]>=dragonChill(e,q))dragonFreeze(e,q)}}
+    if(n){if(!cold&&!face){/* what is done to a wing comes off its life too: a broken one costs it WLIFE of it */e.hp-=e.max*D.WLIFE/D.WING;dragonCrack(e,q,1);if(e.ice===q&&++e.cr>=D.CRACKS&&e.lay>0){/* that hurt: it tears itself loose */e.lay=0;dragonTo(e,'wake')}}}else if(cold)dragonCold(e,q,1)}
   if(cold)return dragonStir(e);
   /* a blade in the face knocks its head aside, and with it whatever it was about to do; not again for FLIN_T s, or it could be held there */if(face&&!(e.flnT>t)&&/^(walk|rec|taunt|hawk|bwind|sprawl)$/.test(e.st)){e.flnT=t+D.FLIN_T;sfx('hgroan');dragonTo(e,'flinch')}
   if(!(e.flash>-.12))e.flash=.08/* flickers under the flame, not one solid red */;dragonStir(e);
   if(e.hp<=0){dragonTo(e,'die');bigKills++;manaKillDrop(e.x,e.y);bestNote(e.kind);award(e.kind);sfx('ddie');shake=Math.max(shake,.7);for(const a of[-40,0,30]){const[x,y]=dragonOut(e,a,0);splatter(x,y,2,null);burst(x,y,20,e.D.ramp.b[2],5)}}}
+/* n hits of frost on a part that can freeze now */
+function dragonCold(e,q,n){if(e.ice!=null||e.st==='wake'||e.st==='lift')return;e.cT=t;if((e.ch[q]+=n)>=dragonChill(e,q))dragonFreeze(e,q)}
+/* a frost bomb: that many on each wing it reaches, and on its head if that is down (foe.chill) */
+function dragonChilled(e,n,near){const on=new Set();for(const w of[...dragonWings(e)||[],dragonFace(e)])if(w){const q=w[4]||w[3];if(!on.has(q)&&near(w[0],w[1],w[2]))on.add(q)}if(!on.size)return;e.pk=1;e.sp+=e.D.FLEE_F*n;for(const q of on){if(q!=='face'&&e.ice!==q){e.wT[q]=t;e.cold=true}dragonCold(e,q,n)}dragonStir(e)}
 /* left alone till now */const dragonStir=e=>{if(e.st==='rest'){e.open=[];dragonTo(e,'roar')}};
 /* how many of its wings are broken */const dragonBroke=e=>2-dragonWhole(e,0)-dragonWhole(e,1);
 /* its wings lie flat on the ground for s more, or one is frozen to it: that holds the whole of its body where it is, but not its neck and head, which go on at him with fire and teeth (e.lay s left; its moves marked `head`) */
@@ -17763,7 +17791,7 @@ const OUT_POOL='255,170,90';
 function drawLights0(i0,i1,j0,j1,vis){const Ls=[],add=(x,y,r,i,c,cl,nc)=>{if(vis(x,y,Math.min(r+1,12)))Ls.push(nc?[x,y,r,i,c,cl,1]:[x,y,r,i,c,cl])};
   for(let j=j0;j<=j1&&Ls.length<70;j++)for(let i=i0;i<=i1;i++){const k=i+j*W;if(fire[k]>0&&(i+j)%2===0)add(i+.5,j+.5-l1Lift(i+.5,j+.5),1.6,.6,'255,140,50');else if(acid[k]>.35&&(i+j)%2===0)add(i+.5,j+.5,1.2,.28,'240,210,60')}
   if(typeof gard!=='undefined'&&gard&&gard.pm)pcLights(add);/* a painted map's own campfires and glow caps */
-  const fc=FL_COL[P.flame-1];jets.forEach((jt,k)=>{if(k%3===0)add(jt.x,jt.y-l1Lift(jt.x,jt.y),2.4,.6,'255,150,60',null,1)/* nes: the jet lifts the dark steadily and casts no coloured disc */});foeFlameLights(add);foeBallLights(add);
+  const fc=FL_COL[P.flame-1];jets.forEach((jt,k)=>{if(k%3===0)add(jt.x,jt.y-l1Lift(jt.x,jt.y),2.4,.6,'255,150,60',null,1)/* nes: the jet lifts the dark steadily and casts no coloured disc */});foeFlameLights(add);foeBallLights(add);fireRingLights(add);
   for(const d of doors)if(d.horiz&&d.st==='front'&&d.ajar>0)add(d.x+d.w/2,d.y-.6,1+d.ajar*3.4,.5*Math.min(1,d.ajar),'110,150,255');/* the night coming in while the great doors close */
   /* a bomb blast casts no light (Gage): it is drawn in its own four flat colours and lights nothing round it */
   KS.tr.forEach((e,q)=>{if(q%3===0)add(e.x,e.y,1.6,.55*Math.min(1,e.life),'255,140,50')});if(MOD('orbit'))for(const[ex,ey]of emberPos())add(ex,ey,1.3,.4,'255,150,60');for(const w of KS.wv){const fd=Math.min(1,((w.max||4.5)-w.r)/1.2);for(let q=0;q<6;q++){const a=q/6*6.283;add(w.x+Math.cos(a)*w.r,w.y+Math.sin(a)*w.r,1.8,.6*fd,'255,140,50')}}for(const b of KS.fb)add(b.x,b.y,1.4,.5,'255,150,60');

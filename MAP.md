@@ -138,7 +138,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 |---|---|---|
 | `core/setup.js` | 63 | SLOWUP, NTR0, STQ, STUDIO, cv, ov, MM_SHOW, FL_COL, BOSSES, splats, bossPool, DIRS, THEMES, VW, state, booms, keys, resize, rnd, angDiff, isSolid, fidx, dirTo, PTS, LABEL, award, showBanner, feed, updEvt, EVT_COL, EVTD, evtDraw, TXT_BIG, sayWhy, txt, burst, target, shuffle |
 | `pieces.js` | 26 | PIECES, piece, FURN_ART, pieceArt |
-| `creatures/creature-hooks.js` | 61 | CR, CRK, kindP, STP, studioP, CRO, crOrd, foeP, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, foeImm, foeShrug, bogFoeR, bogFoeStrike, foesPlace, bogFoePlace, bogFoeUpdate, bogFoeQueue, CR_LAY, bogFoeJet, bogFoeBomb |
+| `creatures/creature-hooks.js` | 63 | CR, CRK, kindP, STP, studioP, CRO, crOrd, foeP, bogFoes, bogFoeLive, bogFoeAt, hurtBogFoe, foeImm, foeShrug, bogFoeR, bogFoeStrike, foesPlace, bogFoePlace, bogFoeUpdate, bogFoeQueue, CR_LAY, bogFoeJet, bogFoeChill, bogFoeBomb |
 | `creatures/territory.js` | 9 | TERR_PAD, terrSet, terrWander |
 | `creatures/wander.js` | 43 | WAN, WANK, wanSame, wanRead, wanKind, wanBorn, wanOf, wanClear, wanRound, wanLine, wanStep |
 | `data/piece-files.js` | 2 | PIECE_FILES |
@@ -218,7 +218,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `fx/flame-jets.js` | 19 | JET_CARRY, jetRun |
 | `fx/foe-flame.js` | 17 | foeJets, FFL, foeFlame, foeBlast, foeJetZ, foeJetHit, foeFlameLights |
 | `fx/fire-balls.js` | 27 | foeBalls, ballShot, ballDrop, ballHurts, foeBallTick, foeBallLights, foeBallHeat, ballPuff, ballMark, foeBallQueue |
-| `fx/core-bombs.js` | 60 | domes, DOME, coreBombReset, crT, crHold, coreBomb, domeAt, domeSnuff, coreBombTick, domeRime, domeShell, domeStage, domeFloor, domeQueue |
+| `fx/core-bombs.js` | 82 | domes, DOME, coreBombReset, crT, crHold, coreBomb, domeAt, domeSnuff, FBM, fireBomb, throwOk, fireBombTick, fireRingHeat, fireRingLights, coreBombTick, domeRime, domeShell, domeStage, domeFloor, domeQueue |
 | `render/draw-helpers.js` | 17 | X, legs, drawFireOverWalls, wadeRing, ringY, wadeCut, pWaterY |
 | `render/cam-zoom.js` | 43 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, HUD_W, viewRect, viewPanels, zoomOut |
 | `fx/webs.js` | 75 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
@@ -387,7 +387,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/dragons/dragon-legs.js` | 31 | DRG_FEET, dragonIn, dragonGait, drgTread, drgBob, drgLegOf, drgFeetMir |
 | `creatures/dragons/dragon-moves.js` | 113 | DRM, drgMove, DRG_DUST, drgJaw, drgShot, drgSlam, drgSpan, drgGo, drgUp |
 | `creatures/dragons/dragon-air.js` | 28 | drgFar, drgHang, drgVolley, dragonDrill |
-| `creatures/dragons/dragon-fight.js` | 128 | dragons, dragonKind, dragonOut, dragonHead, dragonFace, DRG_SPREAD, dragonWings, dragonBody, dragonOff, dragonAim, dragonReach, dragonSees, dragonNearHead, dragonTo, dragonLand, dragonSpawn, dragonStage, dragonBars, dragonShatter, dragonThaw, dragonSnort, hurtDragon, dragonLie, dragonOff2Air, dragonFreeze, dragonCrack, dragonFits, DRG_S, dragonStep, DRG_WARM, dragonWarm, dragonFlies, dragonCine, dragonCineTick, dragonUpdate, dragonDrift, dragonPick, dragonBegin, dragonFire, dragonDust, dragonThrow, dragonOnWing, dragonEmber, dragonShove, dragonSpot, dragonPin |
+| `creatures/dragons/dragon-fight.js` | 132 | dragons, dragonKind, dragonOut, dragonHead, dragonFace, DRG_SPREAD, dragonWings, dragonBody, dragonOff, dragonAim, dragonReach, dragonSees, dragonNearHead, dragonTo, dragonLand, dragonSpawn, dragonStage, dragonBars, dragonShatter, dragonThaw, dragonSnort, hurtDragon, dragonCold, dragonChilled, dragonLie, dragonOff2Air, dragonFreeze, dragonCrack, dragonFits, DRG_S, dragonStep, DRG_WARM, dragonWarm, dragonFlies, dragonCine, dragonCineTick, dragonUpdate, dragonDrift, dragonPick, dragonBegin, dragonFire, dragonDust, dragonThrow, dragonOnWing, dragonEmber, dragonShove, dragonSpot, dragonPin |
 | `creatures/dragons/green-dragon.js` | 12 | — |
 | `bosses/boss-intro.js` | 39 | BSI, bossCine, bossKinds, bossBase, bossGo, bossWay, cineFollow, bossCineTick, BSM, pmBossTick, pmBossBack, bossCheck |
 | `creatures/proto-cloud.js` | 25 | PCL, pclDb, pclPut, pclSend, pclDel, pclGet, pclSync |
