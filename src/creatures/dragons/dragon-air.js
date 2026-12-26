@@ -19,7 +19,7 @@ function drgVolley(name,label,{every,n,fire,wind=0}){const st=name+'V';drgMove(n
 Object.assign(DRS,{
   /* down to where it will hang, to the north of him */
   gather:{air:1,pose:drgHover,tick(e,q){const l=drgHang(e,q,q.D.GLIDE);if(l<1.5&&e.z<q.D.HOVZ+4&&e.k>.3||e.k>3){sfx('hgroan');drgAim(e);q.to('load')}}},
-  load:{air:1,now:1,pose:(e,D)=>({...drgHover(e,D),jaw:1.4}),show(e,D,dt){e.z=0;dragonEmber(e,dt)},tick(e,q){drgHold(e,q);dragonEmber(e,q.dt,e.z);if(e.k>=q.D.LOAD){sfx('roar');q.to(e.pt+'V')}}}});
+  load:{air:1,now:1,pose:(e,D)=>({...drgHover(e,D),jaw:1.4}),show(e,D,dt){e.z=0;dragonEmber(e,dt)},tick(e,q){drgHold(e,q);dragonEmber(e,q.dt,e.z);if(e.k>=q.D.LOAD){sfx('dsnarl');q.to(e.pt+'V')}}}});
 /* fans of them in a wide arc, one hard on the heels of another: one with a ball down the middle, then one with its gap there, and so on: a step aside for each */
 drgVolley('fan','Fan of fireballs',{every:D=>D.FAN_T,n:(D,l)=>D.FANS+l,fire(e,{D},i){const m=drgMouth(e),n=D.FAN_N+(e.lv?2:0)-(i&1);sfx('whoosh');sfx('hchomp');for(let j=0;j<n;j++)drgBall(e,D,m,e.fa+(j-(n-1)/2)*D.FAN_A)}});
 /* great balls lobbed at where he was when it aimed, then to one side of there and the other: each bursts into a ring of small ones going out all round, with one gap in it */
