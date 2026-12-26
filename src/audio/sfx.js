@@ -43,14 +43,14 @@ function bigFlap(vol){const t0=AC.currentTime,k=rnd(.92,1.08),out=AC.createGain(
 /* bigRoar: a great beast's roar, dur s long. It swells up out of a growl, never starts with a bang: two rough low voices and a sub under them, and breath, all shaken by a rattle deep in the throat, driven hard, then shaped by a
    jaw that opens (the formants climb) and closes again. f: how low its voice is, Hz, at its middle */
 const ROAR_DRIVE=(()=>{const c=new Float32Array(513);for(let i=0;i<513;i++)c[i]=Math.tanh((i/256-1)*3.2);return c})();
-/* hurt: it cries out instead: up at once, its voice breaking, then sinking away in a long shaken moan */function bigRoar(dur,f,vol,hurt=0){const t0=AC.currentTime,G=v=>{const g=AC.createGain();g.gain.value=v;return g},line=(p,L)=>{p.setValueAtTime(L[0][1],t0);for(const[u,v]of L.slice(1))p.linearRampToValueAtTime(v,t0+dur*u)},on=[];
+/* hurt: it cries out instead: up at once, its voice breaking, then sinking away in a long shaken moan */function bigRoar(dur,f,vol,hurt=0,sl=1/* played back that fast: .5 half speed, and an octave down with it */){dur/=sl;f*=sl;const t0=AC.currentTime,G=v=>{const g=AC.createGain();g.gain.value=v;return g},line=(p,L)=>{p.setValueAtTime(L[0][1],t0);for(const[u,v]of L.slice(1))p.linearRampToValueAtTime(v,t0+dur*u)},on=[];
   const osc=(type,L,v,to)=>{const o=AC.createOscillator(),g=G(v);o.type=type;line(o.frequency,L);o.connect(g);g.connect(to);on.push(o);return o},body=G(1),rat=G(.62),out=G(0),k=rnd(.94,1.06)*f,P=m=>(hurt?[[0,.8],[.09,1.7],[.2,1.3],[.27,1.55],[.45,1.05],[.52,1.18],[.75,.78],[1,.42]]:[[0,.62],[.22,1.18],[.5,1],[1,.5]]).map(([u,v])=>[u,v*k*m]);
   const V=[osc('sawtooth',P(1),.5,body),osc('sawtooth',P(1.49),.3,body),osc('square',P(.5),.32,body)];
-  /* its voice cracks and wavers */const w=AC.createOscillator(),wg=G(k*(hurt?.09:.05));w.frequency.value=hurt?rnd(4.5,5.5):rnd(6,8);w.connect(wg);for(const o of V)wg.connect(o.frequency);on.push(w);
-  const n=AC.createBufferSource(),ng=G(0);n.buffer=noiseBuf;n.loop=true;line(ng.gain,[[0,.12],[.2,.5],[.6,.42],[1,.7]]);n.connect(ng);ng.connect(body);on.push(n);
-  /* the rattle: quick at its loudest, slowing as it runs out of breath */osc('sawtooth',[[0,19],[.25,31],[.6,26],[1,12]],.38,rat.gain);
+  /* its voice cracks and wavers */const w=AC.createOscillator(),wg=G(k*(hurt?.09:.05));w.frequency.value=(hurt?rnd(4.5,5.5):rnd(6,8))*sl;w.connect(wg);for(const o of V)wg.connect(o.frequency);on.push(w);
+  const n=AC.createBufferSource(),ng=G(0);n.buffer=noiseBuf;n.loop=true;n.playbackRate.value=sl;line(ng.gain,[[0,.12],[.2,.5],[.6,.42],[1,.7]]);n.connect(ng);ng.connect(body);on.push(n);
+  /* the rattle: quick at its loudest, slowing as it runs out of breath */osc('sawtooth',[[0,19],[.25,31],[.6,26],[1,12]].map(([u,v])=>[u,v*sl]),.38,rat.gain);
   const d=AC.createWaveShaper();d.curve=ROAR_DRIVE;body.connect(rat);rat.connect(d);
-  for(const[L,q,v]of[[[[0,260],[.22,620],[.55,520],[1,240]],2.2,1],[[[0,700],[.22,1450],[.55,1150],[1,560]],2.6,.95],[[[0,1700],[.22,2900],[.55,2400],[1,1500]],2.2,.42]]){const b=AC.createBiquadFilter(),g=G(v);b.type='bandpass';b.Q.value=q;line(b.frequency,L);d.connect(b);b.connect(g);g.connect(out)}
+  for(const[L,q,v]of[[[[0,260],[.22,620],[.55,520],[1,240]],2.2,1],[[[0,700],[.22,1450],[.55,1150],[1,560]],2.6,.95],[[[0,1700],[.22,2900],[.55,2400],[1,1500]],2.2,.42]]){const b=AC.createBiquadFilter(),g=G(v);b.type='bandpass';b.Q.value=q;line(b.frequency,L.map(([u,v])=>[u,v*Math.sqrt(sl)]));d.connect(b);b.connect(g);g.connect(out)}
   {const b=AC.createBiquadFilter(),g=G(.3);b.type='lowpass';b.frequency.value=150;d.connect(b);b.connect(g);g.connect(out)}/* what is felt more than heard */
   line(out.gain,[[0,.0001],...hurt?[[.05,vol*.8],[.1,vol]]:[[.07,vol*.35],[.2,vol]],[.52,vol*.85],[.8,vol*.35],[1,.0001]]);out.connect(master);wetSend(out);for(const o of on){o.start(t0);o.stop(t0+dur+.05)}}
 /* gvox: a throat, not a synth (owner, Dec 11: the ghoul sounds were weird). A buzzy glottal source (sawtooth, slow wobble and a shaky vibrato)
@@ -68,6 +68,8 @@ function sfxAt(name,v){if(!AC||muted){if(window.BOTEAR)BOTEAR(name,v);return}sfx
 /* a creature's call: fires name every a..b seconds while on is true, loudest close and still audible out to hear tiles. Any creature can use it (m.vt holds its timer) */
 const voiceVol=(d,hear)=>d>=hear?0:.3+.7*(1-d/hear)**.7;
 function voiceTick(m,d,dt,o){if(STUDIO||d>o.hear)return;if(!o.on){m.vt=0;return}m.vt=(m.vt==null?0:m.vt)-dt;if(m.vt>0)return;m.vt=rnd(o.every[0],o.every[1]);sfxAt(o.name,(o.vol||1)*voiceVol(d,o.hear))}
+/* what f plays, and its echo: again every gap s, each time fainter (keep of the last) and duller */
+function sfxEcho(f,gap=.27,keep=.55){const sv=master,bus=AC.createGain(),d=AC.createDelay(1),k=AC.createGain(),lp=AC.createBiquadFilter();d.delayTime.value=gap;k.gain.value=keep;lp.type='lowpass';lp.frequency.value=2600;bus.connect(sv);bus.connect(d);d.connect(lp);lp.connect(k);k.connect(d);k.connect(sv);master=bus;try{f()}finally{master=sv}setTimeout(()=>{for(const n of[bus,d,lp,k])n.disconnect()},gap*12000+1000)}
 function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
   try{switch(name){
     case'tink':tone(rnd(1500,1900),.05,'square',.05,600);noise(.04,4000,'highpass',.08);break;
@@ -104,7 +106,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'dshot':/* a bark of it, with each fire it spits */bigRoar(rnd(.27,.33),rnd(116,128),.8);break;
     case'dhowl':/* and hurt */bigRoar(rnd(1.9,2.2),112,1,1);break;
     case'dyelp':/* struck senseless: a short one, cut off */bigRoar(.7,124,.9,1);break;
-    case'ddie':/* its last, long and low */bigRoar(3.4,88,1.1,1);noise(1.6,220,'lowpass',.4,.8,60,2.2);break;
+    case'dhowlslow':/* its last: the same cry played back at half speed */bigRoar(2,112,1.15,1,.5);break;
     case'roar':oldRoar();break;
     case'dland':/* the same as it crashes down, cut short */oldRoar(.6);break;
     case'buzz':{for(let q=0;q<3;q++)tone(rnd(170,230),.9,'sawtooth',.018,rnd(150,240));noise(.8,1800,'bandpass',.03,3);break}
@@ -203,6 +205,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'pipe':/* a slow breath through his pipe: a soft hiss and the leaf crackling */noise(.6,700,'bandpass',.07,1.4,380);for(let k=0;k<3;k++)noise(.012,rnd(2200,3400),'bandpass',.04,3,0,.08+k*rnd(.07,.13));break;
     case'slash':noise(.12,1800,'bandpass',.18,1.5,4500);break;
     case'swing':/* a blade through air: a bright metal swish that sweeps up then thins away, with a faint ring of steel under it */noise(.2,1400,'bandpass',.2,2.2,5200);noise(.14,3200,'highpass',.07,.8,7000,.04);tone(rnd(1500,1700),.16,'square',.025,rnd(2300,2600));break;
+    case'finalblow':/* the blow that ends a boss: steel biting deep, a heavy thump under it, a ring over it, echoing away */sfxEcho(()=>{noise(.09,3800,'bandpass',.34,1.6,1300);noise(.12,800,'lowpass',.5,1,150);tone(160,.2,'square',.14,55);tone(88,.32,'triangle',.4,36);for(const f of[1180,1770,2640])tone(f,.3,'triangle',.05,f*.97)});break;
     case'swordhit':/* steel biting into something: a hard low chunk of impact, a short slicing rasp, and a brief dull metal tick, no long ring */tone(rnd(150,190),.1,'square',.1,70);noise(.07,700,'lowpass',.3,1,180);noise(.07,3800,'bandpass',.18,1.8,1600,.005);{const f=rnd(1900,2300);tone(f,.05,'square',.035,f*.8,.005)}break;
     case'creak':/* a heavy door on dry hinges */tone(rnd(150,180),.42,'sawtooth',.045,rnd(95,115));tone(rnd(300,340),.2,'triangle',.02,rnd(230,260),.12);noise(.35,700,'bandpass',.05,4,420);break;
     case'rattle':/* a locked door shaken on its hasp */for(let q=0;q<3;q++){noise(.05,2400,'bandpass',.12,3,1600,q*.07);tone(rnd(260,300),.05,'square',.03,200,q*.07)}noise(.12,200,'lowpass',.2,1,80);break;

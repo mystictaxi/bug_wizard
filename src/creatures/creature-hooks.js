@@ -8,6 +8,7 @@
 //                        the mount and the depth pass all reach: live(e) can it be hurt now, at(e) where it is hit, hurt(e,d,bomb),
 //                        body(e) [[x,y,r],...] the rest of a long one: solid to him and the others (crowd.js) and hit like the rest of it
 //                        shove 1: so huge that its body pushes him out of its way as it moves (crowd.js)
+//                        corpse(e) [[x,y,r],...] what is solid of one that is dead and stays lying there, null while it lives (it is on its list still, but not live)
 //                        soft(e) [[x,y,r,which],...] parts that can be hurt but not walked into (a spread wing): hurt gets `which` as its fourth
 //                        hurt's fifth is 'fire' or his stone's element ('cold', 'bolt'); immune: one of these, or a list, that does it no harm
 //                        weak(e) [x,y,r,times the damage,which] its weak spot, tried first (`which` as for soft)

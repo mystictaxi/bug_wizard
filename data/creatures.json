@@ -188,7 +188,8 @@
   "_REST": "s after a great attack",
   "BEATS": [0.1,0.35],
   "_BEATS": "s between its ordinary ones",
-  "DIE": 1.6
+  "LAST": [0.6, 1.2, 1.8], "_LAST": "its life is out: s at which it bursts out of the ice, begins to back away, and stops to roar", "CRY": 1.9, "_CRY": "s of its last roar (then once more at half speed)",
+  "DIE": 1.6, "_DIE": "s it has lain dead before he has control again"
  },
  "dragonfly": {
   "HP": 1.5,

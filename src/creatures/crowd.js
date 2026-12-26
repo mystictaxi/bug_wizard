@@ -6,8 +6,8 @@ function crowdBodies(big){const B=[];/* big: all but the crawlers underfoot */
   for(const f of foes){if(f.dead)continue;B.push({o:f,r:f.r||.3,w:(f.r||.3)*(f.r||.3)*10,m:0})}
   for(const p of crOrd()){const F=p.foe;if(!F||F.air)continue;for(const e of F.list()){if(e.fly||e.air||e.dead||!F.live(e)||(e.z||0)>.5||(e.def&&e.def.fly))continue;B.push({o:e,r:F.r(e)*.8,w:F.r(e)*F.r(e)*10,m:0})}}
   return B}
-/* the solid lengths of the long ones with a body hook (a snake's): [its owner, [x, y, r]] */
-function crowdLong(){const L=[];for(const p of crOrd()){const F=p.foe;if(!F||!F.body)continue;for(const e of F.list()){if(e.fly||e.air||e.dead||!F.live(e)||(e.z||0)>.5)continue;for(const q of F.body(e))L.push([e,q])}}return L}
+/* the solid lengths of the long ones with a body hook (a snake's): [its owner, [x, y, r], 1 if it is a body left lying] */
+function crowdLong(){const L=[];for(const p of crOrd()){const F=p.foe;if(!F||!F.body)continue;for(const e of F.list()){const C=F.corpse&&!e.pin&&!e.studio&&F.corpse(e);if(C){for(const q of C)L.push([e,q,1]);continue}if(e.fly||e.air||e.dead||!F.live(e)||(e.z||0)>.5)continue;for(const q of F.body(e))L.push([e,q])}}return L}
 function crowdApart(dt){if(STUDIO)return;const B=crowdBodies();if(B.length<2)return;const C=CROWD.CELL,G=new Map(),k=Math.min(1,dt*CROWD.GIVE);
   for(let i=0;i<B.length;i++){const o=B[i].o;const key=Math.floor(o.x/C)*65536+Math.floor(o.y/C);let A=G.get(key);if(!A)G.set(key,A=[]);A.push(i)}
   const open=(x,y)=>!isSolid(Math.floor(x),Math.floor(y))&&!(gard&&gard.wet&&wetTile(x,y));
@@ -26,4 +26,4 @@ function crowdApart(dt){if(STUDIO)return;const B=crowdBodies();if(B.length<2)ret
 function crowdHold(ox,oy,dt){if(STUDIO||P.hp<=0)return;const hold=(x0,y0,r,big)=>{const ex=P.x-x0,ey=P.y-y0,d0=r+PBODY,e=Math.hypot(ex,ey);if(e>=d0)return;
     const c=Math.max(Math.min(d0-e,Math.hypot(ox-x0,oy-y0)-e),big?Math.min(d0-e,dt*CROWD.PUSH):0);if(c<=0)return;const [ux,uy]=e>1e-3?[ex/e,ey/e]:[Math.sign(ox-x0)||1,0],x=P.x+ux*c,y=P.y+uy*c;if(!isSolid(Math.floor(x),Math.floor(y))){P.x=x;P.y=y}},off=o=>o.st==='hold'||o.st==='die'||o.rider/* one coiled round him holds him its own way */;
   for(const b of crowdBodies(1)){const o=b.o;if(b.r<CROWD.SOLID&&!(o.def&&o.def.snake)||off(o))continue;hold(o.x,o.y,b.r)}
-  for(const[o,q]of crowdLong())if(!off(o))hold(q[0],q[1],q[2],foeP(o).shove)}
+  for(const[o,q,dead]of crowdLong())if(dead||!off(o))hold(q[0],q[1],q[2],dead||foeP(o).shove)}

@@ -20,12 +20,13 @@ function bossWay(x0,y0,x1,y1){const w=W+1,free=k=>!solid[k]&&!(water&&water[k])&
   L.push([x1,y1]);if(L.length>2&&Math.hypot(L[1][0]-x0,L[1][1]-y0)<1.2)L.shift();return L}
 /* the view goes on following him, looking `up` tiles further north */
 function cineFollow(dt,up=0){camX+=(P.x+ZOOM.ox-camX)*Math.min(1,dt*8);camY+=(P.y-(VIEW.on?0:52/TS)-.9+ZOOM.oy-up-camY)*Math.min(1,dt*8)}
+/* he turns to the north, an eighth at a time, as in every scene with a boss */const bossTurn=()=>{const d=P.d8??2;if(d!==6)P.d8=(d+((6-d+8)%8<=4?1:7))%8};
 function bossCineTick(dt){const C=bossCine;if(C.D)dragonReady(C.D,C.n++);C.k+=dt;shake=Math.max(0,shake-dt);fjStep(dt);
   if(C.ph==='walk'){const g=C.way[0],dx=g[0]-P.x,dy=g[1]-P.y,l=Math.hypot(dx,dy),last=C.way.length===1;
     let left=l;for(let i=1;i<C.way.length;i++)left+=Math.hypot(C.way[i][0]-C.way[i-1][0],C.way[i][1]-C.way[i-1][1]);if(left<C.near-.05){C.near=left;C.nT=0}else C.nT+=dt;
     if(l<(last?.08:.3)||last&&C.nT>.15&&l<.6){C.way.shift();C.near=1e9}if(!C.way.length||C.nT>BSI.STUCK){C.ph='turn';C.k=0;P.vx=P.vy=P.ix=P.iy=0}
     else{const v=Math.min(BSI.V,l/dt);P.ix=dx/(l||1);P.iy=dy/(l||1);P.vx=P.ix*v;P.vy=P.iy*v;P.x+=P.vx*dt;P.y+=P.vy*dt;pushSolid(P,PBODY)}updGait(dt)}
-  else{P.vx=P.vy=P.ix=P.iy=0;updGait(dt);const d=P.d8??2;if(d!==6){if(C.k>=BSI.TURN){C.k=0;P.d8=(d+((6-d+8)%8<=4?1:7))%8}}else if(C.k>=BSI.STAND){bossCine=null;for(const f of C.put)f()}}
+  else{P.vx=P.vy=P.ix=P.iy=0;updGait(dt);if((P.d8??2)!==6){if(C.k>=BSI.TURN){C.k=0;bossTurn()}}else if(C.k>=BSI.STAND){bossCine=null;for(const f of C.put)f()}}
   cineFollow(dt)}
 // ---- on an editor map
 const BSM=new Map();/* each trigger as it stands: {in: he is on it, done, e: what it summoned} */
