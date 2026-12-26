@@ -165,7 +165,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `fx/flame-hit.js` | 21 | FH_HOLD, flameLit, fhInk, fhKeep, fhTint |
 | `fx/flame-splash.js` | 19 | FLS, flSplash, flSplashQueue, drawFlSplash, flSplashOne |
 | `fx/dizzy.js` | 7 | DZY, dizzyQueue, dizzyDraw |
-| `fx/frozen.js` | 19 | FRZ, frzLump, frozenDraw, frozenHim |
+| `fx/frozen.js` | 22 | FRZ, frzLump, frozenDraw, frozenHim |
 | `render/depth-pass.js` | 28 | depthRow, depthQueue, occl, depthSpill, depthDrawRows, depthDrawRows0 |
 | `levels/l1-draw-extras.js` | 14 | drawL1RaisedFire, l1Contact, drawL1Haze, drawFrontTile |
 | `props/great-doors.js` | 54 | gateGap, drawGreatDoors, drawDoorSt |
