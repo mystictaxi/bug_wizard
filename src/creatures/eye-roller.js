@@ -89,8 +89,8 @@ function rolBored(e,pr){pr.cool=t+RL.COOL;pr.ri=0;let best=null;
 /* a step it may take: clear ground; a ledge stops it from below, but it rolls off a lip from the top */
 function rolGo(e,x,y){if(!rolFree(x,y))return false;if(!LDG)return true;const a=Math.floor(e.x)+Math.floor(e.y)*W,b=Math.floor(x)+Math.floor(y)*W;if(a===b)return true;const k=ldgOk(a,b);if(k===2&&!(t-(e.hopT??-9)<RL.HOP))e.hopT=t/* off a lip: a little hop */;return k>0}
 function rolStudio(e){const a=STUDIO.anim||'idle';if(a==='walk'){e.st='roll';e.fr=(e.fr||0)+1/60*9}else{e.st=a==='shut'?'shut':'stare';e.fr=0}}
-function rollerUpdate(dt){if(!rollers.length)return;
-  for(const e of rollers){e.flash-=dt;e.k+=dt;e.cd-=dt;e.tk-=dt;e.chg-=dt;if(e.studio){rolStudio(e);continue}if(e.pin)continue;
+function rollerUpdate(dt0){if(!rollers.length)return;
+  for(const e of rollers){e.flash-=dt0;const dt=crT(e,dt0);e.k+=dt;e.cd-=dt;e.tk-=dt;e.chg-=dt;if(e.studio){rolStudio(e);continue}if(e.pin)continue;
     if(e.st==='die'){if(e.k>.6)e.gone=1;continue}
     const fi=fidx(e.x,e.y);if(fi>=0&&fire[fi]>0)hurtRoller(e,3*dt);if(e.st==='die')continue;
     const d=Math.hypot(P.x-e.x,P.y-e.y),toP=Math.atan2(P.y-e.y,P.x-e.x),live=state==='play'&&P.hp>0;

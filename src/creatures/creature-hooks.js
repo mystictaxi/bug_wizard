@@ -52,10 +52,10 @@ function foesPlace(map){for(const p of crOrd())if(p.place&&p.place[map])p.place[
 function bogFoePlace(){foesPlace('bog')}
 function bogFoeUpdate(dt){for(const p of crOrd())if(p.foe&&p.foe.update)p.foe.update(dt)}
 /* tilted, each creature's card lies on the ground in front of it as far as its body does (lay: src/render/tilt-gl.js) */
-function bogFoeQueue(vis){crOrd();const Q=draw.dq,n=Q.length;for(const p of CRQ)p.queue(vis);foeBallQueue(vis);for(let i=n;i<Q.length;i++)if(!Q[i][5])Q[i][5]=CR_LAY}
+function bogFoeQueue(vis){crOrd();const Q=draw.dq,n=Q.length;for(const p of CRQ)p.queue(vis);foeBallQueue(vis);domeQueue(vis);for(let i=n;i<Q.length;i++)if(!Q[i][5])Q[i][5]=CR_LAY}
 const CR_LAY={lay:1};
 /* the flame's jet: a big one shows the fire splashing where it lands */
 function bogFoeJet(j){
   for(const e of bogFoes()){if(!bogFoeLive(e))continue;bogFoeStrike(e,.25,(x,y,r)=>{if(Math.hypot(x-j.x,y-j.y)>=r+.2)return 0;if(!foeP(e).immune)e._fh=t;/* one that shrugs off fire shows its own hits */const s=foeP(e).splash;if(s){const a=Math.atan2(P.y-y,P.x-x);flSplash(e,x+Math.cos(a)*s[0],y+Math.sin(a)*s[1],s[2],s[3])}return 1},j.el||'fire')}}
-/* a bomb: 12, as it is for the ghouls; a dragonfly in the blast is gone */
-function bogFoeBomb(tx,ty){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLive(e)&&!e.high){const[x,y]=[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,12,1)}}
+/* a bomb: 12, as it is for the ghouls, less with another core than fire (d; el: core-bombs.js); a dragonfly in the blast is gone */
+function bogFoeBomb(tx,ty,d=12,el){towerBomb(tx,ty);for(const e of bogFoes())if(bogFoeLive(e)&&!e.high){const[x,y]=[e.x,e.y];if(inArea(x,y,tx,ty))hurtBogFoe(e,d,1,undefined,el)}}

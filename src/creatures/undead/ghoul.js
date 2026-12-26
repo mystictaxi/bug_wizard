@@ -118,15 +118,15 @@ function ghoulLureFind(g,d){if(d<GH_LURE.NEAR+.5)return null;let best=null,bd=GH
 function hurtGhoul(g,d){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||g.st==='rise'&&g.k<.4)return;if(g.harmless===2)g.harmless=0/* calm till hurt */;g.hp-=d;g.flash=.1;if(g.hp<=0){grabLetGo(g);g.st='die';killPop(g.x,g.y-.6,1);g.k=0;bigKills++;bestNote('ghoul');manaKillDrop(g.x,g.y);sfx('gdie');ghoulRing(g);award('ghoul');burst(g.x,g.y-.6,26,'#22501f',5);burst(g.x,g.y-.6,12,'#9a90b4',4)}}
 function ghoulJet(j){for(const g of ghouls)if(g.st!=='sunk'&&g.st!=='wait'&&g.st!=='die'&&Math.hypot(g.x-j.x,g.y-.3-j.y)<.6&&(g._fh=t))hurtGhoul(g,.25)}
 /* a bomb (owner, Dec 11: bombs hurt ghouls): 12 of its 15, thrown back up to a tile and staggered; one holding you lets go */
-function ghoulBomb(cx,cy,tx,ty){for(const g of ghouls){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||!inArea(g.x,g.y,tx,ty))continue;
-  if(grabHolds(g))grabLetGo(g);hurtGhoul(g,12);if(g.st==='die')continue;g.st='rec';g.k=0;g.cd=Math.max(g.cd||0,1.6);
+function ghoulBomb(cx,cy,tx,ty,d=12){for(const g of ghouls){if(g.st==='sunk'||g.st==='wait'||g.st==='die'||!inArea(g.x,g.y,tx,ty))continue;
+  if(grabHolds(g))grabLetGo(g);hurtGhoul(g,d);if(g.st==='die')continue;g.st='rec';g.k=0;g.cd=Math.max(g.cd||0,1.6);
   const dx=g.x-cx,dy=g.y-cy,l=Math.hypot(dx,dy)||1;for(let s=1;s>0;s-=.25){const nx=g.x+dx/l*s,ny=g.y+dy/l*s;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny;break}}}}
 function ghoulFree(x,y){const r=.3;for(const[a,c]of[[-r,-r],[r,-r],[-r,r],[r,r]]){const i=Math.floor(x+a),j=Math.floor(y+c);if(!isSolid(i,j))continue;
     const q=typeof bodyAt!=='undefined'&&bodyAt&&i>=0&&j>=0&&i<W&&j<H?bodyAt[i+j*W]:-1,b=q>=0&&bodies[q];if(b&&!b.dead&&!b.burn)continue/* a loose piece blocks by its own outline (below), not by the tiles it covers, so a ghoul stays right against it as it moves */;return false}
   if(typeof bodies!=='undefined'&&bodies.length&&bodyInit.f===furn)for(const b of bodies)if(!b.dead&&!b.burn&&Math.abs(b.cx-x)<b.w+b.h&&Math.abs(b.cy-y)<b.w+b.h&&boxCircle(bodyBox(b),x,y,r))return false;return true}
-function ghoulUpdate(dt){if(!ghouls.length)return;
-  ghoulPackTick(dt);/* who goes where in each pack (ghoul-pack.js) */
-  for(const g of ghouls){g.flash-=dt;if(g.eaten)continue;/* on the head's tongue */
+function ghoulUpdate(dt0){if(!ghouls.length)return;
+  ghoulPackTick(dt0);/* who goes where in each pack (ghoul-pack.js) */
+  for(const g of ghouls){g.flash-=dt0;const dt=crT(g,dt0);if(g.eaten)continue;/* on the head's tongue */
     if(g.studio){ghoulStudio(g,dt);continue}
     const d=Math.hypot(P.x-g.x,P.y-g.y),fi=fidx(g.x,g.y);
     if(g.horde&&cryptLeash(g,dt)){if(fi>=0&&fire[fi]>0)hurtGhoul(g,3*dt);continue}/* turned back at the church's edge */

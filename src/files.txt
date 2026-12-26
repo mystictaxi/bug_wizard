@@ -80,6 +80,7 @@ creatures/crowd.js
 fx/flame-jets.js
 fx/foe-flame.js
 fx/fire-balls.js
+fx/core-bombs.js
 render/draw-helpers.js
 render/cam-zoom.js
 fx/webs.js
