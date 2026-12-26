@@ -58,7 +58,7 @@
   "_FLEE_F": "how much of a blow each WGAP s of frost on it counts as toward that",
   
   
-  "HOWL": 1.8, "_HOWL": "s it roars in pain when a wing freezes, attacking nobody", "REEL": 1.5, "_REEL": "the same when a wing breaks", "FLINCH": 0.35, "FLIN_T": 2.5, "_FLIN_T": "s before a blow to its face makes it flinch again", "HELD": [1.4, 2.4],
+  "TAUNT": 0.9, "_TAUNT": "s it roars at him once it has landed and its wings are down, before its head goes for him", "HOWL": 1.8, "_HOWL": "s it roars in pain when a wing freezes, attacking nobody", "REEL": 1.5, "_REEL": "the same when a wing breaks", "FLINCH": 0.35, "FLIN_T": 2.5, "_FLIN_T": "s before a blow to its face makes it flinch again", "HELD": [1, 1.6],
   "_HELD": "s between the bites and fire of its head while its wings hold it to the ground",
   "STUN": 6,
   "_STUN": "s it lies stunned, its head frozen",
@@ -151,7 +151,7 @@
   "COME": 9.7,
   "_COME": "tiles its shadow glides in before the first landing, over CT s",
   "CT": 1.3,
-  "HUSH": 0.8,
+  "HUSH": 0.3,
   "BELLOW": 2.8,
   "_BELLOW": "s of its first long roar, the game holding still",
   "BEL_A": 1.4,
