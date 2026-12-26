@@ -18,9 +18,10 @@
 /* the lightning ball's veins: crooked lines hugging the ball, one or two art pixels off its black outline and never further, so the ball stays round. Each stays alive while it creeps round the ball and
    its kinks crawl, so it reads as a vein and never as a spark. A loop of 24 frames, quicker while he casts */
 const VEIN_N=24,VEINS=[];function orbVeins(on){const n=Math.floor(t*(on?20:12))%VEIN_N;if(VEINS[n])return VEINS[n];const o=[],at=new Set(),w=n/VEIN_N*6.283,R0=ORB_R+1.1,R1=ORB_R+2.75,
-    put=(x,y,c)=>{const id=x+','+y,d=Math.hypot(x+.5,y+.5);if(d>R0&&d<R1+.35&&!at.has(id)){at.add(id);o.push([x,y,c,0])}},P2=(a,r)=>[Math.cos(a)*r-.5,Math.sin(a)*r-.5],
-    line=(p,q,c)=>{const k=Math.max(1,Math.ceil(Math.max(Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]))));for(let e=0;e<=k;e++)put(Math.round(p[0]+(q[0]-p[0])*e/k),Math.round(p[1]+(q[1]-p[1])*e/k),c)};
-  for(let i=0;i<3;i++){const A=w/3+i*2.094/* a third of a turn a loop: each ends where the next began */;let q=null;for(let k=0;k<=5;k++){const p=P2(A+k*.27+.1*Math.sin(w*2+k*2.1),(k&1?R1:R0+.35)+.3*Math.sin(w*3+k*1.7));if(q)line(q,p,k===3?3:k===1||k===5?(k===5?4:1):2);q=p}}
+    put=(x,y,c,lo=R0)=>{const id=x+','+y,d=Math.hypot(x+.5,y+.5);if(d>lo&&d<R1+.35&&!at.has(id)){at.add(id);o.push([x,y,c,0])}},P2=(a,r)=>[Math.cos(a)*r-.5,Math.sin(a)*r-.5],
+    line=(p,q,c,lo)=>{const k=Math.max(1,Math.ceil(Math.max(Math.abs(q[0]-p[0]),Math.abs(q[1]-p[1]))));for(let e=0;e<=k;e++)put(Math.round(p[0]+(q[0]-p[0])*e/k),Math.round(p[1]+(q[1]-p[1])*e/k),c,lo)};
+  const fr=n%12<5/* for part of each loop one vein runs over the ball's face, in front of it, not only round it */;
+  for(let i=0;i<3;i++){const A=w/3+i*2.094/* a third of a turn a loop: each ends where the next began */,F=fr&&i===0;let q=null;for(let k=0;k<=5;k++){const p=P2(A+k*.27+.1*Math.sin(w*2+k*2.1),F&&k&1?.6:(k&1?R1:R0+.35)+.3*Math.sin(w*3+k*1.7));if(q)line(q,p,k===3?3:k===1||k===5?(k===5?4:1):2,F?0:R0);q=p}}
   return VEINS[n]=o}
 const ELEM={
   /* frost: a blast of ice needles and cold powder shot straight out; what it strikes throws splinters */
