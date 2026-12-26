@@ -20,7 +20,9 @@ function bossWay(x0,y0,x1,y1){const w=W+1,free=k=>!solid[k]&&!(water&&water[k])&
   L.push([x1,y1]);if(L.length>2&&Math.hypot(L[1][0]-x0,L[1][1]-y0)<1.2)L.shift();return L}
 /* the view goes on following him, looking `up` tiles further north */
 function cineFollow(dt,up=0){camX+=(P.x+ZOOM.ox-camX)*Math.min(1,dt*8);camY+=(P.y-(VIEW.on?0:52/TS)-.9+ZOOM.oy-up-camY)*Math.min(1,dt*8)}
-/* he turns to the north, an eighth at a time, as in every scene with a boss */const bossTurn=()=>{const d=P.d8??2;if(d!==6)P.d8=(d+((6-d+8)%8<=4?1:7))%8};
+/* he turns an eighth toward a facing: to the north, unless told another, as in every scene with a boss */const bossTurn=(to=6)=>{const d=P.d8??2;if(d!==to)P.d8=(d+((to-d+8)%8<=4?1:7))%8};
+/* he follows something with his eyes as it goes round him, turning an eighth at a time; up: it is overhead, and he tips his head back to see it */
+function bossWatch(x,y,up,dt){P.lookT=up?t+.1:0;if((P.watT=(P.watT||0)+dt)>=BSI.TURN){P.watT=0;bossTurn(plTurn(Math.atan2(y-P.y,x-P.x)))}}
 function bossCineTick(dt){const C=bossCine;if(C.D)dragonReady(C.D,C.n++);C.k+=dt;shake=Math.max(0,shake-dt);fjStep(dt);
   if(C.ph==='walk'){const g=C.way[0],dx=g[0]-P.x,dy=g[1]-P.y,l=Math.hypot(dx,dy),last=C.way.length===1;
     let left=l;for(let i=1;i<C.way.length;i++)left+=Math.hypot(C.way[i][0]-C.way[i-1][0],C.way[i][1]-C.way[i-1][1]);if(left<C.near-.05){C.near=left;C.nT=0}else C.nT+=dt;
