@@ -1,7 +1,7 @@
 # Drafts the wizard's looking-up frames, one for each facing, as the last column ("look") of art/wiz.png and art/wiz-bare.png:
 # his standing frame with the head tipped back. From the front the hood's crown is foreshortened, his face is higher and his chin and
-# beard stick out below it; side on the whole head is tipped, the hood's point hanging behind him; from behind the hood is lower and
-# rounder, its point fallen toward us.
+# beard stick out below it; side on the whole head is tipped, the hood's point hanging behind him; turned half away, the hood's point
+# has fallen back. Straight from behind he is just his standing frame.
 #   python3 tools/art/draft-wizard-look.py          (after draft-wizard.py, which draws the other columns)
 # A draft: running it again overwrites hand edits to that column only. Key colours only (art/README.md).
 import os
@@ -37,13 +37,6 @@ SIDE={21:'..............####..................',
       32:'......#####cccccc##bbbbbbbbb#.......',
       33:'.....#llll##cccccc##bbbbbbbb#.......',
       34:'....#lllll###cccccc##bbbbbbb#.......'}
-BACK={23:'..............#####.................',
-      24:'............##ccccc##...............',
-      25:'...........#ccccccccc#..............',
-      26:'..........#ccccccccccc#.............',
-      27:'.........#ccccccccccccc#............',
-      28:'.........#ccc#cccccc#ccc#...........',
-      29:'.........#cccc##cccc##cccc#.........'}
 # turned away to one side (his right; his left is this mirrored): the hood's point has fallen back over his other shoulder and the brim is lifted
 BACKSIDE={22:'.................#####..............',
       23:'...............##ccccc#.............',
@@ -62,7 +55,7 @@ def turn(D,q):
         for x in range(l,h+1):o[x]=r[x-q] if l<=x-q<=h else 'c'
         out[y]=''.join(o)
     return out
-HEADS=[SIDE,turn(FRONT,2),FRONT,turn(FRONT,-3),flip(SIDE,34),flip(BACKSIDE,35),BACK,BACKSIDE]
+HEADS=[SIDE,turn(FRONT,2),FRONT,turn(FRONT,-3),flip(SIDE,34),flip(BACKSIDE,35),None,BACKSIDE]      # straight from behind he stands as he always does
 def look(cell,D,keep):
     """cell: his standing frame; the head drawn over it. keep(x, y): his torch, hand and pack, which stay as they are"""
     o=cell.copy();p=o.load()
@@ -81,6 +74,7 @@ def sheet(name,cols,bare):
     done=[]
     for d,D in enumerate(HEADS):
         idle=s.crop((0,d*H,W,d*H+H));q=idle.load()
+        if D is None:done.append(idle);continue
         if bare and d==4:done.append(done[0].transpose(Image.FLIP_LEFT_RIGHT));continue      # facing left is facing right mirrored, as in the rest of that sheet
         orange=[(x,y) for y in range(H) for x in range(W) if q[x,y][:3]==(208,106,80) and q[x,y][3]]
         near=lambda x,y:any(abs(x-a)<=1 and abs(y-b)<=1 for a,b in orange)
