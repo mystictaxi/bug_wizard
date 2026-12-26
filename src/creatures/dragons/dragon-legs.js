@@ -6,7 +6,7 @@ const DRG_FEET=[[18,0,-1],[18,0,1],[-20,1,-1],[-20,1,1]]/* where its hip is, a h
   DGT={UP:2/* beats a foot is in the air: raised, then reaching */,FAR:15/* the most it is ever from its place */,GO:5,SET:2.2/* how far out of place it is picked up: on the move, and standing */,H:[17,11]/* how high, raised and reaching */,BOB:3/* the body rises that much over a raised pair */},
   drgHome=i=>[DRG_FEET[i][0]+(DRG_FEET[i][1]?-1:7),36*DRG_FEET[i][2]];
 /* a spot in the map as one in its own space, from its middle: dragonOut the other way round */
-function dragonIn(e,x,y){const c=Math.cos(e.h),s=Math.sin(e.h),k=16/e.D.SC,g=Math.min(1,DRG.GY/snakePress(e.x,e.y)),dx=(x-e.x)*k,dy=(y-e.y)*k/g;return[c*dx+s*dy,c*dy-s*dx]}
+function dragonIn(e,x,y){const c=Math.cos(e.h),s=Math.sin(e.h),k=16/e.D.SC,g=dragonShort(e),dx=(x-e.x)*k,dy=(y-e.y)*k/g;return[c*dx+s*dy,c*dy-s*dx]}
 /* one beat of it. mill: [x, y] tiles the floor runs back under it a beat, for the studio, where it walks on the spot */
 function dragonGait(e,o,mill){if(o.fr===8||e.z>0){e.ft=null;e.mv=0;return}const at=i=>dragonOut(e,...drgHome(i)),lost=e.ft&&Math.hypot(e.x-e.gx,e.y-e.gy)>4;
   if(!e.ft||lost){e.ft=DRG_FEET.map((_,i)=>{const[x,y]=at(i);return{x,y,n:-1,ox:0,oy:0}});e.gx=e.x;e.gy=e.y;e.gh=e.h}
