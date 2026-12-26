@@ -24,7 +24,7 @@ const MEASURE=`(()=>{const me=STUDIO.subj==='player'||STUDIO.subj==='pigplayer';
   const b=await chromium.launch(),keys=Object.keys(subs).filter(k=>KINDS.has(subs[k][1])),got={},J=+(process.env.J||4);
   const one=async k=>{const p=await b.newPage({viewport:{width:1280,height:800},deviceScaleFactor:1});
     await p.addInitScript(INIT);await p.route('http://game.local/**',r=>r.fulfill({contentType:'text/html',body:html}));
-    try{await p.goto(`http://game.local/#studio&subj=${k}&ang=90&nocrt`);await p.waitForFunction(()=>window.__pend===0);await p.evaluate(()=>{window.EV('RETRO.m=0;RETRO.nes=0');window.__step(30)});got[k]=await p.evaluate(s=>window.EV(s),MEASURE)}
+    try{await p.goto(`http://game.local/#studio&subj=${k}&ang=90&nocrt${k==="player"?"":"&exterminator"}`);await p.waitForFunction(()=>window.__pend===0);await p.evaluate(()=>{window.EV('RETRO.m=0;RETRO.nes=0');window.__step(30)});got[k]=await p.evaluate(s=>window.EV(s),MEASURE)}
     catch(e){got[k]={err:e.message.split('\n')[0]}}await p.close()};
   const q=[...keys];await Promise.all([...Array(J)].map(async()=>{while(q.length)await one(q.shift())}));await b.close();
   const cur=Object.fromEntries(keys.map(k=>[k,got[k]]));
