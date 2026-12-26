@@ -113,9 +113,9 @@ function dragonCineTick(dt){const e=dragonCine;P.vx=P.vy=P.ix=P.iy=0;if(e.intro)
 /* it speaks before the fight (D.talk) and as it lies dying (D.last), in the talk box every character uses. With the dragon ring on he understands it, and answers; without, there are only its own words, in its own letters (dragonRunes). The scene goes on when the box shuts */
 const dragonTongue=()=>GEAR.worn.includes('dragon');
 function dragonSpeak(e,T){if(!T||!T.length)return;const lines=dragonTongue()?T:T.filter(q=>!Array.isArray(q)).filter((q,i,L)=>!i||i===L.length-1).map(dragonRunes);
-  pmNpcTalk(e.say={pm:{name:e.D.name,lines},snd:'dspeak',tick:dt=>{if(dragonScene()===e)dragonCineTick(dt);else PMT.o=null},face:(x,y,S)=>dragonFacePic(e,x,y,S)})}
-/* its face as it is now, for the box's frame: the piece of its picture round its head */
-function dragonFacePic(e,x,y,S){const A=dragonArt(e),[c,ox,oy,w,h]=A[A.length-1],q=dragonHead(e,8),a=tiltCards()?tfYaw():0,C=Math.cos(a),N=Math.sin(a),dx=q[0]-e.x,dy=q[1]-e.y,k=Math.max(1,Math.floor(S/70));ctx.drawImage(c,0,0,w,h,Math.round(x+S/2-(ox+Math.round((dx*C+dy*N)*16))*k),Math.round(y+S/2-(oy+Math.round((dy*C-dx*N)*16*dragonRows(e,q[0],q[1])-q[2]))*k),w*k,h*k)}
+  pmNpcTalk(e.say={pm:{name:e.D.name,lines},snd:'dspeak',tick:dt=>{if(dragonScene()===e)dragonCineTick(dt);else PMT.o=null},face:(c,x,y,S)=>dragonFacePic(c,e,x,y,S)})}
+/* its face as it starts to speak, for the box's frame: the piece of its picture round its head */
+function dragonFacePic(g,e,x,y,S){const A=dragonArt(e),[c,ox,oy,w,h]=A[A.length-1],q=dragonHead(e,8),a=tiltCards()?tfYaw():0,C=Math.cos(a),N=Math.sin(a),dx=q[0]-e.x,dy=q[1]-e.y,k=Math.max(1,Math.floor(S/70));g.drawImage(c,0,0,w,h,Math.round(x+S/2-(ox+Math.round((dx*C+dy*N)*16))*k),Math.round(y+S/2-(oy+Math.round((dy*C-dx*N)*16*dragonRows(e,q[0],q[1])-q[2]))*k),w*k,h*k)}
 /* what the camera must show of it (render/boss-cam.js): its front half, middle to snout, shoulders and all, wherever it is on the ground or hanging low before him. It is one picture standing level with him, or on its own nearest edge when he is farther off than that (dragonCard), so all of it is so much higher up the screen. [x, y, how high up its body, art px] */
 const DRG_VIEW=[[-4,0,34],[20,-46,0],[20,46,0],[20,0,40]];
 /* speaking: only its head has to */

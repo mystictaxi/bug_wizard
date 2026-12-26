@@ -162,11 +162,13 @@ function dragonFrost(e,ox,oy,near=-1e9){if(e.z>0||!e.ch)return;for(const w of[0,
   if(w==='face'){for(const f of[-6,8,20])put(...dragonHead(e,f));const N=dragonLines(e);for(let i=3;i<N.L.length-2;i+=3){const q=N.L[i];put(...dragonOut(e,q[0],q[1]),(q[2]+q[3]*.7)*e.D.SC)}}
   else for(const[x,y]of DRG_RIME)put(...dragonOut(e,x,y*(w?1:-1)),5*e.D.SC);
   A.slice(0,Math.ceil(A.length*part)).forEach(q=>q&&L.push(q));if(L.length)frozenDraw(L,!on?9:w==='face'?e.k:e.lay>0?e.D.ICE-e.lay:e.k,!on?9:w==='face'?e.st==='stun'?e.D.STUN-e.k:.5:e.lay>0?e.lay:.5)}}
-/* up in the air it is only a shadow on the ground, dithered like the great dragonfly's: its own shape from straight above, wings beating, neck and tail weaving. It darkens and swells as it is about to come down */
+/* up in the air it is only a shadow on the ground, solid black: its own shape from straight above, wings beating, neck and tail weaving. It swells as it is about to come down, and it passes over him too, dithered on him (flyOver) */
 function dragonShade(e){const V=dragonView(e,1),b=drgMir({...dragonHeld(e),fr:8,dead:0},V.mir),D=e.D,B=drgBare(D,V.v,b,1),k=B.k+V.mir+V.key,K=e.S||(e.S={});if(K.k!==k){K.k=k;lgPut(DRG_G,B);const N=drgLimbLines(D,e.N||dragonLimb(e,0),V.off,V.w,V.mir?-1:1),A=lgLay(DRG_G,drgTail(D,N),PM_ANG[V.v],1),C=lgLay(DRG_G,drgNeck(D,N),PM_ANG[V.v],1);K.o=lgFinish(DRG_G,lgJoin(B.X,A,C),K.o);K.c=lgShade(K.o,V.mir,K.c)}
   const o=K.o;return[K.c,V.mir?o.w-1-(DRG.OX-o.x):DRG.OX-o.x,DRG.OY-o.y,o.w,o.h]}
 const dragonSwell=e=>{const S=DRS[e.st];return S.swell?S.swell(e,e.D):.62+.38*Math.max(0,1-(e.z||0)/DRG.HIGH)};
-function drawDragonShade(e){const u=Math.max(1,Math.round(TS/16)),[c,x,y,w,h]=dragonShade(e),k=Math.max(1,Math.round(u*dragonSwell(e)*4)/4);flyShade(c,w,h,Math.round(X(e.x)-x*k),Math.round(Y(e.y)-y*k),Math.round(w*k),Math.round(h*k),dragonSwell(e)>.76&&e.z>=DRG.HIGH||e.st==='slam')}
+const dragonShadeK=e=>{const u=Math.max(1,Math.round(TS/16));return Math.max(1,Math.round(u*dragonSwell(e)*4)/4)};
+function dragonShadeHim(e){const[c,x,y,w,h]=dragonShade(e),k=dragonShadeK(e)/Math.max(1,Math.round(TS/16)),a=tiltCards()?tfYaw():0,C=Math.cos(a),S=Math.sin(a),dx=e.x-P.x,dy=e.y-P.y;flyOver(c,w,h,(dx*C+dy*S)*16-x*k,(dy*C-dx*S)*16*dragonRows(e,P.x,P.y)-y*k,k)}
+function drawDragonShade(e){const[c,x,y,w,h]=dragonShade(e),k=dragonShadeK(e);flyShade(c,w,h,Math.round(X(e.x)-x*k),Math.round(Y(e.y)-y*k),Math.round(w*k),Math.round(h*k),1)}
 /* he is among its limbs: those nearer to us than he is are drawn again over him, a window of them round him. [canvas, corner from its middle] or null */
 const DRG_WIN={w:104,h:112,up:84};
 /* the same colours with none for what he walks over: its wings, the end of its tail */const DRG_WGM=['w','v','wl','vl','bt','gt','st',...['b','g','y','z'].flatMap(m=>[m+'l',m+'r'])],drgNoWing=I=>I.nw||(I.nw={T:I.T.map((c,i)=>DRG_WGC.has(i)?0:c)}),DRG_WGC=new Set(DRG_WGM.flatMap(m=>[0,1,2,3].map(s=>lgCode(m,s))));
@@ -188,7 +190,7 @@ const drgBox=(A,z=0,k=1)=>{const m=f=>Math.max(...A.map(f))*k;return[m(a=>a[1]),
 /* coming at the camera (the end of its strafe): how many times its size it is drawn; how far down the screen its head is from the ground under its middle, tiles; and the beast as it is seen then, its head e.za tiles (of 16 art px on the screen) south of him however big it has grown */
 const dragonGrown=e=>DRS[e.st].grow&&e.zm>1?e.zm:1,dragonFore=e=>{const h=dragonHead(e);return h[1]-e.y-h[2]/(16*snakePress(P.x,P.y))},dragonZoom=e=>{const k=dragonGrown(e);if(k===1)return e;const v=Object.create(e);v.x=e.x+(P.x-e.x)*(e.zc||0);v.y=P.y+e.za/snakePress(P.x,P.y)-(e.fo??dragonFore(e))*k;return v};
 function dragonQueue(L,vis){for(const e of L){const K=drgK(e.D),T=tiltCards();let on=0;for(const a of[0,-3,3,-6,6,-9,9])on=on||vis(e.x+a*K,e.y)||vis(e.x,e.y+a*K)||dragonGrown(e)>1;const z=e.z||0,row=depthRow(e.x,e.y),over=Math.max(row,depthRow(P.x,P.y))+.4,flat=(r,fn,b)=>draw.dq.push([r,fn,e.x,e.y,[Math.max(b[0],b[1])/16+.4,b[2]/16+.4,Math.max(.4,b[3]/16+.6)]]);if(!on)continue;
-  if(z>0){const S=dragonShade(e),b=drgBox([S],0,dragonSwell(e));if(T){const C=dragonCard(e,b);C.put(row-.3,()=>drawDragonShade(e),b,{pb:C.in?-.7:.01,huge:C.fr,under:1})}else flat(row-.3,()=>drawDragonShade(e),b);if(z>=DRG.HIGH)continue/* out of sight up there */}
+  if(z>0){const S=dragonShade(e),b=drgBox([S],0,dragonSwell(e));dragonShadeHim(e);if(T){const C=dragonCard(e,b);C.put(row-.3,()=>drawDragonShade(e),b,{pb:C.in?-.7:.01,huge:C.fr,under:1})}else flat(row-.3,()=>drawDragonShade(e),b);if(z>=DRG.HIGH)continue/* out of sight up there */}
   else if(!SEEN(e.x,e.y,e)&&!(h=>SEEN(h[0],h[1],e))(dragonHead(e)))continue;
   if(!(z>0)&&e.st!=='die')dragonMarks(e);
   /* tilted, one picture at one depth can't stand both behind him and before him. So it goes in at the depth just behind him wherever he stands among its limbs, whole and always over the ground

@@ -50,10 +50,19 @@ const PM_ANG=[Math.PI/2,Math.PI/4,0,-Math.PI/4,-Math.PI/2];
 function pmLight(e){let L=worbLight(e.x,e.y,e);const dT=Math.hypot(LX-e.x,LY-e.y),tc=sightClr(P.x,P.y,e.x,e.y)?Math.max(0,1-dT/9.5)*.5:0,I=Math.max(e.wl?e.wl.I:0,tc),b=I>.22?0:I>.09?-1:I>.025?-2:-9;
   if(b!==L.base){const tw=tc>=(e.wl?e.wl.I:0);L={base:b,rx:b<=-9?0:tw?Math.sign(Math.round(LX-e.x)):L.rx,ry:b<=-9?0:tw?Math.sign(Math.round(LY-e.y)):L.ry,warm:tw?rimHeat():L.warm}}
   if(e.flash>0&&L.base>-9)L={base:0,rx:0,ry:-1,warm:2};const sw=monSw(e)/* wears other colours (monster-edits.js) */;return sw?{...L,sw}:L}
-/* a flyer's shadow on the ground: its shape c (solid black) at x,y,w,h, seen through a dither that stands still while the shape slides past under it, so the pattern never crawls or changes. thick: darker, about to come
-   down. Tilted, the card's own dither does it (tilt-gl.js, soft alpha); seen from above, the pattern is pinned to the floor */
+/* a flyer's shadow on the ground: its shape c (solid black) at x,y,w,h, seen through a dither that stands still while the shape slides past under it, so the pattern never crawls or changes. a: how much of it is black (.75 darker, about to come
+   down; 1 solid). Tilted, the card's own dither does it (tilt-gl.js, soft alpha); seen from above, the pattern is pinned to the floor */
 const FLYSH={c:null};
-function flyShade(c,sw,sh,x,y,w,h,thick){const A=thick?.75:.5;ctx.save();ctx.imageSmoothingEnabled=false;if(TFL.card){ctx.globalAlpha=A;ctx.drawImage(c,0,0,sw,sh,x,y,w,h);ctx.restore();return}
+function flyShade(c,sw,sh,x,y,w,h,a=.5){ctx.save();ctx.imageSmoothingEnabled=false;if(TFL.card){ctx.globalAlpha=a;ctx.drawImage(c,0,0,sw,sh,x,y,w,h);ctx.restore();return}
   const u=Math.max(1,Math.round(TS/16)),W1=Math.ceil(w/u)+1,H1=Math.ceil(h/u)+1,q=FLYSH.c||(FLYSH.c=document.createElement('canvas'));if(q.width<W1)q.width=W1;if(q.height<H1)q.height=H1;const g=q.getContext('2d'),px=Math.floor((x-X(0))/u),py=Math.floor((y-Y(0))/u);
   g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='copy';g.imageSmoothingEnabled=false;g.drawImage(c,0,0,sw,sh,0,0,Math.round(w/u),Math.round(h/u));g.globalCompositeOperation='destination-out';
-  g.translate(-(px&3),-(py&3));g.fillStyle=bayPat(g,thick?12:8);g.fillRect(0,0,W1+4,H1+4);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';ctx.drawImage(q,0,0,W1,H1,Math.round(X(0))+px*u,Math.round(Y(0))+py*u,W1*u,H1*u);ctx.restore()}
+  g.translate(-(px&3),-(py&3));g.fillStyle=bayPat(g,Math.round(a*16));g.fillRect(0,0,W1+4,H1+4);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';ctx.drawImage(q,0,0,W1,H1,Math.round(X(0))+px*u,Math.round(Y(0))+py*u,W1*u,H1*u);ctx.restore()}
+/* the same shadow as it passes over him (flyOver, said as the frame's things are queued: shape c, sw by sh, its corner x, y art px from the ground under him, k times its size): black on him too, but only every other pixel, so he never goes out of
+   sight. His torch's flame stays clear of it (FLYSH.in: he is being drawn again just for his outline) */
+FLYSH.on=[];const flyOver=(c,sw,sh,x,y,k)=>{if(FLYSH.fn!==draw.fn){FLYSH.fn=draw.fn;FLYSH.on.length=0}if(x<24&&y<24&&x+sw*k>-24&&y+sh*k>-48)FLYSH.on.push([c,sw,sh,x,y,k])};
+function flyShadeHim(fn){if(FLYSH.fn!==draw.fn||!FLYSH.on.length||FLYSH.in)return;const u=Math.max(1,Math.round(TS/16)),R=32,U=48,w=R*2,h=U+16,gx=X(0),gy=Y(0),x0=gx+Math.round((X(P.x)-gx)/u)*u-R*u,y0=gy+Math.round((Y(P.y)-gy)/u)*u-U*u,
+    mk=k=>{const q=FLYSH[k]||(FLYSH[k]=document.createElement('canvas'));q.width=w;q.height=h;const g=q.getContext('2d');g.imageSmoothingEnabled=false;return g},g=mk('him'),m=mk('mask'),sv=ctx,km=CMK;
+  for(const[c,sw,sh,x,y,k]of FLYSH.on)m.drawImage(c,0,0,sw,sh,R+Math.round(x),U+Math.round(y),Math.round(sw*k),Math.round(sh*k));m.globalCompositeOperation='destination-out';m.fillStyle=bayPat(m,8);m.fillRect(0,0,w,h);
+  g.setTransform(1/u,0,0,1/u,-x0/u,-y0/u);ctx=g;CMK=null;FLYSH.in=1;try{fn()}finally{ctx=sv;CMK=km;FLYSH.in=0}
+  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.drawImage(m.canvas,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#000';g.fillRect(0,0,w,h);
+  nesKeep(()=>{ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(g.canvas,x0,y0,w*u,h*u);ctx.restore()})}

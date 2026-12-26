@@ -46,12 +46,12 @@ function pmGearDraw(d){litPick(d.x,d.y,()=>{const u=Math.max(1,Math.round(TS/16)
 function pmNpcsPlace(){const P=pmPlay();if(!P)return;for(const q of P.npcs||[])npcs.push({kind:'worb',x:q.x,y:q.y,pm:q,li:0,sayT:0,say:''})}
 /* Gage: a character speaks only when he presses Action beside it (act.js shows a talk icon over its head), in a box under him, classic RPG style:
    the line types out, Action shows it whole, then the next line, and after the last the box closes; while it is open the world holds still and he stays put */
-/* o: who he is talking to, {pm: {name, lines}}. A line is what they say, or [1, what Worb says himself]. A boss that speaks in its own scene (a dragon) also has tick(dt): it goes on moving meanwhile, snd: its voice, and face(x, y, S): its portrait */
-const PMT={o:null,li:0,r:0,cps:40/* letters a second */,h:0/* how much of the view's height the box takes, at its tallest in this talk */};
+/* o: who he is talking to, {pm: {name, lines}}. A line is what they say, or [1, what Worb says himself]. A boss that speaks in its own scene (a dragon) also has tick(dt): it goes on moving meanwhile, snd: its voice, and face(c, x, y, S): its portrait */
+const PMT={o:null,pic:[],li:0,r:0,cps:40/* letters a second */,h:0/* how much of the view's height the box takes, at its tallest in this talk */};
 function pmNpcTick(dt){const o=PMT.o;if(!o)return;PMT.r+=dt*PMT.cps;if(o.tick)o.tick(dt);else if(!npcs.includes(o))PMT.o=null}
 const pmLine=o=>{const q=o.pm.lines[PMT.li];return Array.isArray(q)?[q[0],String(q[1])]:[0,String(q||'')]}/* [is it Worb, the words] */,pmVoice=o=>sfx(!pmLine(o)[0]&&o.snd||'voice');
 function pmNpcNear(){let b=null,bd=PMP.talkR;for(const o of npcs){if(!o.pm||!(o.pm.lines||[]).length)continue;const d=Math.hypot(P.x-o.x,P.y-o.y);if(d<bd&&talkFacing(o.x,o.y)){bd=d;b=o}}return b}
-function pmNpcTalk(o){const L=o.pm.lines;if(PMT.o!==o){PMT.o=o;PMT.h=0;PMT.li=0;PMT.r=0;pmVoice(o);return}
+function pmNpcTalk(o){const L=o.pm.lines;if(PMT.o!==o){PMT.o=o;PMT.pic=[];PMT.h=0;PMT.li=0;PMT.r=0;pmVoice(o);return}
   if(PMT.r<pmLine(o)[1].length){PMT.r=1e9;return}if(++PMT.li>=L.length){PMT.o=null;return}PMT.r=0;pmVoice(o)}
 /* the box (Gage): big, a portrait framed on the left with the name under it, the words to its right. No portraits drawn yet: the character's own figure, lit, stands in */
 function pmNpcSays(){const o=PMT.o;if(!o)return;const[him,line]=pmLine(o),U=PHN()?2:4/* big NES letters, half that on a phone's small view */,UN=PHN()?1.5:3/* the name a size smaller */,zs=(!STUDIO&&ZOOM.s)||1,vx0=VIEW.on?VW/2+(VIEW.x-VW/2)/zs:0,vw=VIEW.on?VIEW.w/zs:VW,vy0=VIEW.on?VIEW.y:0,vh=VIEW.on?VIEW.h:VH,
@@ -90,8 +90,8 @@ function pmGoMap(name,at){if(pmGoMap.busy)return;pmGoMap.busy=1;const keep={hp:P
 function pmPlayReset(){if(!pmDoc()||STUDIO)return;PMCAM=null;BSM.clear();const P_=pmPlay();if(P_&&P_.face!=null)P.d8=P_.face;for(const q of(P_&&P_.ev)||[])q._s=null;swarmNestsPlace();pmNestsPlace();pmPicksPlace();pmNpcsPlace();pmDangerGas()}
 function pmPlayTick(dt){if(!pmDoc())return;looksBtn();pmChestTick(dt);pmNpcTick(dt);pmNestTick(dt);pmEvTick(dt);pmBossTick()}
 
-/* a portrait in its frame: until portraits are drawn, the character's head and shoulders, lit, from its own figure */
-function pmPortrait(o,x,y,S){const c=ctx;c.save();c.beginPath();c.rect(x,y,S,S);c.clip();c.imageSmoothingEnabled=false;
-  if(o.him)gearWorb(c,x+S/2,y+Math.round(S*.94),Math.max(1,Math.floor(S/36)));else if(o.face)o.face(x,y,S);
-  if(o.kind==='worb'&&typeof worbArt==='function'){const V=WORB.v[0],a=worbArt(0,0,0,0,0,-1),k=Math.max(1,Math.floor(S/24))/* 24 art px fill the frame */;c.drawImage(a,Math.round(x+S/2-V.cx*k),y+2*k,a.width*k,a.height*k)}
-  c.restore()}
+/* a portrait in its frame: until portraits are drawn, the character's head and shoulders, lit, from its own figure. A still picture, never animated: taken once as it first speaks and kept for that talk (PMT.pic: him, them) */
+function pmPortrait(o,x,y,S){const i=o.him?0:1;let p=PMT.pic[i];if(!p||p.width!==S){p=PMT.pic[i]=document.createElement('canvas');p.width=p.height=S;pmPortraitArt(p.getContext('2d'),o,0,0,S)}ctx.drawImage(p,x,y)}
+function pmPortraitArt(c,o,x,y,S){c.imageSmoothingEnabled=false;
+  if(o.him)gearWorb(c,x+S/2,y+Math.round(S*.94),Math.max(1,Math.floor(S/36)));else if(o.face)o.face(c,x,y,S);
+  if(o.kind==='worb'&&typeof worbArt==='function'){const V=WORB.v[0],a=worbArt(0,0,0,0,0,-1),k=Math.max(1,Math.floor(S/24))/* 24 art px fill the frame */;c.drawImage(a,Math.round(x+S/2-V.cx*k),y+2*k,a.width*k,a.height*k)}}
