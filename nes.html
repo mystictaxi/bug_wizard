@@ -2718,7 +2718,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'0d2cde71',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'a8c85bab',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -11061,12 +11061,12 @@ function pmGearDraw(d){litPick(d.x,d.y,()=>{const u=Math.max(1,Math.round(TS/16)
 function pmNpcsPlace(){const P=pmPlay();if(!P)return;for(const q of P.npcs||[])npcs.push({kind:'worb',x:q.x,y:q.y,pm:q,li:0,sayT:0,say:''})}
 /* Gage: a character speaks only when he presses Action beside it (act.js shows a talk icon over its head), in a box under him, classic RPG style:
    the line types out, Action shows it whole, then the next line, and after the last the box closes; while it is open the world holds still and he stays put */
-/* o: who he is talking to, {pm: {name, lines}}. A line is what they say, or [1, what Worb says himself]. A boss that speaks in its own scene (a dragon) also has tick(dt): it goes on moving meanwhile, snd: its voice, and face(x, y, S): its portrait */
-const PMT={o:null,li:0,r:0,cps:40/* letters a second */,h:0/* how much of the view's height the box takes, at its tallest in this talk */};
+/* o: who he is talking to, {pm: {name, lines}}. A line is what they say, or [1, what Worb says himself]. A boss that speaks in its own scene (a dragon) also has tick(dt): it goes on moving meanwhile, snd: its voice, and face(c, x, y, S): its portrait */
+const PMT={o:null,pic:[],li:0,r:0,cps:40/* letters a second */,h:0/* how much of the view's height the box takes, at its tallest in this talk */};
 function pmNpcTick(dt){const o=PMT.o;if(!o)return;PMT.r+=dt*PMT.cps;if(o.tick)o.tick(dt);else if(!npcs.includes(o))PMT.o=null}
 const pmLine=o=>{const q=o.pm.lines[PMT.li];return Array.isArray(q)?[q[0],String(q[1])]:[0,String(q||'')]}/* [is it Worb, the words] */,pmVoice=o=>sfx(!pmLine(o)[0]&&o.snd||'voice');
 function pmNpcNear(){let b=null,bd=PMP.talkR;for(const o of npcs){if(!o.pm||!(o.pm.lines||[]).length)continue;const d=Math.hypot(P.x-o.x,P.y-o.y);if(d<bd&&talkFacing(o.x,o.y)){bd=d;b=o}}return b}
-function pmNpcTalk(o){const L=o.pm.lines;if(PMT.o!==o){PMT.o=o;PMT.h=0;PMT.li=0;PMT.r=0;pmVoice(o);return}
+function pmNpcTalk(o){const L=o.pm.lines;if(PMT.o!==o){PMT.o=o;PMT.pic=[];PMT.h=0;PMT.li=0;PMT.r=0;pmVoice(o);return}
   if(PMT.r<pmLine(o)[1].length){PMT.r=1e9;return}if(++PMT.li>=L.length){PMT.o=null;return}PMT.r=0;pmVoice(o)}
 /* the box (Gage): big, a portrait framed on the left with the name under it, the words to its right. No portraits drawn yet: the character's own figure, lit, stands in */
 function pmNpcSays(){const o=PMT.o;if(!o)return;const[him,line]=pmLine(o),U=PHN()?2:4/* big NES letters, half that on a phone's small view */,UN=PHN()?1.5:3/* the name a size smaller */,zs=(!STUDIO&&ZOOM.s)||1,vx0=VIEW.on?VW/2+(VIEW.x-VW/2)/zs:0,vw=VIEW.on?VIEW.w/zs:VW,vy0=VIEW.on?VIEW.y:0,vh=VIEW.on?VIEW.h:VH,
@@ -11105,11 +11105,11 @@ function pmGoMap(name,at){if(pmGoMap.busy)return;pmGoMap.busy=1;const keep={hp:P
 function pmPlayReset(){if(!pmDoc()||STUDIO)return;PMCAM=null;BSM.clear();const P_=pmPlay();if(P_&&P_.face!=null)P.d8=P_.face;for(const q of(P_&&P_.ev)||[])q._s=null;swarmNestsPlace();pmNestsPlace();pmPicksPlace();pmNpcsPlace();pmDangerGas()}
 function pmPlayTick(dt){if(!pmDoc())return;looksBtn();pmChestTick(dt);pmNpcTick(dt);pmNestTick(dt);pmEvTick(dt);pmBossTick()}
 
-/* a portrait in its frame: until portraits are drawn, the character's head and shoulders, lit, from its own figure */
-function pmPortrait(o,x,y,S){const c=ctx;c.save();c.beginPath();c.rect(x,y,S,S);c.clip();c.imageSmoothingEnabled=false;
-  if(o.him)gearWorb(c,x+S/2,y+Math.round(S*.94),Math.max(1,Math.floor(S/36)));else if(o.face)o.face(x,y,S);
-  if(o.kind==='worb'&&typeof worbArt==='function'){const V=WORB.v[0],a=worbArt(0,0,0,0,0,-1),k=Math.max(1,Math.floor(S/24))/* 24 art px fill the frame */;c.drawImage(a,Math.round(x+S/2-V.cx*k),y+2*k,a.width*k,a.height*k)}
-  c.restore()}
+/* a portrait in its frame: until portraits are drawn, the character's head and shoulders, lit, from its own figure. A still picture, never animated: taken once as it first speaks and kept for that talk (PMT.pic: him, them) */
+function pmPortrait(o,x,y,S){const i=o.him?0:1;let p=PMT.pic[i];if(!p||p.width!==S){p=PMT.pic[i]=document.createElement('canvas');p.width=p.height=S;pmPortraitArt(p.getContext('2d'),o,0,0,S)}ctx.drawImage(p,x,y)}
+function pmPortraitArt(c,o,x,y,S){c.imageSmoothingEnabled=false;
+  if(o.him)gearWorb(c,x+S/2,y+Math.round(S*.94),Math.max(1,Math.floor(S/36)));else if(o.face)o.face(c,x,y,S);
+  if(o.kind==='worb'&&typeof worbArt==='function'){const V=WORB.v[0],a=worbArt(0,0,0,0,0,-1),k=Math.max(1,Math.floor(S/24))/* 24 art px fill the frame */;c.drawImage(a,Math.round(x+S/2-V.cx*k),y+2*k,a.width*k,a.height*k)}}
 // SWARM NESTS ON EDITOR MAPS: paint.play.swarm = [{x,y,z}] (the editor's Swarm nest tool, src/editor/ed-swarm.js): the castle's bug nest (src/zones/nest-lane.js)
 // on any painted map, woods or interior. x,y: the heap's middle; z: how hard it fights, 0 to 2, the castle's first, second and third nest.
 // It always stands with its back to the north: a room's north wall, the wood's edge or a cliff's foot, with clear level ground before it.
@@ -17244,9 +17244,9 @@ function dragonCineTick(dt){const e=dragonCine;P.vx=P.vy=P.ix=P.iy=0;if(e.intro)
 /* it speaks before the fight (D.talk) and as it lies dying (D.last), in the talk box every character uses. With the dragon ring on he understands it, and answers; without, there are only its own words, in its own letters (dragonRunes). The scene goes on when the box shuts */
 const dragonTongue=()=>GEAR.worn.includes('dragon');
 function dragonSpeak(e,T){if(!T||!T.length)return;const lines=dragonTongue()?T:T.filter(q=>!Array.isArray(q)).filter((q,i,L)=>!i||i===L.length-1).map(dragonRunes);
-  pmNpcTalk(e.say={pm:{name:e.D.name,lines},snd:'dspeak',tick:dt=>{if(dragonScene()===e)dragonCineTick(dt);else PMT.o=null},face:(x,y,S)=>dragonFacePic(e,x,y,S)})}
-/* its face as it is now, for the box's frame: the piece of its picture round its head */
-function dragonFacePic(e,x,y,S){const A=dragonArt(e),[c,ox,oy,w,h]=A[A.length-1],q=dragonHead(e,8),a=tiltCards()?tfYaw():0,C=Math.cos(a),N=Math.sin(a),dx=q[0]-e.x,dy=q[1]-e.y,k=Math.max(1,Math.floor(S/70));ctx.drawImage(c,0,0,w,h,Math.round(x+S/2-(ox+Math.round((dx*C+dy*N)*16))*k),Math.round(y+S/2-(oy+Math.round((dy*C-dx*N)*16*dragonRows(e,q[0],q[1])-q[2]))*k),w*k,h*k)}
+  pmNpcTalk(e.say={pm:{name:e.D.name,lines},snd:'dspeak',tick:dt=>{if(dragonScene()===e)dragonCineTick(dt);else PMT.o=null},face:(c,x,y,S)=>dragonFacePic(c,e,x,y,S)})}
+/* its face as it starts to speak, for the box's frame: the piece of its picture round its head */
+function dragonFacePic(g,e,x,y,S){const A=dragonArt(e),[c,ox,oy,w,h]=A[A.length-1],q=dragonHead(e,8),a=tiltCards()?tfYaw():0,C=Math.cos(a),N=Math.sin(a),dx=q[0]-e.x,dy=q[1]-e.y,k=Math.max(1,Math.floor(S/70));g.drawImage(c,0,0,w,h,Math.round(x+S/2-(ox+Math.round((dx*C+dy*N)*16))*k),Math.round(y+S/2-(oy+Math.round((dy*C-dx*N)*16*dragonRows(e,q[0],q[1])-q[2]))*k),w*k,h*k)}
 /* what the camera must show of it (render/boss-cam.js): its front half, middle to snout, shoulders and all, wherever it is on the ground or hanging low before him. It is one picture standing level with him, or on its own nearest edge when he is farther off than that (dragonCard), so all of it is so much higher up the screen. [x, y, how high up its body, art px] */
 const DRG_VIEW=[[-4,0,34],[20,-46,0],[20,46,0],[20,0,40]];
 /* speaking: only its head has to */
