@@ -221,7 +221,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `fx/core-bombs.js` | 82 | domes, DOME, coreBombReset, crT, crHold, coreBomb, domeAt, domeSnuff, FBM, fireBomb, throwOk, fireBombTick, fireRingHeat, fireRingLights, coreBombTick, domeRime, domeShell, domeStage, domeFloor, domeQueue |
 | `render/draw-helpers.js` | 17 | X, legs, drawFireOverWalls, wadeRing, ringY, wadeCut, pWaterY |
 | `render/cam-zoom.js` | 48 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, tiltUnder, VIEW, HUD_W, viewRect, viewPanels, zoomOut |
-| `render/boss-cam.js` | 30 | BCM, bcmH, bcmFit, bcmLean, bcmFind, bossCam, bcmWide, bossCamOff |
+| `render/boss-cam.js` | 31 | BCM, bcmH, bcmFit, bcmLean, bcmFind, bossCam, bcmWide, bossCamOff |
 | `fx/webs.js` | 75 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
 | `render/floor-texture.js` | 34 | drawChancel, drawFloorTex |
 | `debug/swarm-view.js` | 35 | SCHEM, SCH_COL, schOpen, drawSchem |
@@ -388,7 +388,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/dragons/dragon-legs.js` | 32 | DRG_FEET, dragonIn, dragonGait, drgTread, drgBob, drgLegOf, drgFeetMir |
 | `creatures/dragons/dragon-moves.js` | 156 | DRM, drgMove, DRG_DUST, DRG_DEAD, drgJaw, drgShot, drgSlam, drgSpan, drgGo, drgEase, DRG_SINK |
 | `creatures/dragons/dragon-air.js` | 32 | drgFar, DRG_HOV, drgHang, drgVolley, dragonDrill |
-| `creatures/dragons/dragon-fight.js` | 150 | dragons, dragonKind, dragonOut, dragonHead, dragonFace, DRG_SPREAD, dragonWings, dragonBody, dragonOff, dragonAim, dragonReach, dragonSees, dragonNearHead, dragonTo, dragonLand, dragonSpawn, dragonStage, dragonBars, dragonShatter, dragonThaw, dragonSnort, hurtDragon, dragonDies, dragonShowDeath, dragonRest, dragonCold, dragonChilled, dragonLie, dragonOff2Air, dragonFreeze, dragonCrack, dragonFits, DRG_S, dragonStep, DRG_WARM, dragonReady, dragonWarm, dragonFlies, dragonCine, dragonCineTick, dragonTongue, dragonSpeak, dragonFacePic, DRG_VIEW, dragonSeen, dragonUpdate, dragonDrift, dragonPick, dragonBegin, dragonFire, dragonDust, dragonThrow, dragonOnWing, dragonEmber, dragonShove, dragonSpot, dragonPin |
+| `creatures/dragons/dragon-fight.js` | 152 | dragons, dragonKind, dragonOut, dragonHead, dragonFace, DRG_SPREAD, dragonWings, dragonBody, dragonOff, dragonAim, dragonReach, dragonSees, dragonNearHead, dragonTo, dragonLand, dragonSpawn, dragonStage, dragonBars, dragonShatter, dragonThaw, dragonSnort, hurtDragon, dragonDies, dragonShowDeath, dragonRest, dragonCold, dragonChilled, dragonLie, dragonOff2Air, dragonFreeze, dragonCrack, dragonFits, DRG_S, dragonStep, DRG_WARM, dragonReady, dragonWarm, dragonFlies, dragonCine, dragonCineTick, dragonTongue, dragonSpeak, dragonFacePic, DRG_VIEW, dragonHeadSeen, dragonSeen, dragonUpdate, dragonDrift, dragonPick, dragonBegin, dragonFire, dragonDust, dragonThrow, dragonOnWing, dragonEmber, dragonShove, dragonSpot, dragonPin |
 | `creatures/dragons/green-dragon.js` | 14 | — |
 | `bosses/boss-intro.js` | 40 | BSI, bossCine, bossKinds, bossBase, bossGo, bossWay, cineFollow, bossCineTick, BSM, pmBossTick, pmBossBack, bossCheck |
 | `creatures/proto-cloud.js` | 25 | PCL, pclDb, pclPut, pclSend, pclDel, pclGet, pclSync |
