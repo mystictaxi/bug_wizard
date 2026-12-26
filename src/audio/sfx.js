@@ -36,6 +36,10 @@ function skitter(vol,pan){if(!AC||muted)return;const now=AC.currentTime;if(now-(
 function tone(f,dur,type,vol,f2,delay=0){const t0=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
   g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.001,t0+dur);o.connect(g);g.connect(master);wetSend(g);o.start(t0);o.stop(t0+dur+.05)}
 /* the crash of a roar the bosses share; k: how much of its length */function oldRoar(k=1){noise(1.6*k,900,'bandpass',.9,1.2,140);tone(70,1.5*k,'sawtooth',.35,28);tone(104,1.1*k,'square',.12,40,.05*k);noise(.5*k,3000,'highpass',.25,.7,800)}
+/* one beat of huge leather wings: the air heaved down in a deep swelling whoosh, then its lighter rush off the tips of them. It swells, it never starts with a bang */
+function bigFlap(vol){const t0=AC.currentTime,k=rnd(.92,1.08),out=AC.createGain();out.gain.value=vol;out.connect(master);wetSend(out);
+  for(const[type,q,F,v,up,end,d]of[['bandpass',.8,[170,560,190],1,.14,.66,0],['lowpass',.7,[120,260,80],.9,.12,.55,0],['bandpass',.9,[700,1700,600],.3,.12,.46,.09]]){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),a=t0+d;s.buffer=noiseBuf;s.loop=true;f.type=type;f.Q.value=q;
+    f.frequency.setValueAtTime(F[0]*k,a);f.frequency.exponentialRampToValueAtTime(F[1]*k,a+up);f.frequency.exponentialRampToValueAtTime(F[2]*k,a+end);g.gain.setValueAtTime(.0001,a);g.gain.linearRampToValueAtTime(v,a+up);g.gain.exponentialRampToValueAtTime(.001,a+end);s.connect(f);f.connect(g);g.connect(out);s.start(a,Math.random()*.4);s.stop(a+end+.03)}}
 /* bigRoar: a great beast's roar, dur s long. It swells up out of a growl, never starts with a bang: two rough low voices and a sub under them, and breath, all shaken by a rattle deep in the throat, driven hard, then shaped by a
    jaw that opens (the formants climb) and closes again. f: how low its voice is, Hz, at its middle */
 const ROAR_DRIVE=(()=>{const c=new Float32Array(513);for(let i=0;i<513;i++)c[i]=Math.tanh((i/256-1)*3.2);return c})();
@@ -58,7 +62,7 @@ function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a lit
   for(let i=0;i<2;i++){const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=i?7:5;b.frequency.setValueAtTime(F[i],t0);b.frequency.linearRampToValueAtTime(F2[i],t0+dur);g.gain.value=i?.55:1;mix.connect(b);b.connect(g);g.connect(lp)}
   lp.connect(out);out.gain.setValueAtTime(.0001,t0);out.gain.exponentialRampToValueAtTime(vol,t0+Math.min(.18,dur*.25));out.gain.setValueAtTime(vol,t0+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t0+dur);out.connect(master);wetSend(out);
   for(const n of[o,lf,sh])n.start(t0);src.start(t0,Math.random()*.4);for(const n of[o,lf,sh,src])n.stop(t0+dur+.05)}
-const GAP={snhiss:.5,snslide:.12,snrear:.15,snwarn:.4,snrattle:.4,snstrike:.1,snbite:.1,snwrap:.3,snsqueeze:.3,snhurt:.35,kill:.06,killbig:.1,gmhurt:.32,gmspot:.6,gmchirp:.1,gmwarn:.3,gmsnap:.15,gmcrawl:.08,scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,hburp:.6,hgurgle:.8,tink:.07,scuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,bonetumble:.12,eat:.08,sizzle:.25,snuff:.07,curl:.1,place:.05};
+const GAP={dflap:.2,snhiss:.5,snslide:.12,snrear:.15,snwarn:.4,snrattle:.4,snstrike:.1,snbite:.1,snwrap:.3,snsqueeze:.3,snhurt:.35,kill:.06,killbig:.1,gmhurt:.32,gmspot:.6,gmchirp:.1,gmwarn:.3,gmsnap:.15,gmcrawl:.08,scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,hburp:.6,hgurgle:.8,tink:.07,scuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,bonetumble:.12,eat:.08,sizzle:.25,snuff:.07,curl:.1,place:.05};
 /* a sound from further off: the same, quieter (v 0..1) */
 function sfxAt(name,v){if(!AC||muted){if(window.BOTEAR)BOTEAR(name,v);return}sfx.v=v;try{const sv=master,g=AC.createGain();g.gain.value=v;g.connect(sv);master=g;try{sfx(name)}finally{master=sv}}finally{sfx.v=null}}
 /* a creature's call: fires name every a..b seconds while on is true, loudest close and still audible out to hear tiles. Any creature can use it (m.vt holds its timer) */
@@ -71,6 +75,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'boom':noise(1,1600,'lowpass',.9,.7,110);tone(95,.6,'sine',.7,34);tone(55,1,'triangle',.4,28);noise(.25,5000,'highpass',.25);break;
     case'hammer':tone(rnd(140,165),.07,'square',.035,85);noise(.06,1100,'lowpass',.16);break;
      case'place':tone(440,.05,'square',.1);tone(300,.07,'square',.08,null,.05);break;
+    case'dflap':/* each beat of a dragon's wings */bigFlap(1.3);break;
     case'whoosh':noise(.16,500,'bandpass',.22,1.2,2600);break;
     case'crack':noise(.07,3200,'highpass',.55,.7);tone(1900,.05,'square',.12,500);break;
     case'bonetumble':/* a heap of skulls going over: dull hollow knocks and a splash, low */for(let i=0;i<4;i++){const d=i*rnd(.04,.07);noise(.06,rnd(500,800),'bandpass',.3,3,200,d);tone(rnd(170,230),.07,'triangle',.12,90,d)}noise(.3,700,'lowpass',.22,1,140,.08);break;

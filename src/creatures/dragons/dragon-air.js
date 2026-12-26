@@ -10,7 +10,7 @@ const drgFar=e=>e.pt==='fan'?e.D.FAN_H:e.D.HOVER;
 /* HOVERING: a few held drawings, not a glide: its wings up and held, one smear of them on their way down, down and held, and out again. The stroke heaves its body up, and it sinks as they come up again (art px).
    e.hk  its own clock, so the beat runs on through one thing it does and the next */
 const DRG_HOV={fps:7.5,W:[['up',-5],['up',-8],['smear',-2],['down',7],['down',5],['open',0]]},drgHov=e=>DRG_HOV.W[Math.floor((e.hk||0)*DRG_HOV.fps)%DRG_HOV.W.length],
-  drgHovUp=(e,{D,dt})=>{const w=drgHov(e)[0];e.hk=(e.hk||0)+dt;const q=drgHov(e);if(q[0]==='smear'&&w!=='smear')sfx('whoosh');const z=D.HOVZ+q[1],l=z-e.z;e.z+=Math.abs(l)<20?l:clamp(l,-DRG.HIGH*1.6*dt,DRG.HIGH*1.6*dt)};
+  drgHovUp=(e,{D,dt})=>{const w=drgHov(e)[0];e.hk=(e.hk||0)+dt;const q=drgHov(e);if(q[0]==='smear'&&w!=='smear')sfx('dflap');const z=D.HOVZ+q[1],l=z-e.z;e.z+=Math.abs(l)<20?l:clamp(l,-DRG.HIGH*1.6*dt,DRG.HIGH*1.6*dt)};
 const drgHang=(e,{D,dt},v)=>{drgHovUp(e,{D,dt});drgBank(e,DRG_S,5,dt);e.aim=clamp(dragonAim(e),-1.1,1.1);return drgGo(e,clamp(P.x+Math.sin(e.k*1.1)*1.5,4,W-4),P.y-drgFar(e),v,dt)},
   /* and there it stays, its head held where it aimed */drgHold=(e,{D,dt})=>{drgHovUp(e,{D,dt});drgBank(e,DRG_S,5,dt);e.aim=clamp(angW(e.fa-e.h),-1.2,1.2)},
   drgAim=e=>{e.fp=[P.x,P.y];e.fa=DRG_S+clamp(angW(Math.atan2(P.y-e.y,P.x-e.x)-DRG_S),-1.1,1.1)},
