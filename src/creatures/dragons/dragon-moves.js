@@ -60,13 +60,13 @@ drgMove('claw',{near:1,label:'Front claws',start:'cwind',when:(e,q)=>q.f<1.5&&q.
 const drgSlam=(e,D)=>{sfx('thud');sfx('crack');for(const s of[-1,1])if(dragonWhole(e,s<0?0:1))for(const[x,y]of DRG_SPREAD){const c=dragonOut(e,x,y*s);burst(c[0],c[1],4,'#7c6a4a',5)}drgRoll(e,D,0)},
   DRG_RIM=[[42,44],[46,78],[44,112],[38,146],[8,166],[-22,152],[-46,140],[-72,112],[-90,84]],drgRoll=(e,D,n)=>{for(const s of[-1,1])if(dragonWhole(e,s<0?0:1))for(const[x,y]of DRG_RIM){const f=1+n*.09,c=dragonOut(e,x*f,y*s*f);if(!isSolid(Math.floor(c[0]),Math.floor(c[1])))burst(c[0],c[1],n?4:7,n<3?'#7c6a4a':DRG_DUST,5-n*.7)}};
 const drgSpan=(e,D,x,y)=>dragonWhole(e,y<0?0:1)&&Math.abs(y)<D.SPAN&&Math.abs(y)>.8*drgK(D)&&x>-D.WBACK&&x<D.WFORE;
-drgMove('sweep',{label:'Wing sweep, then lying open',guard:1,start:'gwind',when:(e,q)=>(q.f>q.D.FRONT||Math.abs(q.y)>3.5*drgK(q.D))&&drgSpan(e,q.D,q.x+.4,q.y*.95)?1:0,begin(){sfx('hgroan')},show:D=>[['walk',.6],['gwind',D.GWIND],['gust',D.WFALL+.24],['spread',D.SPREAD]],states:{
+drgMove('sweep',{label:'Wing sweep, then lying open',guard:1,start:'gwind',when:(e,q)=>(q.f>q.D.FRONT||Math.abs(q.y)>3.5*drgK(q.D))&&drgSpan(e,q.D,q.x+.4,q.y*.95)?1:0,begin(){sfx('hgroan')},show:D=>[['walk',.6],['gwind',D.GWIND],['gust',D.WFALL+.36],['spread',D.SPREAD]],states:{
   gwind:{pose:(e,D)=>e.k<D.FLAP?{wing:e.k<D.FLAP*.5?'open':'down'}:e.k<D.GWIND-D.HEAVE?{wing:'up'}:{wing:'rise',neck:'roar'},tick(e,q){const{D}=q,up=e.k>=D.GWIND-D.HEAVE;if(e.k>D.FLAP*.5)dragonDust(e,q.dt);if(!e.hit&&e.k>=D.FLAP*.5){e.hit=1;sfx('whoosh')}if(e.hit===1&&up){e.hit=2;sfx('roar')}if(up)e.aim=clamp(q.dif,-1,1)*.4;if(e.k>=D.GWIND){q.to('gust');e.sl=0;sfx('whoosh')}}},
-  gust:{spread:1,quick:1,pose:(e,D)=>({neck:'low',wing:e.k<D.WFALL*.5?'fall1':e.k<D.WFALL?'fall2':e.k>D.WFALL+.07&&e.k<D.WFALL+.17?'bump':'sweep'}),show(e,D){if(e.hit!==3&&e.k>=D.WFALL&&e.k<D.WFALL+.1){e.hit=3;drgSlam(e,D)}if(e.k<D.WFALL)e.hit=0},
-    tick(e,{D,live,x,y,d,toP,to}){const u=e.k-D.WFALL;if(u<0)return;if(!e.sl){e.sl=1;e.sw=0;drgSlam(e,D);shake=Math.max(shake,.8);hitstop=Math.max(hitstop,.07);
+  gust:{spread:1,quick:1,pose:(e,D)=>({neck:'low',wing:e.k<D.WFALL?'smear':e.k>D.WFALL+.2&&e.k<D.WFALL+.3?'bump':'sweep'/* few drawings, each held: struck, and still, then jarred up once */}),show(e,D){if(e.hit!==3&&e.k>=D.WFALL&&e.k<D.WFALL+.1){e.hit=3;drgSlam(e,D)}if(e.k<D.WFALL)e.hit=0},
+    tick(e,{D,live,x,y,d,toP,to}){const u=e.k-D.WFALL;if(u<0)return;if(!e.sl){e.sl=1;e.sw=0;drgSlam(e,D);shake=Math.max(shake,.8);hitstop=Math.max(hitstop,.12);
         if(live&&!drgSpan(e,D,x,y)&&!P.gheld&&Math.abs(y)<D.SPAN+D.WWIND&&x>-D.WBACK-D.WWIND&&x<D.WFORE+D.WWIND)dragonShove(toP,8)/* the wind of it */}
       if(e.hit!==3&&live&&drgSpan(e,D,x,y)){/* always thrown clear, whatever he did about the harm: out over the edge of the wing he is nearer to, and on till he is off it (dragonThrow) */e.hit=3;hurtPlayer(D.WDMG,e);e.pA=x<-1.6*drgK(D)?e.h+Math.PI-(y>0?1:-1)*.5:e.h+(y>0?1:-1)*.5;e.push=3;e.pT=0;sfx('thud')}
-      if(u>.07*(e.sw+1)&&e.sw<4)drgRoll(e,D,++e.sw);if(u>=.24){e.sl=0;to('spread')}}},
+      if(u>.07*(e.sw+1)&&e.sw<4)drgRoll(e,D,++e.sw);if(u>=.36){e.sl=0;to('spread')}}},
   spread:{spread:1,open:1,watch:1,pose:()=>({wing:'sweep'}),tick(e,q){dragonLie(e,q.D.SPREAD)}}}});
 drgMove('tail',{label:'Tail whip',guard:1,start:'twind',when:(e,q)=>q.f>1.75&&q.d<q.D.TAIL_R-.4&&!drgSpan(e,q.D,q.x+.4,q.y*.95)?1:0,show:D=>[['walk',.8],['twind',D.TWIND],['whip',D.WHIP+.1]],states:{
   twind:{pose:()=>({tail:'tw'}),tick(e,q){if(e.k>=q.D.TWIND){q.to('whip');sfx('whoosh')}}},

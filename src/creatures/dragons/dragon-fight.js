@@ -77,7 +77,7 @@ function dragonFits(e,x,y,h){const c=Math.cos(h)*e.D.SC/16,s=Math.sin(h)*e.D.SC/
 function dragonTurn(e,to,r,dt){if(e.lay>0)return;const q=e.h+clamp(angW(to-e.h),-r*dt,r*dt);if(dragonFits(e,e.x,e.y,q)||!dragonFits(e,e.x,e.y,e.h))e.h=q}
 function dragonStep(e,a,v,dt){if(e.lay>0)return 0;const x=e.x+Math.cos(a)*v*dt,y=e.y+Math.sin(a)*v*dt,in0=!dragonFits(e,e.x,e.y,e.h);let go=0;if(in0||dragonFits(e,x,e.y,e.h)){e.x=clamp(x,3,W-3);go=1}if(in0||dragonFits(e,e.x,y,e.h)){e.y=clamp(y,3,H-3);go=1}return go}
 /* its drawings made one at a time while it is still a shadow, so nothing waits for one in the fight: all it does it does facing one way */
-const DRG_WARM=[['fold',0],['up',0],['rise',0],['fall1',0],['fall2',0],['bump',0],['open',0],['sweep',0],['down',0],['open',8],['down',8],['up',8],['sweep',0,1]];
+const DRG_WARM=[['fold',0],['up',0],['rise',0],['smear',0],['bump',0],['open',0],['sweep',0],['down',0],['open',8],['down',8],['up',8],['sweep',0,1]];
 function dragonWarm(e){const V=dragonView(e),k=V.v+'|'+dragonTorn(e,0)+dragonTorn(e,1);if(e.wk!==k){e.wk=k;e.wm=0}/* once more when it has come to look otherwise */if(e.wm>DRG_WARM.length*4)return;e.wm++;const w=e.wm%4?null:DRG_WARM[e.wm/4-1];if(w)drgBare(e.D,V.v,drgMir({fr:w[1],wing:w[0],dead:w[2]||0,tl:dragonTorn(e,0),tr:dragonTorn(e,1)},V.mir))}
 const dragonFlies=e=>e.D.flight.length&&(dragonWhole(e,0)||dragonWhole(e,1));
 /* its entrance (e.intro): play holds still till it is over, like any other scene, the view drawn back north to it, and only it moves; then he has control again and it comes for him */

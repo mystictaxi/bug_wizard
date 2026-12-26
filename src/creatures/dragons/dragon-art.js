@@ -29,9 +29,9 @@ const DRG_WING={fold:{e:[-6,24,66],w:[10,32,108],t:[[-84,62,44],[-66,50,24],[-42
   open:{e:[4,50,82],w:[14,92,112],t:[[0,166,58],[-26,140,30],[-36,98,20]],b:[-30,14,32],o:[2,20,26]},
   sweep:{e:[16,44,20],w:[36,92,10],t:[[30,152,4],[-38,138,3],[-80,94,3]],b:[-46,12,14],o:[9,14,3]}/* flat on the ground on both sides, as long and as broad as they go, all the skin to be seen: the sweep, and left lying open */,
   down:{e:[4,46,58],w:[12,86,60],t:[[2,142,4],[-20,122,-6],[-34,88,0]],b:[-30,14,30],o:[4,22,12]}};
-/* the strokes between them. rise: heaved up and back as far as they go, before the slam. fall1, fall2: on their way down, thrown wide. bump: flat, and jarred up off the ground again by the blow */
+/* the strokes between them. rise: heaved up and back as far as they go, before the slam. smear: the one drawing on their way down, stretched wide. bump: flat, and jarred up off the ground again by the blow */
 {const G=DRG_WING,mix=(a,b,f,w)=>a.map((v,i)=>Array.isArray(v)?mix(v,b[i],f,w):(v+(b[i]-v)*f)*(i?w:1)),go=(a,b,f,w)=>({e:mix(a.e,b.e,f,1),w:mix(a.w,b.w,f,w),t:mix(a.t,b.t,f,w),b:mix(a.b,b.b,f,1),o:mix(a.o,b.o,f,1)});
-  G.rise={e:[-4,30,94],w:[-10,46,144],t:[[-50,94,160],[-68,92,112],[-62,66,72]],b:[-28,12,36],o:[-8,10,22]};G.fall1=go(G.up,G.sweep,.4,1.12);G.fall2=go(G.up,G.sweep,.76,1.08);
+  G.rise={e:[-4,30,94],w:[-10,46,144],t:[[-50,94,160],[-68,92,112],[-62,66,72]],b:[-28,12,36],o:[-8,10,22]};G.smear=go(G.up,G.sweep,.58,1.22);
   G.bump={e:[14,42,32],w:[34,88,24],t:[[28,148,26],[-38,134,20],[-80,92,11]],b:[-46,12,16],o:[8,8,14]}}
 /* torn 0-3: whole, slightly torn, badly torn, in ribbons (a step every third of e.D.WING hits) */
 function drgWing(D,P,s,pose,torn){const K=D.SC,V=DRG_WING[pose],S=[12,11*s,38],m=q=>[12+(q[0]-12)*D.WINGS,(11+(q[1]-11)*D.WINGS)*s,Math.max(3,38+(q[2]-38)*D.WINGS)]/* all of it from the shoulder out */,E=m(V.e),Wr=m(V.w),B=[V.b[0],V.b[1]*s,V.b[2]],bow=[V.o[0],V.o[1]*s,V.o[2]],g='w'+s,
@@ -137,8 +137,8 @@ function dragonView(e){const f=pmFacing(e.h),v=Math.abs(f),mir=f<0,w=(mir?Math.P
 /* so long a thing is lit by how near the light is to the nearest of it, not to its middle */
 function dragonLight(e){const x=e.x,y=e.y;let b=Math.hypot(P.x-x,P.y-y),q=null;for(const p of[dragonHead(e),...dragonBody(e)]){const l=Math.hypot(P.x-p[0],P.y-p[1]);if(l<b&&!isSolid(Math.floor(p[0]),Math.floor(p[1]))){b=l;q=p}}if(q){e.x=q[0];e.y=q[1]}try{return pmLight(e)}finally{e.x=x;e.y=y}}
 function dragonArt(e){const V=dragonView(e),N=e.N||dragonLimb(e,0),L=dragonLight(e),h=t-e.wT[0]<.08?1:t-e.wT[1]<.08?2:0;const w=e.ice===0?1:e.ice===1?2:0;if(h){L.hit=V.mir?3-h:h;L.cold=e.cold}if(w)L.ice=V.mir?3-w:w;L.head=e.ice==='face';return drgArt(e.D,e.K||(e.K={}),V.v,V.mir,drgMir({...dragonHeld(e),ft:e.ft},V.mir),drgLimbLines(e.D,N,V.off,V.w,V.mir?-1:1),V.key,L)}
-/* about to shake the ice off: it trembles, art px */
-const dragonShake=e=>(e.ice!=null&&e.lay>0&&e.lay<.8||e.st==='stun'&&e.k>e.D.STUN-.8)||e.st==='wake'&&e.k<.5&&e.ice!=null?Math.floor(t*22)%2*2-1:0;
+/* about to shake the ice off, or to bring its wings down: it trembles, art px */
+const dragonShake=e=>(e.ice!=null&&e.lay>0&&e.lay<.8||e.st==='stun'&&e.k>e.D.STUN-.8)||e.st==='wake'&&e.k<.5&&e.ice!=null||e.st==='gwind'&&e.k>e.D.GWIND-.22/* straining at the top, before they come down */?Math.floor(t*22)%2*2-1:0;
 function drawDragon(e){const u=Math.max(1,Math.round(TS/16));if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDragon(e),TS*12,1);if(!drawDragon.k){drawDragon.k=1;try{nesKeep(()=>drawDragon(e))}finally{drawDragon.k=0}return}
   if(e.st==='die'&&e.k>e.D.DIE&&Math.floor(e.k*14)%2)return;const A=dragonArt(e),gx=X(0),gy=Y(0),px=gx+Math.round((X(e.x)-gx)/u)*u+dragonShake(e)*u,fy=gy+Math.round((Y(e.y)+u*4-gy)/u)*u-Math.round(e.z||0)*u;
   ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */for(const[c,ox,oy,w,h]of A)ctx.drawImage(c,0,0,w,h,px-ox*u,fy-oy*u,w*u,h*u);ctx.restore();
