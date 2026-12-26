@@ -28,15 +28,16 @@ function beetleTick(b,dt0){b.flash-=dt0;const dt=crT(b,dt0);{const fi=fidx(b.x,b
   if(b.calm&&b.hp<b.calm)b.calm=0;/* hurt it and it comes for you */
   if(b.ph==null){b.ph=Math.random()*6.283;b.v=0;b.stp=0;b.pT=rnd(...RB.go);b.cd=rnd(...RB.cd)}
   const T=target(),ex=T.x-b.x,ey=T.y-b.y,d=Math.hypot(ex,ey)||.01;b.cd-=dt;
+  const calm=b.calm||SANC.hid;if(SANC.hid&&b.state==='aim')b.state='walk';
   if(b.state==='walk'){let want;
-    if(b.calm){b.wa=(b.wa??b.face)+rnd(-1,1)*dt*1.8+Math.sin(t*.7+b.ph)*dt*.5;want=b.wa}
+    if(calm){b.wa=(b.wa??b.face)+rnd(-1,1)*dt*1.8+Math.sin(t*.7+b.ph)*dt*.5;want=b.wa}
     else{const[dx,dy]=LDG?steerH(b.x,b.y,T.x,T.y):steer(b.x,b.y,bait?fieldB:fieldP,T.x,T.y);want=Math.atan2(dy,dx)}
     b.pT-=dt;if(b.pT<=0){b.paused=!b.paused&&Math.random()<.55;b.pT=b.paused?rnd(...RB.pause):rnd(...RB.go)}
     let dh;if(b.paused){b.face=wrapA(b.face+Math.sin(t*2.6+b.ph)*dt*.7);dh=0}else dh=bTurn(b,want,RB.turn*(b.mini?1.3:1),dt);
-    const near=!b.calm&&d<.75*(b.big||1)+.4,vmax=(b.mini?RB.miniWalk:RB.walk)*(b.calm?.7:1),vt=b.paused||near?0:vmax*(.72+.28*Math.sin(b.stp*1.6+b.ph))*(.3+.7*Math.max(0,Math.cos(dh)));
+    const near=!calm&&d<.75*(b.big||1)+.4,vmax=(b.mini?RB.miniWalk:RB.walk)*(calm?.7:1),vt=b.paused||near?0:vmax*(.72+.28*Math.sin(b.stp*1.6+b.ph))*(.3+.7*Math.max(0,Math.cos(dh)));
     b.v+=(vt-b.v)*Math.min(1,dt*RB.acc);const ok=bMove(b,Math.cos(b.face)*b.v,Math.sin(b.face)*b.v,dt);b.stp+=dt*b.v*3.2;
-    if(!ok){b.v*=.4;if(b.calm)b.wa=b.face+Math.PI+rnd(-.8,.8)}/* a wanderer turns off a wall or a pond's edge */
-    if(!b.calm&&b.cd<=0&&!b.paused&&d>1.6&&d<chargeN(b)-.5&&Math.abs(wrapA(Math.atan2(ey,ex)-b.face))<RB.cone&&bLineClear(b,ex/d,ey/d,d)){
+    if(!ok){b.v*=.4;if(calm)b.wa=b.face+Math.PI+rnd(-.8,.8)}/* a wanderer turns off a wall or a pond's edge */
+    if(!calm&&b.cd<=0&&!b.paused&&d>1.6&&d<chargeN(b)-.5&&Math.abs(wrapA(Math.atan2(ey,ex)-b.face))<RB.cone&&bLineClear(b,ex/d,ey/d,d)){
       b.state='aim';b.aimT=b.mini?RB.miniAim:RB.aim;b.v=0;b.paw=0;sfx('bchirp')}}
   else if(b.state==='aim'){b.aimT-=dt;const lock=b.aimT<=RB.lock;
     if(!lock){bTurn(b,Math.atan2(ey,ex),RB.aimTurn,dt);/* rocks back onto its haunches */const back=(b.mini?.6:1)*RB.back/((b.mini?RB.miniAim:RB.aim)-RB.lock);bMove(b,-Math.cos(b.face)*back,-Math.sin(b.face)*back,dt)}

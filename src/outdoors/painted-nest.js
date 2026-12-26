@@ -19,7 +19,7 @@ function swarmSpot(G,x,y){x=Math.floor(x);y=Math.floor(y);const tight=(a,b)=>{wh
 function swarmRect(G,x,y){const lv=G.lv(x,y),ok=(a,b)=>G.open(a,b)&&G.lv(a,b)===lv,side=s=>{let n=0;while(n<SWN.hw){let c=0;for(let b=2;b<=SWN.deep;b++)if(ok(x+s*(n+1),y+b))c++;if(c<SWN.deep-3)break;n++}return n};
   let l=side(-1),r=side(1),b=SWN.deep;while(b<SWN.max&&ok(x,y+b+1))b++;return[x-l,y-2,l+r+1,b+3]}
 /* this map's swarm nests, each {q,x,y,r}; those with no place are left out (the editor's Check says so) */
-function swarmPlaces(doc,Z,L){const P=doc.paint.play,G=swarmGround(doc,Z,L),O=[];O.off=[];for(const q of P&&P.swarm||[]){const s=swarmSpot(G,q.x,q.y);if(!s||O.some(o=>Math.abs(o.x-s[0])<9&&Math.abs(o.y-s[1])<5)){O.off.push(q);continue}O.push({q,x:s[0],y:s[1],r:swarmRect(G,...s)})}return O}
+function swarmPlaces(doc,Z,L){const P=doc.paint.play,G=swarmGround(doc,Z,L),O=[];O.off=[];for(const q of P&&P.swarm||[]){const s=swarmSpot(G,q.x,q.y);if(!s||sancAt(s[0]+.5,s[1]+2)||O.some(o=>Math.abs(o.x-s[0])<9&&Math.abs(o.y-s[1])<5)){O.off.push(q);continue}O.push({q,x:s[0],y:s[1],r:swarmRect(G,...s)})}return O}
 let SWP=[];/* this map's, found once as it is laid out */
 /* the woods keep trees and rocks off that ground (garden-setup.js, before anything stands) */
 function swarmMark(G,mark){SWP=swarmPlaces({W,H,paint:G.pm},G.pz,G.pL);for(const{r}of SWP)mark(r[0],r[1],r[2],r[3],0)}
@@ -28,6 +28,6 @@ function swarmNestsPlace(){const D=pmDoc();if(INM)SWP=swarmPlaces({W,H,paint:D},
     nests.push(n);for(const[a,b]of NEST_FOOT){const k=x+a+(y+b)*W;solid[k]=5;if(gard&&gard.grass)gard.grass[k]=0}fieldDirty=true})}
 /* for the Check: nests with no place, and what stands in the way of a fight */
 function swarmCheck(doc,add){const G=swarmPlaces(doc,INM?null:gard.pz,INM?{rm:pmUnrle(doc.paint.L&&doc.paint.L.rm||'',N)}:gard.pL);
-  for(const q of G.off)add('err','No room for a swarm nest: it needs a north wall, tree line or cliff 7 tiles wide behind it and '+SWN.deep+' tiles of clear level floor before it, so it was left out',q.x,q.y);
+  for(const q of G.off)add('err','No room for a swarm nest: it needs a north wall, tree line or cliff 7 tiles wide behind it and '+SWN.deep+' tiles of clear level floor before it, and it can\'t be in a sanctuary, so it was left out',q.x,q.y);
   for(const{x,y,r}of G){let n=0;for(let b=y+1;b<r[1]+r[3];b++)for(let a=r[0];a<r[0]+r[2];a++){const v=solid[a+b*W];if(v&&v!==1&&v!==12&&v!==11&&v!==5)n++}if(n>6)add('warn',n+' tiles of the floor before a swarm nest are blocked: the bugs come straight through what stands there',x+.5,y+3.5);
     if(r[2]<13)add('warn','A swarm nest\'s floor is only '+r[2]+' tiles wide: there is little room to dodge',x+.5,y+.5)}}

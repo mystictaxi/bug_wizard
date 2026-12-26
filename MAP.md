@@ -201,8 +201,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/furniture-burning.js` | 40 | drawCover, drawCoverM, drawCover0, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
 | `audio/music.js` | 99 | MUS, MTHEMES, musInit, musChain, mBell, mThump, mNote, mKick, mHit, musCue, updMusic, updateNests |
 | `player/actions.js` | 76 | dropBait, BOMB_R, explode, lightHearth, drawGlints, chopHits, chopTick, SW_DUR, swingPose, swordTick, swordBlow, swapWeapon, grantWhip |
-| `bosses/beetle.js` | 62 | bSpan, beetleAt, CHARGE_TILES, MINI_AIM, lane, RB, wrapA, bFree, bMove, bTurn, bLineClear, beetleTick |
-| `bosses/centipede.js` | 71 | barC, newSeg, onCent, pushCent, centTiles, region, layoutCent, steerCent, centGrow, CUT_PAL, drawCutFx, drawSwordFx, recoil, onBeat, centBody |
+| `bosses/beetle.js` | 63 | bSpan, beetleAt, CHARGE_TILES, MINI_AIM, lane, RB, wrapA, bFree, bMove, bTurn, bLineClear, beetleTick |
+| `bosses/centipede.js` | 72 | barC, newSeg, onCent, pushCent, centTiles, region, layoutCent, steerCent, centGrow, CUT_PAL, drawCutFx, drawSwordFx, recoil, onBeat, centBody |
 | `levels/great-hall-gate.js` | 6 | GATE, gateInit |
 | `levels/intro-approach.js` | 40 | INN, castleInside, AMB, ambOut, ambBug, chirr, enterCastle, entryTick, gateTick, endCard |
 | `zones/zone-arc.js` | 164 | RAMP_, NEST_PER, ARC_WANT, arcInit, arcWantK, arcTick, arcBeat, NP_LEVELS, npLevel, npRng, NP_CACHE, npSlots, npPick, nestProc, RAM_MAX, ramClear, HELM_TURN, helmPack, helmBlock, helmStep, ramStep, ramHit, FLEA_JUMP, fleaStep, ramPack, FLOOD_T, nestFlood, nestRegroup, SKIN_P, skinView, trailStep, burrow, DIG_OPEN, holeAt, digOut, digStep, holeR, holeClip, HSPR, drawHole, BEETLE_HP_DROP, zoneRect, inRoom, RAMP, rampScript, nestIn, nestZ, zoneW, playReset, keyPick, drawKey, keyDrop |
@@ -213,7 +213,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `player/exhaustion.js` | 52 | TIRE, tireOn, tireAdd, tirePace, tireArea, tireWade, tirePoison, tireTick, tireTell, POIS_FLASH, poisFlashOn, tireTonic, tireTake, tireScatter, TIRE_COL, tireBarCol, tireName, tirePanel, tonicName, tireKitsRow |
 | `core/update.js` | 133 | fxTick, ambTick, talkTick, update |
 | `core/update-player.js` | 24 | angW, updFloor, updGait |
-| `creatures/creatures-update.js` | 95 | updMites, updFoes, updCents |
+| `creatures/creatures-update.js` | 96 | updMites, updFoes, updCents |
 | `creatures/crowd.js` | 29 | CROWD, crowdBodies, crowdLong, crowdApart, crowdHold |
 | `fx/flame-jets.js` | 19 | JET_CARRY, jetRun |
 | `fx/foe-flame.js` | 17 | foeJets, FFL, foeFlame, foeBlast, foeJetZ, foeJetHit, foeFlameLights |
@@ -229,7 +229,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `ui/nes-hud.js` | 18 | NESF, nesText, nesStatus, HUD_COLW |
 | `ui/inv-panel.js` | 85 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invGearLeft, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invAt, invPress, invDrag, invDrop, invHit, invMenuN, toggleFS, hudCorner |
 | `player/gear.js` | 98 | GEAR, roomDark, GEAR_SLOT, GEAR_IT, gearRing, gearReset, gearHas, gearGive, gearKit, gearStart, gearWorn, gearOn, gearMod, gearList, gearShut, gearSwap, gearFree, gearAct, gearCycle, gearFlick, gearUp, GEAR_ST, gearIcon, gearBox, gearPage, gearWorb |
-| `player/sanctuary.js` | 33 | SANC, IN_SANC, sancs, sancIn, sancStart, sancMap, sancDoor, sancWant, sancTick, handPut, SANC_UP, sancBlade, sancStaff |
+| `player/sanctuary.js` | 52 | SANC, IN_SANC, sancs, sancK, sancIn, sancStart, sancMap, sancDoor, sancWant, sancTick, handPut, SANC_UP, sancBlade, sancStaff, sancEach, sancKeep, sancOut, sancRoam |
 | `render/draw.js` | 284 | drawPickOrb, MMC, mmWin, mmCol, draw, drawPart, tfSkipPart |
 | `render/draw-player.js` | 259 | WIZ_SHORT, HERO, heroSet, plWade, plFacing, plTurn, drawPlayerLit, wd |
 | `fx/bomb-blast.js` | 8 | drawBoom |
@@ -272,7 +272,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `world/world-keep.js` | 24 | WK, WK_SKIP, wkScan, wkDiff, wkKey, wkSave, wkLoad, wkForce, wkPrebuild, wkReset |
 | `world/ladders.js` | 98 | LAD, LADS, ladReset, ladFade, ladFoot, ladHatch, LAD_SAY, ladTarget, ladGo, ladPin, ladDone, ladJet, ladTick, ladLights, ladPal, ladArt, ladDraw, ladFlames, LADP, ladLit, ladHatchArt, ladHatchDraw, ladHole, ladQueue, ladNes |
 | `props/furniture/stair_steps.js` | 15 | STEP, stairArt, stairQueue |
-| `world/interior.js` | 162 | INM, IN_WALLS, INK, IN_CLOTH, inOf, inRects, IN_FLIGHT, inOldKinds, inFloorAt, inCompile, inRoomAt, inWallOk, inHearths, inStep, inStairs, inThings, inColK, inCols, inDecor, inDressed, IN_COLD, candHeat, altarHeat, inWater, inCobwebs, inHs, inWoodF, inFloor, inWallWear, INST, stairTick, stairGo, stairPin, stairArrive, inNewDoc, inDemo, inCheck |
+| `world/interior.js` | 163 | INM, IN_WALLS, INK, IN_CLOTH, inOf, inRects, IN_FLIGHT, inOldKinds, inFloorAt, inCompile, inRoomAt, inWallOk, inHearths, inStep, inStairs, inThings, inColK, inCols, inDecor, inDressed, IN_COLD, candHeat, altarHeat, inWater, inCobwebs, inHs, inWoodF, inFloor, inWallWear, INST, stairTick, stairGo, stairPin, stairArrive, inNewDoc, inDemo, inCheck |
 | `world/interior-furnish.js` | 49 | IN_USE, IN_FIRES, inFurnish |
 | `world/crumble.js` | 77 | CRUM, CRUMS, crumReset, crumAdd, crumBomb, crumBreak, crumH, crumTell, crumGrit, crumFace, crumHeapArt, crumHeapDraw, crumFootDraw, crumBitsDraw, crumQueue |
 | `props/furniture/fountain.js` | 26 | — |
@@ -356,7 +356,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/npcs/worb.js` | 87 | npcs, WORB, worbFrame, worbArt, worbLight, worbBlit, drawWorb, WORBP, worbFeet, worbPlayer, npcQueue, npcFront |
 | `creatures/npcs/survivor.js` | 28 | SURV, survArt, survDraw |
 | `creatures/grab.js` | 29 | GRAB_MAX, grabSound, grabHolds, grabTry, grabLetGo, grabLetGoAll, grabOn, grabFree, grabBite, grabLift, grabTick |
-| `creatures/undead/ghoul.js` | 163 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, GH_GAP, ghoulPlace, ghoulRing, GH_LURE, ghoulLights, ghoulLureFind, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulUpdate, ghoulStudio |
+| `creatures/undead/ghoul.js` | 164 | ghouls, GHOUL, ghoulHeave, ghoulPose, ghoulArt, ghoulView, ghoulInWater, drawGhoul, ghoulQueue, ghoulFlameOver, ghoulCut, GH_RISE, GH_GAP, ghoulPlace, ghoulRing, GH_LURE, ghoulLights, ghoulLureFind, hurtGhoul, ghoulJet, ghoulBomb, ghoulFree, ghoulUpdate, ghoulStudio |
 | `creatures/undead/ghoul-pack.js` | 34 | GPACK, ghoulPackChaser, ghoulPackTick, ghoulWalkClr, ghoulPackSteer |
 | `creatures/shading.js` | 6 | SHB, shadeBlack |
 | `creatures/pixel-model.js` | 68 | pmGrid, pmBlot, pmBlackBody, PM_RAMPS, pmShade, pmRamp, pmLit, pmYaw, pmFacing, PM_ANG, pmLight, FLYSH, flyShade, flyShadeHim |

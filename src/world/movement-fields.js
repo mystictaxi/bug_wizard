@@ -4,14 +4,14 @@ const PBODY=.75,PTOUCH=PBODY+.12/* a creature touches him (bites, stings) once i
 const canStep=(a,b)=>{if(PMBK.me){const r=pmBackOk(a,b);if(r>=0)return r>0}/* him, behind a painted plateau (painted-heights.js) */return canStep0(a,b)},canStep0=(a,b)=>(a===b||!lvl||stair[a]||stair[b]||(lvl[b]===lvl[a])||(lvl[b]<lvl[a]&&(lvl[a]!==2||(railGap&&railGap[a]))))&&(!LDG||a===b||ldgOk(a,b)>0)/* the forest's ledges (src/world/ledges.js) */;
 function heightBlock(o,ox,oy){if(!lvl)return false;PMBK.me=o===P;try{return heightBlock0(o,ox,oy)}finally{PMBK.me=0}}
 function heightBlock0(o,ox,oy){const a=Math.floor(ox)+Math.floor(oy)*W,b=Math.floor(o.x)+Math.floor(o.y)*W;if(a===b||canStep(a,b))return false;const bx=Math.floor(o.x)+Math.floor(oy)*W,by=Math.floor(ox)+Math.floor(o.y)*W;if(bx!==a&&canStep(a,bx)){o.y=oy}else if(by!==a&&canStep(a,by)){o.x=ox}else{o.x=ox;o.y=oy}return true}
-function buildFieldH(f,tx,ty){f.fill(9999);if(isSolid(tx,ty))return;const q=new Int32Array(N);let h=0,tl=0;q[tl++]=tx+ty*W;f[tx+ty*W]=0;
-  while(h<tl){const k=q[h++],x=k%W,y=(k/W)|0,d=f[k]+1;for(const[a,b]of DIRS){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(solid[j]||f[j]<=d||!canStep(j,k))continue;f[j]=d;q[tl++]=j}}}
+function buildFieldH(f,tx,ty){f.fill(9999);if(isSolid(tx,ty))return;const K=sancK()/* never through a sanctuary */;const q=new Int32Array(N);let h=0,tl=0;q[tl++]=tx+ty*W;f[tx+ty*W]=0;
+  while(h<tl){const k=q[h++],x=k%W,y=(k/W)|0,d=f[k]+1;for(const[a,b]of DIRS){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W;if(solid[j]||f[j]<=d||K&&K[j]||!canStep(j,k))continue;f[j]=d;q[tl++]=j}}}
 function steerH(x,y,gx,gy){const tx=Math.floor(x),ty=Math.floor(y),k0=tx+ty*W,f=fieldPH;const d0=f[k0];if(d0>=9999)return dirTo(x,y,gx,gy);if(d0<=1&&canStep(k0,Math.floor(gx)+Math.floor(gy)*W))return dirTo(x,y,gx,gy);
   let best=d0,bx=-1,by=-1;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;const nx=tx+a,ny=ty+b;if(isSolid(nx,ny))continue;if(a&&b&&(isSolid(tx+a,ty)||isSolid(tx,ty+b)))continue;const j=nx+ny*W;if(!canStep(k0,j))continue;if(a&&b&&(!canStep(k0,tx+a+ty*W)||!canStep(k0,tx+(ty+b)*W)))continue;const v=f[j]+(a&&b?.4:0);if(v<best){best=v;bx=nx;by=ny}}
   return bx<0?dirTo(x,y,gx,gy):dirTo(x,y,bx+.5,by+.5)}
 // ---------- flow fields ----------
-function buildField(f,tx,ty){f.fill(9999);if(isSolid(tx,ty))return;const q=new Int32Array(N);let h=0,tl=0;q[tl++]=tx+ty*W;f[tx+ty*W]=0;
-  while(h<tl){const k=q[h++],x=k%W,y=(k/W)|0,d=f[k]+1;for(const[a,b]of DIRS){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W,sv=solid[j];if((sv&&sv!==2&&sv!==3)||f[j]<=d)continue;if(water&&water[j]&&!water[k])continue;f[j]=d;q[tl++]=j}}}
+function buildField(f,tx,ty){f.fill(9999);if(isSolid(tx,ty))return;const K=sancK();const q=new Int32Array(N);let h=0,tl=0;q[tl++]=tx+ty*W;f[tx+ty*W]=0;
+  while(h<tl){const k=q[h++],x=k%W,y=(k/W)|0,d=f[k]+1;for(const[a,b]of DIRS){const nx=x+a,ny=y+b;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=nx+ny*W,sv=solid[j];if((sv&&sv!==2&&sv!==3)||f[j]<=d||K&&K[j])continue;if(water&&water[j]&&!water[k])continue;f[j]=d;q[tl++]=j}}}
 function steer(x,y,f,gx,gy){const tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=W||ty>=H)return dirTo(x,y,gx,gy);const d0=f[tx+ty*W];if(d0<=1||d0>=9999)return dirTo(x,y,gx,gy);
   const bl=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return true;const k=x+y*W,v=solid[k];return(v&&v!==2&&v!==3)||(water&&water[k])};let best=d0,bx=-1,by=-1;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;const nx=tx+a,ny=ty+b;if(bl(nx,ny))continue;if(a&&b&&(bl(tx+a,ty)||bl(tx,ty+b)))continue;const v=f[nx+ny*W]+(a&&b?.4:0);if(v<best){best=v;bx=nx;by=ny}}
   return bx<0?dirTo(x,y,gx,gy):dirTo(x,y,bx+.5,by+.5)}
