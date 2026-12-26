@@ -190,7 +190,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/sight.js` | 22 | lightLv, sightClr, TRUNK_SH, sightClr0, faceSeen, pushRoundCols, rimDith, supSeen, DARK_RIM, SEEN, losClear, onScreen |
 | `render/room-light.js` | 14 | ROOML, IN_LIGHT, roomLits, roomLitAt, roomLitV, roomLitSee, roomLitFill |
 | `render/cine-light.js` | 24 | CINEL, CEYE, cinePoly, cineHold, cineOn, cineOff, cineEase, CBAR, cineBars, cineEyeSet |
-| `render/tilt-cam.js` | 95 | TILT, tiltPre, tdist, tiltPad, ctxWipe, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, tiltToggle, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
+| `render/tilt-cam.js` | 92 | TILT, tiltPre, tdist, tiltPad, ctxWipe, tiltPost, tiltBegin, tiltRow, tiltEnd, tiltDone, tiltPt, TSKY, tiltSkyArt, tiltSky, tiltSeg, tiltOwn, tiltLay |
 | `render/perf-budget.js` | 24 | PB, pbFrame, pbAmb, pbBugs, pbCost |
 | `render/tilt-free.js` | 187 | TFL, tfYaw, tfTick, tfMilli, sprFoot, tfBegin, tiltCards, tiltStrip, tfBarsAt, tfBarsKeep, tfBarsQueue, tfFit, tfFitBox, tfHaze, tfReach, tfAdd, tfGardenRow, tfTreeBox, tfWarm, tfDrops, tfQueue, tfHim, tfQueueL1, tfEnd, tfEdgeS, tfSkip, tfAir, tfTuft, bayPat |
 | `render/tilt-gl.js` | 388 | TGL, tglOk, tglInit, tglAtlasMake, tglTargets, tglOut, tglQuad, tglDim, tglLay, tglHeights, tglFolTex, tglFolMask, tglFace, tglWoodTex, tglWallTex, tglMarginE, tglPosP, tglPos, tglRimSubs, tglFillSub, tglSub, tglSeeCover, tglElev, tglElev0, TGL_N4, tvb, tglCC, tglCCGet, tglShelf, tglRing, tglUpA, tglFit, tglFitOn, tglFitOff, tglEnd, tglBack, tglCanopy, tglFount, tglShadow |
@@ -224,7 +224,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/floor-cache.js` | 62 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, FLC_CH, floorChunk, floorCached |
 | `ui/nes-hud.js` | 18 | NESF, nesText, nesStatus, HUD_COLW |
 | `ui/inv-panel.js` | 85 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invGearLeft, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invAt, invPress, invDrag, invDrop, invHit, invMenuN, toggleFS, hudCorner |
-| `player/gear.js` | 89 | GEAR, roomDark, GEAR_SLOT, GEAR_IT, gearRing, gearReset, gearHas, gearGive, gearKit, gearStart, gearOn, gearMod, gearList, gearShut, gearSwap, gearFree, gearAct, gearUp, GEAR_ST, gearIcon, gearBox, gearPage, gearWorb |
+| `player/gear.js` | 92 | GEAR, roomDark, GEAR_SLOT, GEAR_IT, gearRing, gearReset, gearHas, gearGive, gearKit, gearStart, gearOn, gearMod, gearList, gearShut, gearSwap, gearFree, gearAct, gearCycle, gearUp, GEAR_ST, gearIcon, gearBox, gearPage, gearWorb |
 | `render/draw.js` | 284 | drawPickOrb, MMC, mmWin, mmCol, draw, drawPart, tfSkipPart |
 | `render/draw-player.js` | 259 | WIZ_SHORT, HERO, heroSet, plWade, plFacing, plTurn, drawPlayerLit, wd |
 | `fx/bomb-blast.js` | 8 | drawBoom |

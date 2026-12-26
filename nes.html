@@ -87,7 +87,6 @@ body.pub #bar{display:none}
     <button id="actBtn">Action <small id="actLbl">·</small></button>
     <button id="viewBtn" class="swb" hidden>View <small id="viewLbl">top</small></button>
     <button id="openBtn" class="swb" hidden>Empty <small>room</small></button>
-    <button id="tiltBtn" class="swb">Tilt <small id="tiltLbl">top</small></button>
   </div>
 </div>
 <script>
@@ -2642,7 +2641,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'2d8dda50',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'e77f253a',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -4355,9 +4354,6 @@ function tiltDone(){const T=TILT;if(T.pd){tiltPad(0);ctx=cv.getContext('2d');ctx
   /* the keep masks were drawn where things stood before the warp: wiped, not just flagged empty (flagged, their marks stayed for good and showed as ghosts later) */const wipe=M=>{if(M){M.g.setTransform(1,0,0,1,0,0);M.g.clearRect(0,0,M.width,M.height);M.any=0}};if(CMK&&!(T.bbOn0&&TGL.mk))wipe(CMK);wipe(TLM);wipe(FMK);if(!(T.bbOn0&&TGL.prc))draw.pRect=null}
 /* a point on the floor (device px, the untilted view) to where it lands tilted, with a reach r scaled to match: the torch's pool in the colour pass */
 function tiltPt(x,y,r){const T=TILT,p=T.p;if(!T.act||!p)return[x,y,r];/* retroFx runs before tiltPost: the view is still leaning, as when drawn */const dx=x-p.px,dy=y-p.py,xr=dx*p.cs+dy*p.sn,d=-dx*p.sn+dy*p.cs,z=Math.max(1,p.D-d*p.s),sc=p.Z*p.D/z;return[p.ox+xr*sc,p.oy+p.Z*d*p.c*p.D/z,r*sc*(1+.7*T.k)+T.k*T.k*p.h*3]}/* the torch's edge opens out as the view tips: the haze and the sky take over from it */
-addEventListener('keydown',e=>{if(e.key.toLowerCase()==='y'&&state==='play'&&!STUDIO&&!(e.target&&e.target.closest&&e.target.closest('input,select,textarea')))tiltToggle()});
-function tiltToggle(){TILT.to^=1;TFL.yaw=0;{const l=document.getElementById('tiltLbl');if(l)l.textContent=TILT.to?'low':'top'}if(TILT.to)P.d8=6/* he turns to look north with the camera */}
-{const l=document.getElementById('tiltLbl');if(l)l.textContent=TILT.to?'low':'top'}{const b=document.getElementById('tiltBtn');if(b)b.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play')tiltToggle()})}
 /* the sky over the horizon: night over the poison, in hard NES bands with a checker row between them, dim stars, and long streaks of
    green-grey mist lying along the horizon. Art pixels, drawn once, repeated across and slid with him (slower than the ground) */
 const TSKY={on:0/* off for now: the far edge fades to black */,c:null,W:256,H:84,fog:'0,0,0',haze:'10,66,57'};
@@ -6741,6 +6737,9 @@ function gearAct(c){const G=GEAR,id=gearAt(c);G.say='';
   if(from===c){const to=gearFree(c);G.lift=null;if(to&&gearSwap(c,to))sfx('pickup');else G.say=c[0]==='c'?'swap it for another core':c[0]==='b'?'no free socket: pick one to swap':'the bag is full';return}
   if(gearSwap(from,c)){G.lift=null;sfx('pickup');return}
   if(from[0]==='c'&&!gearAt(c))G.say='swap it for another core';else if(gearShut(c))G.say='beat a boss to open it';else if(gearFits(gearAt(from),c)){G.lift=c;sfx('tick')}/* it fits, but what's there can't go back where it came from: lift that instead */else G.say=it.k==='s'?'rune stones go in the sockets':it.k==='c'?'that goes in the core slot':'that goes '+(it.also!=null?'in either hand':it.at===2?'in the ring slot':'in his '+GEAR_SLOT[it.at][0])}
+/* one press (Y, or the right bumper) swaps the staff's core for the next one he owns: fire, frost, lightning, and round again; the one it replaces goes where the new one was */
+function gearCycle(){if(!BOTH()||!gearOn('torch'))return;const own=Object.keys(GEAR_IT).filter(id=>GEAR_IT[id].k==='c'&&gearHas(id));if(own.length<2)return;
+  const nx=own[(own.indexOf(GEAR.core[0])+1)%own.length],i=GEAR.bag.indexOf(nx);if(i<0)return;if(gearSwap('c0','b'+i)){GEAR.lift=null;updBtns()}}
 /* is the page up: paused, with the wizard in play */
 function gearUp(){return!!INV.on&&VIEW.on&&BOTH()}
 /* a stone's picture: a round stone in its shape's colour, with that shape's own mark on it in black (one that changes no shape brings its own colour, col) */
@@ -17890,14 +17889,14 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='m'){setMute(!
   if(state==='over'){if(k===' '||k==='enter'||k==='escape'){e.preventDefault();if(!ov.classList.contains('hide')){if(k==='escape')toTitle();else rerunJob()}}return}
   if(k==='escape'||k==='p'&&state==='paused'&&INV.on){e.preventDefault();if(state==='play')pauseGame();else if(state==='paused'){if(INV.on&&!ov.classList.contains('hide')){state='play';pauseGame()}else resumeGame()}return}if(state==='paused'){invKey(k,e);return}
   if(state!=='play'){if(k===' '||k==='enter')e.preventDefault();return}
-  if(k===' '){e.preventDefault();dropBomb();return}if(k==='e'&&(e.repeat||actDo())){e.preventDefault();return}/* held down: once, not again with the key's repeat */if(k==='q'){if(!burnHeld){burnHeld=true;updBtns()}return}if(k==='tab'){e.preventDefault();swHeld=true;swapWeapon();return}
+  if(k===' '){e.preventDefault();dropBomb();return}if(k==='e'&&(e.repeat||actDo())){e.preventDefault();return}/* held down: once, not again with the key's repeat */if(k==='q'){if(!burnHeld){burnHeld=true;updBtns()}return}if(k==='tab'){e.preventDefault();swHeld=true;swapWeapon();return}if(k==='y'&&!e.repeat){gearCycle();return}
   keys.add(k);if(k.startsWith('arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys.delete(k);if(k==='tab')swHeld=false;if(k==='q'){burnHeld=false;updBtns()}});
 addEventListener('blur',()=>{keys.clear();swHeld=false;joy=null;if(mouse&&mouse.held){mouse.held=mouse.l=mouse.r=0;burnHeld=false}});
 {const b=document.body,kb=v=>{if(b.classList.contains('kb')===v)return;b.classList.toggle('kb',v);resize()};b.classList.toggle('kb',matchMedia('(any-hover:hover),(any-pointer:fine)').matches||!('ontouchstart' in window));addEventListener('pointerdown',e=>{if(e.pointerType==='touch')kb(false);else if(e.pointerType==='mouse')kb(true)},true);addEventListener('keydown',()=>kb(true),true)}
 /* ---------- game controller (standard mapping: Xbox / PlayStation / Switch Pro in a browser) ----------
-   Left stick: move (analog). D-pad: move, and steps through menus. Right stick: turns the camera while the low view is on (outdoors); it never switches views.
-   A: action. B: bomb. X or RT: burn (held). Y: swap weapon. LB: shield. RB: low/top view. Start or Back: pause.
+   Left stick: move (analog). D-pad: move, and steps through menus. Right stick: turns the camera while the low view is on (outdoors); it never switches views (there is no view switch).
+   A: action. B: bomb. X or RT: burn (held). Y: swap weapon. LB: shield. RB: next staff core. Start or Back: pause.
    Buttons are fed to the game as the matching keys, so every screen that reads the keyboard (pause panel, cart ride,
    talk, game over) works as it does with keys; the stick's analog push goes straight into the move (PAD.ix/iy). */
 const PAD={on:0,ix:0,iy:0,dead:.22,held:{},rep:{},foc:null,last:0,

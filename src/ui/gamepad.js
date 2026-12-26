@@ -1,6 +1,6 @@
 /* ---------- game controller (standard mapping: Xbox / PlayStation / Switch Pro in a browser) ----------
-   Left stick: move (analog). D-pad: move, and steps through menus. Right stick: turns the camera while the low view is on (outdoors); it never switches views.
-   A: action. B: bomb. X or RT: burn (held). Y: swap weapon. LB: shield. RB: low/top view. Start or Back: pause.
+   Left stick: move (analog). D-pad: move, and steps through menus. Right stick: turns the camera while the low view is on (outdoors); it never switches views (there is no view switch).
+   A: action. B: bomb. X or RT: burn (held). Y: swap weapon. LB: shield. RB: next staff core. Start or Back: pause.
    Buttons are fed to the game as the matching keys, so every screen that reads the keyboard (pause panel, cart ride,
    talk, game over) works as it does with keys; the stick's analog push goes straight into the move (PAD.ix/iy). */
 const PAD={on:0,ix:0,iy:0,dead:.22,held:{},rep:{},foc:null,last:0,

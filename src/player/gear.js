@@ -58,6 +58,9 @@ function gearAct(c){const G=GEAR,id=gearAt(c);G.say='';
   if(from===c){const to=gearFree(c);G.lift=null;if(to&&gearSwap(c,to))sfx('pickup');else G.say=c[0]==='c'?'swap it for another core':c[0]==='b'?'no free socket: pick one to swap':'the bag is full';return}
   if(gearSwap(from,c)){G.lift=null;sfx('pickup');return}
   if(from[0]==='c'&&!gearAt(c))G.say='swap it for another core';else if(gearShut(c))G.say='beat a boss to open it';else if(gearFits(gearAt(from),c)){G.lift=c;sfx('tick')}/* it fits, but what's there can't go back where it came from: lift that instead */else G.say=it.k==='s'?'rune stones go in the sockets':it.k==='c'?'that goes in the core slot':'that goes '+(it.also!=null?'in either hand':it.at===2?'in the ring slot':'in his '+GEAR_SLOT[it.at][0])}
+/* one press (Y, or the right bumper) swaps the staff's core for the next one he owns: fire, frost, lightning, and round again; the one it replaces goes where the new one was */
+function gearCycle(){if(!BOTH()||!gearOn('torch'))return;const own=Object.keys(GEAR_IT).filter(id=>GEAR_IT[id].k==='c'&&gearHas(id));if(own.length<2)return;
+  const nx=own[(own.indexOf(GEAR.core[0])+1)%own.length],i=GEAR.bag.indexOf(nx);if(i<0)return;if(gearSwap('c0','b'+i)){GEAR.lift=null;updBtns()}}
 /* is the page up: paused, with the wizard in play */
 function gearUp(){return!!INV.on&&VIEW.on&&BOTH()}
 /* a stone's picture: a round stone in its shape's colour, with that shape's own mark on it in black (one that changes no shape brings its own colour, col) */

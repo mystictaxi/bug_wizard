@@ -60,9 +60,6 @@ function tiltDone(){const T=TILT;if(T.pd){tiltPad(0);ctx=cv.getContext('2d');ctx
   /* the keep masks were drawn where things stood before the warp: wiped, not just flagged empty (flagged, their marks stayed for good and showed as ghosts later) */const wipe=M=>{if(M){M.g.setTransform(1,0,0,1,0,0);M.g.clearRect(0,0,M.width,M.height);M.any=0}};if(CMK&&!(T.bbOn0&&TGL.mk))wipe(CMK);wipe(TLM);wipe(FMK);if(!(T.bbOn0&&TGL.prc))draw.pRect=null}
 /* a point on the floor (device px, the untilted view) to where it lands tilted, with a reach r scaled to match: the torch's pool in the colour pass */
 function tiltPt(x,y,r){const T=TILT,p=T.p;if(!T.act||!p)return[x,y,r];/* retroFx runs before tiltPost: the view is still leaning, as when drawn */const dx=x-p.px,dy=y-p.py,xr=dx*p.cs+dy*p.sn,d=-dx*p.sn+dy*p.cs,z=Math.max(1,p.D-d*p.s),sc=p.Z*p.D/z;return[p.ox+xr*sc,p.oy+p.Z*d*p.c*p.D/z,r*sc*(1+.7*T.k)+T.k*T.k*p.h*3]}/* the torch's edge opens out as the view tips: the haze and the sky take over from it */
-addEventListener('keydown',e=>{if(e.key.toLowerCase()==='y'&&state==='play'&&!STUDIO&&!(e.target&&e.target.closest&&e.target.closest('input,select,textarea')))tiltToggle()});
-function tiltToggle(){TILT.to^=1;TFL.yaw=0;{const l=document.getElementById('tiltLbl');if(l)l.textContent=TILT.to?'low':'top'}if(TILT.to)P.d8=6/* he turns to look north with the camera */}
-{const l=document.getElementById('tiltLbl');if(l)l.textContent=TILT.to?'low':'top'}{const b=document.getElementById('tiltBtn');if(b)b.addEventListener('pointerdown',e=>{e.preventDefault();if(state==='play')tiltToggle()})}
 /* the sky over the horizon: night over the poison, in hard NES bands with a checker row between them, dim stars, and long streaks of
    green-grey mist lying along the horizon. Art pixels, drawn once, repeated across and slid with him (slower than the ground) */
 const TSKY={on:0/* off for now: the far edge fades to black */,c:null,W:256,H:84,fog:'0,0,0',haze:'10,66,57'};
