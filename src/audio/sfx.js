@@ -69,6 +69,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'splat':noise(.11,rnd(450,950),'lowpass',.2,5,140);break;
     case'eat':noise(.07,500,'lowpass',.14,6,180);break;
     case'hurt':tone(330,.18,'square',.16,110);break;
+    case'coreswap':/* the staff flicked: a quick rising flick and a glassy click as the new core seats */noise(.09,700,'bandpass',.16,1.4,2800);tone(520,.05,'triangle',.14,900);tone(1040,.07,'sine',.14,null,.06);tone(1560,.09,'sine',.1,null,.09);break;
     case'pickup':tone(660,.08,'sine',.2);tone(880,.08,'sine',.2,null,.07);tone(1320,.12,'sine',.18,null,.14);break;
     case'up':[392,494,587,784,988].forEach((f,i)=>tone(f,.4,'triangle',.18,null,i*.07));noise(.5,2000,'bandpass',.12,1,6000);break;
     case'zone':tone(72,1.8,'sawtooth',.16,44);noise(1.5,320,'lowpass',.35,.7,70);tone(146,.6,'square',.07,73,.1);break;
