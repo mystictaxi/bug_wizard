@@ -48,10 +48,10 @@ function drgWing(D,P,s,pose,torn){const K=D.SC,V=DRG_WING[pose],S=[12,11*s,38],m
   /* the hook at its wrist */drgPeg(P,Wr,[Wr[0]+9,Wr[1]+2*s,Wr[2]+8],2.4,.6,{m:M('z'),g:'k'+s})}
 /* the body and wings */
 const DRG_UP=-4/* px its body is carried higher than its parts are written: slung low between its elbows */;
-/* tk: in flight, its legs curled up. tl, tr: how torn that wing is */
+/* tk: in flight, its legs folded away. tl, tr: how torn that wing is */
 function drgBody(D,tk,wing,dead,tl,tr){const P=[],dz=dead?-13:DRG_UP;
   /* lean: a deep chest, a narrow waist */drgLine([[-36,0,25,10.5],[-22,0,27,14.5],[-6,0,27,13.5],[12,0,31,17],[27,0,35,13.5]],2.5,(c,f,d,run)=>{c[2]+=dz;P.push({x:c[0],y:c[1],z:c[2],a:c[3]*.7,b:c[3],c:c[3]*1.04,g:'b',skin:(x,y,z,nz)=>z<-.52||x>.3&&f>.8&&Math.abs(y)<.5&&z<-.4?(run%7)<2.5?DCO:DCY:drgHide(nz,nz>.42&&drgScale(run/5,Math.atan2(y,z)*c[3]/4))});if(Math.floor(run/2.5)&1)drgSpine(P,c,d,[0,0,1],8)});
-  /* its legs, only curled up in flight: on the ground they move by themselves (dragon-legs.js) */if(tk)for(let i=0;i<4;i++)drgLegOf(D,i,{fr:8},null,P);
+  /* its legs, only folded away in flight, no feet showing: on the ground they move by themselves (dragon-legs.js) */if(tk)for(let i=0;i<4;i++)drgLegOf(D,i,{fr:8},null,P);
   const n=P.length,wz=wing==='sweep'||wing==='limp'?DRG_UP:dz/* a wing lying on the ground lies no lower when the rest of it drops */;for(const s of[-1,1])drgWing(D,P,s,wing,s<0?tl:tr);for(let i=n;i<P.length;i++){const q=P[i];if(q.pts){q.up=wz*D.SC;q.lo=1}else q.z=Math.max(q.c+.4,q.z+wz)}/* no part of a wing goes into the ground: what would lies along it */
   return drgScaled(P,D)}
 /* the whole beast drawn D.SC times that */
