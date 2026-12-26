@@ -4,7 +4,7 @@
 # planted stance (feet apart, a pixel lower) with the torch held out and the free arm raised behind it, sleeve and all.
 # The sword is not in the sheet: it is the exterminator's own blade and swing, drawn by the game; the sword frames carry his body
 # with the torch put away in a ring on the side of the pack. The torch stays in his left hand in every facing (no row is mirrored).
-#   python3 tools/art/draft-wizard.py
+#   python3 tools/art/draft-wizard.py   (then draft-wizard-look.py, which adds the looking-up column)
 # A draft: once the sheet is edited by hand, the sheet is the player. Running it again overwrites hand edits.
 # Painted only in key colours (art/README.md); the game lights it (src/player/wizard.js). Rows E, SE, S, SW, W, NW, N, NE
 # (the game's eight facings, P.d8), columns as COLS below; a swatch strip of the key runs under the last row.
