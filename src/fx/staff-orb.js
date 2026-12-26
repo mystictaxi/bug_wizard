@@ -1,6 +1,6 @@
 // THE STAFF'S HEAD. What he carries is a short staff that holds one core stone (GEAR.core, src/player/gear.js). A crystal ball sits on its end, glowing from inside in that core's
 // colours, with the element's own bits round it (ELEM's orb.bits); with the fire core the ball is on fire (wizFlame, flame-stream.js). His shots leave from its middle.
-const ORB_R=3/* art px; one more is its black outline */,ORB_IMG={},ORB_FIRE=['#6a0f0a','#a81e10','#d8400f','#ffb040'],orbCols=el=>el==='fire'?ORB_FIRE:ELEM[el].orb.c;
+const ORB_R=2/* art px; one more is its black outline */,ORB_IMG={},ORB_FIRE=['#6a0f0a','#a81e10','#d8400f','#ffb040'],orbCols=el=>el==='fire'?ORB_FIRE:ELEM[el].orb.c;
 /* the ball in one of four beats of its glow: brightest in the middle, darker toward the rim, a glint up on its left */
 function orbImg(el,k){const id=el+k;if(ORB_IMG[id])return ORB_IMG[id];const S=ORB_R*2+2,c=document.createElement('canvas'),g=c.getContext('2d'),q=orbCols(el),m=S/2;c.width=c.height=S;
   const put=(x,y,h)=>{g.fillStyle=h;g.fillRect(x,y,1,1)};for(let y=0;y<S;y++)for(let x=0;x<S;x++){const d=Math.hypot(x+.5-m,y+.5-m);if(d>ORB_R+1.05)continue;if(d>ORB_R+.05){put(x,y,'#000000');continue}
