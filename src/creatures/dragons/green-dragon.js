@@ -5,8 +5,8 @@
 //   (dragon-moves.js), in the order of its flight and of its entrance.
 piece('dragon',dragonKind('dragon',{name:'Green dragon',stats:CR.dragon,
   moves:['bite','lunge','shots','claw','breath','sweep','tail'],flight:['fan','burst','run']/* what it can do from the air, a few of them at random each time (dragon-air.js); [] for one that never leaves the ground */,opening:['hush','speak','bellow']/* once it has landed */,
-  /* what is said before the fight: its own words, and [1, his]. He hears words only if he wears the dragon ring */talk:['A small fire, walking into my dark.',[1,'You can speak.'],'I always could. You could not hear.',[1,'Let me pass and I will leave you be.'],'The last one said the same. His bones are under your feet.'],
-  /* and with its last breath */last:['So. The small fire was the last one.',[1,'What waits in the north?'],'The thing that fell. It is under the sea, and it is still breathing.'],
+  /* what is said before the fight: its own words, a vowel held out long in each sentence or so, and [1, his]. He hears words only if he wears the dragon ring */talk:['A smaaall fire, walking into my daaark.',[1,'You can speak.'],'I always could. You could not heeear.',[1,'Let me pass and I will leave you be.'],'The last one said the saaame. His bones are under your feeeet.'],
+  /* and with its last breath */last:['Sooo. The small fire was the last ooone.',[1,'What waits in the north?'],'The thing that feeell. It is under the seeea, and it is still breeeathing.'],
   HOLD:'prowl'/* how it carries its neck between moves (DRG_NECK) */,NECK:1,WINGS:1.12,TAIL:14/* joints */,
   WHURT:[['#7c533e','#4c3a2a'],['#a03c2c','#5e2020'],['#86202a','#4c1420'],['#661424','#3a0a14'],['#460c1c','#240610']]/* and what they turn to, [skin, folds], at each fifth of the hits that break one: darker and darker red */,
   ramp:{b:['#0a0a14','#1c4124','#336b37','#336b37']/* its hide, dark green */,g:['#0a0a14','#0a0a14','#1c4124','#1c4124']/* and where it turns from the light */,y:['#0a0a14','#7c533e','#b89a52','#b89a52'],o:['#0a0a14','#3f263f','#7c533e','#7c533e']/* belly plates, and the seams between */,

@@ -68,6 +68,15 @@ function sfxAt(name,v){if(!AC||muted){if(window.BOTEAR)BOTEAR(name,v);return}sfx
 /* a creature's call: fires name every a..b seconds while on is true, loudest close and still audible out to hear tiles. Any creature can use it (m.vt holds its timer) */
 const voiceVol=(d,hear)=>d>=hear?0:.3+.7*(1-d/hear)**.7;
 function voiceTick(m,d,dt,o){if(STUDIO||d>o.hear)return;if(!o.on){m.vt=0;return}m.vt=(m.vt==null?0:m.vt)-dt;if(m.vt>0)return;m.vt=rnd(o.every[0],o.every[1]);sfxAt(o.name,(o.vol||1)*voiceVol(d,o.hear))}
+/* a dragon speaking: a few words run together, each a hiss (sh, s) that opens into a long rasping E, deep in a great throat, sliding down at its end; short low sounds (ot, kah, boh) between them */
+function dragonVoice(){const t0=AC.currentTime,out=AC.createGain();out.gain.value=.75;out.connect(master);wetSend(out);let a=t0;
+  const hiss=(at,d,f0,f1,v)=>{const s=AC.createBufferSource(),b=AC.createBiquadFilter(),g=AC.createGain();s.buffer=noiseBuf;s.loop=true;b.type='bandpass';b.Q.value=1.3;b.frequency.setValueAtTime(f0,at);b.frequency.linearRampToValueAtTime(f1,at+d);g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(v,at+d*.35);g.gain.linearRampToValueAtTime(.0001,at+d);s.connect(b);b.connect(g);g.connect(out);s.start(at,Math.random()*.4);s.stop(at+d+.03)},
+    vow=(at,d,f,F,v)=>{/* the voice: a rough low buzz and breath, through the mouth's own shapes F */const o=AC.createOscillator(),n=AC.createBufferSource(),ng=AC.createGain(),r=AC.createOscillator(),rg=AC.createGain(),m=AC.createGain(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f*1.08,at);o.frequency.linearRampToValueAtTime(f,at+d*.6);o.frequency.linearRampToValueAtTime(f*.78,at+d);
+      n.buffer=noiseBuf;n.loop=true;ng.gain.value=.5;n.connect(ng);ng.connect(m);o.connect(m);m.gain.value=.65;r.type='sine';r.frequency.value=rnd(21,27);rg.gain.value=.35;r.connect(rg);rg.connect(m.gain);
+      for(const[q,k]of F){const b=AC.createBiquadFilter(),bg=AC.createGain();b.type='bandpass';b.frequency.value=q;b.Q.value=6;bg.gain.value=k;m.connect(b);b.connect(bg);bg.connect(g)}
+      g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(v,at+Math.min(.09,d*.3));g.gain.setValueAtTime(v,at+d*.7);g.gain.linearRampToValueAtTime(.0001,at+d);g.connect(out);for(const x of[o,n,r]){x.start(at);x.stop(at+d+.03)}},
+    EE=[[250,1],[1900,.9],[2600,.6]],OH=[[420,1],[800,.7]];
+  for(const w of[1,0,1,0,1].slice(0,Math.random()<.5?5:3)){const f=rnd(66,78);if(w){const d=rnd(.42,.62);hiss(a,.24,4200,2700,.4);vow(a+.13,d,f,EE,1.1);hiss(a+.06+d,.2,3200,5200,.28);a+=d+.2}else{vow(a,.16,f*.9,OH,.9);a+=.2}}}
 /* what f plays, and its echo: again every gap s, each time fainter (keep of the last) and duller */
 function sfxEcho(f,gap=.27,keep=.55){const sv=master,bus=AC.createGain(),d=AC.createDelay(1),k=AC.createGain(),lp=AC.createBiquadFilter();d.delayTime.value=gap;k.gain.value=keep;lp.type='lowpass';lp.frequency.value=2600;bus.connect(sv);bus.connect(d);d.connect(lp);lp.connect(k);k.connect(d);k.connect(sv);master=bus;try{f()}finally{master=sv}setTimeout(()=>{for(const n of[bus,d,lp,k])n.disconnect()},gap*12000+1000)}
 function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;const now=AC.currentTime;if(GAP[name]&&lastS[name]&&now-lastS[name]<GAP[name])return;lastS[name]=now;
@@ -104,7 +113,7 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'dsnarl':/* and short, as it strikes */bigRoar(rnd(.45,.55),108,.85);break;
     case'dlong':/* one long one, all the way through a run over him: from its swoop till it has gone by */bigRoar(rnd(2.2,2.4),98,1.15);break;
     case'dshot':/* a bark of it, with each fire it spits */bigRoar(rnd(.27,.33),rnd(116,128),.8);break;
-    case'dspeak':/* it speaks: a low growl with words in it */bigRoar(rnd(.7,.9),rnd(58,72),.6);break;
+    case'dspeak':/* it speaks: hissed words, their long E's drawn out */dragonVoice();break;
     case'dhowl':/* and hurt */bigRoar(rnd(1.9,2.2),112,1,1);break;
     case'dyelp':/* struck senseless: a short one, cut off */bigRoar(.7,124,.9,1);break;
     case'dhowlslow':/* its last: the same cry played back at half speed */bigRoar(2,112,1.15,1,.5);break;

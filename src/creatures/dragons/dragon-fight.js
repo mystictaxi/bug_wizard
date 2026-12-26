@@ -67,6 +67,8 @@ function hurtDragon(e,d,q,el){if(e.hp<=0)return;const D=e.D,cold=el==='cold',fac
   if(e.hp<=0){dragonDies(e);bigKills++;manaKillDrop(e.x,e.y);bestNote(e.kind);award(e.kind);shake=Math.max(shake,.7);for(const a of[-40,0,30]){const[x,y]=dragonOut(e,a,0);splatter(x,y,2,null);burst(x,y,20,e.D.ramp.b[2],5)}}}
 /* its life is out: a scene (dragonScene), the bars come in and he is held where he is. What it had in the air is gone, and both its wings are done for */
 function dragonDies(e){Object.assign(e,{hp:0,intro:0,open:[],lay:0,push:0,wu:0,ch:{0:0,1:0,face:0},wg:[e.D.WING,e.D.WING],z:0,air:0,high:0});dragonTo(e,'last');foeBalls=[];jets.length=0;P.swordT=0;P.stagger=0;dragonCine=e}
+/* one brought in only to be seen dying (the arena's button): down before him with a wing in ice, and the last blow struck */
+function dragonShowDeath(id){const e=dragonSpawn(P.x,P.y,id);dragonCine=null;Object.assign(e,{intro:0,open:[],x:e.tg[0],y:e.tg[1],h:DRG_S,z:0,air:0,high:0,N:null,ice:0});dragonTo(e,'walk');hurtBogFoe(e,e.max*9,0,'face')}
 /* which way its neck comes to lie as it drops: `from` as it is, or off to one side, clear of him and of walls, as little as will do */
 function dragonRest(e,from){let b=-1e9,g=from;for(const a of[from,.35,-.35,.8,-.8,1.3,-1.3,1.8,-1.8].sort((p,q)=>Math.abs(p-from)-Math.abs(q-from))){const q={...e,N:drgLimbs(e.D,'dead',e.h)};for(let i=0;i<14;i++)drgLimbStep(e.D,q.N,{neck:'dead',aim:a,now:1,h:e.h,dead:1});let c=9;for(const[x,y,r]of dragonBody(q))c=Math.min(c,Math.hypot(P.x-x,P.y-y)-r-PBODY);for(const f of[-4,8,20]){const h=dragonHead(q,f);if(isSolid(Math.floor(h[0]),Math.floor(h[1])))c-=5}if(c>.4)return a;if(c>b){b=c;g=a}}return g}
 /* n hits of frost on a part that can freeze now */
