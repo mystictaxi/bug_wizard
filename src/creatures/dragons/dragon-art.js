@@ -119,7 +119,7 @@ function drgWhole(D,v,mir,o,L){const N=drgLimbs(D,o.neck||'idle',0);N.ph=1;N.tp=
 /* how many hits each wing has taken: e.wg [left, right]. How torn it is, 0 to 3; at 3 it is no more use */
 const dragonTorn=(e,i)=>e.wg?Math.min(3,Math.floor(e.wg[i]*3/e.D.WING)):0,dragonWhole=(e,i)=>dragonTorn(e,i)<3;
 /* what it is doing: its body's stance, and what its neck and tail make for. Each state says its own (dragon-moves.js) */
-function dragonPose(e){const b={fr:DRS[e.st].air?8:0,wing:'fold',dead:0,neck:e.D.HOLD,tail:'',tl:dragonTorn(e,0),tr:dragonTorn(e,1)},S=DRS[e.st];return Object.assign(b,S.pose&&S.pose(e,e.D))}
+function dragonPose(e){const b={fr:DRS[e.st].air?8:0,wing:'fold',dead:0,neck:e.D.HOLD,tail:'',tl:dragonTorn(e,0),tr:dragonTorn(e,1)},S=DRS[e.st];Object.assign(b,S.pose&&S.pose(e,e.D));if(e.lay>0)b.wing='sweep'/* held down by them */;return b}
 /* the same for a body drawn mirrored: its left is its right */
 const drgMir=(b,mir)=>mir?{...b,tl:b.tr,tr:b.tl,ft:drgFeetMir(b.ft,1),fr:b.fr>3&&b.fr<8?(b.fr-4+2)%4+4:b.fr}:b;
 /* its neck and tail moved on, a step at a time */
@@ -134,7 +134,7 @@ function dragonView(e){const f=pmFacing(e.h),v=Math.abs(f),mir=f<0,w=(mir?Math.P
 function dragonLight(e){const x=e.x,y=e.y;let b=Math.hypot(P.x-x,P.y-y),q=null;for(const p of[dragonHead(e),...dragonBody(e)]){const l=Math.hypot(P.x-p[0],P.y-p[1]);if(l<b&&!isSolid(Math.floor(p[0]),Math.floor(p[1]))){b=l;q=p}}if(q){e.x=q[0];e.y=q[1]}try{return pmLight(e)}finally{e.x=x;e.y=y}}
 function dragonArt(e){const V=dragonView(e),N=e.N||dragonLimb(e,0),L=dragonLight(e),h=t-e.wT[0]<.08?1:t-e.wT[1]<.08?2:0;const w=e.ice===0?1:e.ice===1?2:0;if(h){L.hit=V.mir?3-h:h;L.cold=e.cold}if(w)L.ice=V.mir?3-w:w;L.head=e.ice==='face';return drgArt(e.D,e.K||(e.K={}),V.v,V.mir,drgMir({...dragonHeld(e),ft:e.ft},V.mir),drgLimbLines(e.D,N,V.off,V.w,V.mir?-1:1),V.key,L)}
 /* about to shake the ice off: it trembles, art px */
-const dragonShake=e=>(e.st==='ice'&&e.k>e.D.ICE-.8||e.st==='stun'&&e.k>e.D.STUN-.8)||e.st==='wake'&&e.k<.5&&e.ice!=null?Math.floor(t*22)%2*2-1:0;
+const dragonShake=e=>(e.ice!=null&&e.lay>0&&e.lay<.8||e.st==='stun'&&e.k>e.D.STUN-.8)||e.st==='wake'&&e.k<.5&&e.ice!=null?Math.floor(t*22)%2*2-1:0;
 function drawDragon(e){const u=Math.max(1,Math.round(TS/16));if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDragon(e),TS*12,1);if(!drawDragon.k){drawDragon.k=1;try{nesKeep(()=>drawDragon(e))}finally{drawDragon.k=0}return}
   if(e.st==='die'&&e.k>e.D.DIE&&Math.floor(e.k*14)%2)return;const A=dragonArt(e),gx=X(0),gy=Y(0),px=gx+Math.round((X(e.x)-gx)/u)*u+dragonShake(e)*u,fy=gy+Math.round((Y(e.y)+u*4-gy)/u)*u-Math.round(e.z||0)*u;
   ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */for(const[c,ox,oy,w,h]of A)ctx.drawImage(c,0,0,w,h,px-ox*u,fy-oy*u,w*u,h*u);ctx.restore();

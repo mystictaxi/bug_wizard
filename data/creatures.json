@@ -56,6 +56,8 @@
   "_FLEE_F": "how much of a blow each WGAP s of frost on its head counts as toward that",
   "AWAY": 10,
   "_AWAY": "tiles from where it was that it comes down after it was driven off, where there is room",
+  "HELD": [0.3,0.8],
+  "_HELD": "s between the bites and fire of its head while its wings hold it to the ground",
   "STUN": 6,
   "_STUN": "s it lies stunned, its head frozen",
   "RAGE": 0.6,
