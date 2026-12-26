@@ -38,7 +38,7 @@ Object.assign(DRS,{
 // ---- in front of it
 /* is he anywhere along its head? */
 const drgJaw=(e,D,r=D.JAW)=>[2,12,22].some(f=>{const h=dragonHead(e,f);return Math.hypot(P.x-h[0],P.y-h[1])<r});
-const drgShot=(e,D)=>{const h=dragonHead(e,24);sfx('whoosh');sfx('hchomp');foeBlast({x:h[0],y:h[1],z:h[2]/16,a:STUDIO?e.h+e.aim:Math.atan2(P.y-h[1],P.x-h[0]),D:3,R:D.SHOT_R,V:D.SHOT_V,wm:1.5,r0:3,dmg:D.SHOT,e})};
+const drgShot=(e,D)=>{const h=dragonHead(e,24);sfx('whoosh');sfx('dshot');foeBlast({x:h[0],y:h[1],z:h[2]/16,a:STUDIO?e.h+e.aim:Math.atan2(P.y-h[1],P.x-h[0]),D:3,R:D.SHOT_R,V:D.SHOT_V,wm:1.5,r0:3,dmg:D.SHOT,e})};
 /* the neck, drawn back along the ground, strikes at him, wherever he has got to round the front of it, once or a few times over; after the last its head stays down a moment: the
    time to hit it in the face */
 drgMove('bite',{head:1,near:1,label:'Bite',start:'bwind',when:(e,q)=>q.f<DRG_SIDE&&q.d<q.D.REACH?3:0,begin(e){e.n=e.lay>0?1:1+Math.floor(Math.random()*3)},show:D=>[['walk',.7],['bwind',D.BWIND],['bite',.8]],states:{
@@ -108,6 +108,6 @@ drgMove('run',{label:'Strafe',leg:1,when:()=>0,start:'away',show:D=>[['line',D.L
 drgMove('stomp',{label:'Down on him',leg:1,when:()=>0,start:'seek',show:D=>[['lock',D.LOCK],['slam',D.SLAM],['down',1.2]],states:{
   seek:{air:1,pose:drgFlap,tick(e,{D,dt,toP,live,to}){drgBeat(e);drgUp(e,dt);const S=e.tg=dragonSpot(e);drgBank(e,S[2],3,dt);const on=drgGo(e,S[0],S[1],D.SEEK,dt)<1;e.ov=on?(e.ov||0)+dt:0;if(e.ov>.35||e.k>4||!live){e.ov=0;to('lock')}}},
   lock:{air:1,pose:drgFlap,show(e){e.z=DRG.HIGH},swell:(e,D)=>.62+.38*Math.min(1,Math.floor(e.k/D.LOCK*5)/4),tick(e,q){drgBeat(e);drgGo(e,e.tg[0],e.tg[1],Math.max(9,Math.hypot(e.tg[0]-e.x,e.tg[1]-e.y)/Math.max(.05,q.D.LOCK*.7-e.k)),q.dt);drgBank(e,e.tg[2],7,q.dt)/* its shadow swings round to how it will land */;if(!e.hit){e.hit=1;sfx('hgroan')}if(e.k>=q.D.LOCK){[e.x,e.y,e.h]=e.tg;q.to('slam');sfx('whoosh')}}},
-  slam:{air:1,pose:()=>({fr:0,neck:'fly',wing:'open'}),swell:()=>1,show(e,D){e.z=DRG.HIGH*(1-Math.min(1,e.k/D.SLAM)**2)},tick(e,{D,live,d,toP,to}){this.show(e,D);if(e.k<D.SLAM)return;e.z=0;e.air=e.high=0;to('down');e.cd=rnd(...D.REST);sfx('thud');sfx('crack');sfx('roar')/* only here: the crash of it coming down */;shake=Math.max(shake,.9);
+  slam:{air:1,pose:()=>({fr:0,neck:'fly',wing:'open'}),swell:()=>1,show(e,D){e.z=DRG.HIGH*(1-Math.min(1,e.k/D.SLAM)**2)},tick(e,{D,live,d,toP,to}){this.show(e,D);if(e.k<D.SLAM)return;e.z=0;e.air=e.high=0;to('down');e.cd=rnd(...D.REST);sfx('thud');sfx('crack');sfx('dland')/* only here: the crash of it coming down */;shake=Math.max(shake,.9);
     for(let i=0;i<20;i++){const a=i/20*6.283;burst(e.x+Math.cos(a)*2.6*drgK(D),e.y+Math.sin(a)*2.2*drgK(D),3,DRG_DUST,6)}if(!live||e.intro/* he stands clear of it, and cannot get away */)return;if((d<D.STOMP||dragonBody(e).some(c=>Math.hypot(P.x-c[0],P.y-c[1])<c[2]+.5))){if(!hurtPlayer(D.CRUSH,e))dragonShove(e.h,D.BLOW)/* out past its head, never under it */}else if(d<D.STOMP+2.5*drgK(D))dragonShove(toP,8)}},
   down:{open:1,pose:e=>({neck:'low',wing:e.k<.5?'open':'fold'}),tick(e,q){e.aim=0;if(e.loop&&dragonFlies(e)){if(e.k>=.5){/* and at once its wings go up, and are brought down on the ground */q.to('gwind');e.k=q.D.GWIND-q.D.HEAVE;e.hit=1}}else if(e.k>=(e.open.length?.7:q.D.LAND))q.next()}}}});
