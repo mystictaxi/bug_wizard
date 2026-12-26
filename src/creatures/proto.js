@@ -143,10 +143,10 @@ function protoPacks(e){const ok=(e.def.pack||'round')==='round'&&!(e.terr&&!e.on
 function protoAwake(e,d,see){const T=e.terr;if(!T)return true;if(e.harmless||terrLost(e))e.on=0;else if(!e.on&&see&&(Math.hypot(P.x-T.x,P.y-T.y)<T.r&&d<PACK.SEE||e.flash>0))e.on=1;return!!e.on}
 /* until then it wanders its ground in its own way (wander.js) */
 function protoPotter(e,dt,walk,V){const v=wanStep(e,wanOf(e),dt,'pa');if(v)walk(Math.cos(e.pa),Math.sin(e.pa),Math.min(12,V*v))}
-function protoUpdate(dt){
-  spitTick(dt);if(!protos.length)return;
-  packTick(protos.filter(protoPacks),dt);
-  for(const e of protos){if(e.studio)continue;e.flash-=dt;e.k+=dt;e.mv=0;if(e.pin)continue;if(e.st==='die'){if(e.k>.6)e.gone=1;continue}const D=e.def,K=D.atk&&D.atk.length?1:0,beh=PRB[D.beh]?D.beh:'walk',B=/^(shoot|still|lurk)$/.test(beh)?beh:e.air&&protoWay(D)==='both'?'fly':!e.air&&beh==='fly'?'walk':beh;protoAir(e,dt);{const sp=protoSprite(D);if(sp)e.r=sp.r}
+function protoUpdate(dt0){
+  spitTick(dt0);if(!protos.length)return;
+  packTick(protos.filter(protoPacks),dt0);
+  for(const e of protos){if(e.studio)continue;e.flash-=dt0;const dt=crT(e,dt0);e.k+=dt;e.mv=0;if(e.pin)continue;if(e.st==='die'){if(e.k>.6)e.gone=1;continue}const D=e.def,K=D.atk&&D.atk.length?1:0,beh=PRB[D.beh]?D.beh:'walk',B=/^(shoot|still|lurk)$/.test(beh)?beh:e.air&&protoWay(D)==='both'?'fly':!e.air&&beh==='fly'?'walk':beh;protoAir(e,dt);{const sp=protoSprite(D);if(sp)e.r=sp.r}
     const fi=fidx(e.x,e.y);if(fi>=0&&fire[fi]>0&&!(e.z>6))hurtProto(e,3*dt);if(e.st==='die')continue;
     const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||.01,toP=Math.atan2(dy,dx),live=state==='play'&&P.hp>0,see=sightClr(e.x,e.y,P.x,P.y),V=D.sp,to=s=>{e.st=s;e.k=0;e.hit=0},lunge=(v,a)=>{e.ux=Math.cos(a)*v;e.uy=Math.sin(a)*v},
       [px,py]=see?[dx/d,dy/d]:steerH(e.x,e.y,P.x,P.y),walk=(ax,ay,v)=>{const l=Math.hypot(ax,ay);if(l<.01)return 0;const w=protoStep(e,ax/l*v,ay/l*v,dt);e.h=Math.atan2(ay,ax);return w};
@@ -175,5 +175,5 @@ function protoUpdate(dt){
     else{/* walker; a lurker once it is up */if(d>e.r+.5)walk(px,py,V);if(e.cd<=0&&d<e.r+1.4&&see){e.T=.36;to('wind')}else if(B==='lurk'&&d>9)to('lurk')}
     /* never inside you, nor inside one another */if(e.st!=='rush'&&e.st!=='air'){const m=e.r+.2;if(d<m){e.x-=dx/d*(m-d);e.y-=dy/d*(m-d);pushSolid(e,Math.min(e.r,.9))}}
     for(const o of protos)if(o!==e&&o.st!=='die'&&!(o.z>0)===!(e.z>0)){const ax=e.x-o.x,ay=e.y-o.y,l=Math.hypot(ax,ay),m=(e.r+o.r)*.95+Math.min(.35,protoReach(e)+protoReach(o));if(l<m&&l>0){e.x+=ax/l*(m-l)*.5;e.y+=ay/l*(m-l)*.5;pushSolid(e,Math.min(e.r,.9))}}}
-  for(const e of protos)if(e.def.snake&&!e.gone){snakeTick(e,dt);if(state==='play'&&P.hp>0)snakeVoice(e,dt,(!e.terr||e.on)&&!e.harmless)}
+  for(const e of protos)if(e.def.snake&&!e.gone){snakeTick(e,crT(e,dt0));if(state==='play'&&P.hp>0)snakeVoice(e,dt0,(!e.terr||e.on)&&!e.harmless)}
   protos=protos.filter(e=>!e.gone)}

@@ -70,8 +70,8 @@ function salaPlace(){salas=[];const G=gard;if(!G||!G.crag)return;const[rx,ry,rw,
     let ok=1;for(let b=-1;b<=1&&ok;b++)for(let a=-1;a<=1;a++)if(!bogSoft(k+a+b*W)){ok=0;break}if(ok)cand.push([x+.5,y+.5])}
   for(let tr=0;tr<2000&&salas.length<8&&cand.length;tr++){const[x,y]=cand[Math.floor(Math.random()*cand.length)];if(salas.some(e=>Math.hypot(e.x-x,e.y-y)<14))continue;
     salas.push({kind:'sala',x,y,h:Math.random()*6.283,st:'lurk',k:0,hp:SL.HP,max:SL.HP,flash:0,cd:0,fr:0,sd:1,bt:rnd(1,4)});terrSet(salas[salas.length-1],SL.TERR)}}
-function salaUpdate(dt){if(!salas.length)return;
-  for(const e of salas){e.flash-=dt;e.k+=dt;if(e.studio){salaStudio(e,dt);continue}if(e.pin)continue;/* held still for a picture */
+function salaUpdate(dt0){if(!salas.length)return;
+  for(const e of salas){e.flash-=dt0;const dt=crT(e,dt0);e.k+=dt;if(e.studio){salaStudio(e,dt);continue}if(e.pin)continue;/* held still for a picture */
     const d=Math.hypot(P.x-e.x,P.y-e.y),toP=Math.atan2(P.y-e.y,P.x-e.x),dif=Math.atan2(Math.sin(toP-e.h),Math.cos(toP-e.h)),turn=(to,r)=>{const df=Math.atan2(Math.sin(to-e.h),Math.cos(to-e.h));e.h+=Math.max(-r*dt,Math.min(r*dt,df))};
     if(e.st==='die'){if(e.k>1.4)e.gone=1;continue}
     if(e.st==='lurk'){/* lying dead still on the mud until it spots you: then it comes at you in a hurry */if(state==='play'&&P.hp>0&&d<SL.WAKE&&!terrLost(e)&&!leftBe(e)&&sightClr(e.x,e.y,P.x,P.y)){e.st='crawl';e.k=0;e.cd=.4;sfx('skit');continue}

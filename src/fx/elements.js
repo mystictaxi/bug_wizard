@@ -13,6 +13,7 @@
 //   rim    [bright, dim] the torch's rim on him and on the creatures near it;  chip: which of the four a splinter or spark goes through as it dies
 //   orb    the crystal ball: c its four colours, dark to light; bits(casting): what plays round it now, [x, y, which colour, behind it?] in art pixels off its middle
 //   strike no stream but bolts (elStrike): every: seconds between two bursts, veins: thin bolts in each, fan: how far they spread (radians), grab: how far to either side of his aim it finds a creature by itself (radians), jumps: how many more one leaps to, leap: how far (tiles, edge to edge), hold: how long one stays drawn (s), each its own while either side of it
+//   bomb   what his bombs do with this core in (core-bombs.js)
 //   beat   how much of what plain fire does it does straight ahead (1 if not said)
 /* the lightning ball's veins: crooked lines hugging the ball, one or two art pixels off its black outline and never further, so the ball stays round. Each stays alive while it creeps round the ball and
    its kinks crawl, so it reads as a vein and never as a spark. A loop of 24 frames, quicker while he casts */
@@ -23,7 +24,8 @@ const VEIN_N=24,VEINS=[];function orbVeins(on){const n=Math.floor(t*(on?20:12))%
   return VEINS[n]=o}
 const ELEM={
   /* frost: a blast of ice needles and cold powder shot straight out; what it strikes throws splinters */
-  cold:{pal:[[20,80,160],[40,112,240],[80,164,255],[224,240,255]],hit:[88,160,255],sheen:9,rim:['#50a4ff','#26527f'],chip:[3,2,1],snd:[2700,.55],
+  cold:{bomb:{k:.33,snd:'frostbomb',ring:'224,240,255',dome:{R:2.5,T:4,slow:.35}},
+    pal:[[20,80,160],[40,112,240],[80,164,255],[224,240,255]],hit:[88,160,255],sheen:9,rim:['#50a4ff','#26527f'],chip:[3,2,1],snd:[2700,.55],
     orb:{c:['#1450a0','#2870f0','#50a4ff','#e0f0ff'],bits(on){/* ice crystals going slowly round it, passing behind */const o=[];for(let i=0;i<4;i++){const a=t*(on?2.6:1.1)+i*1.571,x=Math.round(Math.cos(a)*6),y=Math.round(Math.sin(a)*2.8+(i%2?-2:1)),b=Math.sin(a)<0;
       o.push([x,y,3,b],[x,y-1,2,b],[x,y+1,2,b]);if(i%2)o.push([x-1,y,2,b],[x+1,y,2,b]);else o.push([x,y-2,2,b])}return o}},
     spray:.45,drift:0,rest:.12,shard:.3,len:[5,9],
@@ -34,7 +36,8 @@ const ELEM={
       for(let i=0;i<9;i++){const a=s.sd+i*.698+Math.sin(s.sd+i*5.1)*.25,ca=Math.cos(a),sa=Math.sin(a),d=(2+f*9)*R*(.65+.35*Math.abs(Math.sin(s.sd*3+i))),n=Math.max(1,Math.round((1-f)*4*R/u));
         for(let k=0;k<n;k++)box(cx+ca*(d+k*u),cy+sa*(d+k*u)*.8+f*f*6*R,u/2,k===n-1&&f<.7?C[0]:k?C[1]:C[2])}}},
   /* lightning: jagged bolts crack from the torch to the first thing in their way and leap on from it to whatever is near, violet sparks where they land */
-  bolt:{pal:[[132,72,224],[232,180,32],[255,232,120],[255,252,232]],hit:[255,232,120],sheen:0,rim:['#e8c458','#7c6426'],chip:[3,0,0],snd:[3600,.3],
+  bolt:{bomb:{k:.5,snd:'boltbomb',ring:'132,72,224',stun:1.8,R:3.5,leap:4,jumps:8,hits:8/* bolts' worth of harm where it leaps */,every:.055,T:.5},
+    pal:[[132,72,224],[232,180,32],[255,232,120],[255,252,232]],hit:[255,232,120],sheen:0,rim:['#e8c458','#7c6426'],chip:[3,0,0],snd:[3600,.3],
     orb:{c:['#a86410','#e8b420','#ffe878','#fffce8','#8448e0'/* some of its veins' tips */],bits:on=>orbVeins(on)},
     spray:0,drift:0,rest:0,shard:1,beat:.67,
     strike:{every:.07,veins:3,fan:.34,grab:.6,jumps:3,leap:4,hold:.085},

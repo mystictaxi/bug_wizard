@@ -44,7 +44,7 @@ function gvox(f0,f1,dur,vol,F,F2,breath=.5,d=0){vol*=.65;/* owner, Dec 11: a lit
   for(let i=0;i<2;i++){const b=AC.createBiquadFilter(),g=AC.createGain();b.type='bandpass';b.Q.value=i?7:5;b.frequency.setValueAtTime(F[i],t0);b.frequency.linearRampToValueAtTime(F2[i],t0+dur);g.gain.value=i?.55:1;mix.connect(b);b.connect(g);g.connect(lp)}
   lp.connect(out);out.gain.setValueAtTime(.0001,t0);out.gain.exponentialRampToValueAtTime(vol,t0+Math.min(.18,dur*.25));out.gain.setValueAtTime(vol,t0+dur*.55);out.gain.exponentialRampToValueAtTime(.001,t0+dur);out.connect(master);wetSend(out);
   for(const n of[o,lf,sh])n.start(t0);src.start(t0,Math.random()*.4);for(const n of[o,lf,sh,src])n.stop(t0+dur+.05)}
-const GAP={snhiss:.5,snslide:.12,snrear:.15,snwarn:.4,snrattle:.4,snstrike:.1,snbite:.1,snwrap:.3,snsqueeze:.3,snhurt:.35,kill:.06,killbig:.1,gmhurt:.32,gmspot:.6,gmchirp:.1,gmwarn:.3,gmsnap:.15,gmcrawl:.08,scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,hburp:.6,hgurgle:.8,tink:.07,scuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,bonetumble:.12,eat:.08,sizzle:.25,curl:.1,place:.05};
+const GAP={snhiss:.5,snslide:.12,snrear:.15,snwarn:.4,snrattle:.4,snstrike:.1,snbite:.1,snwrap:.3,snsqueeze:.3,snhurt:.35,kill:.06,killbig:.1,gmhurt:.32,gmspot:.6,gmchirp:.1,gmwarn:.3,gmsnap:.15,gmcrawl:.08,scrape:.2,scrapelt:.2,smashpot:.04,tollbell:1.6,rattle:.3,creak:.3,hchomp:.25,hglide:.4,hgroan:2.5,hpuke:.8,hburp:.6,hgurgle:.8,tink:.07,scuff:.15,squish:.05,squeal:.08,splat:.045,hurt:.15,crack:.05,bonetumble:.12,eat:.08,sizzle:.25,snuff:.07,curl:.1,place:.05};
 /* a sound from further off: the same, quieter (v 0..1) */
 function sfxAt(name,v){if(!AC||muted){if(window.BOTEAR)BOTEAR(name,v);return}sfx.v=v;try{const sv=master,g=AC.createGain();g.gain.value=v;g.connect(sv);master=g;try{sfx(name)}finally{master=sv}}finally{sfx.v=null}}
 /* a creature's call: fires name every a..b seconds while on is true, loudest close and still audible out to hear tiles. Any creature can use it (m.vt holds its timer) */
@@ -70,6 +70,9 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'eat':noise(.07,500,'lowpass',.14,6,180);break;
     case'hurt':tone(330,.18,'square',.16,110);break;
     case'coreswap':/* the staff flicked: a quick rising flick and a glassy click as the new core seats */noise(.09,700,'bandpass',.16,1.4,2800);tone(520,.05,'triangle',.14,900);tone(1040,.07,'sine',.14,null,.06);tone(1560,.09,'sine',.1,null,.09);break;
+    case'frostbomb':/* the frost core's bomb: air sucked cold, then ice cracking out over the ground */noise(.5,5200,'highpass',.2,.7);noise(.7,900,'bandpass',.22,1.5,260);for(let i=0;i<7;i++)tone(rnd(1500,3600),.06,'triangle',.07,null,.05+i*.06);break;
+    case'boltbomb':/* the lightning core's: a hard crack, then a crackle that dies away */noise(.09,2600,'highpass',.5,.8);tone(70,.4,'sawtooth',.16,38);for(let i=0;i<9;i++)noise(.03,rnd(2200,5200),'highpass',.2-.015*i,.8,null,.06+i*.05+rnd(0,.02));break;
+    case'snuff':/* fire going out on the cold */noise(.16,3400,'highpass',.1,.7);break;
     case'pickup':tone(660,.08,'sine',.2);tone(880,.08,'sine',.2,null,.07);tone(1320,.12,'sine',.18,null,.14);break;
     case'up':[392,494,587,784,988].forEach((f,i)=>tone(f,.4,'triangle',.18,null,i*.07));noise(.5,2000,'bandpass',.12,1,6000);break;
     case'zone':tone(72,1.8,'sawtooth',.16,44);noise(1.5,320,'lowpass',.35,.7,70);tone(146,.6,'square',.07,73,.1);break;

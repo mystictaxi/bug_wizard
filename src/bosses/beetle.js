@@ -24,7 +24,7 @@ function bMove(b,vx,vy,dt){const r=.3*(b.big||1),ux=Math.sign(vx)*r,uy=Math.sign
   if(bFree(b,nx+ux,ny+uy)){b.x=nx;b.y=ny;return 1}if(bFree(b,nx+ux,b.y)){b.x=nx;return .5}if(bFree(b,b.x,ny+uy)){b.y=ny;return .5}return 0}
 function bTurn(b,want,rate,dt){const dh=wrapA(want-b.face);b.face=wrapA(b.face+Math.sign(dh)*Math.min(Math.abs(dh),rate*dt*(.35+.65*Math.min(1,Math.abs(dh)*1.5))));return dh}
 function bLineClear(b,ux,uy,d){for(let s=.6;s<d;s+=.4)if(!bFree(b,b.x+ux*s,b.y+uy*s))return false;return true}
-function beetleTick(b,dt){b.flash-=dt;{const fi=fidx(b.x,b.y);if(fi>=0&&fire[fi]>0)hurtBeetle(b,3*dt)}if(b.dead)return;
+function beetleTick(b,dt0){b.flash-=dt0;const dt=crT(b,dt0);{const fi=fidx(b.x,b.y);if(fi>=0&&fire[fi]>0)hurtBeetle(b,3*dt)}if(b.dead)return;
   if(b.calm&&b.hp<b.calm)b.calm=0;/* hurt it and it comes for you */
   if(b.ph==null){b.ph=Math.random()*6.283;b.v=0;b.stp=0;b.pT=rnd(...RB.go);b.cd=rnd(...RB.cd)}
   const T=target(),ex=T.x-b.x,ey=T.y-b.y,d=Math.hypot(ex,ey)||.01;b.cd-=dt;

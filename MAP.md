@@ -142,7 +142,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/territory.js` | 9 | TERR_PAD, terrSet, terrWander |
 | `creatures/wander.js` | 43 | WAN, WANK, wanSame, wanRead, wanKind, wanBorn, wanOf, wanClear, wanRound, wanLine, wanStep |
 | `data/piece-files.js` | 2 | PIECE_FILES |
-| `audio/sfx.js` | 185 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, hiss, skitterBake, skitter, tone, gvox, GAP, sfxAt, voiceVol, voiceTick, sfx |
+| `audio/sfx.js` | 188 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, hiss, skitterBake, skitter, tone, gvox, GAP, sfxAt, voiceVol, voiceTick, sfx |
 | `world/textures.js` | 34 | FLOORT, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed |
 | `world/floors-doors.js` | 115 | FLOORK, CBS, cobTex, cobSlabs, cobEdge, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
 | `bosses/centipede-fight.js` | 301 | BF, BC, bfDoors, bfGate, bfSealIn, bfInit, bfCine, nestCine, nestSpot, nestCineTick, scurSpawn, scurTick, bfTailOff, bfLight, bfLip, bfOff, drawBossBody, bfSees, bfFling, bfWreck, bfMilli, bfPop, bfDrop, l1Explore, bfOpenFront, bfBreakOut, bossBrain, bfAgony, bfDown, bfToss, bfLanding, bfMouthPt, bfGrabTick, bfFlyTick, bfHoleOpen, bfHoleIn, bfHolePush, bfDish, drawBossFloor, bfBar, CH_BURN, chandLit, chandKill, chandTick, drawChandFloor, chandHz, chandPulleys, drawChandAir, drawBossAir |
@@ -158,7 +158,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/sconces-decor-art.js` | 34 | SCT, sconceZ, SC_R, scons, scInit, lightSconce, litSrc, litNear, decoArt |
 | `levels/l1-build.js` | 176 | genL1, genL10, l1Spores, l1Tick |
 | `world/stairs-rails.js` | 40 | FLIGHT_RISE, l1Lift, l1Lift0, drawRail, drawRail0, drawL1Flights |
-| `fx/elements.js` | 81 | VEIN_N, ELEM, elOn, EL_KEYS, elChips, elFoes, elJag, elFork, elHits, elStrike |
+| `fx/elements.js` | 84 | VEIN_N, ELEM, elOn, EL_KEYS, elChips, elFoes, elJag, elFork, elHits, elStrike |
 | `fx/flame-stream.js` | 153 | FJ, FIRE4, fjHash, fjN, fanOut, fjLane, flameBeat, nozCarry, JET_W, fjReset, fjStep, FJ_TIP, fjRender, WZF_W, wizFlameHeat, ORB_LICKS, orbLicks, wizFlame, torchFire, fjDraw, FJ_CARD |
 | `fx/staff-orb.js` | 12 | ORB_R, orbImg, staffBall, staffOrb |
 | `fx/kill-pop.js` | 9 | KPOP, killPop, foeKillCheck |
@@ -175,7 +175,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/small-bugs-spawn.js` | 32 | waveKind, specialKind, pickMix, mBody, bugStat, spreadSpawn, spawnSmall, addSplat, splatter, milliBody |
 | `debug/fps-meter.js` | 13 | PFM, pfm, pfmBox, pfmShow |
 | `debug/perf-report.js` | 24 | PR, prState, prSecond, prSend, prDb |
-| `debug/bot-hook.js` | 968 | st, log, D, DRG_OPEN, stepOK, field, bfs, BFS_TOX, bogW, footLine, BW_D, bwStep, boardPt, BOG_MUD, bfsTox, goTo, reach, pd, swd, canHit, pathLen, threats, bugs, HGAS, sporeAt, flameClear, walkable, wallGap, steer, fight, nestFight, nestBox, isNest, nestApproach, gasOut, dodge, aimAt, burnNear, folkInLine, bombRule, pickWeapon, INWAY_BOSS, inWay, engage, GEAR_HOLD, gearWant, gearTick, frostIn, DRB, drgF, drgAt, segD, drgRisk, drgFree, drgAng, drgRound, drgMove, drgFlame, drgSwing, dragonStep, drgHem, drgOut, drgFar, DRG_FACE, drgStill, home, survive, coverReach, bombCover, bossReady, footStep, bushSpot, bushDo, ears, cueStep, bellStep, wallStep, headStep, doorStep, crumStep, hordeMask, kmap, look, slitStep, towerStep, vis, sawT, kd, spot, known, hallFound, frontier, exploreStep, patrolStep, rainbowStep, pickStep, CNDB, cndBoss, cndStep, BR, brainMap, BR_BLK, brPlaces, BR_HIDE, brAt, brHidden, brRim, brPiece, brOpen, brLeft, brHold, holdTick, brTick, brCands, BR_EXIT, brSpot, brUrgent, BR_WAIT, brStill, brChoose, brName, brSet, brFolk, brTalk, brEscort, brDo, chestStep, brMeet, brPass, brStep, want0, sealOpen, sealStand, pathLen, explore |
+| `debug/bot-hook.js` | 970 | st, log, D, DRG_OPEN, stepOK, field, bfs, BFS_TOX, bogW, footLine, BW_D, bwStep, boardPt, BOG_MUD, bfsTox, goTo, reach, pd, swd, canHit, pathLen, threats, bugs, HGAS, sporeAt, flameClear, walkable, wallGap, steer, fight, nestFight, nestBox, isNest, nestApproach, gasOut, dodge, aimAt, burnNear, folkInLine, bombRule, pickWeapon, INWAY_BOSS, inWay, engage, GEAR_HOLD, gearWant, gearTick, frostIn, DRB, drgF, drgAt, segD, drgRisk, drgFree, drgAng, drgRound, drgMove, drgFlame, drgSwing, dragonStep, drgHem, drgOut, drgFar, DRG_FACE, drgStill, home, survive, coverReach, bombCover, bossReady, footStep, bushSpot, bushDo, ears, cueStep, bellStep, wallStep, headStep, doorStep, crumStep, hordeMask, kmap, look, slitStep, towerStep, vis, sawT, kd, spot, known, hallFound, frontier, exploreStep, patrolStep, rainbowStep, pickStep, CNDB, cndBoss, cndStep, BR, brainMap, BR_BLK, brPlaces, BR_HIDE, brAt, brHidden, brRim, brPiece, brOpen, brLeft, brHold, holdTick, brTick, brCands, BR_EXIT, brSpot, brUrgent, BR_WAIT, brStill, brChoose, brName, brSet, brFolk, brTalk, brEscort, brDo, chestStep, brMeet, brPass, brStep, want0, sealOpen, sealStand, pathLen, explore |
 | `debug/dbg-helpers.js` | 1 | — |
 | `debug/inspect.js` | 137 | INSPECT, inspArtBox, inspTree, INSP_SRC, INSP_FX, INSP_PICK, inspList, INSP, inspIdx, inspRoom, inspItems, inspPick, inspPick0, inspEl, inspCard, inspFrame, setUnlit, setInspect |
 | `debug/wall-debug.js` | 33 | WALLDBG, wallDbgDraw |
@@ -200,7 +200,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/rugs.js` | 120 | RUG_BI, RUNNER_W, rugPut, layRunners, RUNPAL, runPix, RUG_SRC, rugSrc, rugCanon, rugAge, rugArt, RUNB |
 | `props/furniture-burning.js` | 40 | drawCover, drawCoverM, drawCover0, pieceOf, SMOULDER_STEP, heatUp, startBurn, lightTile, blowBarrel, updFurn |
 | `audio/music.js` | 99 | MUS, MTHEMES, musInit, musChain, mBell, mThump, mNote, mKick, mHit, musCue, updMusic, updateNests |
-| `player/actions.js` | 75 | dropBait, BOMB_R, explode, lightHearth, drawGlints, chopHits, chopTick, SW_DUR, swingPose, swordTick, swordBlow, swapWeapon, grantWhip |
+| `player/actions.js` | 76 | dropBait, BOMB_R, explode, lightHearth, drawGlints, chopHits, chopTick, SW_DUR, swingPose, swordTick, swordBlow, swapWeapon, grantWhip |
 | `bosses/beetle.js` | 62 | bSpan, beetleAt, CHARGE_TILES, MINI_AIM, lane, RB, wrapA, bFree, bMove, bTurn, bLineClear, beetleTick |
 | `bosses/centipede.js` | 71 | barC, newSeg, onCent, pushCent, centTiles, region, layoutCent, steerCent, centGrow, CUT_PAL, drawCutFx, drawSwordFx, recoil, onBeat, centBody |
 | `levels/great-hall-gate.js` | 6 | GATE, gateInit |
@@ -217,7 +217,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/crowd.js` | 29 | CROWD, crowdBodies, crowdLong, crowdApart, crowdHold |
 | `fx/flame-jets.js` | 19 | JET_CARRY, jetRun |
 | `fx/foe-flame.js` | 17 | foeJets, FFL, foeFlame, foeBlast, foeJetZ, foeJetHit, foeFlameLights |
-| `fx/fire-balls.js` | 26 | foeBalls, ballShot, ballDrop, ballHurts, foeBallTick, foeBallLights, foeBallHeat, ballPuff, ballMark, foeBallQueue |
+| `fx/fire-balls.js` | 27 | foeBalls, ballShot, ballDrop, ballHurts, foeBallTick, foeBallLights, foeBallHeat, ballPuff, ballMark, foeBallQueue |
+| `fx/core-bombs.js` | 60 | domes, DOME, coreBombReset, crT, crHold, coreBomb, domeAt, domeSnuff, coreBombTick, domeRime, domeShell, domeStage, domeFloor, domeQueue |
 | `render/draw-helpers.js` | 17 | X, legs, drawFireOverWalls, wadeRing, ringY, wadeCut, pWaterY |
 | `render/cam-zoom.js` | 43 | ZOOM, zoomSet, zoomBlit, zoomCurve, zoomOutSet, zoomTick, camSnap, zoomPt, VIEW, HUD_W, viewRect, viewPanels, zoomOut |
 | `fx/webs.js` | 75 | webWall, webSnap, webHash, webOn, webBuild, webCheck, drawWebs |
