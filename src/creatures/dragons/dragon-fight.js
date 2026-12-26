@@ -98,7 +98,9 @@ function dragonMid(e,x,y){const w=dragonHalf(e.D),j=Math.floor(y),far=s=>{let i=
 /* and gets itself there, a step at a time, v tiles a second */
 function dragonCentre(e,v,dt){const d=dragonMid(e,e.x,e.y)-e.x;if(Math.abs(d)>.1)dragonStep(e,d>0?0:Math.PI,Math.min(v,Math.abs(d)/dt),dt)}
 /* how far it is from its middle to the wall behind it, art px of its own space: its tail lies along the foot of that, not in it (drgLimbStep). null: none near */
-function dragonBack(e){if(e.z>8)return null;const c=Math.cos(e.h),s=Math.sin(e.h);for(let r=1;r<17*drgK(e.D);r+=.5)if(isSolid(Math.floor(e.x-c*r),Math.floor(e.y-s*r)))return r*16/e.D.SC/(Math.abs(s)>.7?dragonShort(e):1);return null}
+function dragonBack(e){if(e.z>8)return null;const r=dragonBehind(e,17*drgK(e.D));return r===null?null:r*16/e.D.SC/(Math.abs(Math.sin(e.h))>.7?dragonShort(e):1)-(e.hp>0?0:30)/* dead it lies on the floor, and the height of it is drawn away from us */}
+/* the same in tiles, as far as `far`. DRG_REAR: how much it takes to lie down dead with none of it, its rump and the spread of its wings, in the wall */
+const DRG_REAR=6.4,dragonBehind=(e,far)=>{const c=Math.cos(e.h),s=Math.sin(e.h);for(let r=.5;r<far;r+=.25)if(isSolid(Math.floor(e.x-c*r),Math.floor(e.y-s*r)))return r;return null},dragonTight=e=>dragonBehind(e,DRG_REAR*drgK(e.D))!==null;
 /* its drawings made one at a time while it is still a shadow, so nothing waits for one in the fight: all it does it does facing one way */
 const DRG_WARM=[['fold',0],['up',0],['rise',0],['smear',0],['bump',0],['open',0],['sweep',0],['down',0],['open',8],['down',8],['smear',8],['up',8],['sweep',0,1]];
 /* and before it is there at all, while he walks to his mark: how it looks as it comes over his head, one drawing a frame */

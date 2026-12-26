@@ -66,6 +66,7 @@ const DRG_NECK={idle:{l:[[0,0],[10,18],[17,37],[28,52],[43,55],[55,43]],p:.5,o:0
   hang:{l:[[0,0],[5,14],[13,24],[23,22],[31,9],[36,-7]],p:.35,o:.05,v:.7,w:.3}/* hovering, its neck drawn back in an arch over its chest, its mouth shut */,rear:{l:[[0,0],[5,12],[11,19],[17,18],[21,10],[24,0]],p:-.1,o:1.95,v:.45,w:0}/* coming straight at the camera: its neck points at us, so its head hangs before its chest, between its wings */,hurl:{l:[[0,0],[13,9],[28,9],[42,-1],[52,-15],[60,-28]],p:-.1,o:1.95,v:.85,w:0}/* and thrown out from there with each fire it spits, its head tipped back and its jaws as wide as they go: he looks down at it from the front, and with its snout pointing down at him an open mouth is hidden under it */,
   spit:{l:[[0,0],[13,12],[27,10],[39,-2],[49,-14],[58,-20]],p:-.1,o:1.95,v:.85,w:0}/* the same, on the ground */,
   daze:{l:[[0,-8],[14,-20],[29,-28],[43,-30],[56,-30],[68,-30]],p:.04,o:.6,v:.45,w:0}/* knocked senseless: flat out on the ground, its jaw hanging */,
+  heave:{l:[[0,-10],[15,-11],[29,-4],[42,4],[54,3],[65,-6]],p:.2,o:.3,v:.3,w:0}/* dying, its head dragged up off the ground one last time */,
   dead:{l:[[0,-10],[18,-21],[38,-28],[58,-29],[78,-29],[96,-29]],p:.06,o:.2,v:.4,w:0}};
 /* the same as turns and lengths, so going from one to another it bends and never shrinks */
 for(const k in DRG_NECK){const V=DRG_NECK[k];V.q=[];V.n=[];for(let i=1;i<V.l.length;i++){const x=V.l[i][0]-V.l[i-1][0],z=V.l[i][1]-V.l[i-1][1];V.q.push(Math.atan2(z,x));V.n.push(Math.hypot(x,z))}}

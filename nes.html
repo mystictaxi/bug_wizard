@@ -2718,7 +2718,7 @@ function prSecond(fps,slow,work,parts,nf){if(!PR.on||document.hidden)return;cons
   if(A.secs>=PR.every)prSend()}
 async function prSend(){const A=PR.acc;PR.acc=null;if(!A||!A.secs)return;const db=await prDb();if(!db)return;
   const f=A.fps.slice().sort((a,b)=>a-b),parts={};for(const k in A.parts)parts[k]=+(A.parts[k]/A.frames).toFixed(2);
-  const doc={build:'f866a22d',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
+  const doc={build:'64282c84',session:PR.sid,at:new Date(A.t0).toISOString(),secs:A.secs,fps:f[f.length>>1],fpsLow:f[0],slowest:Math.round(A.slow),work:+(A.work/A.secs).toFixed(1),parts,worst:A.worst||null,worstFrame:A.wf||null,...A.st};
   try{await db.doc('perf/'+PR.sid+'-'+String(PR.n++).padStart(4,'0')).set(doc)}catch(e){PR.err=String(e)}}
 async function prDb(){if(PR.db)return PR.db;try{const h=window['claude'];PR.db=h&&h.use?await h.use('db'):null}catch(e){PR.db=null}if(!PR.db&&++PR.dbTried>=6){PR.on=0;PFM.rec=0}/* not on the hosted page: stop timing */return PR.db}
 if(PR.on&&!/(^|[#&])noperf\b/.test(location.hash)&&!navigator.webdriver)PFM.rec=1;else PR.on=0;
@@ -16778,6 +16778,7 @@ const DRG_NECK={idle:{l:[[0,0],[10,18],[17,37],[28,52],[43,55],[55,43]],p:.5,o:0
   hang:{l:[[0,0],[5,14],[13,24],[23,22],[31,9],[36,-7]],p:.35,o:.05,v:.7,w:.3}/* hovering, its neck drawn back in an arch over its chest, its mouth shut */,rear:{l:[[0,0],[5,12],[11,19],[17,18],[21,10],[24,0]],p:-.1,o:1.95,v:.45,w:0}/* coming straight at the camera: its neck points at us, so its head hangs before its chest, between its wings */,hurl:{l:[[0,0],[13,9],[28,9],[42,-1],[52,-15],[60,-28]],p:-.1,o:1.95,v:.85,w:0}/* and thrown out from there with each fire it spits, its head tipped back and its jaws as wide as they go: he looks down at it from the front, and with its snout pointing down at him an open mouth is hidden under it */,
   spit:{l:[[0,0],[13,12],[27,10],[39,-2],[49,-14],[58,-20]],p:-.1,o:1.95,v:.85,w:0}/* the same, on the ground */,
   daze:{l:[[0,-8],[14,-20],[29,-28],[43,-30],[56,-30],[68,-30]],p:.04,o:.6,v:.45,w:0}/* knocked senseless: flat out on the ground, its jaw hanging */,
+  heave:{l:[[0,-10],[15,-11],[29,-4],[42,4],[54,3],[65,-6]],p:.2,o:.3,v:.3,w:0}/* dying, its head dragged up off the ground one last time */,
   dead:{l:[[0,-10],[18,-21],[38,-28],[58,-29],[78,-29],[96,-29]],p:.06,o:.2,v:.4,w:0}};
 /* the same as turns and lengths, so going from one to another it bends and never shrinks */
 for(const k in DRG_NECK){const V=DRG_NECK[k];V.q=[];V.n=[];for(let i=1;i<V.l.length;i++){const x=V.l[i][0]-V.l[i-1][0],z=V.l[i][1]-V.l[i-1][1];V.q.push(Math.atan2(z,x));V.n.push(Math.hypot(x,z))}}
@@ -16951,7 +16952,7 @@ function drgMove(name,M){DRM[name]=M;Object.assign(DRS,M.states)}
 const DRG_DUST='#4a3a2a',DRG_OUT={neck:'daze',wing:'sweep',dead:1,ko:1},drgFlap=(e,D)=>({neck:'fly',wing:['up','open','down','open'][Math.floor(e.k*8)&3]});
 /* speaking: its head low, its jaws moving while its words come, o open between them and w wider with them. drgSays: the lines L, after w s, then on */const drgTalks=(e,o,w=.75)=>({neck:'low',jaw:(STUDIO||e.say&&PMT.o===e.say&&!pmLine(e.say)[0]&&PMT.r<pmLine(e.say)[1].length)&&Math.floor(e.k*6)&1?o+w:o}),
   drgSays=(e,q,L,w,on)=>{if(!e.hit){if(e.k>=w){e.hit=1;dragonSpeak(e,L)}}else if(!e.say||PMT.o!==e.say){e.say=null;on()}};
-const DRG_DEAD={neck:'dead',wing:'limp',dead:1,ko:1,jaw:1.1},DRG_DROP=.67/* s till it hits the ground as it falls */,drgWail=(e,q,s,to)=>{dragonCentre(e,1.5,q.dt);if(!e.hit){e.hit=1;sfx(s)}dragonDust(e,q.dt);shake=Math.max(shake,.25);drgThrash(e,1.2);if(e.k>=q.D.CRY)q.to(to)};
+const DRG_DEAD={neck:'dead',wing:'limp',dead:1,ko:1,jaw:1.1},DRG_DROP=.67/* s till it hits the ground as it falls */,DRG_HEAVE=1.7/* s till its head drops for the last time */,drgWail=(e,q,s,to)=>{dragonCentre(e,1.5,q.dt);if(dragonTight(e))dragonStep(e,e.h,1.8,q.dt)/* it staggers forward to where it has room to fall */;if(!e.hit){e.hit=1;sfx(s)}dragonDust(e,q.dt);shake=Math.max(shake,.25);drgThrash(e,1.2);if(e.k>=q.D.CRY)q.to(to)};
 // ---- between moves, and its entrance
 Object.assign(DRS,{
   /* he is not there, or left alone: it wanders in its own ground */rest:{watch:1,tick(e,{D,dt,d,lost}){const v=wanStep(e,wanOf(e),dt);if(v)dragonStep(e,e.wa,D.V*.7*v,dt);if(!lost&&d<D.WAKE&&dragonSees(e)){e.open=[];dragonTo(e,'roar')}}},
@@ -16973,7 +16974,7 @@ Object.assign(DRS,{
   // its death (dragonDies): a scene, he is held still for all of it. last, cry, crySlow, fall, words, end; then its body lies there for good (die)
   /* it strains against whatever ice is on it, bursts out of it, and backs away */
   last:{iced:1,now:1,pose:(e,D)=>e.k<D.LAST[0]?e.ice==='face'?DRG_OUT:{neck:'wind',wing:e.ice!=null?'sweep':'fold',jaw:1.2}:e.k<D.LAST[1]?{neck:Math.floor(e.k*7)&1?'roar':'wind',wing:Math.floor(e.k*7)&1?'up':'open',jaw:.6}:{neck:'wind',wing:'fold',jaw:.9},
-    show(e,D){if(e.k<D.LAST[0])e.ice='face';else{e.ice=null;drgThrash(e,.8)}},tick(e,q){const[a,b,c]=q.D.LAST;if(!e.cry){e.cry=1;sfx('dyelp')}if(e.k<a)return;if(!e.hit){e.hit=1;dragonShatter(e);shake=Math.max(shake,.4)}if(e.k<b)drgThrash(e,.8);else{e.aim=0;dragonStep(e,e.h+Math.PI,4,q.dt)}if(e.k>=c)q.to('cry')}},
+    show(e,D){if(e.k<D.LAST[0])e.ice='face';else{e.ice=null;drgThrash(e,.8)}},tick(e,q){const[a,b,c]=q.D.LAST;if(!e.cry){e.cry=1;sfx('dyelp')}if(e.k<a)return;if(!e.hit){e.hit=1;dragonShatter(e);shake=Math.max(shake,.4)}if(e.k<b)drgThrash(e,.8);else{e.aim=0;if(!dragonTight(e))dragonStep(e,e.h+Math.PI,4,q.dt)}if(e.k>=c)q.to('cry')}},
   /* it cries out as it does when a wing breaks; and once more, the very same played back slowly, its voice and all */
   cry:{now:1,pose:drgCry,show(e){drgThrash(e,1.2)},tick(e,q){drgWail(e,q,'dhowl','crySlow')}},
   crySlow:{now:1,slow:.5,pose:drgCry,show(e){drgThrash(e,1.2)},tick(e,q){drgWail(e,q,'dhowlslow','fall')}},
@@ -16982,8 +16983,9 @@ Object.assign(DRS,{
     tick(e,q){if(e.k<.55){e.aim=0;return}if(e.hit===0){e.hit=1;e.aim=dragonRest(e,.35)}if(e.k>=DRG_DROP&&e.hit<2){e.hit=2;sfx('thud');sfx('crack');sfx('dland');shake=Math.max(shake,.9);for(let i=0;i<30;i++){const a=i/30*6.283;burst(e.x+Math.cos(a)*rnd(2,6)*drgK(q.D),e.y+Math.sin(a)*rnd(1.5,3)*drgK(q.D),4,DRG_DUST,5)}}if(e.k>=DRG_DROP+q.D.DOWNED)q.to('words')}},
   /* it lies as it fell, its head on the ground: only its jaws still move, and it speaks */
   words:{lies:1,pose:e=>({...drgTalks(e,.1,.35),neck:'dead',wing:'limp',dead:1}),tick(e,q){drgSays(e,q,e.D.last,1,()=>q.to('end'))}},
-  /* and dies: its eyes close, and its mouth falls open */
-  end:{lies:1,pose:e=>e.k<.9?{neck:'dead',wing:'limp',dead:1,ko:e.k>.45?1:0,jaw:.1}:DRG_DEAD,show(e){e.aim=.35},tick(e,q){if(e.k<.45)return;if(!e.hit){e.hit=1;sfx('hgroan')}if(e.k>=.9&&e.hit<2){e.hit=2;const h=dragonHead(e);burst(h[0],h[1],6,DRG_DUST,2)}if(e.k>=.9+q.D.DIE)q.to('die')}},
+  /* and dies: it strains to lift its head once more, holds it there shaking, and it drops for good, eyes shut, mouth fallen open */
+  end:{lies:1,pose:e=>e.k<.4?{neck:'dead',wing:'limp',dead:1,jaw:.1}:e.k<DRG_HEAVE?{neck:'heave',wing:'limp',dead:1,jaw:e.k<.9?.2:.5}:DRG_DEAD,show(e){e.aim=.35+(e.k>.9&&e.k<DRG_HEAVE?(Math.floor(e.k*12)&1?.05:-.05):0)},
+    tick(e,q){if(e.a0===undefined)e.a0=e.aim;const up=e.k>.9&&e.k<DRG_HEAVE;e.aim=e.a0+(up?Math.floor(e.k*12)&1?.05:-.05:0);if(!e.hit&&e.k>=.4){e.hit=1;sfx('hgroan')}if(e.k>=DRG_HEAVE+.18&&e.hit<2){e.hit=2;sfx('thud');shake=Math.max(shake,.35);const h=dragonHead(e);burst(h[0],h[1],16,DRG_DUST,4)}if(e.k>=DRG_HEAVE+q.D.DIE)q.to('die')}},
   /* dead, and there to stay: solid, all but its wings, which he can walk over (foe.corpse) */
   die:{lies:1,pose:()=>DRG_DEAD,show(e){e.aim=.35},tick(){}},
   /* its entrance: over his head from the south to the north, so near the camera that it fills the view, its pixels as big as it is, shrinking as it goes away from us (dragonZoom, as in its strafe); then its shadow comes round in a circle (round), and in to where it will land */
@@ -17046,7 +17048,7 @@ drgMove('tail',{label:'Tail whip',guard:1,start:'twind',when:(e,q)=>q.f>1.75&&q.
   whip:{pose:()=>({tail:'wh'}),tick(e,{D,live,d,dif,toP,done}){if(!e.hit&&e.k>.05&&live&&d<D.TAIL_R&&Math.cos(dif)<.25){e.hit=1;if(!hurtPlayer(D.WHIPD,e)){dragonShove(toP,14);sfx('thud')}shake=Math.max(shake,.45)}if(e.k>=D.WHIP+.1)done()}}}});
 drgMove('speak',{label:'Speaking to you',when:()=>0,show:()=>[['speak',4]],states:{}});
 drgMove('bellow',{label:'Its long roar, on meeting you',when:()=>0,show:D=>[['walk',.5],['bellow',.9+D.BELLOW]],states:{}});
-drgMove('death',{label:'Dying',when:()=>0,show:D=>[['last',D.LAST[2]],['cry',D.CRY],['crySlow',D.CRY],['fall',DRG_DROP+D.DOWNED],['words',3],['end',.9+D.DIE],['die',2]],states:{}});
+drgMove('death',{label:'Dying',when:()=>0,show:D=>[['last',D.LAST[2]],['cry',D.CRY],['crySlow',D.CRY],['fall',DRG_DROP+D.DOWNED],['words',3],['end',DRG_HEAVE+D.DIE],['die',2]],states:{}});
 drgMove('howl',{label:'Roaring as a wing freezes',when:()=>0,show:D=>[['spread',.6],['howl',D.HOWL]],states:{}});
 drgMove('reel',{label:'Reeling as a wing breaks',when:()=>0,show:D=>[['walk',.5],['reel',D.REEL]],states:{}});
 drgMove('flinch',{label:'Struck in the face',when:()=>0,show:D=>[['walk',.7],['flinch',D.FLINCH]],states:{}});
@@ -17225,7 +17227,9 @@ function dragonMid(e,x,y){const w=dragonHalf(e.D),j=Math.floor(y),far=s=>{let i=
 /* and gets itself there, a step at a time, v tiles a second */
 function dragonCentre(e,v,dt){const d=dragonMid(e,e.x,e.y)-e.x;if(Math.abs(d)>.1)dragonStep(e,d>0?0:Math.PI,Math.min(v,Math.abs(d)/dt),dt)}
 /* how far it is from its middle to the wall behind it, art px of its own space: its tail lies along the foot of that, not in it (drgLimbStep). null: none near */
-function dragonBack(e){if(e.z>8)return null;const c=Math.cos(e.h),s=Math.sin(e.h);for(let r=1;r<17*drgK(e.D);r+=.5)if(isSolid(Math.floor(e.x-c*r),Math.floor(e.y-s*r)))return r*16/e.D.SC/(Math.abs(s)>.7?dragonShort(e):1);return null}
+function dragonBack(e){if(e.z>8)return null;const r=dragonBehind(e,17*drgK(e.D));return r===null?null:r*16/e.D.SC/(Math.abs(Math.sin(e.h))>.7?dragonShort(e):1)-(e.hp>0?0:30)/* dead it lies on the floor, and the height of it is drawn away from us */}
+/* the same in tiles, as far as `far`. DRG_REAR: how much it takes to lie down dead with none of it, its rump and the spread of its wings, in the wall */
+const DRG_REAR=6.4,dragonBehind=(e,far)=>{const c=Math.cos(e.h),s=Math.sin(e.h);for(let r=.5;r<far;r+=.25)if(isSolid(Math.floor(e.x-c*r),Math.floor(e.y-s*r)))return r;return null},dragonTight=e=>dragonBehind(e,DRG_REAR*drgK(e.D))!==null;
 /* its drawings made one at a time while it is still a shadow, so nothing waits for one in the fight: all it does it does facing one way */
 const DRG_WARM=[['fold',0],['up',0],['rise',0],['smear',0],['bump',0],['open',0],['sweep',0],['down',0],['open',8],['down',8],['smear',8],['up',8],['sweep',0,1]];
 /* and before it is there at all, while he walks to his mark: how it looks as it comes over his head, one drawing a frame */
