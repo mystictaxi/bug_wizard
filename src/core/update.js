@@ -125,7 +125,7 @@ function update(dt){t+=dt;if(!WK.tried&&state==='play'&&!DTR.on&&(CGM&&bogTowers
   for(const b of beetles)beetleTick(b,dt);
   updCents(dt);
   bodyTick(dt);tblFallTick(dt);
-  ghoulUpdate(dt);bogFoeUpdate(dt);monPost();grabTick(dt);skullUpdate(dt);skGasTick(dt);pmPlayTick(dt);skullLarvaTick(dt);skBugUpdate(dt);if(CRM){crySwarmTick(dt);cryptChestTick(dt);cryptSecretTick(dt);cryptFlotTick(dt);cryptChurchTick();cryptHordeRefill(dt);cryptMazeRise(dt);cryptTollTick(dt)}upgTick(dt);ladTick(dt);twInTick(dt);crowdApart(dt);mites=mites.filter(m=>!m.dead);beetles=beetles.filter(b=>!b.dead);cents=cents.filter(c=>!c.dead);foes=foes.filter(f=>!f.dead);
+  ghoulUpdate(dt);bogFoeUpdate(dt);monPost();grabTick(dt);skullUpdate(dt);skGasTick(dt);pmPlayTick(dt);skullLarvaTick(dt);skBugUpdate(dt);if(CRM){crySwarmTick(dt);cryptChestTick(dt);cryptSecretTick(dt);cryptFlotTick(dt);cryptChurchTick();cryptHordeRefill(dt);cryptMazeRise(dt);cryptTollTick(dt)}upgTick(dt);ladTick(dt);twInTick(dt);crowdApart(dt);sancKeep();mites=mites.filter(m=>!m.dead);beetles=beetles.filter(b=>!b.dead);cents=cents.filter(c=>!c.dead);foes=foes.filter(f=>!f.dead);
   fxTick(dt);
   // camera
   camX+=(P.x+ZOOM.ox-camX)*Math.min(1,dt*8);const hudT=VIEW.on?0:52/TS,tY=P.y-hudT-.9+ZOOM.oy-(P.onShell&&P.onShell.roof?towerLift(P.onShell)+2*Math.min(1,towerLift(P.onShell)):0)/* up on the bog's tower: the view rises with him */;camY+=(tY-camY)*Math.min(1,dt*8);pmCamTick(dt,hudT)/* a trigger's look at a spot */;

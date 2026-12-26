@@ -142,6 +142,7 @@ function ghoulUpdate(dt0){if(!ghouls.length)return;
     if(g.st==='hold'){if(!grabHolds(g)){g.st='rec';g.k=0;g.cd=2;continue}const a=Math.atan2(g.y-P.y,g.x-P.x);{const hx=P.x+Math.cos(a)*.55,hy=P.y+Math.sin(a)*.55;/* clinging on, it never steps into a pillar or wall */if(ghoulFree(hx,hy)){g.x=hx;g.y=hy}else{if(ghoulFree(hx,g.y))g.x=hx;if(ghoulFree(g.x,hy))g.y=hy}}g.fx=P.x-g.x;g.fy=P.y-g.y;continue}
     if((g.gr-=dt)<=0){g.gr=rnd(3,6);if(d<12)sfx('groan')}
     g.cd-=dt;
+    if(SANC.hid&&(g.st==='walk'||g.st==='wind')){/* he's in a sanctuary: it shuffles about */g.st='walk';if(sancRoam(g,dt,GH_SLOW*1.5)){g.fx=Math.cos(g.wa);g.fy=Math.sin(g.wa);g.fr=(g.fr||0)+dt*2;g.mvT=t}continue}
     if(d<.75&&d>0){/* never inside you: one that isn't holding you stands off */const p=.75-d,nx=g.x-(P.x-g.x)/d*p,ny=g.y-(P.y-g.y)/d*p;if(ghoulFree(nx,ny)){g.x=nx;g.y=ny}}
     if(g.st==='walk'&&!grabHolds(g)&&(g.lch=(g.lch||0)-dt)<=0){g.lch=GH_LURE.CHK+Math.random()*.2;const L=ghoulLureFind(g,d);if(L){g.st='lure';g.lure=L;g.lhp=g.hp}}
     if(g.st==='lure'){const L=g.lure;if(!L||!L.s.lit||g.hp<g.lhp||d<GH_LURE.NEAR&&sightClr(g.x,g.y,P.x,P.y)){g.st='walk';g.lure=null;g.lch=1.5}

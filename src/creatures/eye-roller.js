@@ -98,11 +98,11 @@ function rollerUpdate(dt0){if(!rollers.length)return;
     if(pr.t!==t){pr.t=t;pr.ph+=RL.SPIN*dt*(pr.ri?RL.RING/(RL.RING+pr.ri*RL.RSTEP):1);
       /* pairs that have seen you share one set of rings round you: the first in, the innermost; each ring a step out, turning in step with the first */
       if(awake){const A=[...new Set(rollers.filter(o=>rollerLive(o)&&o.st!=='sleep'&&o.pr).map(o=>o.pr))].sort((a,b)=>a.wk-b.wk);pr.ri=A.indexOf(pr);if(pr.ri>0&&!A.some(q=>q!==pr&&rollers.some(o=>o.pr===pr&&o.st==='stare'))){const q=A[0];pr.ph=q.ph+pr.ri*Math.PI/4}}else pr.ri=0;/* the pair's ring turns once a frame, round their spot while idle, round you once awake */
-      if(awake&&live&&t-Math.max(pr.hit||0,pr.wk||0)>RL.BORED)rolBored(e,pr);
+      if(awake&&live&&(SANC.hid||t-Math.max(pr.hit||0,pr.wk||0)>RL.BORED))rolBored(e,pr);
       else if(awake&&live){pr.cx=P.x;pr.cy=P.y;pr.at-=dt;pr.lap=(pr.lap||0)+RL.SPIN*dt;if(pr.at<=0&&pr.lap>=(pr.need||6.283)){/* a full lap round you before the first ram, half a lap at least between rams */pr.lap=0;pr.need=Math.PI;/* now and then one of them, picked at random, breaks off and rams you */pr.at=RL.ATK[0]+Math.random()*RL.ATK[1];const c=rollers.filter(o=>o.g===e.g&&o.st==='roll'&&!(o.ram>0)&&o.rc<=0&&sightClr(o.x,o.y,P.x,P.y));if(c.length){const o=c[Math.floor(Math.random()*c.length)];o.ram=RL.RAMT;sfx('skit')}}}
       else{const dx=pr.hx-pr.cx,dy=pr.hy-pr.cy,dd=Math.hypot(dx,dy),st=Math.min(dd,RL.WANDER*dt);if(dd>1e-3){pr.cx+=dx/dd*st;pr.cy+=dy/dd*st}}/* idle: the ring drifts back to (or off to) its spot */}
     if(e.st==='sleep'){/* idling: the pair roll round their spot, eyes shut, till you walk within a couple of tiles of one */
-      if(live&&d<RL.WAKE&&!(pr.cool>t)&&sightClr(e.x,e.y,P.x,P.y)){for(const o of rollers)if(o.g===e.g&&o.st==='sleep'){o.st='roll';o.k=0}pr.wk=t;pr.lap=0;pr.need=2*Math.PI;pr.ph=Math.atan2(e.y-P.y,e.x-P.x)-e.sl*Math.PI;pr.at=RL.ATK0+Math.random()*RL.ATK[1]*.5;sfx('skit')}
+      if(live&&!SANC.hid&&d<RL.WAKE&&!(pr.cool>t)&&sightClr(e.x,e.y,P.x,P.y)){for(const o of rollers)if(o.g===e.g&&o.st==='sleep'){o.st='roll';o.k=0}pr.wk=t;pr.lap=0;pr.need=2*Math.PI;pr.ph=Math.atan2(e.y-P.y,e.x-P.x)-e.sl*Math.PI;pr.at=RL.ATK0+Math.random()*RL.ATK[1]*.5;sfx('skit')}
       rolMove(e,pr,dt,0);continue}
     if(!live){e.vx=e.vy=0;continue}/* once awake it never gives up on you */
     const seen=rolWatched(e),fa=(P.d8??2)*Math.PI/4,off=o=>Math.abs(angW(Math.atan2(o.y-P.y,o.x-P.x)-fa));
