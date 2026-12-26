@@ -5,13 +5,13 @@
 //                big; dmg; e; ring: {n, gap, V, R, dmg}: it bursts into a ring of n shots with a gap that many wide}
 //   Harmless while it is over his head; stopped by walls once it is down.
 let foeBalls=[];const FBL={LOW:.5/* tiles off the ground it flies */,TOP:1.35/* lower than this it can touch him */,r:.52/* and this near his middle */,FPS:12,cv:new Map()};
-function ballShot(o){const D=o.D||3,z=o.z??FBL.LOW;foeBalls.push({x:o.x,y:o.y,z,z0:z,D,vx:Math.cos(o.a)*o.V,vy:Math.sin(o.a)*o.V,V:o.V,R:o.R,d:0,k:0,id:Math.random()*9,dmg:o.dmg,e:o.e})}
+function ballShot(o){const D=o.D||3,z=o.z??FBL.LOW;foeBalls.push({x:o.x,y:o.y,z,z0:z,D,vx:Math.cos(o.a)*o.V,vy:Math.sin(o.a)*o.V,V:o.V,R:o.R,d:0,k:0,id:Math.random()*9,dmg:o.dmg,e:o.e,over:o.y<0||isSolid(Math.floor(o.x),Math.floor(o.y))/* sent from above a wall: it comes out over it */})}
 function ballDrop(o){foeBalls.push({...o,x:o.x0,y:o.y0,tx:o.x,ty:o.y,z:o.z0,vx:(o.x-o.x0)/o.T,vy:(o.y-o.y0)/o.T,k:0,drop:1,id:Math.random()*9})}
 const ballHurts=(b,d)=>{if(P.hp>0&&state==='play')hurtPlayer(monDmg(b.e,d),{x:b.x-(b.vx||0)*.05,y:b.y-(b.vy||0)*.05-.05,beam:1})};
 function foeBallTick(dt){if(!foeBalls.length)return;for(const b of foeBalls){b.k+=dt;
     if(b.drop){const f=Math.min(1,b.k/b.T);b.x=b.x0+(b.tx-b.x0)*f;b.y=b.y0+(b.ty-b.y0)*f;b.z=b.z0*(1-f);if(f<1)continue;b.gone=1;sfx('thud');ballPuff(b,b.big?26:10);if(b.big)shake=Math.max(shake,.4);if(Math.hypot(P.x-b.x,P.y-b.y)<b.r)ballHurts(b,b.dmg);
       const q=b.ring;if(q){const a0=Math.atan2(P.y-b.y,P.x-b.x)+rnd(-q.off,q.off);sfx('whoosh');for(let i=0;i<q.n;i++)if(i>=q.gap)ballShot({x:b.x,y:b.y,a:a0+(i-(q.gap-1)/2)/q.n*6.283,V:q.V,R:q.R,dmg:q.dmg,e:b.e})}continue}
-    b.x+=b.vx*dt;b.y+=b.vy*dt;b.d+=b.V*dt;b.z=FBL.LOW+(b.z0-FBL.LOW)*Math.max(0,1-b.d/b.D);if(b.d>b.R||b.x<0||b.y<0||b.x>=W||b.y>=H||b.z<FBL.TOP&&isSolid(Math.floor(b.x),Math.floor(b.y))){b.gone=1;ballPuff(b,3);continue}
+    b.x+=b.vx*dt;b.y+=b.vy*dt;b.d+=b.V*dt;b.z=FBL.LOW+(b.z0-FBL.LOW)*Math.max(0,1-b.d/b.D);const wall=b.y<0||isSolid(Math.floor(b.x),Math.floor(b.y));if(!wall)b.over=0;if(b.d>b.R||b.x<0||b.x>=W||b.y>=H||wall&&!b.over&&(b.y<0||b.z<FBL.TOP)){b.gone=1;ballPuff(b,3);continue}
     if(b.z<FBL.TOP&&P.hp>0&&Math.hypot(P.x-b.x,P.y-b.y)<FBL.r){b.gone=1;ballPuff(b,7);ballHurts(b,b.dmg)}}
   foeBalls=foeBalls.filter(b=>!b.gone)}
 function foeBallLights(add){foeBalls.forEach((b,k)=>{if(b.big||k%4===0)add(b.x,b.y,b.big?4:2.6,.6,'255,150,60',null,1)})}

@@ -1,13 +1,13 @@
 // WHAT A DRAGON DOES TO HIM FROM THE AIR: patterns of fireballs to be got through (fx/fire-balls.js), like the shapes a bug nest sends (zones/nests.js). Each is a drgMove of its own that
 // a dragon can have in its `flight`; every time it goes up it takes LEGS of them at random (each of them thicker once a wing is broken), and then comes down (stomp).
-//   e.plan  the ones still to come     e.lv 0, 1: how thick they come: how many of its wings are broken     e.hs  1 it hangs to the north of him, -1 to the south
-//   All but the run (dragon-moves.js) it does hanging low before him, its head in sight, HOVER from him: gather (it swoops to its place), load (the tell: it takes aim ONCE, drgAim, and hangs dead still, fire licking round its jaws), then the pattern's own state.
+//   e.plan  the ones still to come     e.lv 0, 1: how thick they come: how many of its wings are broken
+//   All but the run (dragon-moves.js) it does hanging low to the north of him, facing south, its head in sight, HOVER from him: gather (it swoops to its place), load (the tell: it takes aim ONCE, drgAim, and hangs dead still, fire licking round its jaws), then the pattern's own state.
 //   The whole pattern goes where it aimed. Nothing in it turns after him or runs ahead of him, so he can see where it will come and get out of the way.
 //   e.fa  the way it aimed     e.fp  where he was then
 /* to its place in the air before him, its eyes on him */
-const drgHang=(e,{D,dt},v)=>{const s=e.hs;drgBeat(e);drgBank(e,s*Math.PI/2,5,dt);e.z+=clamp(D.HOVZ-e.z,-DRG.HIGH*1.6*dt,DRG.HIGH*1.6*dt);e.aim=clamp(dragonAim(e),-1.1,1.1);return drgGo(e,clamp(P.x+Math.sin(e.k*1.1)*1.5,4,W-4),clamp(P.y-s*D.HOVER,2,H-2),v,dt)},
-  /* and there it stays, its head held where it aimed */drgHold=(e,{D,dt})=>{drgBeat(e);drgBank(e,e.hs*Math.PI/2,5,dt);e.z+=clamp(D.HOVZ-e.z,-DRG.HIGH*1.6*dt,DRG.HIGH*1.6*dt);e.aim=clamp(angW(e.fa-e.h),-1.2,1.2)},
-  drgAim=e=>{const a=e.hs*Math.PI/2;e.fp=[P.x,P.y];e.fa=a+clamp(angW(Math.atan2(P.y-e.y,P.x-e.x)-a),-1.1,1.1)},
+const drgHang=(e,{D,dt},v)=>{drgBeat(e);drgBank(e,DRG_S,5,dt);e.z+=clamp(D.HOVZ-e.z,-DRG.HIGH*1.6*dt,DRG.HIGH*1.6*dt);e.aim=clamp(dragonAim(e),-1.1,1.1);return drgGo(e,clamp(P.x+Math.sin(e.k*1.1)*1.5,4,W-4),P.y-D.HOVER,v,dt)},
+  /* and there it stays, its head held where it aimed */drgHold=(e,{D,dt})=>{drgBeat(e);drgBank(e,DRG_S,5,dt);e.z+=clamp(D.HOVZ-e.z,-DRG.HIGH*1.6*dt,DRG.HIGH*1.6*dt);e.aim=clamp(angW(e.fa-e.h),-1.2,1.2)},
+  drgAim=e=>{e.fp=[P.x,P.y];e.fa=DRG_S+clamp(angW(Math.atan2(P.y-e.y,P.x-e.x)-DRG_S),-1.1,1.1)},
   /* its mouth, up there: [x, y, z tiles] */drgMouth=e=>{const h=dragonHead(e,24);return[h[0],h[1],(h[2]+e.z)/16]},
   drgBall=(e,D,m,a,V=D.BALL_V)=>ballShot({x:m[0],y:m[1],z:m[2],a,V,R:22,D:2.6,dmg:D.SHOT,e}),drgHover=(e,D)=>({...drgFlap(e,D),neck:'dive'});
 /* a pattern it does hanging there. fire(e, q, i): its i-th volley, every(D, lv) s apart, n(D, lv) of them */
@@ -15,8 +15,8 @@ function drgVolley(name,label,{every,n,fire,wind=0}){const st=name+'V';drgMove(n
   show(e,D){e.z=0;e.lv=0;e.fa=e.h;const i=Math.floor(e.k/every(D,0));if(i<(e.vn??-1))e.vn=-1;if(i>(e.vn??-1)&&i<n(D,0)){e.vn=i;fire(e,{D},i)}},
   tick(e,q){drgHold(e,q);const T=every(q.D,e.lv),N=n(q.D,e.lv);while(e.hit<N&&e.k>=T*e.hit){fire(e,q,e.hit);e.hit++}if(e.k>=T*N+.35)drgLeg(e,q)}}}})}
 Object.assign(DRS,{
-  /* down to where it will hang: to the north of him, or the south of him if there is no room there */
-  gather:{air:1,pose:drgHover,tick(e,q){if(!e.hit){e.hit=1;e.hs=P.y>q.D.HOVER||P.y>H/2?1:-1}const l=drgHang(e,q,q.D.GLIDE);if(l<1.5&&e.z<q.D.HOVZ+4&&e.k>.3||e.k>3){sfx('hgroan');drgAim(e);q.to('load')}}},
+  /* down to where it will hang, to the north of him */
+  gather:{air:1,pose:drgHover,tick(e,q){const l=drgHang(e,q,q.D.GLIDE);if(l<1.5&&e.z<q.D.HOVZ+4&&e.k>.3||e.k>3){sfx('hgroan');drgAim(e);q.to('load')}}},
   load:{air:1,now:1,pose:(e,D)=>({...drgHover(e,D),jaw:1.4}),show(e,D,dt){e.z=0;dragonEmber(e,dt)},tick(e,q){drgHold(e,q);dragonEmber(e,q.dt,e.z);if(e.k>=q.D.LOAD){sfx('roar');q.to(e.pt+'V')}}}});
 /* fans of them in a wide arc, one hard on the heels of another: one with a ball down the middle, then one with its gap there, and so on: a step aside for each */
 drgVolley('fan','Fans of fireballs',{every:D=>D.FAN_T,n:(D,l)=>D.FANS+l,fire(e,{D},i){const m=drgMouth(e),n=D.FAN_N+(e.lv?2:0)-(i&1);sfx('whoosh');sfx('hchomp');for(let j=0;j<n;j++)drgBall(e,D,m,e.fa+(j-(n-1)/2)*D.FAN_A)}});
