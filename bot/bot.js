@@ -9,7 +9,7 @@
 const st={mode:'',goal:null,field:null,fkey:'',fT:-9,stuckT:0,last:[0,0],odir:1,evt:[],lastAct:null,bombT:0,nudge:0,nudgeV:[0,0]};
 const log=m=>{st.evt.push(`${E.t.toFixed(0)}s ${m}`)};window.BOTLOG=st.evt;
 const D=(a,b,c,d)=>Math.hypot(a-c,b-d);
-const DRG_OPEN=/^(rec|spread|stun|ice|numb|sprawl|down)$/;/* a dragon's states in which it does nothing to him */
+const DRG_OPEN=/^(rec|spread|taunt|stun|ice|sprawl|down)$/;/* a dragon's states in which it does nothing to him */
 // ---- path field (Dijkstra with tile costs; respects level steps) ----
 /* a step the walker can take: the game's, less walking sideways along a ledge's face (step off a lip and you land at its foot, you never stand on the rock) */
 function stepOK(a,b){if(!E.canStep(a,b))return false;const L=st.ldgK;return!(L&&L.F[a]&&L.F[b]&&!L.RP[a]&&!L.RP[b]&&(a-b===1||b-a===1))}
@@ -255,18 +255,20 @@ function gearTick(T){if(!E.ev('BOTH()'))return;const G=st.gear||(st.gear=E.ev('(
   for(const id of want)if(!g.stones.includes(id)){const i=g.stones.findIndex((s,i)=>!s&&i<g.sock);if(i>=0)put(id,'s'+i)}
   if(said.length){st.gearT=E.t;log(`gear: ${said.join(', ')}${W.core==='frost'?' (for the '+st.coldFor+')':''}`)}}
 const frostIn=()=>E.ev('coldOn()'),bladeIn=()=>E.ev('gearOn("sword")');
-// ---- a dragon (src/creatures/dragons/). It is beaten in order, and so does he: stand off its shoulder, out of reach of its jaws, till it sweeps its wings; step out ahead of
-// them; hold the frost on the wing while it lies spread, and again, till it is ice; break the ice with the sword; the same for the other wing; then the frost on its face
-// whenever its head is down after a strike, the sword on the frozen face till it is stunned, and fire and bombs on it for as long as it lies there. All the while the
+// ---- a dragon (src/creatures/dragons/). On the ground he stands off its shoulder, out of reach of its jaws, till it sweeps its wings. In the air he gets through what it sends down (its fireballs,
+// the spots where some will land). Down again it lies with its wings open to roar at him: the frost on one of them till it is ice, then the sword on the ice till it tears itself loose; the same each
+// time till both are broken; then the frost on its face whenever its head is down after a strike, and all he has on it for as long as it lies stunned. All the while the
 // next step is the one that meets least of what it is doing (drgRisk), wherever he is on the way to. Lengths come from the dragon's own numbers, so any size of it will do
 const DRB={V:4.9/* tiles/s he makes, at a run */,LOOK:[.08,.16,.24,.33,.43,.55,.7,.9]/* s ahead a step is judged at */};
-const drgF=()=>st.drgF||(st.drgF=E.ev('({out:dragonOut,head:dragonHead,wings:dragonWings,body:dragonBody,stage:dragonStage,whole:dragonWhole,span:drgSpan,K:drgK,J:()=>foeJets,z:foeJetZ,top:FFL.TOP,face:dragonFace})'));
+const drgF=()=>st.drgF||(st.drgF=E.ev('({out:dragonOut,head:dragonHead,wings:dragonWings,body:dragonBody,stage:dragonStage,whole:dragonWhole,span:drgSpan,K:drgK,J:()=>foeJets,z:foeJetZ,top:FFL.TOP,face:dragonFace,balls:()=>foeBalls,btop:FBL.TOP,br:FBL.r,flies:dragonFlies})'));
 /* a spot as the dragon has it: x ahead of it, y to its right */
 const drgAt=(e,x,y,h=e.h)=>{const c=Math.cos(h),s=Math.sin(h),a=x-e.x,b=y-e.y;return[c*a+s*b,c*b-s*a]},drgPt=(e,x,y,h=e.h)=>[e.x+Math.cos(h)*x-Math.sin(h)*y,e.y+Math.sin(h)*x+Math.cos(h)*y];
 const segD=(x,y,a,b,c,d)=>{const u=c-a,v=d-b,k=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/(u*u+v*v||1)));return Math.hypot(x-a-u*k,y-b-v*k)};
 /* what the dragon is doing, as (x, y, s ahead) -> how bad it is to be there then */
 function drgRisk(e,out){const F=drgF(),Dn=e.D,K=F.K(Dn),L=[],P=E.P,s=e.st,k=e.k,near=(d,r,w)=>d<r?w*(1+(r-d)/r):0,JW=12;
   /* its fire, all of it that is in the air: each bit where it will be */const J=F.J(),n=Math.max(1,Math.ceil(J.length/36));for(let i=0;i<J.length;i+=n){const j=J[i],f=j.foe,v=Math.hypot(j.vx,j.vy);if(D(j.x,j.y,P.x,P.y)>16)continue;L.push((x,y,T)=>{if(T>j.life+.05||f.z-f.sl*(j.d+v*T)>F.top)return 0;return near(D(x,y,j.x+j.vx*T,j.y+j.vy*T),.75+.3*f.wm*Math.min(1,(j.d+v*T)/f.R),JW/Math.sqrt(n))})}
+  /* its fireballs: each where it will be, once it is low enough; the spots where one is about to land; and a great one's ring, that opens out from there */for(const b of F.balls()){if(b.drop){const t0=b.T-b.k;if(D(b.tx,b.ty,P.x,P.y)<9)L.push((x,y,T)=>T>t0-.25&&T<t0+.12?near(D(x,y,b.tx,b.ty),b.r+.45,10):0);if(b.ring)L.push((x,y,T)=>near(D(x,y,b.tx,b.ty),3,1.2));continue}
+    if(D(b.x,b.y,P.x,P.y)<9)L.push((x,y,T)=>b.z-(b.z0-.5)*b.V*T/b.D>F.btop?0:near(D(x,y,b.x+b.vx*T,b.y+b.vy*T),F.br+.38,9))}
   const lock=()=>st.drgL&&st.drgL.e===e?st.drgL:st.drgL={e,x:P.x,y:P.y};
   if(s==='bwind'){if(k<Dn.BWIND-.08||!st.drgL||st.drgL.e!==e)st.drgL={e,x:P.x,y:P.y}}
   if(s==='bwind'||s==='bite'&&!e.hit){const l=lock(),h=F.head(e,0),a=Math.atan2(l.y-e.y,l.x-e.x),t0=s==='bwind'?Math.max(0,Dn.BWIND-k):-k;L.push((x,y,T)=>T>t0+.04&&T<t0+.36?near(segD(x,y,l.x-Math.cos(a)*1.1*K,l.y-Math.sin(a)*1.1*K,l.x+Math.cos(a)*.9*K,l.y+Math.sin(a)*.9*K),Dn.JAW+.25,9):0)}else if(s!=='bite')st.drgL=null;
@@ -282,7 +284,7 @@ function drgRisk(e,out){const F=drgF(),Dn=e.D,K=F.K(Dn),L=[],P=E.P,s=e.st,k=e.k,
   return L}
 /* room for him there, shoulders and all: he is wider than a spot, and leaning on a wall gets him nowhere */
 const drgFree=(x,y)=>{const P=E.P,w=.68;if(!walkable(x,y,P.x,P.y))return false;for(const[a,b]of[[-w,0],[w,0],[0,-w],[0,w]])if(E.isSolid(Math.floor(x+a),Math.floor(y+b))&&!E.isSolid(Math.floor(P.x+a),Math.floor(P.y+b)))return false;return true};
-const drgAng=a=>Math.atan2(Math.sin(a),Math.cos(a)),DRG_IDLE=/^(ice|stun|spread|gust|die|down)$/;
+const drgAng=a=>Math.atan2(Math.sin(a),Math.cos(a)),DRG_IDLE=/^(ice|stun|spread|taunt|gust|die|down)$/;
 /* the way round its body (it is solid all over) and the walls to a spot: the farthest point of the shortest way that he can walk straight to */
 function drgRound(gx,gy){const P=E.P,W=E.W,H=E.H,B=st.drgB||[],key=Math.round(gx)+','+Math.round(gy),c=st.drgWay;if(c&&c.key===key&&E.t-c.t<.12&&D(P.x,P.y,...c.p)>.6)return c.p;
   const M=21,x0=Math.max(1,Math.floor(P.x)-M),y0=Math.max(1,Math.floor(P.y)-M),x1=Math.min(W-2,x0+2*M),y1=Math.min(H-2,y0+2*M),n=x1-x0+1,m=y1-y0+1;if(n<2||m<2)return[gx,gy];
@@ -313,6 +315,7 @@ function dragonStep(T){const P=E.P;let q=null,bd=1e9;for(const o of T)if(o.kind=
     if(s==='lock'||s==='slam'||s==='seek'&&e.tg&&e.ov>.05){const o={x:e.tg[0],y:e.tg[1],h:e.tg[2]},b=drgAt(o,P.x,P.y)[1];[gx,gy]=drgPt(o,2.2*K,(b<0?-1:1)*Dn.SPAN*.84)}
     else if(s==='line'||s==='pass'){/* it leads him as it lines up, so: flat out one way, square to its line, and back the other as it comes */if(st.drgR!==e.ln){st.drgR=e.ln;const a=e.ln+Math.PI/2,room=g=>{let r=0;while(r<7&&walkable(P.x+Math.cos(a)*g*(r+.5),P.y+Math.sin(a)*g*(r+.5),P.x,P.y))r+=.5;return r};const p=room(1),m=room(-1),g=p>m?1:-1;st.drgSd=[Math.cos(a)*g,Math.sin(a)*g]}
       const g=s==='line'?1:-1;if(s==='line')return st.drgSd;gx=P.x+st.drgSd[0]*g*6;gy=P.y+st.drgSd[1]*g*6}
+    else if(/^(gather|load|fanV|streamV|burstV)$/.test(s)){/* it hangs before him: far enough back to see them coming, near the middle from side to side */gx=P.x+(h[0]-P.x)*.3;gy=P.y+(Math.abs(P.y-e.y)<Dn.HOVER-1?e.hs||1:0)*2}
     else[gx,gy]=h;return drgMove(R,T,gx,gy,.8,1.5)}
   if(s==='die'){st.mode='dragon-done';say('down');return[0,0]}
   if(s==='stun'){say('stunned: everything on it');st.mode='dragon-stun';const h=faceAt(),d=D(h[0],h[1],P.x,P.y);if(D(e.x,e.y,P.x,P.y)<99&&d<E.ev('BOMB_R')+1.6&&bombOk()&&E.ev('inArea')(e.x,e.y,Math.floor(P.x),Math.floor(P.y))){E.dropBomb();st.bombT=E.t}

@@ -79,6 +79,7 @@ creatures/creatures-update.js
 creatures/crowd.js
 fx/flame-jets.js
 fx/foe-flame.js
+fx/fire-balls.js
 render/draw-helpers.js
 render/cam-zoom.js
 fx/webs.js
@@ -246,6 +247,7 @@ creatures/monster-edits.js
 creatures/dragons/dragon-art.js
 creatures/dragons/dragon-legs.js
 creatures/dragons/dragon-moves.js
+creatures/dragons/dragon-air.js
 creatures/dragons/dragon-fight.js
 creatures/dragons/green-dragon.js
 bosses/boss-intro.js

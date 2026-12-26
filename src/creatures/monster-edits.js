@@ -12,11 +12,12 @@ const MON={edits:{},vars:[],at:0},MON_SP=[.5,1.8];
    pic(v 0-4, mirrored, step 0-3, L) -> [canvas, its middle's column, its ground row] */
 /* what can be set on a dragon: [its stat, what it is called, least, most, step, how it is written], under headings */
 const monOf=v=>v?v+' of '+P.max:'none',MON_DRAGON=[
-  ['Breaking the wings',[['SPREAD','Wings stay down',.5,8,.1,v=>v+' s'],['WING','Hits to break a frozen wing',3,150,3,v=>v+' hits']]],
-  ['Freezing it',[['CHILL','Frost to freeze a wing',1,60,1,v=>v+' hits'],['CHILL_F','Frost to freeze its head',1,120,1,v=>v+' hits'],['ICE','A wing stays frozen',1,20,.5,v=>v+' s'],['THAW','Before frost starts to melt',0,20,.5,v=>v+' s'],['MELT','Frost melts off',0,5,.1,v=>v+' a second']]],
-  ['Its head',[['STUN','Frozen, it lies stunned',1,20,.5,v=>v+' s'],['FLEE','Hits before it flies off',1,40,1,v=>v+' hits'],['FLEE_1','The same, one wing broken',1,40,1,v=>v+' hits']]],
+  ['When it lands',[['FLEE','Hits before it first flies',1,40,1,v=>v+' hits'],['WINDOW','Wings stay down',1,20,.5,v=>v+' s'],['CHILL','Frost to freeze a wing',1,60,1,v=>v+' hits'],['ICE','A wing stays frozen',1,20,.5,v=>v+' s'],['CRACKS','Hits before it shakes free',1,40,1,v=>v+' hits']]],
+  ['Breaking the wings',[['WING','Hits to break a wing, in all',3,150,1,v=>v+' hits'],['WLIFE','Life a broken wing costs it',0,.5,.05,v=>Math.round(v*100)+'%'],['THAW','Before frost starts to melt',0,20,.5,v=>v+' s'],['MELT','Frost melts off',0,5,.1,v=>v+' a second']]],
+  ['In the air',[['LEGS','Attacks each flight',1,6,1,v=>v],['LEGS_1','The same, one wing broken',1,6,1,v=>v],['BALL_V','Fireball speed',2,14,.5,v=>v+' tiles/s'],['LOAD','Warning before each',.1,2,.1,v=>v+' s'],['FAN_N','Fan: balls',3,15,1,v=>v],['FAN_T','Fan: time between',.3,2,.05,v=>v+' s'],['STREAM','Stream lasts',1,8,.2,v=>v+' s'],['RAIN','Rain lasts',1,8,.2,v=>v+' s'],['RAIN_N','Rain: balls a second',1,20,1,v=>v],['RAIN_W','Rain: warning',.4,3,.05,v=>v+' s'],['RING_N','Ring: balls',8,40,1,v=>v],['RING_V','Ring: speed',1,10,.2,v=>v+' tiles/s']]],
+  ['Its head',[['STUN','Frozen, it lies stunned',1,20,.5,v=>v+' s'],['CHILL_F','Frost to freeze its head',1,120,1,v=>v+' hits']]],
   ['Your damage to it',[['FACE','Hits to the head',1,6,.5,v=>v+'\u00d7'],['HIDE','Hits anywhere else',0,1,.01,v=>Math.round(v*100)+'%']]],
-  ['Its damage to you',[['BITE','Bite'],['LUNGE','Lunge'],['SLASH','Claws'],['WHIPD','Tail whip'],['WDMG','Wings'],['SHOT','Small fire blast'],['BURN','Arc of fire'],['SKY','Fire from the sky'],['CRUSH','Landing on you']].map(k=>[...k,0,12,.5,monOf])]];
+  ['Its damage to you',[['BITE','Bite'],['LUNGE','Lunge'],['SLASH','Claws'],['WHIPD','Tail whip'],['WDMG','Wings'],['SHOT','A fireball'],['BURN','Arc of fire'],['SKY','Fire from the sky'],['CRUSH','Landing on you']].map(k=>[...k,0,12,.5,monOf])]];
 const MONK={
   slick:{hp:()=>CR.mites.mite.hp,dmg:1},big:{hp:()=>CR.mites.big.hp,dmg:1},milli:{hp:()=>CR.mites.milli.hp,dmg:1},gmilli:{hp:()=>GMIL.HP,dmg:2},helm:{hp:()=>CR.mites.helm.hp,dmg:1},pill:{hp:()=>4,dmg:1},
   slug:{hp:()=>CR.mites.slug.hp,dmg:1},moth:{hp:()=>CR.mites.moth.hp,dmg:1},ghop:{hp:()=>GHOP.KID>=1?1:GHOP.HP,dmg:0},sticky:{hp:()=>CR.mites.sticky.hp,dmg:1},acid:{hp:()=>CR.mites.acid.hp,dmg:1},ram:{hp:()=>CR.mites.ram.hp,dmg:1},

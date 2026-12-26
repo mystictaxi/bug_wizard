@@ -13,7 +13,7 @@ function rsSnap(){const L=RS_LISTS(),G=typeof gard!=='undefined'&&gard;RS={lists
   /* the boosts lying in the map, and what each one hides in (so one in a chest that's been opened since lies out in front of it) */
   for(const d of drops)if(d.kind==='mod'&&d.life>0)RS.mods.push({d:rsCopy(d),hf:d.hid?d.hid.map(k=>furn[k]):null})}
 function rsWake(wx,wy){if(!RS)return;const L=RS.lists,cp=a=>a.filter(e=>Math.hypot(e.x-wx,e.y-wy)>=CND.foeR).map(rsCopy);/* the ground round where he wakes stays clear (as far as a candle needs to go down) */
-  mites=cp(L.mites);foes=cp(L.foes);beetles=cp(L.beetles);cents=cp(L.cents);ghouls=cp(L.ghouls);skBugs=cp(L.skBugs);dflies=cp(L.dflies);salas=cp(L.salas);rollers=cp(L.rollers);protos=cp(L.protos);dragons=cp(L.dragons);prShots=[];
+  mites=cp(L.mites);foes=cp(L.foes);beetles=cp(L.beetles);cents=cp(L.cents);ghouls=cp(L.ghouls);skBugs=cp(L.skBugs);dflies=cp(L.dflies);salas=cp(L.salas);rollers=cp(L.rollers);protos=cp(L.protos);dragons=cp(L.dragons);prShots=[];foeBalls=[];
   P.gheld=null;P.gx=[];P.snT=null;skGas=[];P.gasT=null;pmDangerGas();/* the head's poison clouds are gone */const G=typeof gard!=='undefined'&&gard;if(G&&RS.str){G.striders=RS.str.map(rsCopy);for(const Pl of G.pl||[])Pl.awake=0}/* the ponds lie still again till he wades in */
   drops=drops.filter(d=>d.kind!=='mod');for(const{d,hf}of RS.mods){const n=rsCopy(d);if(n.hid&&n.hid.some((k,i)=>furn[k]!==hf[i]||!solid[k])){n.hid=null;n.rise=0}drops.push(n)}
   fieldDirty=true}

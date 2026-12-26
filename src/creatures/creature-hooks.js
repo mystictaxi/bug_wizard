@@ -52,7 +52,7 @@ function foesPlace(map){for(const p of crOrd())if(p.place&&p.place[map])p.place[
 function bogFoePlace(){foesPlace('bog')}
 function bogFoeUpdate(dt){for(const p of crOrd())if(p.foe&&p.foe.update)p.foe.update(dt)}
 /* tilted, each creature's card lies on the ground in front of it as far as its body does (lay: src/render/tilt-gl.js) */
-function bogFoeQueue(vis){crOrd();const Q=draw.dq,n=Q.length;for(const p of CRQ)p.queue(vis);for(let i=n;i<Q.length;i++)if(!Q[i][5])Q[i][5]=CR_LAY}
+function bogFoeQueue(vis){crOrd();const Q=draw.dq,n=Q.length;for(const p of CRQ)p.queue(vis);foeBallQueue(vis);for(let i=n;i<Q.length;i++)if(!Q[i][5])Q[i][5]=CR_LAY}
 const CR_LAY={lay:1};
 /* the flame's jet: a big one shows the fire splashing where it lands */
 function bogFoeJet(j){

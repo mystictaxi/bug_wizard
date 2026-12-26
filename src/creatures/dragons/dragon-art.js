@@ -109,7 +109,10 @@ const DRG_HIT='#f0c860',DRG_COLD='#6cb4ff',DRG_LW=(()=>{const T=new Uint8Array(2
 const DRG_ICE=(()=>{const a=['#0a0a14','#2c55a0','#6cb4ff','#6cb4ff'],b=['#0a0a14','#183165','#2c55a0','#2c55a0'],c=['#0a0a14','#6cb4ff','#7cc8fc','#7cc8fc'];return{b:a,g:b,y:c,z:c,w:a,v:b,o:a,s:c,r:b}})();
 function drgIced(R,n){const q={...R};if(n===3)for(const m in R)q[m]=DRG_ICE[m[0]]||R[m];else{const l=n===1?'l':'r';for(const m of['b','g','y','z'])q[m+l]=DRG_ICE[m];for(const m of['w','v'])q[n===1?m+'l':m]=DRG_ICE[m]}return q}
 /* its colours in this light: one for each material and tone */
-function drgInk(D,L){const k=D.id+(L.hit||0)+(L.cold?'c':'')+(L.ice||0)+L.base+'|'+(L.warm===2)+(L.sw?'|'+L.sw.k:'')+SHB.on;let q=DRG.c.get(k);if(!q){const h=L.cold?DRG_COLD:DRG_HIT,R=monRamp(D.ramp,L.sw);q=lgInk(L.ice?drgIced(R,L.ice):R,L.base,L.warm===2,{E:EYE_RED,...(L.hit===1?{wl:h,vl:h}:L.hit===2?{w:h,v:h}:0)});q.k=k;drgCap(DRG.c,32);DRG.c.set(k,q)}return q}
+/* the wings as hurt as they are: R with the skin of each in its colour for that (D.WHURT). L.wh: [left, right] as drawn, 0 unhurt */
+const dragonRed=(e,i)=>e.wg?Math.min(5,Math.floor(e.wg[i]*5/e.D.WING)):0;
+function drgHurt(D,R,W){if(!W||!D.WHURT||!W[0]&&!W[1])return R;R={...R};W.forEach((n,i)=>{if(!n)return;const[c,f]=D.WHURT[n-1],l=i?'':'l';R['w'+l]=[R.w[0],f,c,c];R['v'+l]=[R.w[0],pmDim(f),f,f]});return R}
+function drgInk(D,L){const k=D.id+(L.wh||'')+'|'+(L.hit||0)+(L.cold?'c':'')+(L.ice||0)+L.base+'|'+(L.warm===2)+(L.sw?'|'+L.sw.k:'')+SHB.on;let q=DRG.c.get(k);if(!q){const h=L.cold?DRG_COLD:DRG_HIT,R=drgHurt(D,monRamp(D.ramp,L.sw),L.wh);q=lgInk(L.ice?drgIced(R,L.ice):R,L.base,L.warm===2,{E:EYE_RED,...(L.hit===1?{wl:h,vl:h}:L.hit===2?{w:h,v:h}:0)});q.k=k;drgCap(DRG.c,32);DRG.c.set(k,q)}return q}
 /* its body lit, as a canvas */
 function drgBodyArt(B,ink,mir){const C=B.cv||(B.cv=new Map()),k=ink.k+mir;let c=C.get(k);if(!c){drgCap(C,5);c=lgPaint(B.out,ink,mir);C.set(k,c)}return c}
 /* all of it, back to front: [canvas, across and down from its corner to the ground under its middle]. K keeps what was drawn last; key: what the neck and tail are now; b.ft: its feet, while it is on them */
@@ -136,19 +139,20 @@ function dragonLines(e){const N=e.N||dragonLimb(e,0);if(N.gv!==N.v||N.gh!==e.h){
 function dragonView(e){const f=pmFacing(e.h),v=Math.abs(f),mir=f<0,w=(mir?Math.PI-PM_ANG[v]:PM_ANG[v])+pmYaw(),off=angW(e.h-w);return{v,mir,w,off,key:'|'+(e.N?e.N.v:0)+'|'+Math.round(w*50)+'|'+Math.round(off*50)}}
 /* so long a thing is lit by how near the light is to the nearest of it, not to its middle */
 function dragonLight(e){const x=e.x,y=e.y;let b=Math.hypot(P.x-x,P.y-y),q=null;for(const p of[dragonHead(e),...dragonBody(e)]){const l=Math.hypot(P.x-p[0],P.y-p[1]);if(l<b&&!isSolid(Math.floor(p[0]),Math.floor(p[1]))){b=l;q=p}}if(q){e.x=q[0];e.y=q[1]}try{return pmLight(e)}finally{e.x=x;e.y=y}}
-function dragonArt(e){const V=dragonView(e),N=e.N||dragonLimb(e,0),L=dragonLight(e),h=t-e.wT[0]<.08?1:t-e.wT[1]<.08?2:0;const w=e.ice===0?1:e.ice===1?2:0;if(h){L.hit=V.mir?3-h:h;L.cold=e.cold}if(w)L.ice=V.mir?3-w:w;L.head=e.ice==='face';return drgArt(e.D,e.K||(e.K={}),V.v,V.mir,drgMir({...dragonHeld(e),ft:e.ft},V.mir),drgLimbLines(e.D,N,V.off,V.w,V.mir?-1:1),V.key,L)}
+function dragonArt(e){const V=dragonView(e),N=e.N||dragonLimb(e,0),L=dragonLight(e),h=t-e.wT[0]<.08?1:t-e.wT[1]<.08?2:0;const w=e.ice===0?1:e.ice===1?2:0;if(h){L.hit=V.mir?3-h:h;L.cold=e.cold}if(w)L.ice=V.mir?3-w:w;L.head=e.ice==='face';{const a=dragonRed(e,0),b=dragonRed(e,1);L.wh=V.mir?[b,a]:[a,b]}return drgArt(e.D,e.K||(e.K={}),V.v,V.mir,drgMir({...dragonHeld(e),ft:e.ft},V.mir),drgLimbLines(e.D,N,V.off,V.w,V.mir?-1:1),V.key,L)}
 /* about to shake the ice off, or to bring its wings down: it trembles, art px */
 const dragonShake=e=>(e.ice!=null&&e.lay>0&&e.lay<.8||e.st==='stun'&&e.k>e.D.STUN-.8)||e.st==='wake'&&e.k<.5&&e.ice!=null||e.st==='gwind'&&e.k>e.D.GWIND-.22/* straining at the top, before they come down */?Math.floor(t*22)%2*2-1:0;
 function drawDragon(e){const u=Math.max(1,Math.round(TS/16));if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDragon(e),TS*12,1);if(!drawDragon.k){drawDragon.k=1;try{nesKeep(()=>drawDragon(e))}finally{drawDragon.k=0}return}
   if(e.st==='die'&&e.k>e.D.DIE&&Math.floor(e.k*14)%2)return;const A=dragonArt(e),gx=X(0),gy=Y(0),px=gx+Math.round((X(e.x)-gx)/u)*u+dragonShake(e)*u,fy=gy+Math.round((Y(e.y)+u*4-gy)/u)*u-Math.round(e.z||0)*u;
   ctx.save();ctx.imageSmoothingEnabled=false;/* no shadow on the ground under it */for(const[c,ox,oy,w,h]of A)ctx.drawImage(c,0,0,w,h,px-ox*u,fy-oy*u,w*u,h*u);ctx.restore();
-  if(e.ice!=null)dragonFrost(e,px,fy)}
+  dragonFrost(e,px,fy)}
 const DRG_RIME=[[-2,42],[12,74],[20,102],[14,132],[-8,60],[-10,100],[-22,136],[-42,46],[-44,80],[-46,112]];/* where the ice grows on a wing lying flat: from its root, forward and out */
-/* the ice on what is frozen of it (fx/frozen.js): all over that wing, or along its head and neck. ox, oy: the ground under its middle on the screen; near: only what stands nearer to us than that, art px */
-function dragonFrost(e,ox,oy,near=-1e9){const u=Math.max(1,Math.round(TS/16)),a=tiltCards()?tfYaw():0,c=Math.cos(a),s=Math.sin(a),L=[],put=(x,y,z)=>{const dx=x-e.x,dy=y-e.y,d=(dy*c-dx*s)*16*snakePress(x,y);if(d>near)L.push([ox+Math.round((dx*c+dy*s)*16)*u,oy+Math.round(d)*u,z])},w=e.ice==='face';
-  if(w){for(const f of[-6,8,20])put(...dragonHead(e,f));const N=dragonLines(e);for(let i=3;i<N.L.length-2;i+=3){const q=N.L[i];put(...dragonOut(e,q[0],q[1]),(q[2]+q[3]*.7)*e.D.SC)}}
-  else{const g=e.ice?1:-1;for(const[x,y]of DRG_RIME)put(...dragonOut(e,x,y*g),5*e.D.SC)}
-  frozenDraw(L,w?e.k:e.lay>0?e.D.ICE-e.lay:e.k,w?e.st==='stun'?e.D.STUN-e.k:.5:e.lay>0?e.lay:.5)}
+/* the ice on it (fx/frozen.js): all over a frozen wing, or along its head and neck; and on what is only getting cold, as many lumps of it as there is frost: that is how he sees it coming. ox, oy: the ground under its middle on the screen; near: only what stands nearer to us than that, art px */
+function dragonFrost(e,ox,oy,near=-1e9){if(e.z>0||!e.ch)return;for(const w of[0,1,'face']){const on=e.ice===w,part=on?1:e.ch[w]/dragonChill(e,w);if(!(part>0)||w!=='face'&&!on&&dragonHeld(e).wing!=='sweep')continue;
+  const u=Math.max(1,Math.round(TS/16)),a=tiltCards()?tfYaw():0,c=Math.cos(a),s=Math.sin(a),A=[],L=[],put=(x,y,z)=>{const dx=x-e.x,dy=y-e.y,d=(dy*c-dx*s)*16*snakePress(x,y);A.push(d>near&&[ox+Math.round((dx*c+dy*s)*16)*u,oy+Math.round(d)*u,z])};
+  if(w==='face'){for(const f of[-6,8,20])put(...dragonHead(e,f));const N=dragonLines(e);for(let i=3;i<N.L.length-2;i+=3){const q=N.L[i];put(...dragonOut(e,q[0],q[1]),(q[2]+q[3]*.7)*e.D.SC)}}
+  else for(const[x,y]of DRG_RIME)put(...dragonOut(e,x,y*(w?1:-1)),5*e.D.SC);
+  A.slice(0,Math.ceil(A.length*part)).forEach(q=>q&&L.push(q));if(L.length)frozenDraw(L,!on?9:w==='face'?e.k:e.lay>0?e.D.ICE-e.lay:e.k,!on?9:w==='face'?e.st==='stun'?e.D.STUN-e.k:.5:e.lay>0?e.lay:.5)}}
 /* up in the air it is only a shadow on the ground, dithered like the great dragonfly's: its own shape from straight above, wings beating, neck and tail weaving. It darkens and swells as it is about to come down */
 function dragonShade(e){const V=dragonView(e),b=drgMir({...dragonHeld(e),fr:8,dead:0},V.mir),D=e.D,B=drgBare(D,V.v,b,1),k=B.k+V.mir+V.key,K=e.S||(e.S={});if(K.k!==k){K.k=k;lgPut(DRG_G,B);const N=drgLimbLines(D,e.N||dragonLimb(e,0),V.off,V.w,V.mir?-1:1),A=lgLay(DRG_G,drgTail(D,N),PM_ANG[V.v],1),C=lgLay(DRG_G,drgNeck(D,N),PM_ANG[V.v],1);K.o=lgFinish(DRG_G,lgJoin(B.X,A,C),K.o);K.c=lgShade(K.o,V.mir,K.c)}
   const o=K.o;return[K.c,V.mir?o.w-1-(DRG.OX-o.x):DRG.OX-o.x,DRG.OY-o.y,o.w,o.h]}
@@ -159,13 +163,10 @@ const DRG_WIN={w:104,h:112,up:84};
 function dragonNear(e){const K=e.K,dx=P.x-e.x,dy=P.y-e.y,a=tiltCards()?tfYaw():0,p=16*snakePress(P.x,P.y),x=Math.round((dx*Math.cos(a)+dy*Math.sin(a))*16),d=(dy*Math.cos(a)-dx*Math.sin(a))*p;if(!K||!K.o||Math.abs(x)>DRG.OX+DRG_WIN.w/2||Math.abs(d)>DRG.OY)return null;const Y=Math.round(d/DRG.GY)+3,y=Math.round(d);
   const k=[K.n,K.ink,K.mir,x,y,Y].join();if(K.nk!==k){K.nk=k;K.nr=lgNear(DRG_G,[K.B,...K.o],K.L,K.mir,x-DRG_WIN.w/2,y-DRG_WIN.up,DRG_WIN.w,DRG_WIN.h,Y,K.nc);if(K.nr)K.nc=K.nr;K.nx=x-DRG_WIN.w/2;K.ny=y-DRG_WIN.up}return K.nr&&[K.nr,K.nx,K.ny]}
 function drawDragonNear(e,N){if(!fhTint.in&&flameLit(e))return fhTint(e,()=>drawDragonNear(e,N),TS*12,1);if(!drawDragon.k){drawDragon.k=1;try{nesKeep(()=>drawDragonNear(e,N))}finally{drawDragon.k=0}return}if(e.st==='die'&&e.k>e.D.DIE&&Math.floor(e.k*14)%2)return;
-  const u=Math.max(1,Math.round(TS/16)),gx=X(0),gy=Y(0),px=gx+Math.round((X(e.x)-gx)/u)*u,fy=gy+Math.round((Y(e.y)+u*4-gy)/u)*u;ctx.save();ctx.translate(dragonShake(e)*u,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(N[0],0,0,DRG_WIN.w,DRG_WIN.h,px+N[1]*u,fy+N[2]*u,DRG_WIN.w*u,DRG_WIN.h*u);if(e.ice!=null){ctx.beginPath();ctx.rect(px+N[1]*u,fy+N[2]*u,DRG_WIN.w*u,DRG_WIN.h*u);ctx.clip();dragonFrost(e,px,fy,(P.y-e.y)*16*snakePress(P.x,P.y)+3)}ctx.restore()}
+  const u=Math.max(1,Math.round(TS/16)),gx=X(0),gy=Y(0),px=gx+Math.round((X(e.x)-gx)/u)*u,fy=gy+Math.round((Y(e.y)+u*4-gy)/u)*u;ctx.save();ctx.translate(dragonShake(e)*u,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(N[0],0,0,DRG_WIN.w,DRG_WIN.h,px+N[1]*u,fy+N[2]*u,DRG_WIN.w*u,DRG_WIN.h*u);if(e.ice!=null||e.ch&&(e.ch[0]||e.ch[1]||e.ch.face)){ctx.beginPath();ctx.rect(px+N[1]*u,fy+N[2]*u,DRG_WIN.w*u,DRG_WIN.h*u);ctx.clip();dragonFrost(e,px,fy,(P.y-e.y)*16*snakePress(P.x,P.y)+3)}ctx.restore()}
 /* over what has been hurt, and only that: a small bar over a wing, or over its head, once a blow has told on it, and under it (or by itself, till then) the icy one, how far it is frozen.
    Out cold, stars go round over its head */
-function dragonMarks(e){const D=e.D,S=dragonStage(e),fz=q=>e.ice===q?1:e.ch[q]/dragonChill(e,q),put=(x,y,up,k,g,w)=>{if(k!=null||g>0)(draw.fbars||(draw.fbars=[])).push([X(x),Y(y)-up*Math.max(1,Math.round(TS/16)),k,w,x,y,g])},h=dragonHead(e);
-  if(S==='wings'){const V=DRG_WING[dragonHeld(e).wing],m=(a,b,w)=>[12,11,38][a]+(b-[12,11,38][a])*w;for(const s of[0,1])if(dragonWhole(e,s)){const c=[0,1,2].map(i=>m(i,([12,11,38][i]+V.w[i]+V.t[0][i])/3,D.WINGS)),[x,y]=dragonOut(e,c[0],c[1]*(s?1:-1));put(x,y,c[2]*D.SC+16*drgK(D),e.wg[s]>0?1-e.wg[s]/D.WING:null,fz(s),TS*2.6)}}
-  put(h[0],h[1],h[2]+34*drgK(D),null,fz('face'),TS*2.6);
-  if(dragonPose(e).ko)dizzyQueue(h[0],h[1],h[2]+30*drgK(D),24*drgK(D),depthRow(e.x,e.y))}
+function dragonMarks(e){if(!dragonPose(e).ko)return;const D=e.D,h=dragonHead(e);dizzyQueue(h[0],h[1],h[2]+30*drgK(D),24*drgK(D),depthRow(e.x,e.y))}
 /* tilted: the card a picture of it goes on. One card is drawn at one distance's size, so it stands level with him wherever he is along the length of it: all round him, where they touch, it is just as big
    and just where the game takes it to be. No more of it is put on the card than the view can hold. B: how far the picture goes from the ground under its middle [left, right, up, down], art px. Gives a function that
    queues one, (row, fn, box, {pb, huge ...}), and where he is from the card: in: level with some of it */
