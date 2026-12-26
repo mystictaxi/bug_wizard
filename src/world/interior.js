@@ -2,7 +2,7 @@
 // block holds "inn" (levels/README.md); levelIn compiles it into the castle builder's regions and doors, so walls, light, doors and the tilted
 // view are the same as on every indoor map. INM is on while one is played.
 //   inn = {v, walls, age, cob, flood, fh, floors:[name], rooms:[room], doors:[door], stairs:[{a:[x,y],b:[x,y],w}], things:[thing], cols:[column]}
-//   room    {name,kind:'room'|'hall',use,floor,h,dress,age,cob,flood}   its tiles are the painted layer rm (its place in the list + 1); age, cob, flood: the map's own when left out
+//   room    {name,kind:'room'|'hall',use,floor,h,light,sanctuary,dress,age,cob,flood}   its tiles are the painted layer rm (its place in the list + 1); age, cob, flood: the map's own when left out
 //   door    {x,y,w,hz,k:'open'|'wood'|'locked'|'iron',tor,to,at}   hz 1: in a north or south wall. tor: torches beside it ('lit', 'unlit'). A door in an outer wall leads out: to = a map, at = its arrival spot
 //   stairs  a the foot of the flight up, b the head of the flight down, on another floor: the north wall's tile at each flight's west side
 //   thing   {k,x,y,w,h,d,lit,top,pat,fill}   k: INK below; top: what stands on a table; pat: a rug's pattern; fill 1: put there by Furnish, so Reroll may take it away
@@ -51,7 +51,7 @@ const inFloorAt=J=>{const w=J.W,h=J.H,M=pmUnrle(J.paint.L&&J.paint.L.rm||'',w*h)
 function inCompile(J){const at=inFloorAt(J),I=inOldKinds(J.paint.inn,at),w=J.W,h=J.H,M=pmUnrle(J.paint.L&&J.paint.L.rm||'',w*h),R=[];
   I.rooms.forEach((r,i)=>{const rects=inRects(M,i+1,w,h);if(!rects.length)return;const g=GRADE[r.h]?r.h:'chamber';
     for(const S of I.stairs||[])for(const e of[S.a,S.b])if(at(e[0],e[1]+1)===i+1)rects.push([e[0],e[1]-IN_FLIGHT+1,S.w||2,IN_FLIGHT]);/* a flight's alcove in the north wall is part of its room */
-    R.push({id:'r'+(i+1),name:r.name||'',kind:'room'/* a hall's walls stand like a room's: the tilted view cuts what it must */,grade:g,role:'quiet',wing:'center',rot:0,floor:r.floor||'flag',rects,ri:i,light:r.light||''})});
+    R.push({id:'r'+(i+1),name:r.name||'',kind:'room'/* a hall's walls stand like a room's: the tilted view cuts what it must */,grade:g,role:'quiet',wing:'center',rot:0,floor:r.floor||'flag',rects,ri:i,light:r.light||'',sanctuary:+r.sanctuary?1:0})});
   if(!R.length)R.push({id:'r0',name:'',kind:'room',grade:'chamber',role:'quiet',wing:'center',rot:0,floor:'flag',rects:[[Math.floor(J.start[0])-1,Math.floor(J.start[1])-1,3,3]],ri:-1});
   const D=[],P=J.paint.play||(J.paint.play={nests:[],picks:[],ev:[],npcs:[]});P.ev=(P.ev||[]).filter(e=>!e.gen);
   for(const d of I.doors||[]){const n=d.w||2,s1=d.hz?at(d.x,d.y-1):at(d.x-1,d.y),s2=d.hz?at(d.x,d.y+1):at(d.x+1,d.y);if(!s1&&!s2)continue;

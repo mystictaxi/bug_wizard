@@ -142,7 +142,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/territory.js` | 9 | TERR_PAD, terrSet, terrWander |
 | `creatures/wander.js` | 43 | WAN, WANK, wanSame, wanRead, wanKind, wanBorn, wanOf, wanClear, wanRound, wanLine, wanStep |
 | `data/piece-files.js` | 2 | PIECE_FILES |
-| `audio/sfx.js` | 230 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, hiss, skitterBake, skitter, tone, bigFlap, ROAR_DRIVE, gvox, GAP, sfxAt, voiceVol, voiceTick, dragonVoice, sfxEcho, sfx |
+| `audio/sfx.js` | 232 | AC, unlockEl, unlockAudio, audioInit, wetSend, setMute, noise, drag, hiss, skitterBake, skitter, tone, bigFlap, ROAR_DRIVE, gvox, GAP, sfxAt, voiceVol, voiceTick, dragonVoice, sfxEcho, sfx |
 | `world/textures.js` | 34 | FLOORT, buildWallTex, wallTexCol, buildFloor, dripSpots, FT, seedRng, newSeed |
 | `world/floors-doors.js` | 115 | FLOORK, CBS, cobTex, cobSlabs, cobEdge, WILDG, floorTex, drawFloorMarks, mkGhost, ghostCut, drawSideDoor, drawLowDoor, wildTex |
 | `bosses/centipede-fight.js` | 301 | BF, BC, bfDoors, bfGate, bfSealIn, bfInit, bfCine, nestCine, nestSpot, nestCineTick, scurSpawn, scurTick, bfTailOff, bfLight, bfLip, bfOff, drawBossBody, bfSees, bfFling, bfWreck, bfMilli, bfPop, bfDrop, l1Explore, bfOpenFront, bfBreakOut, bossBrain, bfAgony, bfDown, bfToss, bfLanding, bfMouthPt, bfGrabTick, bfFlyTick, bfHoleOpen, bfHoleIn, bfHolePush, bfDish, drawBossFloor, bfBar, CH_BURN, chandLit, chandKill, chandTick, drawChandFloor, chandHz, chandPulleys, drawChandAir, drawBossAir |
@@ -228,7 +228,8 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `render/floor-cache.js` | 62 | FLC, floorStatic, apWear, apRailQueue, apStub, floorHash, FLC_CH, floorChunk, floorCached |
 | `ui/nes-hud.js` | 18 | NESF, nesText, nesStatus, HUD_COLW |
 | `ui/inv-panel.js` | 85 | INV, ICO, invIcon, invReg, invGear, invKeys, WEAP_DIM, invWeap, invWeapons, invRight, invGearLeft, invPhone, invMenuRow, invCursor, invDim, invName, invMove, invAct, invOpen, invClose, invKey, invAt, invPress, invDrag, invDrop, invHit, invMenuN, toggleFS, hudCorner |
-| `player/gear.js` | 96 | GEAR, roomDark, GEAR_SLOT, GEAR_IT, gearRing, gearReset, gearHas, gearGive, gearKit, gearStart, gearOn, gearMod, gearList, gearShut, gearSwap, gearFree, gearAct, gearCycle, gearFlick, gearUp, GEAR_ST, gearIcon, gearBox, gearPage, gearWorb |
+| `player/gear.js` | 98 | GEAR, roomDark, GEAR_SLOT, GEAR_IT, gearRing, gearReset, gearHas, gearGive, gearKit, gearStart, gearWorn, gearOn, gearMod, gearList, gearShut, gearSwap, gearFree, gearAct, gearCycle, gearFlick, gearUp, GEAR_ST, gearIcon, gearBox, gearPage, gearWorb |
+| `player/sanctuary.js` | 33 | SANC, IN_SANC, sancs, sancIn, sancStart, sancMap, sancDoor, sancWant, sancTick, handPut, SANC_UP, sancBlade, sancStaff |
 | `render/draw.js` | 284 | drawPickOrb, MMC, mmWin, mmCol, draw, drawPart, tfSkipPart |
 | `render/draw-player.js` | 259 | WIZ_SHORT, HERO, heroSet, plWade, plFacing, plTurn, drawPlayerLit, wd |
 | `fx/bomb-blast.js` | 8 | drawBoom |
@@ -267,7 +268,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `props/furniture/weapon_rack.js` | 5 | — |
 | `props/furniture/door_wood.js` | 4 | — |
 | `world/wood-doors.js` | 161 | WDR, WD_ALG, WD_PAL, WDOORS, wdPal, wdIdx, wdPlace, wdAdopt, wdOf, wdWhole, wdNear, wdBarred, WD_SAY, wdOpen, wdAng, wdFade, WD_B4, wdLeaf, dwOpenH, dwArch, wdFit, wdDark, wdArchTop, wdArchDraw, wdFillDraw, wdDraw, wdDraw0, wdWet, wdWetDraw, wdQueue |
-| `world/door-travel.js` | 41 | DTR, DTR_MAP, DTR_MAPS, dtrGo, dtrLeaveNear, dtrLeave, dtrTurn, dtrTick, dtrCam, dtrJump, dtrSwap, dtrOver |
+| `world/door-travel.js` | 47 | DTR, DTR_MAP, DTR_MAPS, dtrGo, dtrLeaveNear, dtrLeave, dtrTurn, dtrTick, dtrCam, dtrPainted, dtrGoSwap, dtrDrop, dtrJump, dtrSwap, dtrOver |
 | `world/world-keep.js` | 24 | WK, WK_SKIP, wkScan, wkDiff, wkKey, wkSave, wkLoad, wkForce, wkPrebuild, wkReset |
 | `world/ladders.js` | 98 | LAD, LADS, ladReset, ladFade, ladFoot, ladHatch, LAD_SAY, ladTarget, ladGo, ladPin, ladDone, ladJet, ladTick, ladLights, ladPal, ladArt, ladDraw, ladFlames, LADP, ladLit, ladHatchArt, ladHatchDraw, ladHole, ladQueue, ladNes |
 | `props/furniture/stair_steps.js` | 15 | STEP, stairArt, stairQueue |
@@ -361,7 +362,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `creatures/pixel-model.js` | 68 | pmGrid, pmBlot, pmBlackBody, PM_RAMPS, pmShade, pmRamp, pmLit, pmYaw, pmFacing, PM_ANG, pmLight, FLYSH, flyShade, flyShadeHim |
 | `creatures/live-grid.js` | 35 | LG, lgMat, lgNew, lgClear, lgLay, lgJoin, lgKeep, lgPut, lgFinish, lgInk, lgCanvas, lgPaint, lgShade, lgNear |
 | `creatures/sprite-sheet.js` | 16 | sprKey, sprSheet |
-| `player/wizard.js` | 99 | WZ_RAMP, WZ_W, WZ_COLS, WZ, WZ_BCOLS, wizGrid, wizBall, wizLit, wizNear, wizPackRim, wizArt, wizRed, WIZP, BOTH, wizWind, wizTalk, WZ_RS, wizBladeTone, wizRestSword, WZ_GLOVE, WZ_WH, wizPlayerCol, wizSword, wizMoving, wizMuzzle, wizPlayer, wizRoom |
+| `player/wizard.js` | 100 | WZ_RAMP, WZ_W, WZ_COLS, WZ, WZ_BCOLS, wizGrid, wizBall, wizLit, wizNear, wizPackRim, wizArt, wizRed, WIZP, BOTH, wizWind, wizTalk, WZ_RS, wizBladeTone, wizRestSword, WZ_GLOVE, WZ_WH, wizPlayerCol, wizSword, wizMoving, wizMuzzle, wizPlayer, wizRoom |
 | `player/shield.js` | 43 | SHD, guardUp, guardWeight, guardStops, guardTick, SHD_ART, SHD_REST, shieldAt, shieldCell, shieldLayer |
 | `player/pipe.js` | 31 | PIPE, WZ_PIPE, pipeOn, pipeGrid, restNear, pipeHeld, pipeCan, pipeTry, pipeStop, pipeHurt, pipeTick, pipePlume |
 | `creatures/bugs/dragonfly.js` | 74 | dflies, DF, DF_RAMP, dflyParts, DF_EYE, dflyGrid, dflyArt, drawDfly, dflyLive, dflyAt, hurtDfly, dflyPlace, DF_CRUISE, dflyUpdate, dflyStudio, dflyQueue |
@@ -418,7 +419,7 @@ Every placeable thing, by id (`PIECES` in `src/pieces.js`). Studio: `index.html#
 | `pub/conversation.js` | 153 | pWallFor, pEnter, pSay, pPh, pCanAtk, pMood, pRest, pAttack, pSparks, pParry, pJSwing, pGuardOdds, pJResolve, pDeck, pCards, pOutcome, pAfterOutcome, pAfter, pChoose, pThreat, pPortEnd, pToRoom, pubEnd, pAct, pubAct, pTick, JFC, pDrawCards, pubMove, pubTick, pubStudioQueue, pubQueue, pubSmoke |
 | `pub/talk-overlay.js` | 68 | TKC, pubCanvas, pubSkip, pubPhone, pubTopH, pubBoxH, pubBoxOn, pDrawPort, pDrawJoryn, pDrawBox, pubDraw, PUBKEY |
 | `pub/cart-ride.js` | 192 | RIDE_TALK, RIDE_CRAWL, RIDE_CRAWL_COL, RIDE_STOP, RIDE_WHO, RIDE_K, RIDE, rideStart, rideInit, rideSeat, rideBars, rideCamX, rideCamY, rideSay, rideLine, rideAdvance, rideCrawlEnd, rideLogoEnd, rideOn, rideSkip, rideEnd, rideClop, rideZoom, rideTick, RIDEP, RIDE_W, rideArt, rideOutline, rideBack, rideDriver, rideSnail, rideFrontArt, RIDE_LAMP, rideLampDraw, rideLights, rideBlit, rideDraw1, rideQueue, rideFront, rideCanvas, rideDraw, rideCrawlDraw, RIDE_LOGO, rideLogoDraw |
-| `studio/studio.js` | 116 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioAsP, studioPre, studioPin, studioLights, studioStart, studioInit |
+| `studio/studio.js` | 117 | STUDIO_SUBJECTS, STK, hexRGB, studioFree, studioC, studioStage, studioIsScene, studioScene, studioSubject, studioAsP, studioPre, studioPin, studioLights, studioStart, studioInit |
 | `ui/play-maps.js` | 7 | PLAYMAPS, playPainted |
 | `editor/editor.js` | 229 | ED_KEY, ED_COL, ED_TOOLS, ED, edNew, edLoad, edSave, ED_SNAPK, edSnap, edPush, edRestore, edUndo, edChanged, edBlankFill, edFill, edPieces, edHit, edEdits, edOwn, edDelete, ED_GROUPS, edToolGroups, ED_TIP, edTipSet, edUI, edFileSave, edFileOpen, edToolCol, edFileName, edBox, edMsg, edTool, edToolPanel, edOnly, edBrush, edFit, edTile, edInside, edZv, ED_LTOOLS, edIsBrush, edSet, edPaintAt, edStamp, edSnap8, edLineEnd, edNearLine, edDown, edMove, edUp, edPlaying, edKey, edDraw, edOpen, edClose, edPlay, edBack, edReal, edBakeOn, edBakeOff, edBakeGrab, edBake, edBakeHim, edWipeLay, edEraseAt, edBldMove |
 | `editor/ed-store.js` | 41 | EDS, edsOpen, edsTx, edsGet, edsAll, edsId, edsLoadCur, edsSave, edsCanDir, edsDirPick, edsFile, edsB64, edsUrl, edsImgs, edsDirSave, edsDirLoad, edsWatch |

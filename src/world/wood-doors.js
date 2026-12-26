@@ -37,7 +37,7 @@ function wdNear(){if(!WDOORS.length)return null;let best=null,bd=1e9;for(const d
 function wdBarred(d){return d.bar?(P.y<d.y+.5?-1:1)!==d.bar:false}
 const WD_SAY={locked:'Locked.',barred:'Barred from the other side.',iron:"Bound in iron. It won't burn.",ironbar:'Barred from the other side. Bound in iron.'};
 function wdOpen(d){if(d.to&&!d.locked&&!wdBarred(d)){dtrGo(d);return}/* a door to another map (src/world/door-travel.js) */if(d.locked||wdBarred(d)){d.rt=t;sfx('rattle');shake=Math.max(shake,.12);sayWhy(wdBarred(d)?d.iron?WD_SAY.ironbar:WD_SAY.barred:WD_SAY.locked);return}
-  d.st='open';d.t0=t;for(const k of d.ks){solid[k]=0;furn[k]=0;fburn[k]=0;fheat[k]=0}fieldDirty=true;sfx('creak')}
+  sancDoor(d);d.st='open';d.t0=t;for(const k of d.ks){solid[k]=0;furn[k]=0;fburn[k]=0;fheat[k]=0}fieldDirty=true;sfx('creak')}
 /* the leaves' angle now: hard steps out until flat to the wall */
 function wdAng(d){if(d.st!=='open')return 0;const f=Math.min(WDR.ANG.length-1,1+Math.floor((t-d.t0)/(d.step||WDR.STEP)));return WDR.ANG[f]}/* d.step: a slower swing (a door to another map: you watch it open) */
 /* flat against the wall, the leaves dither out: 0 whole .. WDR.FADE gone */

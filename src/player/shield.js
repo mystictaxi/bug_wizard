@@ -6,11 +6,11 @@
 piece('wizard_shield',{kind:'char',label:'Wizard with the shield',studio:['wizard_shield'],asPlayer:1,play:'wizard',
   anims:[['idle','Idle'],['walk','Walk'],['block','Shield held out'],['blockwalk','Shield out, walking'],['swing','Sword swing'],['right','In the sword hand'],['rightblock','In the sword hand, held out']],drawnBy:'shieldLayer (src/player/shield.js) over wizPlayer'});
 const SHD={arc:.2/* cos of how far off his front a blow can come (about 78 degrees each way) */,slow:.6/* his walk behind it */,gap:.22/* s between two clangs */,v:3.2/* the most a blocked blow pushes him, tiles/s */,shove:.22/* tiles a small attacker is pushed back */,brute:.5,giant:.9/* attackers this broad (radius, tiles) are brutes, and the very big ones */,shine:.55/* steel catches his torch from further off than cloth: how much of the distance counts */,down:.9/* s the shield stays down once it's knocked down */};
-/* the hand it's in, as the gear slots count them: 0 right, 1 left, -1 none */const SHDH=()=>STUDIO?STUDIO.subj==='wizard_shield'?/^right/.test(STUDIO.anim)?0:1:-1:BOTH()?GEAR.worn.indexOf('shield'):-1,SHIELDON=()=>SHDH()>=0;
+/* the hand it's in, as the gear slots count them: 0 right, 1 left, -1 none */const SHDH=()=>STUDIO?STUDIO.subj==='wizard_shield'?/^right/.test(STUDIO.anim)?0:1:-1:BOTH()&&gearOn('shield')?GEAR.worn.indexOf('shield'):-1,SHIELDON=()=>SHDH()>=0;
 /* the sword button (Tab, the pad's X, the phone's): is it down (the left mouse is mouse.l) */let swHeld=false;
 /* is the button of the hand it's in down */function guardHeld(){const h=SHDH();return h>=0&&!!(h||STUDIO?burnHeld:swHeld||mouse&&mouse.l)}
 /* is it held out */
-function guardUp(){return guardHeld()&&!(P.blkDn>t)&&!P.snare&&!P.smoke&&state==='play'&&!(P.swordT>0)&&!P.swPend&&!P.plank&&!P.lad&&!P.grabbed&&!P.gheld&&!P.fly&&!P.eaten&&!P.drop&&!(P.webbed>0)&&!(introT>0)&&!mountRider()}
+function guardUp(){return guardHeld()&&!(P.put>0)&&!(P.blkDn>t)&&!P.snare&&!P.smoke&&state==='play'&&!(P.swordT>0)&&!P.swPend&&!P.plank&&!P.lad&&!P.grabbed&&!P.gheld&&!P.fly&&!P.eaten&&!P.drop&&!(P.webbed>0)&&!(introT>0)&&!mountRider()}
 /* how heavy a blow of d life from src is: 0 small, 1 a brute's, 2 a very big one's */
 function guardWeight(src,d){const r=src.giant?SHD.giant:(src.r||(bogFoes().includes(src)?bogFoeR(src):.3))*(src.big||1);return d>=3||r>=SHD.giant?2:d>=2||r>=SHD.brute?1:0}
 /* does the shield stop a blow of d life from src {x, y} (no d: a grab): up, and between him and it. Then it clangs and the attacker, if it's small, is pushed off */

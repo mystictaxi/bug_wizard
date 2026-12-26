@@ -99,6 +99,8 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'splat':noise(.11,rnd(450,950),'lowpass',.2,5,140);break;
     case'eat':noise(.07,500,'lowpass',.14,6,180);break;
     case'hurt':tone(330,.18,'square',.16,110);break;
+    case'sheathe':/* the blade over his shoulder and into the pack: a short scrape and a knock */noise(.16,3200,'bandpass',.1,3,1300);tone(1500,.05,'triangle',.05,700,.13);noise(.05,320,'lowpass',.16,1,140,.15);break;
+    case'stow':/* the staff slipped into his cloak: cloth, and a soft knock */noise(.14,900,'lowpass',.12,1,260);tone(190,.06,'sine',.1,120,.08);break;
     case'coreswap':/* the staff flicked: a quick rising flick and a glassy click as the new core seats */noise(.09,700,'bandpass',.16,1.4,2800);tone(520,.05,'triangle',.14,900);tone(1040,.07,'sine',.14,null,.06);tone(1560,.09,'sine',.1,null,.09);break;
     case'frostbomb':/* the frost core's bomb: air sucked cold, then ice cracking out over the ground */noise(.5,5200,'highpass',.2,.7);noise(.7,900,'bandpass',.22,1.5,260);for(let i=0;i<7;i++)tone(rnd(1500,3600),.06,'triangle',.07,null,.05+i*.06);break;
     case'boltbomb':/* the lightning core's: a hard crack, then a crackle that dies away */noise(.09,2600,'highpass',.5,.8);tone(70,.4,'sawtooth',.16,38);for(let i=0;i<9;i++)noise(.03,rnd(2200,5200),'highpass',.2-.015*i,.8,null,.06+i*.05+rnd(0,.02));break;

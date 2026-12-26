@@ -83,9 +83,9 @@ function pmDangerGas(){const A=INM?pmUnrle(L1.paint.L&&L1.paint.L.dz||'',N):gard
 const pmVeil=()=>GEAR.worn.includes('veil');
 // going through: the next map, by its name (a handed-in map, or one in the editor's store), at its arrival spot; he keeps his life, oil, bombs and gear
 function pmFindMap(name){const m=(typeof PLAYMAPS!=='undefined'?PLAYMAPS:[]).find(d=>d.name===name);if(m)return Promise.resolve(JSON.parse(JSON.stringify(m)));if(typeof edsAll!=='function')return Promise.resolve(null);return edsAll().then(L=>{const d=L.find(d=>d.name===name);return d?JSON.parse(JSON.stringify(d)):null}).catch(()=>null)}
-function pmGoMap(name,at){if(pmGoMap.busy)return;pmGoMap.busy=1;const keep={hp:P.hp,mana:P.mana,charges,kits:P.kits,tired:P.tired,G:JSON.parse(JSON.stringify({worn:GEAR.worn,core:GEAR.core,stones:GEAR.stones,bag:GEAR.bag,sock:GEAR.sock}))};sfx('whoosh');
+function pmGoMap(name,at){if(pmGoMap.busy||DTR.on)return;pmGoMap.busy=1;const carry=()=>({hp:P.hp,mana:P.mana,charges,kits:P.kits,tired:P.tired,G:JSON.parse(JSON.stringify({worn:GEAR.worn,core:GEAR.core,stones:GEAR.stones,bag:GEAR.bag,sock:GEAR.sock}))});sfx('whoosh');
   pmFindMap(name).then(d=>{pmGoMap.busy=0;if(!d){showBanner('NO MAP CALLED',name,'#c9a0a0');return}const E=d.paint&&d.paint.play&&(d.paint.play.ev||[]).find(v=>v.k==='entry'&&v.name===at);if(E){d.start=[E.x,E.y];d.paint.play.face=E.face??2}
-    playPainted(d);P.hp=keep.hp;P.mana=keep.mana;charges=keep.charges;P.kits=keep.kits;P.tired=keep.tired;Object.assign(GEAR,keep.G);updBtns&&updBtns()})}
+    dtrPainted(name,sancStart(d),()=>{const keep=carry();playPainted(d);P.hp=keep.hp;P.mana=keep.mana;charges=keep.charges;P.kits=keep.kits;P.tired=keep.tired;Object.assign(GEAR,keep.G);updBtns&&updBtns()})})}
 // at the map's build (reset) and again after a death (death-reset): his facing, the nests, the things, the people, the mist
 function pmPlayReset(){if(!pmDoc()||STUDIO)return;PMCAM=null;BSM.clear();const P_=pmPlay();if(P_&&P_.face!=null)P.d8=P_.face;for(const q of(P_&&P_.ev)||[])q._s=null;swarmNestsPlace();pmNestsPlace();pmPicksPlace();pmNpcsPlace();pmDangerGas()}
 function pmPlayTick(dt){if(!pmDoc())return;looksBtn();pmChestTick(dt);pmNpcTick(dt);pmNestTick(dt);pmEvTick(dt);pmBossTick()}
