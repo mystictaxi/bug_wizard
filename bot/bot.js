@@ -9,7 +9,7 @@
 const st={mode:'',goal:null,field:null,fkey:'',fT:-9,stuckT:0,last:[0,0],odir:1,evt:[],lastAct:null,bombT:0,nudge:0,nudgeV:[0,0]};
 const log=m=>{st.evt.push(`${E.t.toFixed(0)}s ${m}`)};window.BOTLOG=st.evt;
 const D=(a,b,c,d)=>Math.hypot(a-c,b-d);
-const DRG_OPEN=/^(rec|spread|taunt|stun|ice|sprawl|down)$/;/* a dragon's states in which it does nothing to him */
+const DRG_OPEN=/^(rec|spread|taunt|howl|reel|flinch|stun|ice|sprawl|down)$/;/* a dragon's states in which it does nothing to him */
 // ---- path field (Dijkstra with tile costs; respects level steps) ----
 /* a step the walker can take: the game's, less walking sideways along a ledge's face (step off a lip and you land at its foot, you never stand on the rock) */
 function stepOK(a,b){if(!E.canStep(a,b))return false;const L=st.ldgK;return!(L&&L.F[a]&&L.F[b]&&!L.RP[a]&&!L.RP[b]&&(a-b===1||b-a===1))}
@@ -284,7 +284,7 @@ function drgRisk(e,out){const F=drgF(),Dn=e.D,K=F.K(Dn),L=[],P=E.P,s=e.st,k=e.k,
   return L}
 /* room for him there, shoulders and all: he is wider than a spot, and leaning on a wall gets him nowhere */
 const drgFree=(x,y)=>{const P=E.P,w=.68;if(!walkable(x,y,P.x,P.y))return false;for(const[a,b]of[[-w,0],[w,0],[0,-w],[0,w]])if(E.isSolid(Math.floor(x+a),Math.floor(y+b))&&!E.isSolid(Math.floor(P.x+a),Math.floor(P.y+b)))return false;return true};
-const drgAng=a=>Math.atan2(Math.sin(a),Math.cos(a)),DRG_IDLE=/^(ice|stun|spread|taunt|gust|die|down)$/;
+const drgAng=a=>Math.atan2(Math.sin(a),Math.cos(a)),DRG_IDLE=/^(ice|stun|spread|taunt|howl|reel|flinch|gust|die|down)$/;
 /* the way round its body (it is solid all over) and the walls to a spot: the farthest point of the shortest way that he can walk straight to */
 function drgRound(gx,gy){const P=E.P,W=E.W,H=E.H,B=st.drgB||[],key=Math.round(gx)+','+Math.round(gy),c=st.drgWay;if(c&&c.key===key&&E.t-c.t<.12&&D(P.x,P.y,...c.p)>.6)return c.p;
   const M=21,x0=Math.max(1,Math.floor(P.x)-M),y0=Math.max(1,Math.floor(P.y)-M),x1=Math.min(W-2,x0+2*M),y1=Math.min(H-2,y0+2*M),n=x1-x0+1,m=y1-y0+1;if(n<2||m<2)return[gx,gy];
