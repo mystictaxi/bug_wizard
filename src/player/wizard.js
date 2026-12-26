@@ -69,9 +69,9 @@ function wizRestSword(hx,hy,a,u,hilt){const c=Math.cos(a),sn=Math.sin(a),BL=15+3
 /* a hand: a 4 px brown ball, darker underneath (its black outline comes with the sword's) */
 const WZ_GLOVE=[[-1,-2,'#654332'],[0,-2,'#654332'],[-2,-1,'#654332'],[-1,-1,'#654332'],[0,-1,'#654332'],[1,-1,'#654332'],[-2,0,'#654332'],[-1,0,'#654332'],[0,0,'#654332'],[1,0,'#654332'],[-1,1,'#654332'],[0,1,'#654332']];/* his glove: the sheet's one brown, ringed in black on its own */
 const WZ_WH=3/* art px the hood's point moves in a full gust */,WZ_WM=2/* and the hem's foot */,WZ_HEMB=8/* art px up from his soles that the back view outlines in dark blue */;
-function wizPlayerCol(moving){const fire=P.pose==='fire'||jets.length>0||FJ.on>0,sw=SWD();
+function wizPlayerCol(moving){const flick=P.coreT>0,fire=P.pose==='fire'||jets.length>0||FJ.on>0||flick,sw=SWD();
   const f8=Math.floor((P.walkPh||0)*8)%8;
-  if(fire&&(!sw||BOTH())){if(P._wzF==null)P._wzF=t;return moving?'cwalk'+f8/* walking while he casts: the legs keep going */:t-P._wzF<.12?'cast0':'cast1'}P._wzF=null;return moving?(sw?'swalk':'walk')+f8:sw?'sword':'idle'}
+  if(fire&&(!sw||BOTH())){if(P._wzF==null)P._wzF=t;return moving?'cwalk'+f8/* walking while he casts: the legs keep going */:flick?(P.coreT>.12?'cast0':'cast1')/* the flick: out, then back, two set poses */:t-P._wzF<.12?'cast0':'cast1'}P._wzF=null;return moving?(sw?'swalk':'walk')+f8:sw?'sword':'idle'}
 /* the exterminator's sword, as he swings it: drawPlayer is run onto a scrap canvas for its blade (P._swd) and the lean of the swing */
 function wizSword(){const sv=ctx,sc=wizSword.c||(wizSword.c=(()=>{const c=document.createElement('canvas');c.width=c.height=1/* nothing drawn here is seen: only where his sword is comes back */;return c.getContext('2d')})());ctx=sc;try{drawPlayerK()}finally{ctx=sv}return P._swd}
 const wizMoving=()=>Math.hypot(P.vx,P.vy)>.6&&!P.glue&&!(P.webbed>0)&&!P.snare;
