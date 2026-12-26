@@ -196,6 +196,8 @@ function sfx(name){if(window.BOTEAR)BOTEAR(name,sfx.v??1);if(!AC||muted)return;c
     case'mana':noise(.35,600,'bandpass',.18,2,2200);tone(330,.15,'sine',.12,660,.05);break;
     case'pipe':/* a slow breath through his pipe: a soft hiss and the leaf crackling */noise(.6,700,'bandpass',.07,1.4,380);for(let k=0;k<3;k++)noise(.012,rnd(2200,3400),'bandpass',.04,3,0,.08+k*rnd(.07,.13));break;
     case'slash':noise(.12,1800,'bandpass',.18,1.5,4500);break;
+    case'swing':/* a blade through air: a bright metal swish that sweeps up then thins away, with a faint ring of steel under it */noise(.2,1400,'bandpass',.2,2.2,5200);noise(.14,3200,'highpass',.07,.8,7000,.04);tone(rnd(1500,1700),.16,'square',.025,rnd(2300,2600));break;
+    case'swordhit':/* steel biting into something: a hard low chunk of impact, a short slicing rasp, and a brief dull metal tick, no long ring */tone(rnd(150,190),.1,'square',.1,70);noise(.07,700,'lowpass',.3,1,180);noise(.07,3800,'bandpass',.18,1.8,1600,.005);{const f=rnd(1900,2300);tone(f,.05,'square',.035,f*.8,.005)}break;
     case'creak':/* a heavy door on dry hinges */tone(rnd(150,180),.42,'sawtooth',.045,rnd(95,115));tone(rnd(300,340),.2,'triangle',.02,rnd(230,260),.12);noise(.35,700,'bandpass',.05,4,420);break;
     case'rattle':/* a locked door shaken on its hasp */for(let q=0;q<3;q++){noise(.05,2400,'bandpass',.12,3,1600,q*.07);tone(rnd(260,300),.05,'square',.03,200,q*.07)}noise(.12,200,'lowpass',.2,1,80);break;
     case'clang':tone(rnd(900,1100),.12,'square',.07,rnd(500,600));noise(.06,3500,'highpass',.12);break;
