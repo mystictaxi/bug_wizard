@@ -1,7 +1,7 @@
 // WHAT A DRAGON DOES TO HIM FROM THE AIR: patterns of fireballs to be got through (fx/fire-balls.js), like the shapes a bug nest sends (zones/nests.js). Each is a drgMove of its own that
 // a dragon can have in its `flight`; every time it goes up it takes LEGS of them at random (each of them thicker once a wing is broken), and then comes down (stomp).
 //   e.plan  the ones still to come     e.lv 0, 1: how thick they come: how many of its wings are broken
-//   All but the run (dragon-moves.js) it does hanging low to the north of him, facing south, its head in sight, HOVER from him: gather (it swoops to its place), load (the tell: it takes aim ONCE, drgAim, and hangs there, fire licking round its jaws), then the pattern's own state.
+//   All but the run (dragon-moves.js) it does hanging to the north of him, too high for his sword or his fire (HOVZ), facing south, its head in sight, HOVER from him: gather (it swoops to its place), load (the tell: it takes aim ONCE, drgAim, and hangs there, fire licking round its jaws), then the pattern's own state.
 //   The whole pattern goes where it aimed. Nothing in it turns after him or runs ahead of him, so he can see where it will come and get out of the way.
 //   e.fa  the way it aimed     e.fp  where he was then
 /* how far off him it hangs: the fan is sent from farther back, so its balls have spread by the time they get to him */

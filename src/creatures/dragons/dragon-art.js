@@ -174,8 +174,8 @@ const dragonSwell=e=>{const S=DRS[e.st];return S.swell?S.swell(e,e.D):.62+.38*Ma
 const dragonShadeK=e=>{const u=Math.max(1,Math.round(TS/16));return Math.max(1,Math.round(u*dragonSwell(e)*4)/4)};
 function dragonShadeHim(e){const[c,x,y,w,h]=dragonShade(e),k=dragonShadeK(e)/Math.max(1,Math.round(TS/16)),a=tiltCards()?tfYaw():0,C=Math.cos(a),S=Math.sin(a),dx=e.x-P.x,dy=e.y-P.y;flyOver(c,w,h,(dx*C+dy*S)*16-x*k,(dy*C-dx*S)*16*dragonRows(e,P.x,P.y)-y*k,k)}
 function drawDragonShade(e){const[c,x,y,w,h]=dragonShade(e),k=dragonShadeK(e);flyShade(c,w,h,Math.round(X(e.x)-x*k),Math.round(Y(e.y)-y*k),Math.round(w*k),Math.round(h*k),1)}
-/* down on its feet: a patch of shade under its torso, solid black, its rim breaking up into a dither. DRG_UND: [how far ahead of its middle, half its width there], art px before D.SC; DRG_UNR: art px its rim takes to thin out */
-const DRG_UND=[[-52,0],[-49,16],[-41,28],[-28,34],[-12,33],[4,35],[18,38],[29,36],[38,29],[45,17],[48,0]],DRG_UNR=11;
+/* down on its feet: an oval of shade under its torso, between its front legs, solid black, its rim breaking up into a dither. DRG_UND: [how far ahead of its middle, half its width there], art px before D.SC; DRG_UNR: art px its rim takes to thin out */
+const DRG_UND=Array.from({length:17},(_,i)=>{const a=i/16*Math.PI;return[-6-54*Math.cos(a),29*Math.sin(a)]}),DRG_UNR=9;
 function dragonUnder(e){const K=e.D.SC,U=DRG.und||(DRG.und=new Map());if(U.has(K))return U.get(K);const g=DRG.GY,L=DRG_UND.map(([f,w])=>[w*K,f*K*g]),O=[...L,...L.slice(1,-1).reverse().map(([x,y])=>[-x,y])],X=Math.ceil(39*K),Y0=Math.ceil(-L[0][1]),H=Y0+Math.ceil(L[L.length-1][1])+1,c=document.createElement('canvas');c.width=X*2;c.height=H;const q=c.getContext('2d');q.fillStyle='#000';
   for(let j=0;j<H;j++)for(let i=0;i<X*2;i++){const x=i-X+.5,y=j-Y0+.5;let n=0,d=1e9;O.forEach(([x1,y1],k)=>{const[x2,y2]=O[(k+1)%O.length],u=x2-x1,v=y2-y1,m=clamp(((x-x1)*u+(y-y1)*v)/(u*u+v*v),0,1);d=Math.min(d,Math.hypot(x-x1-u*m,(y-y1-v*m)/g/* the rim lies back with the ground */));if(y1>y!==y2>y&&x<x1+(y-y1)/v*u)n^=1});
     if(n&&(d>=DRG_UNR||(1+Math.floor(d/DRG_UNR*3))*4>BAY[(j&3)*4+(i&3)]))q.fillRect(i,j,1,1)}
