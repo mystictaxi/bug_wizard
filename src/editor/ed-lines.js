@@ -22,13 +22,12 @@ ED_TIP.fence='Click points along the fence or low wall (wood or stone in Edges, 
 ED.lSel=null;
 const ED_LNAME={trail:'Trail',stream:'Stream',fall:'Waterfall',fence:'Fence',bridge:'Bridge'};
 function edSegD(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/l)):0;return Math.hypot(a[0]+dx*t-px,a[1]+dy*t-py)}
-function edLineSelDown(e,fx,fy){const P=ED.doc.paint.lines,L=ED.lSel!=null&&P[ED.lSel];if(edHid('ln'))return false;
-  if(L&&!edLock('ln')){const i=L.p.findIndex(([x,y])=>Math.hypot(x-fx,y-fy)<.6);
-    if(i>=0){if(ED.alt){if(L.k==='bridge'||L.k==='fall'||L.p.length<=2){edMsg(L.k==='bridge'||L.k==='fall'?'A bridge keeps its two ends: drag them instead':'A line needs two points: Delete removes it');return true}edPush();L.p.splice(i,1);edChanged();return true}ED.drag={lpt:i,L};return true}
-    if(L.k!=='bridge'&&L.k!=='fall'&&!ED.alt)for(let j=0;j<L.p.length-1;j++)if(edSegD(fx,fy,L.p[j],L.p[j+1])<.6){const q=[Math.floor(fx)+.5,Math.floor(fy)+.5];if(L.p.some(c=>c[0]===q[0]&&c[1]===q[1]))break;edPush();L.p.splice(j+1,0,q);ED.drag={lpt:j+1,L,A:1};edDraw();return true}}
-  if(edHit(fx,fy))return false/* a prop on the line is picked first */;const li=edNearLine(fx,fy);if(li<0){if(ED.lSel!=null){ED.lSel=null;if(ED.side==='line')edSide(null)}return false}
-  ED.lSel=li;ED.sel=null;if(ED.side!=='line')edSide('line');else edSideDraw();edDraw();return true}
-function edLineDel(i){edPush();ED.doc.paint.lines.splice(i,1);ED.lSel=null;if(ED.side==='line')edSide(null);edChanged()}
+/* the picked line under the pointer: a handle grabbed (Ctrl: taken out), or a new one put in between; under: something else lies on top there, so only its handles count */
+function edLineGrab(fx,fy,under){const L=ED.doc.paint.lines[ED.lSel],end=L.k==='bridge'||L.k==='fall',i=L.p.findIndex(([x,y])=>Math.hypot(x-fx,y-fy)<.6);
+  if(i>=0){if(ED.alt){if(end||L.p.length<=2){edMsg(end?'A bridge keeps its two ends: drag them instead':'A line needs two points: Delete removes it');return true}edPush();L.p.splice(i,1);edChanged();return true}ED.drag={lpt:i,L};return true}
+  if(!end&&!ED.alt&&!under)for(let j=0;j<L.p.length-1;j++)if(edSegD(fx,fy,L.p[j],L.p[j+1])<.6){const q=[Math.floor(fx)+.5,Math.floor(fy)+.5];if(L.p.some(c=>c[0]===q[0]&&c[1]===q[1]))break;edPush();L.p.splice(j+1,0,q);ED.drag={lpt:j+1,L,A:1};edDraw();return true}
+  return false}
+function edLineDel(i){edPush();ED.doc.paint.lines.splice(i,1);ED.lSel=null;edChanged();edSideDraw()}
 function edLineTip(){const L=ED.doc.paint.lines[ED.lSel];return ED_LNAME[L.k]+' picked: drag a yellow point to move it · '+(L.k==='bridge'||L.k==='fall'?'':'click the line to add a point · Ctrl+click a point removes it · ')+'Delete removes the '+ED_LNAME[L.k].toLowerCase()+' · Esc lets go'}
 ED_PANELS.line={title:'Line',html(){const L=ED.lSel!=null&&ED.doc.paint.lines[ED.lSel];if(!L)return'<p class="note">Pick a trail, stream, fence or bridge with Select (V).</p>';const T=edAssets().tex,on=c=>c?' style="border-color:#c9a14a"':'';
   return`<p class="note"><b>${ED_LNAME[L.k]}</b>, ${L.p.length} points. Drag a yellow point to move it${L.k==='bridge'?'':'; click the line between points to add one; Ctrl+click a point to take it out'}.</p>

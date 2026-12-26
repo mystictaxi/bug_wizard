@@ -21,7 +21,7 @@ const edPlL=t=>edPlayD()[{nest:'nests',pick:'picks',event:'ev',npc:'npcs'}[t]];
 function edPlAt(t,fx,fy){const L=edPlL(t);if(!L)return -1;for(let i=L.length-1;i>=0;i--){const q=L[i];if(q.w){if(fx>=q.x&&fx<q.x+q.w&&fy>=q.y&&fy<q.y+q.h)return i}else if(Math.hypot(q.x-fx,q.y-fy)<.7)return i}return -1}
 for(const t of['nest','pick','event','npc'])ED_TOOLDOWN[t]=(e,fx,fy,x,y)=>{if(edHid('ev')||edLock('ev')){edMsg('Marks are hidden or locked (Layers)');return}const L=edPlL(t),i=edPlAt(t,fx,fy);
   if(ED.alt){if(i<0)return edMsg('Nothing of this tool\'s here to take away');edPush();L.splice(i,1);ED.plSel=null;edChanged(1);edSideDraw();return}
-  if(i>=0){ED.plSel={t,i};ED.plLastF=null;ED.drag={plm:L[i],dx:fx-L[i].x,dy:fy-L[i].y};edSideDraw();edDraw();return}
+  if(i>=0){ED.plSel={t,i};ED.plLastF=null;edPlDrag(L[i],fx-L[i].x,fy-L[i].y);edSideDraw();edDraw();return}
   if(!edInside(x,y))return;const box=t==='event'&&['exit','trig'].includes(ED.plEv);edPush();
   if(box){ED.drag={plbox:1,x0:x,y0:y,x1:x,y1:y};return}
   const q=t==='nest'?{x:x+.5,y:y+.5,...ED.plNest,...edProtoDef(ED.plNest.k)}:t==='pick'?{x:x+.5,y:y+.5,k:ED.plPick,...(ED.plPick==='chest'?{in:ED.plChest}:{})}:t==='npc'?{x:x+.5,y:y+.5,name:'Stranger',look:'worb',lines:['...']}:

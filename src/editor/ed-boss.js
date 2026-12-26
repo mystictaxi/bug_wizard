@@ -7,7 +7,7 @@ const edBosses=()=>{const P=edPlayD();return P.boss||(P.boss=[])},edBsSel=()=>ed
 const edBsOff=()=>{ED.bsSel=null;edDraw();edSideDraw()};
 ED_TOOLDOWN.boss=(e,fx,fy,x,y)=>{if(edHid('ev')||edLock('ev')){edMsg('Marks are hidden or locked (Layers)');return}const L=edBosses(),j=L.findIndex(q=>Math.hypot(q.m.x-fx,q.m.y-fy)<.8),i=j>=0?j:L.findIndex(q=>pmIn(q,fx,fy));
   if(ED.alt){if(i<0)return edMsg('No boss trigger here to delete');edPush();L.splice(i,1);edChanged(1);edBsOff();return}
-  if(i>=0){const q=j>=0?L[i].m:L[i],o=[q.x,q.y];ED.bsSel=i;edPush();ED.drag={plm:q,dx:fx-q.x,dy:fy-q.y,up:()=>{if(q.x===o[0]&&q.y===o[1])ED.undo.pop();edChanged(1)}};edSideDraw();edDraw();return}
+  if(i>=0){const q=j>=0?L[i].m:L[i];ED.bsSel=i;edPlDrag(q,fx-q.x,fy-q.y);edSideDraw();edDraw();return}
   if(!edInside(x,y))return;ED.drag={plbox:1,x0:x,y0:y,x1:x,y1:y,put:(a,b,w,h)=>{edPush();/* his mark to begin with: a few tiles on into the map from there */L.push({x:a,y:b,w,h,k:ED.bsK,...edProtoDef(ED.bsK),m:{x:Math.floor(a+w/2)+.5,y:Math.max(PM_M,b-4)+.5}});ED.bsSel=L.length-1;edChanged(1);edSideDraw()}}};
 ED_PANELS.boss={title:'Boss trigger',html(){const Q=edBsSel(),k=Q?Q.k:ED.bsK;
   return`<p class="note">Drag over the tiles that bring the boss on. When Worb steps on them he walks to his mark (W), faces north and holds still; the boss lands in front of him and roars; then the fight starts. It happens once.</p><p class="note">Drag the mark to where he should stand: the middle of the fighting ground, with open ground to the north. Ctrl+click deletes a trigger and its mark.</p>
